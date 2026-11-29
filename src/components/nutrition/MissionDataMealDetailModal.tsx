@@ -85,9 +85,9 @@ export default function MissionDataMealDetailModal({
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-muted)] p-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
           <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">{t('nut.mission.title')}</p>
-            <h3 className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)] truncate">{entry.meal}</h3>
-            <p className="text-[10px] font-black uppercase text-brand mt-0.5">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('nut.mission.title')}</p>
+            <h3 className="text-lg font-semibold  uppercase tracking-tight text-[var(--text-primary)] truncate">{entry.meal}</h3>
+            <p className="text-[10px] font-semibold uppercase text-brand mt-0.5">
               {t(`nut.cat.${entry.category}` as 'nut.cat.snack')} · {format(new Date(entry.date), 'PPP', { locale: dfLocale })}
             </p>
           </div>
@@ -104,10 +104,10 @@ export default function MissionDataMealDetailModal({
           <table className="w-full text-left text-[11px]">
             <thead>
               <tr className="border-b border-[var(--border-muted)]">
-                <th className="py-2 pr-2 font-black uppercase text-[10px] text-[var(--text-muted)]">{t('nut.mission.th.food')}</th>
-                <th className="py-2 px-1 font-black uppercase text-[10px] text-[var(--text-muted)] whitespace-nowrap">{t('nut.mission.th.portion')}</th>
-                <th className="py-2 px-1 font-black uppercase text-[10px] text-[var(--text-muted)] text-right w-14">{t('nut.mission.th.kcal')}</th>
-                <th className="py-2 pl-1 font-black uppercase text-[10px] text-[var(--text-muted)] text-right hidden sm:table-cell w-28">{t('nut.mission.th.pcf')}</th>
+                <th className="py-2 pr-2 font-semibold uppercase text-[10px] text-[var(--text-muted)]">{t('nut.mission.th.food')}</th>
+                <th className="py-2 px-1 font-semibold uppercase text-[10px] text-[var(--text-muted)] whitespace-nowrap">{t('nut.mission.th.portion')}</th>
+                <th className="py-2 px-1 font-semibold uppercase text-[10px] text-[var(--text-muted)] text-right w-14">{t('nut.mission.th.kcal')}</th>
+                <th className="py-2 pl-1 font-semibold uppercase text-[10px] text-[var(--text-muted)] text-right hidden sm:table-cell w-28">{t('nut.mission.th.pcf')}</th>
               </tr>
             </thead>
             <tbody>
@@ -115,7 +115,7 @@ export default function MissionDataMealDetailModal({
                 <tr key={`${r.name}-${i}`} className="border-b border-[var(--border-muted)] align-top">
                   <td className="py-2.5 pr-2 font-bold text-[var(--text-primary)]">{r.name}</td>
                   <td className="py-2.5 px-1 text-[10px] text-[var(--text-muted)] font-medium whitespace-nowrap">{r.portionLabel}</td>
-                  <td className="py-2.5 px-1 font-black text-[var(--text-primary)] text-right">{r.calories}</td>
+                  <td className="py-2.5 px-1 font-semibold text-[var(--text-primary)] text-right">{r.calories}</td>
                   <td className="py-2.5 pl-1 text-[9px] text-[var(--text-muted)] font-bold text-right hidden sm:table-cell">
                     {Math.round(r.protein)} / {Math.round(r.carbs)} / {Math.round(r.fat)} g
                   </td>
@@ -132,7 +132,7 @@ export default function MissionDataMealDetailModal({
           </p>
 
           <div className="mt-5 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
-            <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
               V3 Komponenten (Datenquelle)
             </p>
             {componentsLoading ? (
@@ -170,8 +170,8 @@ export default function MissionDataMealDetailModal({
           </div>
         </div>
         <div className="p-5 border-t border-[var(--border-muted)] shrink-0 bg-[var(--background)] space-y-1">
-          <p className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('nut.mission.total')}</p>
-          <p className="text-sm font-black text-[var(--text-primary)]">
+          <p className="text-[9px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('nut.mission.total')}</p>
+          <p className="text-sm font-semibold text-[var(--text-primary)]">
             {totals.calories} kcal · P {Math.round(totals.protein * 10) / 10}g · C {Math.round(totals.carbs * 10) / 10}g · F{' '}
             {Math.round(totals.fat * 10) / 10}g
           </p>

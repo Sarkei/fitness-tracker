@@ -40,12 +40,12 @@ export default function CoachNamePromptSheet({
     <div className={mobileSheetOverlayClass('bg-black/50')}>
       <div className="w-full max-w-md rounded-t-[2rem] bg-[var(--card-bg)] p-6 shadow-2xl sm:rounded-[2rem]">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-black uppercase tracking-widest">{title}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.12em]">{title}</p>
           <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-[var(--background)]">
             <X size={18} />
           </button>
         </div>
-        <label className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">{label}</label>
+        <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{label}</label>
         <input
           value={value}
           onChange={(e) => setValue(e.target.value)}
@@ -55,7 +55,7 @@ export default function CoachNamePromptSheet({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 min-h-[44px] rounded-xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest"
+            className="flex-1 min-h-[44px] rounded-xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em]"
           >
             {t('coach.wk.reorderCancel')}
           </button>

@@ -541,7 +541,7 @@ export default function SocialPage() {
       <header className="flex flex-col gap-4 order-1 md:order-none">
         <div className="order-2 md:order-1">
           <h2 className="text-2xl sm:text-3xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('social.title')}</h2>
-          <p className="text-[var(--text-muted)] font-medium uppercase text-[11px] tracking-[0.25em] mt-1">{t('social.subtitle')}</p>
+          <p className="text-[var(--text-muted)] font-medium uppercase text-[11px] tracking-[0.12em] mt-1">{t('social.subtitle')}</p>
         </div>
         <div className="flex bg-[var(--card-bg)] p-1 rounded-2xl border border-[var(--border-muted)] w-full sm:w-auto shrink-0 order-1 md:order-2">
           {[

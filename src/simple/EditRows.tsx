@@ -81,7 +81,7 @@ export default function MealEditRow({
           { label: 'F', wert: fat, setzen: setFat, schritt: 1 },
         ].map((feld) => (
           <label key={feld.label} className="rounded-lg bg-[var(--surface-gray)] px-1.5 py-1 text-center">
-            <span className="block text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+            <span className="block text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {feld.label}
             </span>
             <input

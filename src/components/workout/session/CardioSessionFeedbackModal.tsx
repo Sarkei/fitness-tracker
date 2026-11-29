@@ -43,14 +43,14 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
       >
         <div className="text-center space-y-1">
           <Activity className="mx-auto text-brand" size={28} />
-          <h3 className="text-lg font-black uppercase tracking-tight">{t('workout.cardioFeedback.title')}</h3>
-          <p className="text-[10px] font-bold text-muted uppercase tracking-widest leading-relaxed">
+          <h3 className="text-lg font-semibold uppercase tracking-tight">{t('workout.cardioFeedback.title')}</h3>
+          <p className="text-[10px] font-bold text-muted uppercase tracking-[0.12em] leading-relaxed">
             {t('workout.cardioFeedback.subtitle')}
           </p>
         </div>
 
         <div>
-          <label className="text-[9px] font-black uppercase tracking-widest text-muted mb-2 block">
+          <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mb-2 block">
             {t('workout.cardioFeedback.rpe')}
           </label>
           <div className="grid grid-cols-5 gap-2">
@@ -59,7 +59,7 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
                 key={n}
                 type="button"
                 onClick={() => setRpe(n)}
-                className={`min-h-[44px] rounded-xl text-sm font-black ${
+                className={`min-h-[44px] rounded-xl text-sm font-semibold ${
                   rpe === n ? 'ui-mark-selected' : 'bg-surface text-muted border border-line'
                 }`}
               >
@@ -72,7 +72,7 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
         {hasCardio ? (
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[9px] font-black uppercase tracking-widest text-muted mb-2 flex items-center gap-1">
+              <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mb-2 flex items-center gap-1">
                 <Heart size={12} /> {t('workout.cardioFeedback.hrAvg')}
               </label>
               <input
@@ -83,11 +83,11 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
                 placeholder="145"
                 value={avgHr}
                 onChange={e => setAvgHr(e.target.value === '' ? '' : parseInt(e.target.value, 10) || '')}
-                className="w-full min-h-[48px] text-center text-xl font-black bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
+                className="w-full min-h-[48px] text-center text-xl font-semibold bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-[9px] font-black uppercase tracking-widest text-muted mb-2 flex items-center gap-1">
+              <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mb-2 flex items-center gap-1">
                 <Heart size={12} /> {t('workout.cardioFeedback.hrMax')}
               </label>
               <input
@@ -98,14 +98,14 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
                 placeholder="168"
                 value={maxHr}
                 onChange={e => setMaxHr(e.target.value === '' ? '' : parseInt(e.target.value, 10) || '')}
-                className="w-full min-h-[48px] text-center text-xl font-black bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
+                className="w-full min-h-[48px] text-center text-xl font-semibold bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
               />
             </div>
           </div>
         ) : null}
 
         <div>
-          <label className="text-[9px] font-black uppercase tracking-widest text-muted mb-2 block">
+          <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mb-2 block">
             {t('workout.cardioFeedback.notes')}
           </label>
           <textarea
@@ -121,7 +121,7 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
           <button
             type="button"
             onClick={onSkip}
-            className="flex-1 min-h-[48px] rounded-xl bg-surface text-[10px] font-black uppercase tracking-widest text-muted"
+            className="flex-1 min-h-[48px] rounded-xl bg-surface text-[10px] font-semibold uppercase tracking-[0.12em] text-muted"
           >
             {t('workout.cardioFeedback.skip')}
           </button>
@@ -135,7 +135,7 @@ export default function CardioSessionFeedbackModal({ open, onSubmit, onSkip, has
                 notes: notes.trim() || undefined,
               })
             }
-            className="flex-1 min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest"
+            className="flex-1 min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-semibold uppercase tracking-[0.12em]"
           >
             {t('workout.cardioFeedback.save')}
           </button>

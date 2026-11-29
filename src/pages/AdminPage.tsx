@@ -125,7 +125,7 @@ function ModelRecommendationHint({
   const matches = current.trim() === rec.model;
   return (
     <div className={`mt-1.5 rounded-lg px-2 py-1.5 text-[9px] leading-snug ${matches ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50/80 text-amber-900/80 border border-amber-100/80'}`}>
-      <span className="font-black uppercase tracking-widest flex items-center gap-1">
+      <span className="font-semibold uppercase tracking-[0.12em] flex items-center gap-1">
         <Sparkles size={10} />
         Empfohlen: <span className="font-mono normal-case tracking-normal">{rec.model}</span>
       </span>
@@ -201,14 +201,14 @@ function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
           <div className="inline-flex items-center justify-center w-14 h-14 bg-accent rounded-2xl mb-4">
             <ShieldCheck size={28} className="text-white" />
           </div>
-          <h1 className="text-2xl font-black tracking-tighter uppercase italic">{t('admin.title')}</h1>
-          <p className="text-[10px] text-muted uppercase tracking-widest font-bold mt-1">{t('admin.controlPanel')}</p>
+          <h1 className="text-2xl font-semibold tracking-tight uppercase ">{t('admin.title')}</h1>
+          <p className="text-[10px] text-muted uppercase tracking-[0.12em] font-bold mt-1">{t('admin.controlPanel')}</p>
         </div>
 
         <div className="bg-surface rounded-2xl border border-line shadow-sm p-8">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase tracking-widest block mb-1">
+              <label className="text-[10px] font-bold text-muted uppercase tracking-[0.12em] block mb-1">
                 {t('admin.login.username')}
               </label>
               <input
@@ -221,7 +221,7 @@ function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
               />
             </div>
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase tracking-widest block mb-1">
+              <label className="text-[10px] font-bold text-muted uppercase tracking-[0.12em] block mb-1">
                 {t('admin.login.password')}
               </label>
               <div className="relative">
@@ -252,7 +252,7 @@ function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-accent text-[var(--on-accent)] rounded-xl py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-50 mt-2"
+              className="w-full bg-accent text-[var(--on-accent)] rounded-xl py-3 text-[10px] font-bold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-50 mt-2"
             >
               {loading ? t('admin.login.signingIn') : t('admin.login.signIn')}
             </button>
@@ -327,8 +327,8 @@ function EditModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-line p-6 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-6">
           <div>
-            <h2 className="text-lg font-black uppercase tracking-tighter text-ink">{t('admin.edit.title')}</h2>
-            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-widest text-muted">{t('admin.edit.id', { id: user.id })}</p>
+            <h2 className="text-lg font-semibold uppercase tracking-tight text-ink">{t('admin.edit.title')}</h2>
+            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{t('admin.edit.id', { id: user.id })}</p>
           </div>
           <button
             type="button"
@@ -344,7 +344,7 @@ function EditModal({
         <form onSubmit={handleSave} className="space-y-4 p-6">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-muted">
+              <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
                 {t('admin.edit.firstName')}
               </label>
               <input
@@ -358,7 +358,7 @@ function EditModal({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-muted">
+              <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
                 {t('admin.edit.lastName')}
               </label>
               <input
@@ -373,7 +373,7 @@ function EditModal({
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-muted">{t('admin.edit.email')}</label>
+            <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{t('admin.edit.email')}</label>
             <input
               type="email"
               value={email}
@@ -383,7 +383,7 @@ function EditModal({
             />
           </div>
           <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-widest text-muted">
+            <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
               {t('admin.edit.newPw')}
             </label>
             <div className="relative">
@@ -413,14 +413,14 @@ function EditModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[52px] flex-1 touch-manipulation rounded-xl border border-line py-3 text-[10px] font-bold uppercase tracking-widest text-ink transition-colors hover:bg-surface-2 active:opacity-90 md:min-h-[48px]"
+              className="min-h-[52px] flex-1 touch-manipulation rounded-xl border border-line py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-surface-2 active:opacity-90 md:min-h-[48px]"
             >
               {t('admin.edit.cancel')}
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[52px] flex-1 touch-manipulation rounded-xl bg-accent py-3 text-[10px] font-bold uppercase tracking-widest text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 active:opacity-90 md:min-h-[48px]"
+              className="min-h-[52px] flex-1 touch-manipulation rounded-xl bg-accent py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 active:opacity-90 md:min-h-[48px]"
             >
               {loading ? t('admin.edit.saving') : t('admin.edit.save')}
             </button>
@@ -484,13 +484,13 @@ function ApiKeyEditor({
   return overlayPortal(
     <motion.div layout className="bg-surface rounded-2xl border border-line p-5 space-y-3 text-ink">
       <motion.div layout className="flex items-center justify-between gap-2">
-        <p className="text-sm font-black uppercase tracking-tighter text-ink">{label}</p>
+        <p className="text-sm font-semibold uppercase tracking-tight text-ink">{label}</p>
         {configured ? (
-          <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
+          <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
             <CheckCircle2 size={12} /> Konfiguriert
           </span>
         ) : (
-          <span className="text-[9px] font-bold uppercase tracking-widest text-muted">Nicht gesetzt</span>
+          <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Nicht gesetzt</span>
         )}
       </motion.div>
       <p className="text-[10px] text-muted">Gespeicherte Keys werden nie angezeigt. Nur ein neuer Key überschreibt den bestehenden.</p>
@@ -521,7 +521,7 @@ function ApiKeyEditor({
           type="button"
           onClick={saveKey}
           disabled={saving || !apiKey.trim()}
-          className="w-full flex items-center justify-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)] disabled:opacity-40"
+          className="w-full flex items-center justify-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-40"
         >
           <Save size={14} />
           {saving ? 'API Key aktualisieren…' : 'API Key aktualisieren'}
@@ -588,8 +588,8 @@ function ModelConfigPanel({
   return (
     <div className="bg-surface rounded-2xl border border-line p-6 space-y-4 text-ink">
       <motion.div layout>
-        <p className="text-sm font-black uppercase tracking-tighter text-ink">Modell-Mapping pro Bereich</p>
-        <p className="text-[9px] text-muted uppercase tracking-widest font-bold mt-0.5">
+        <p className="text-sm font-semibold uppercase tracking-tight text-ink">Modell-Mapping pro Bereich</p>
+        <p className="text-[9px] text-muted uppercase tracking-[0.12em] font-bold mt-0.5">
           Modell pro Bereich aus der Liste wählen – Änderungen landen in der .env
         </p>
       </motion.div>
@@ -597,11 +597,11 @@ function ModelConfigPanel({
         <table className="w-full text-left">
           <thead>
             <tr className="border-b border-line">
-              <th className="py-2 pr-4 text-[9px] font-black uppercase tracking-widest text-muted">Bereich</th>
-              <th className="py-2 px-2 text-[9px] font-black uppercase tracking-widest text-emerald-600">Ollama (Lokal)</th>
-              <th className="py-2 px-2 text-[9px] font-black uppercase tracking-widest text-muted">DeepSeek</th>
-              <th className="py-2 px-2 text-[9px] font-black uppercase tracking-widest text-muted">Mistral</th>
-              <th className="py-2 pl-2 text-[9px] font-black uppercase tracking-widest text-muted">Gemini</th>
+              <th className="py-2 pr-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">Bereich</th>
+              <th className="py-2 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-600">Ollama (Lokal)</th>
+              <th className="py-2 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">DeepSeek</th>
+              <th className="py-2 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">Mistral</th>
+              <th className="py-2 pl-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">Gemini</th>
             </tr>
           </thead>
           <tbody>
@@ -678,7 +678,7 @@ function ModelConfigPanel({
           type="button"
           onClick={saveModels}
           disabled={saving}
-          className="inline-flex items-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl px-5 py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)] disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-50"
         >
           <Save size={14} />
           {saving ? 'Speichern…' : 'Modelle speichern'}
@@ -760,13 +760,13 @@ function ExerciseDbKeyEditor({
   return overlayPortal(
     <motion.div layout className="bg-surface rounded-2xl border border-line p-5 space-y-3 text-ink">
       <motion.div layout className="flex items-center justify-between gap-2">
-        <p className="text-sm font-black uppercase tracking-tighter text-ink">ExerciseDB (RapidAPI)</p>
+        <p className="text-sm font-semibold uppercase tracking-tight text-ink">ExerciseDB (RapidAPI)</p>
         {configured ? (
-          <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-widest text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
+          <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
             <CheckCircle2 size={12} /> Konfiguriert
           </span>
         ) : (
-          <span className="text-[9px] font-bold uppercase tracking-widest text-amber-600">Nicht in .env</span>
+          <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-600">Nicht in .env</span>
         )}
       </motion.div>
       <p className="text-[10px] text-muted leading-relaxed">
@@ -805,7 +805,7 @@ function ExerciseDbKeyEditor({
           type="button"
           onClick={() => void testKey()}
           disabled={testing || !apiKey.trim()}
-          className="flex-1 flex items-center justify-center gap-1.5 border border-line rounded-xl py-2.5 text-[10px] font-black uppercase tracking-widest text-ink hover:bg-surface-2 disabled:opacity-40"
+          className="flex-1 flex items-center justify-center gap-1.5 border border-line rounded-xl py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-surface-2 disabled:opacity-40"
         >
           <FlaskConical size={14} />
           {testing ? 'Teste…' : 'Testen'}
@@ -814,7 +814,7 @@ function ExerciseDbKeyEditor({
           type="button"
           onClick={() => void saveKey()}
           disabled={saving || !apiKey.trim()}
-          className="flex-1 flex items-center justify-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl py-2.5 text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)] disabled:opacity-40"
+          className="flex-1 flex items-center justify-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-40"
         >
           <Save size={14} />
           {saving ? 'Speichern…' : 'In .env speichern'}
@@ -981,8 +981,8 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
             <Database size={22} />
           </div>
           <div>
-            <p className="text-sm font-black uppercase tracking-tighter text-ink">Daten-Migration</p>
-            <p className="mt-0.5 text-[9px] font-bold uppercase tracking-widest text-muted">
+            <p className="text-sm font-semibold uppercase tracking-tight text-ink">Daten-Migration</p>
+            <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
               ExerciseDB · Open Food Facts · Zielversion{' '}
               {status?.targetVersion ?? '…'} · {collapsed ? 'Ausklappen' : 'Einklappen'}
             </p>
@@ -993,7 +993,7 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
             type="button"
             onClick={() => void fetchStatus()}
             disabled={loading || running}
-            className="flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-xl border border-line px-3 py-2 text-[9px] font-black uppercase tracking-widest text-muted hover:bg-surface-2 disabled:opacity-40"
+            className="flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-xl border border-line px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted hover:bg-surface-2 disabled:opacity-40"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             Aktualisieren
@@ -1011,7 +1011,7 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
               type="button"
               onClick={() => void runMigration(false)}
               disabled={running || loading}
-              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-[var(--on-accent)] text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-50"
             >
               {running ? <Loader2 size={16} className="animate-spin" /> : <Database size={16} />}
               {running ? 'Migration läuft…' : 'Nur ausstehende Nutzer migrieren'}
@@ -1020,7 +1020,7 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
               type="button"
               onClick={() => void runMigration(true)}
               disabled={running || loading}
-              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-[10px] font-black uppercase tracking-widest hover:bg-amber-100 disabled:opacity-50"
+              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-amber-100 disabled:opacity-50"
             >
               {running ? <Loader2 size={16} className="animate-spin" /> : <Database size={16} />}
               {running ? 'Erzwungene Migration läuft…' : 'Migration für alle Nutzer erzwingen'}
@@ -1098,7 +1098,7 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
           <div className="w-full max-w-xl rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-black uppercase tracking-tighter">Migration läuft</h3>
+                <h3 className="text-sm font-semibold uppercase tracking-tight">Migration läuft</h3>
                 <p className="text-[10px] text-muted">
                   {job ? `${job.processedUsers}/${job.totalUsers} Nutzer verarbeitet` : 'Initialisiere…'}
                 </p>
@@ -1107,7 +1107,7 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
                 <button
                   type="button"
                   onClick={() => setShowJobModal(false)}
-                  className="rounded-lg border border-line px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-muted hover:bg-surface-2"
+                  className="rounded-lg border border-line px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted hover:bg-surface-2"
                 >
                   Schließen
                 </button>
@@ -1387,7 +1387,7 @@ export default function AdminPage() {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50">
               <Trash2 size={24} className="text-red-500" />
             </div>
-            <h3 className="mb-2 text-xl font-black uppercase tracking-tighter text-ink">{t('admin.delete.title')}</h3>
+            <h3 className="mb-2 text-xl font-semibold uppercase tracking-tight text-ink">{t('admin.delete.title')}</h3>
             <p className="mb-8 text-sm text-muted">
               {t('admin.delete.body')}
             </p>
@@ -1395,14 +1395,14 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirm(null)}
-                className="min-h-[52px] flex-1 touch-manipulation rounded-xl border border-line py-3 text-[10px] font-bold uppercase tracking-widest text-ink transition-colors hover:bg-surface-2 active:opacity-90 md:min-h-[48px]"
+                className="min-h-[52px] flex-1 touch-manipulation rounded-xl border border-line py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-surface-2 active:opacity-90 md:min-h-[48px]"
               >
                 {t('admin.delete.cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => handleDelete(deleteConfirm)}
-                className="min-h-[52px] flex-1 touch-manipulation rounded-xl bg-red-500 py-3 text-[10px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-red-600 active:opacity-90 md:min-h-[48px]"
+                className="min-h-[52px] flex-1 touch-manipulation rounded-xl bg-red-500 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-red-600 active:opacity-90 md:min-h-[48px]"
               >
                 {t('admin.delete.confirm')}
               </button>
@@ -1428,7 +1428,7 @@ export default function AdminPage() {
                 )}
               </div>
               <div>
-                <h3 className="text-sm font-black uppercase tracking-tighter">
+                <h3 className="text-sm font-semibold uppercase tracking-tight">
                   {aiSwitchModal.phase === 'testing'
                     ? `${aiSwitchModal.provider === 'ollama' ? 'Lokales Modell (Ollama)' : aiSwitchModal.provider === 'mistral' ? 'Mistral' : 'Gemini'} wird getestet…`
                     : aiSwitchModal.phase === 'ok'
@@ -1459,7 +1459,7 @@ export default function AdminPage() {
               <button
                 type="button"
                 onClick={() => setAiSwitchModal(null)}
-                className="w-full min-h-[48px] rounded-xl bg-accent text-[var(--on-accent)] text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)]"
+                className="w-full min-h-[48px] rounded-xl bg-accent text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)]"
               >
                 Schließen
               </button>
@@ -1486,8 +1486,8 @@ export default function AdminPage() {
               <ShieldCheck size={18} className="text-white" />
             </div>
             <div>
-              <h1 className="font-black uppercase tracking-tighter text-lg leading-none text-ink">{t('admin.title')}</h1>
-              <p className="text-[9px] text-muted uppercase tracking-widest font-bold">{t('admin.controlPanel')}</p>
+              <h1 className="font-semibold uppercase tracking-tight text-lg leading-none text-ink">{t('admin.title')}</h1>
+              <p className="text-[9px] text-muted uppercase tracking-[0.12em] font-bold">{t('admin.controlPanel')}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -1500,7 +1500,7 @@ export default function AdminPage() {
             </button>
             <button
               onClick={handleLogout}
-              className="flex items-center gap-2 border border-line rounded-xl px-4 py-2 text-[10px] font-bold uppercase tracking-widest hover:bg-surface-2 transition-colors text-muted"
+              className="flex items-center gap-2 border border-line rounded-xl px-4 py-2 text-[10px] font-bold uppercase tracking-[0.12em] hover:bg-surface-2 transition-colors text-muted"
             >
               <LogOut size={14} />
               {t('admin.header.logout')}
@@ -1518,25 +1518,25 @@ export default function AdminPage() {
             <table className="w-full text-ink">
               <thead>
                 <tr className="border-b border-line">
-                  <th className="text-left px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.hash')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.firstName')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.lastName')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.email')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.password')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.registered')}</th>
-                  <th className="text-right px-6 py-4 text-[9px] font-black uppercase tracking-widest text-muted">{t('admin.table.actions')}</th>
+                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.hash')}</th>
+                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.firstName')}</th>
+                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.lastName')}</th>
+                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.email')}</th>
+                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.password')}</th>
+                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.registered')}</th>
+                  <th className="text-right px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {loading && users.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-16 text-[10px] text-muted uppercase tracking-widest font-bold">
+                    <td colSpan={7} className="text-center py-16 text-[10px] text-muted uppercase tracking-[0.12em] font-bold">
                       {t('admin.table.loading')}
                     </td>
                   </tr>
                 ) : users.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="text-center py-16 text-[10px] text-muted uppercase tracking-widest font-bold">
+                    <td colSpan={7} className="text-center py-16 text-[10px] text-muted uppercase tracking-[0.12em] font-bold">
                       {t('admin.table.empty')}
                     </td>
                   </tr>
@@ -1545,7 +1545,7 @@ export default function AdminPage() {
                     const names = adminUserNames(u);
                     return (
                       <tr key={u.id} className="border-b border-line hover:bg-surface-2 transition-colors">
-                        <td className="px-6 py-4 text-xs font-black text-muted">#{u.id}</td>
+                        <td className="px-6 py-4 text-xs font-semibold text-muted">#{u.id}</td>
                         <td className="px-6 py-4">
                           <span className="text-sm font-bold text-ink">{names.firstName || '—'}</span>
                         </td>
@@ -1557,9 +1557,9 @@ export default function AdminPage() {
                         </td>
                         <td className="px-6 py-4">
                           {u.has_password ? (
-                            <span className="font-mono text-sm text-muted tracking-widest">••••••••</span>
+                            <span className="font-mono text-sm text-muted tracking-[0.12em]">••••••••</span>
                           ) : (
-                            <span className="text-[10px] text-muted uppercase tracking-widest font-bold">{t('admin.table.sso')}</span>
+                            <span className="text-[10px] text-muted uppercase tracking-[0.12em] font-bold">{t('admin.table.sso')}</span>
                           )}
                         </td>
                         <td className="px-6 py-4">
@@ -1569,7 +1569,7 @@ export default function AdminPage() {
                           <div className="flex items-center justify-end gap-2">
                             <button
                               onClick={() => setEditUser(u)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line text-[9px] font-black uppercase tracking-widest text-muted hover:bg-surface-2 hover:border-line transition-all"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line text-[9px] font-semibold uppercase tracking-[0.12em] text-muted hover:bg-surface-2 hover:border-line transition-all"
                             >
                               <Pencil size={12} />
                               {t('admin.table.edit')}
@@ -1577,14 +1577,14 @@ export default function AdminPage() {
                             <button
                               onClick={() => void handleSuspend(u.id)}
                               disabled={!u.is_active}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-[9px] font-black uppercase tracking-widest text-amber-800 hover:bg-amber-100 transition-all disabled:opacity-40"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-800 hover:bg-amber-100 transition-all disabled:opacity-40"
                             >
                               <X size={12} />
                               Sperren
                             </button>
                             <button
                               onClick={() => setDeleteConfirm(u.id)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-100 text-[9px] font-black uppercase tracking-widest text-red-500 hover:bg-red-50 transition-all"
+                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-100 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-500 hover:bg-red-50 transition-all"
                             >
                               <Trash2 size={12} />
                               {t('admin.table.delete')}
@@ -1608,10 +1608,10 @@ export default function AdminPage() {
               className="flex w-full items-center justify-between gap-3 rounded-xl border border-transparent px-1 py-1 text-left hover:bg-surface-2"
             >
               <div>
-                <p className="text-sm font-black uppercase tracking-tighter text-ink">generell: KI-Modelle</p>
-                <p className="text-[9px] font-bold uppercase tracking-widest text-muted">Nur ausklappen wenn du etwas ändern willst</p>
+                <p className="text-sm font-semibold uppercase tracking-tight text-ink">generell: KI-Modelle</p>
+                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Nur ausklappen wenn du etwas ändern willst</p>
               </div>
-              <span className="rounded-xl border border-line px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted">
+              <span className="rounded-xl border border-line px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
                 {modelsCollapsed ? 'Ausklappen' : 'Einklappen'}
               </span>
             </button>
@@ -1620,13 +1620,13 @@ export default function AdminPage() {
                 <div className="bg-surface rounded-2xl border border-line p-4 text-ink">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-black tracking-tighter uppercase text-ink">KI-Engine Steuerung</p>
-                      <p className="text-[9px] text-muted uppercase tracking-widest font-bold mt-0.5">Umschalten zwischen Ollama (Lokal), Gemini & Mistral</p>
+                      <p className="text-sm font-semibold tracking-tight uppercase text-ink">KI-Engine Steuerung</p>
+                      <p className="text-[9px] text-muted uppercase tracking-[0.12em] font-bold mt-0.5">Umschalten zwischen Ollama (Lokal), Gemini & Mistral</p>
                     </div>
                     <div className="flex gap-2 bg-surface-2 p-1 rounded-xl border border-line">
                       <button
                         onClick={() => toggleAiProvider('ollama')}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
                           aiConfig.active === 'ollama'
                             ? 'bg-accent text-on-accent shadow-md'
                             : 'text-muted hover:text-ink hover:bg-surface'
@@ -1637,7 +1637,7 @@ export default function AdminPage() {
                       <button
                         onClick={() => toggleAiProvider('deepseek')}
                         disabled={!aiConfig.deepseekConfigured}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
                           aiConfig.active === 'deepseek'
                             ? 'bg-accent text-[var(--ink)] shadow-md'
                             : aiConfig.deepseekConfigured
@@ -1650,7 +1650,7 @@ export default function AdminPage() {
                       <button
                         onClick={() => toggleAiProvider('mistral')}
                         disabled={!aiConfig.mistralConfigured}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
                           aiConfig.active === 'mistral'
                             ? 'bg-accent text-[var(--ink)] shadow-md'
                             : aiConfig.mistralConfigured
@@ -1663,7 +1663,7 @@ export default function AdminPage() {
                       <button
                         onClick={() => toggleAiProvider('gemini')}
                         disabled={!aiConfig.geminiConfigured}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all ${
+                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
                           aiConfig.active === 'gemini'
                             ? 'bg-accent text-[var(--ink)] shadow-md'
                             : aiConfig.geminiConfigured
@@ -1682,7 +1682,7 @@ export default function AdminPage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <p className="text-sm font-black tracking-tighter uppercase text-ink">
+                        <p className="text-sm font-semibold tracking-tight uppercase text-ink">
                           Lokales Modell (Ollama · Gemma 4 E2B)
                         </p>
                       </div>
@@ -1691,7 +1691,7 @@ export default function AdminPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
                         {aiConfig.active === 'ollama' ? 'Aktiver Standard' : 'Bereit'}
                       </span>
                     </div>

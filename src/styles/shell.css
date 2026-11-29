@@ -200,10 +200,64 @@
 
 .app-actions { display: flex; align-items: center; justify-self: end; gap: 6px; flex: none; }
 
+/* --- Tab-Leiste unten (nur Handy) ------------------------------------- */
+.app-tabbar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  transform: translateZ(0);
+}
+
+@media (min-width: 768px) {
+  .app-tabbar { display: none; }
+}
+
+.app-tabbar__item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 2px 7px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-tabbar__item span { line-height: 1; }
+.app-tabbar__item.is-active { color: var(--accent); }
+.app-tabbar__item:active { color: var(--ink); }
+
+/* Auf dem Handy braucht der Inhalt Platz für die Leiste. */
+@media (max-width: 767px) {
+  .shell-page { padding-bottom: var(--shell-pad-bottom); }
+}
+
 /* Mobilmenü — auf allen Breiten, damit die ausführlichen Ansichten (/workouts,
    /nutrition, /social) auch am Rechner erreichbar sind. Vorher war der Knopf ab
    768 px ausgeblendet, diese drei Seiten waren dort nur per Direktadresse offen. */
 .app-mobile-toggle { display: grid; }
+
+@media (min-width: 768px) {
+  .app-mobile-toggle { display: grid; }
+}
 
 .app-mobile-nav {
   border-top: 1px solid var(--line);

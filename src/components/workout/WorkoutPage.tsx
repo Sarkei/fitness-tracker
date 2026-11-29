@@ -1455,7 +1455,7 @@ export default function WorkoutPage() {
           <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold uppercase tracking-tight">
             {t('work.header.title')}
           </h2>
-          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.2em] mt-1">
+          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.12em] mt-1">
             {format(new Date(), 'PPPP', { locale: dfLoc })}
           </p>
         </div>
@@ -1693,7 +1693,7 @@ export default function WorkoutPage() {
                 <div>
                   <div className="flex justify-between items-start mb-6">
                     <div>
-                      <p className="text-[11px] uppercase font-semibold tracking-[0.2em] text-[var(--text-muted)] mb-1">
+                      <p className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-1">
                         {workoutTypeUi(t, workout.type)} • {format(new Date(workout.date), 'd. MMM yyyy', { locale: dfLoc })}
                       </p>
                       <h4 className="text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">{workout.name}</h4>
@@ -1898,7 +1898,7 @@ export default function WorkoutPage() {
             ) : (
               <div className="space-y-8">
                 <div className="space-y-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] px-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">
                     {t('work.tpl.sectionStrength')}
                   </p>
                   {strengthWorkoutTemplates.length === 0 ? (
@@ -1968,7 +1968,7 @@ export default function WorkoutPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] px-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">
                     {t('work.tpl.sectionCardio')}
                   </p>
                   {cardioWorkoutTemplates.length === 0 ? (

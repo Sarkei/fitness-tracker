@@ -84,7 +84,7 @@ export default function SessionSheet({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[var(--border-muted)] px-4 py-3">
-          <p className="text-sm font-black uppercase tracking-tighter">Training</p>
+          <p className="text-sm font-semibold uppercase tracking-tight">Training</p>
           <button className="rounded-full p-1.5 text-[var(--text-muted)]" onClick={onClose} aria-label="Schließen">
             <X className="h-4 w-4" />
           </button>
@@ -162,7 +162,7 @@ export default function SessionSheet({
                     { key: 'weight' as const, label: 'kg', step: 2.5 },
                   ].map((field) => (
                     <label key={field.key} className="rounded-xl bg-[var(--surface-gray)] px-2 py-1.5">
-                      <span className="block text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+                      <span className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                         {field.label}
                       </span>
                       <input

@@ -1793,7 +1793,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
 
       {/* Aktionen — Mobile-first Grid */}
       <div className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 space-y-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[var(--text-muted)]">{t('coach.actions.title')}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('coach.actions.title')}</p>
         {plan.status === 'active' && (
           <>
             <div className="grid grid-cols-2 gap-2">
@@ -2420,7 +2420,7 @@ export default function CoachPage({
 
           {/* How it works mini */}
           <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6 space-y-4 text-left mt-8">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--text-muted)]">{t('coach.how.title')}</h4>
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('coach.how.title')}</h4>
             {[
               { step: '01', titleKey: 'coach.how.1t', descKey: 'coach.how.1d' },
               { step: '02', titleKey: 'coach.how.2t', descKey: 'coach.how.2d' },
@@ -2443,7 +2443,7 @@ export default function CoachPage({
       {activePlans.length > 0 && (
         <div className="space-y-2">
           {!embedded && !hideHeader && (
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--text-muted)] px-1">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">
               {t('coach.section.active')}
             </h2>
           )}
@@ -2462,7 +2462,7 @@ export default function CoachPage({
       {otherPlans.length > 0 && (
         <div className="space-y-2">
           {!embedded && !hideHeader && (
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--text-muted)] px-1">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">
               {t('coach.section.other')}
             </h2>
           )}

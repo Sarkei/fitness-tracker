@@ -149,13 +149,13 @@ export default function SessionExerciseRail({
                   >
                     <span
                       className={cn(
-                        'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-black',
+                        'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-[10px] font-semibold',
                         done ? 'bg-brand text-on-accent' : 'bg-surface-3 text-muted',
                       )}
                     >
                       {done ? <Check size={14} strokeWidth={3} /> : railPos + 1}
                     </span>
-                    <span className="flex-1 min-w-0 text-[11px] font-black uppercase tracking-tight leading-tight line-clamp-2 pt-1">
+                    <span className="flex-1 min-w-0 text-[11px] font-semibold uppercase tracking-tight leading-tight line-clamp-2 pt-1">
                       {ex.name}
                     </span>
                   </button>
@@ -180,7 +180,7 @@ export default function SessionExerciseRail({
           })}
         </div>
         {!vertical && (
-          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-widest text-muted text-center">
+          <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-muted text-center">
             {t('workout.session.rail.hint')}
           </p>
         )}
@@ -192,7 +192,7 @@ export default function SessionExerciseRail({
             className="w-full max-w-sm rounded-2xl border border-line bg-surface p-2 shadow-2xl"
             onClick={e => e.stopPropagation()}
           >
-            <p className="px-3 py-2 text-[11px] font-black uppercase tracking-widest text-muted truncate">
+            <p className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted truncate">
               {exercises[menuExIdx]?.name}
             </p>
             <button
@@ -240,7 +240,7 @@ export default function SessionExerciseRail({
             <button
               type="button"
               onClick={() => setMenuExIdx(null)}
-              className="w-full min-h-[44px] mt-1 rounded-xl text-[10px] font-black uppercase tracking-widest text-muted hover:bg-surface-2"
+              className="w-full min-h-[44px] mt-1 rounded-xl text-[10px] font-semibold uppercase tracking-[0.12em] text-muted hover:bg-surface-2"
             >
               {t('workout.session.resume')}
             </button>

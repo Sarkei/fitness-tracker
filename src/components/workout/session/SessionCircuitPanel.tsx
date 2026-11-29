@@ -85,7 +85,7 @@ export default function SessionCircuitPanel({ block, childCount, onAdvanceChild 
   return (
     <div className="rounded-2xl border border-cyan-500/30 bg-cyan-500/5 p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-black uppercase tracking-widest text-cyan-400">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-cyan-400">
           {t('workout.session.circuit.round', { current: round, total: rounds })}
           {childCount > 1 ? ` · ${t('workout.session.circuit.ex', { n: childIdx + 1, total: childCount })}` : ''}
         </p>
@@ -93,7 +93,7 @@ export default function SessionCircuitPanel({ block, childCount, onAdvanceChild 
       </div>
       <div className="flex items-center justify-center gap-3">
         <Timer size={20} className="text-cyan-400" />
-        <span className="text-3xl font-black tabular-nums">
+        <span className="text-3xl font-semibold tabular-nums">
           {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
         </span>
       </div>
@@ -102,7 +102,7 @@ export default function SessionCircuitPanel({ block, childCount, onAdvanceChild 
           <button
             type="button"
             onClick={startInterval}
-            className="flex-1 min-h-[44px] rounded-xl bg-cyan-600 text-[var(--ink)] text-[10px] font-black uppercase tracking-widest"
+            className="flex-1 min-h-[44px] rounded-xl bg-cyan-600 text-[var(--ink)] text-[10px] font-semibold uppercase tracking-[0.12em]"
           >
             {t('workout.session.circuit.start')}
           </button>
@@ -128,7 +128,7 @@ export default function SessionCircuitPanel({ block, childCount, onAdvanceChild 
             <button
               type="button"
               onClick={() => setSecondsLeft(0)}
-              className="flex-1 min-h-[44px] rounded-xl bg-cyan-600/20 text-cyan-300 text-[10px] font-black uppercase flex items-center justify-center gap-1"
+              className="flex-1 min-h-[44px] rounded-xl bg-cyan-600/20 text-cyan-300 text-[10px] font-semibold uppercase flex items-center justify-center gap-1"
             >
               <SkipForward size={14} /> {t('workout.session.circuit.skip')}
             </button>

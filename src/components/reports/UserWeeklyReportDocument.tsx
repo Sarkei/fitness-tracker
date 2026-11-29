@@ -22,10 +22,10 @@ function KeyMetricsGrid({ metrics }: { metrics: KeyMetric[] }) {
           key={m.label}
           className={cn('rounded-xl border p-3 break-inside-avoid', toneBorder(m.tone))}
         >
-          <p className="text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)] leading-tight">
+          <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] leading-tight">
             {m.label}
           </p>
-          <p className="text-xl font-black italic tracking-tight mt-1 tabular-nums text-brand">
+          <p className="text-xl font-semibold  tracking-tight mt-1 tabular-nums text-brand">
             {m.value}
           </p>
           {m.hint ? (
@@ -57,7 +57,7 @@ function SectionBlock({ section, dense = false }: { section: ReportSection; dens
 
   return (
     <section className={cn('mb-5 break-inside-avoid', dense && 'mb-4')}>
-      <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-brand mb-2.5">
+      <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand mb-2.5">
         {section.title}
       </h3>
       {preferBullets ? (
@@ -104,13 +104,13 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
     <div className={cn('user-weekly-report-doc', className)}>
       <article className="weekly-report-a4-page bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-8 md:p-10 shadow-sm print:shadow-none print:border-black/10 print:rounded-none">
         <header className="border-b border-[var(--border-muted)] pb-4 mb-6">
-          <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             Fitness · Persönlicher Wochenbericht
           </p>
-          <h2 className="text-2xl md:text-3xl font-black italic uppercase tracking-tighter mt-1">
+          <h2 className="text-2xl md:text-3xl font-semibold  uppercase tracking-tight mt-1">
             {p.headline}
           </h2>
-          <p className="text-xs font-bold text-[var(--text-muted)] mt-2 uppercase tracking-widest">
+          <p className="text-xs font-bold text-[var(--text-muted)] mt-2 uppercase tracking-[0.12em]">
             {report.weekLabel}
           </p>
         </header>
@@ -127,12 +127,12 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
 
         <section className="mb-5 rounded-xl border border-brand/25 bg-brand/5 p-5 break-inside-avoid">
           <div className="flex flex-wrap items-center gap-2 mb-3">
-            <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-brand">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
               {p.goalAssessment.heading}
             </h3>
             <span
               className={cn(
-                'text-[9px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full',
+                'text-[9px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-full',
                 p.goalAssessment.onTrack
                   ? 'bg-green-500/15 text-green-600 dark:text-green-400'
                   : 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
@@ -148,7 +148,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
             </span>
           </div>
           {p.goalAssessment.distanceToGoal ? (
-            <p className="text-sm font-black text-brand mb-3 tabular-nums">
+            <p className="text-sm font-semibold text-brand mb-3 tabular-nums">
               <ReportRichText text={p.goalAssessment.distanceToGoal} />
             </p>
           ) : null}
@@ -162,7 +162,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
                 </ReportBullet>
               ))}
           </ul>
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
             {isDe ? 'Nächste Prioritäten' : 'Next priorities'}
           </p>
           <ul className="space-y-1.5">
@@ -171,7 +171,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
                 key={i}
                 className="text-sm font-bold flex gap-2 rounded-lg bg-[var(--card-bg)]/80 border border-[var(--border-muted)] px-3 py-2"
               >
-                <span className="text-brand shrink-0 font-black">{i + 1}.</span>
+                <span className="text-brand shrink-0 font-semibold">{i + 1}.</span>
                 <ReportRichText text={f} />
               </li>
             ))}
@@ -184,20 +184,20 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
           <TipBox title="Cardio" items={p.cardioTips} />
         </div>
 
-        <p className="text-sm leading-relaxed italic text-[var(--text-muted)] border-t border-[var(--border-muted)] pt-4">
+        <p className="text-sm leading-relaxed  text-[var(--text-muted)] border-t border-[var(--border-muted)] pt-4">
           <ReportRichText text={p.closingNote} />
         </p>
       </article>
 
       <article className="weekly-report-a4-page bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-8 md:p-10 shadow-sm mt-6 print:shadow-none print:border-black/10 print:rounded-none print:mt-0">
         <header className="border-b border-[var(--border-muted)] pb-4 mb-6">
-          <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             Fitness · Leistungsbericht
           </p>
-          <h2 className="text-2xl md:text-3xl font-black italic uppercase tracking-tighter mt-1">
+          <h2 className="text-2xl md:text-3xl font-semibold  uppercase tracking-tight mt-1">
             {perf.headline}
           </h2>
-          <p className="text-xs font-bold text-[var(--text-muted)] mt-2 uppercase tracking-widest">
+          <p className="text-xs font-bold text-[var(--text-muted)] mt-2 uppercase tracking-[0.12em]">
             {report.weekLabel}
           </p>
         </header>
@@ -208,10 +208,10 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
               key={s.label}
               className="rounded-xl bg-[var(--background)] border border-[var(--border-muted)] p-3"
             >
-              <p className="text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {s.label}
               </p>
-              <p className="text-lg font-black italic mt-1 tabular-nums text-brand">{s.value}</p>
+              <p className="text-lg font-semibold  mt-1 tabular-nums text-brand">{s.value}</p>
               {s.hint ? (
                 <p className="text-[9px] text-[var(--text-muted)] font-bold mt-0.5">
                   <ReportRichText text={s.hint} />
@@ -223,7 +223,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
 
         {perf.highlights.length > 0 ? (
           <section className="mb-5">
-            <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-brand mb-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand mb-2">
               Highlights
             </h3>
             <ul className="space-y-1.5 rounded-xl border border-[var(--border-muted)] bg-[var(--background)]/60 p-3.5">
@@ -238,7 +238,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
 
         {perf.records.length > 0 ? (
           <section className="mb-5">
-            <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-brand mb-2">
+            <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand mb-2">
               Rekorde
             </h3>
             <div className="space-y-2">
@@ -250,7 +250,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
                     r.isNew ? 'border-brand/40 bg-brand/5' : 'border-[var(--border-muted)]',
                   )}
                 >
-                  <p className="text-sm font-black">
+                  <p className="text-sm font-semibold">
                     <ReportRichText text={r.title} />
                   </p>
                   <p className="text-xs text-[var(--text-muted)] font-medium">
@@ -277,7 +277,7 @@ export default function UserWeeklyReportDocument({ report, className }: Props) {
 function TipBox({ title, items }: { title: string; items: string[] }) {
   return (
     <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3 break-inside-avoid">
-      <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+      <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
         {title}
       </p>
       <ul className="space-y-1.5">

@@ -52,7 +52,7 @@ export default function ResetPasswordScreen() {
   return (
     <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
       <div className="w-full max-w-sm bg-[var(--card-bg)] p-8 rounded-2xl border border-[var(--border-muted)] shadow-sm">
-        <h1 className="text-xl font-black italic uppercase tracking-tighter text-[var(--text-primary)] mb-2">
+        <h1 className="text-xl font-semibold  uppercase tracking-tight text-[var(--text-primary)] mb-2">
           {t('auth.resetTitle')}
         </h1>
         <p className="text-sm text-[var(--text-muted)] font-medium mb-6">{t('auth.resetSubtitle')}</p>
@@ -62,7 +62,7 @@ export default function ResetPasswordScreen() {
             <p className="text-sm font-bold text-brand">{t('auth.resetSuccess')}</p>
             <Link
               to="/"
-              className="block w-full text-center ui-btn-brand rounded-xl py-3 text-[10px] font-bold uppercase tracking-widest"
+              className="block w-full text-center ui-btn-brand rounded-xl py-3 text-[10px] font-bold uppercase tracking-[0.12em]"
             >
               {t('auth.submitSignIn')}
             </Link>
@@ -95,7 +95,7 @@ export default function ResetPasswordScreen() {
               type="submit"
               disabled={busy || !token}
               className={cn(
-                'w-full ui-btn-brand rounded-xl py-3 text-[10px] font-bold uppercase tracking-widest disabled:opacity-50 flex items-center justify-center gap-2',
+                'w-full ui-btn-brand rounded-xl py-3 text-[10px] font-bold uppercase tracking-[0.12em] disabled:opacity-50 flex items-center justify-center gap-2',
               )}
             >
               {busy && <Loader2 size={14} className="animate-spin" />}

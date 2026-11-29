@@ -569,7 +569,7 @@ export default function TodayPage() {
                     {ueber ? 'über dem Budget' : 'noch übrig'}
                   </p>
                   <p
-                    className="text-2xl font-black leading-tight tabular-nums"
+                    className="text-2xl font-semibold leading-tight tabular-nums"
                     style={{ color: ueber ? '#ef4444' : 'var(--text-primary)' }}
                   >
                     {Math.abs(offen).toLocaleString('de-DE')}

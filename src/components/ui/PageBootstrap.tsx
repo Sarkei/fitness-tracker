@@ -10,7 +10,7 @@ export default function PageBootstrap({ label, skeletonCount = 4 }: Props) {
     <div className="flex flex-col gap-6 py-6">
       <div className="flex items-center justify-center gap-3 text-[var(--text-muted)]">
         <Loader2 size={24} className="animate-spin text-brand" aria-hidden />
-        <p className="text-[10px] font-black uppercase tracking-widest">{label}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em]">{label}</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {Array.from({ length: skeletonCount }, (_, i) => (

@@ -46,7 +46,7 @@ export default function PageTabGrid({ tabs, activeId, onChange, layoutId }: Page
             )}
           >
             <Icon size={16} className={active ? 'text-brand' : undefined} />
-            <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-widest text-center leading-tight">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] text-center leading-tight">
               {tab.label}
             </span>
             {active && layoutId ? (

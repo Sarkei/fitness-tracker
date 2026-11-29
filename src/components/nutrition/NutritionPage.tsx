@@ -465,7 +465,7 @@ export default function NutritionPage() {
       <header className="flex flex-col gap-3 sm:gap-4 sm:flex-row justify-between items-stretch sm:items-center">
         <div className="min-w-0 w-full sm:w-auto">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold uppercase tracking-tight">{t('nut.titleHeader')}</h2>
-          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.2em] mt-1">
+          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.12em] mt-1">
             {selectedDateLabel}
           </p>
         </div>
@@ -473,7 +473,7 @@ export default function NutritionPage() {
 
       {view === 'daily' && favoriteTemplates.length > 0 && (
         <div className="space-y-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--text-muted)] px-1">{t('nut.quickFav')}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">{t('nut.quickFav')}</p>
           <div className="flex gap-2 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-hide snap-x snap-mandatory">
             {favoriteTemplates.map(ft => (
               <button
@@ -516,7 +516,7 @@ export default function NutritionPage() {
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--text-muted)]">{t('nut.titleHeader')}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('nut.titleHeader')}</p>
               <p className="text-sm font-semibold uppercase tracking-tight text-[var(--text-primary)] mt-1">
                 {selectedDateLabel}
               </p>
@@ -902,7 +902,7 @@ export default function NutritionPage() {
               >
                 <h4 className="font-semibold uppercase tracking-tight text-lg text-[var(--text-primary)]">{tmpl.name}</h4>
                 <p className="text-[11px] font-bold text-[var(--text-muted)] mt-1 uppercase tracking-[0.12em]">{t('nut.tmpl.detailSubtitle')}</p>
-                <div className="flex flex-wrap gap-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] mt-3">
+                <div className="flex flex-wrap gap-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-3">
                   <span>{t('nut.tmpl.kcalTotal', { kcal: tmpl.totalCalories })}</span>
                   {(tmpl.yieldsPortions ?? 1) > 1 && (
                     <span className="text-brand">
@@ -918,7 +918,7 @@ export default function NutritionPage() {
               <button
                 type="button"
                 onClick={() => requestDeployTemplate(tmpl)}
-                className="w-full min-h-[48px] py-3 border border-[var(--border-muted)] bg-[var(--background)] rounded-xl text-[11px] font-semibold uppercase tracking-[0.3em] hover:border-brand/40 hover:bg-brand/10 hover:text-brand transition-all touch-manipulation"
+                className="w-full min-h-[48px] py-3 border border-[var(--border-muted)] bg-[var(--background)] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand/40 hover:bg-brand/10 hover:text-brand transition-all touch-manipulation"
               >
                 {t('nut.tmpl.deploy')}
               </button>

@@ -108,26 +108,26 @@ export default function SessionEmomPanel({
   return (
     <div className="rounded-2xl border border-violet-500/30 bg-violet-500/5 p-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[10px] font-black uppercase tracking-widest text-violet-400">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-violet-400">
           {t('workout.session.emom.minute', { current: minute, total: totalMinutes })}
         </p>
         <span className="text-[9px] font-bold text-muted uppercase">{phaseLabel}</span>
       </div>
 
       {activeEx && (
-        <p className="text-sm font-black uppercase tracking-tight text-[var(--ink)] truncate">{activeEx.name}</p>
+        <p className="text-sm font-semibold uppercase tracking-tight text-[var(--ink)] truncate">{activeEx.name}</p>
       )}
 
       <div className="flex items-center justify-center gap-3">
         <Timer size={20} className="text-violet-400" />
-        <span className="text-3xl font-black tabular-nums">
+        <span className="text-3xl font-semibold tabular-nums">
           {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
         </span>
       </div>
 
       {(phase === 'work' || phase === 'rest') && activeExIdx != null && (
         <div className="space-y-2">
-          <label className="text-[9px] font-black uppercase tracking-widest text-muted block text-center">
+          <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted block text-center">
             {phase === 'work' ? t('workout.session.emom.repsDuring') : t('workout.session.emom.repsAfter')}
           </label>
           <input
@@ -140,10 +140,10 @@ export default function SessionEmomPanel({
               const reps = parseInt(e.target.value, 10) || 0;
               onUpdateSet(activeExIdx, setIdx, { reps, completed: reps > 0 });
             }}
-            className="w-full min-h-[52px] text-center text-2xl font-black tabular-nums bg-black/40 border border-violet-500/30 rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-violet-500 focus:outline-none"
+            className="w-full min-h-[52px] text-center text-2xl font-semibold tabular-nums bg-black/40 border border-violet-500/30 rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-violet-500 focus:outline-none"
           />
           {targetReps != null && (
-            <p className="text-[9px] text-center font-bold text-violet-300/80 uppercase tracking-widest">
+            <p className="text-[9px] text-center font-bold text-violet-300/80 uppercase tracking-[0.12em]">
               {t('workout.session.emom.target', { n: targetReps })}
             </p>
           )}
@@ -155,7 +155,7 @@ export default function SessionEmomPanel({
           <button
             type="button"
             onClick={startEmom}
-            className="flex-1 min-h-[44px] rounded-xl bg-violet-600 text-[var(--ink)] text-[10px] font-black uppercase tracking-widest"
+            className="flex-1 min-h-[44px] rounded-xl bg-violet-600 text-[var(--ink)] text-[10px] font-semibold uppercase tracking-[0.12em]"
           >
             {t('workout.session.emom.start')}
           </button>
@@ -182,7 +182,7 @@ export default function SessionEmomPanel({
             <button
               type="button"
               onClick={() => setSecondsLeft(0)}
-              className="flex-1 min-h-[44px] rounded-xl bg-violet-600/20 text-violet-300 text-[10px] font-black uppercase flex items-center justify-center gap-1"
+              className="flex-1 min-h-[44px] rounded-xl bg-violet-600/20 text-violet-300 text-[10px] font-semibold uppercase flex items-center justify-center gap-1"
             >
               <SkipForward size={14} /> {t('workout.session.circuit.skip')}
             </button>
@@ -194,7 +194,7 @@ export default function SessionEmomPanel({
         <button
           type="button"
           onClick={() => onUpdateSet(activeExIdx, setIdx, { reps: currentReps, completed: true })}
-          className="w-full min-h-[40px] rounded-xl border border-violet-500/40 text-violet-300 text-[9px] font-black uppercase flex items-center justify-center gap-1"
+          className="w-full min-h-[40px] rounded-xl border border-violet-500/40 text-violet-300 text-[9px] font-semibold uppercase flex items-center justify-center gap-1"
         >
           <Check size={14} /> {t('workout.session.emom.repsSaved')}
         </button>

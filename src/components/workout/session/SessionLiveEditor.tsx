@@ -88,7 +88,7 @@ export default function SessionLiveEditor({
           >
             <div className="bg-surface border border-line rounded-3xl w-full max-w-md max-h-[85vh] flex flex-col">
               <div className="p-4 border-b border-line flex justify-between items-center">
-                <h3 className="font-black uppercase tracking-tight">{t('workout.session.liveEdit.title')}</h3>
+                <h3 className="font-semibold uppercase tracking-tight">{t('workout.session.liveEdit.title')}</h3>
                 <button type="button" onClick={onClose} className="p-2 text-muted">
                   <X size={20} />
                 </button>
@@ -176,7 +176,7 @@ export default function SessionLiveEditor({
                 <button
                   type="button"
                   onClick={() => setShowPalette(true)}
-                  className="w-full min-h-[44px] border border-dashed border-line rounded-xl text-[10px] font-black uppercase text-muted flex items-center justify-center gap-2"
+                  className="w-full min-h-[44px] border border-dashed border-line rounded-xl text-[10px] font-semibold uppercase text-muted flex items-center justify-center gap-2"
                 >
                   <Plus size={14} /> {t('workout.session.addExercise')}
                 </button>
@@ -185,7 +185,7 @@ export default function SessionLiveEditor({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="flex-1 min-h-[48px] rounded-xl bg-surface-2 text-[10px] font-black uppercase"
+                  className="flex-1 min-h-[48px] rounded-xl bg-surface-2 text-[10px] font-semibold uppercase"
                 >
                   {t('profile.cancel')}
                 </button>
@@ -195,7 +195,7 @@ export default function SessionLiveEditor({
                     onApply(draft);
                     onClose();
                   }}
-                  className="flex-1 min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-black uppercase"
+                  className="flex-1 min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-semibold uppercase"
                 >
                   {t('workout.session.liveEdit.apply')}
                 </button>

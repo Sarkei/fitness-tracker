@@ -23,7 +23,7 @@ export default function CoachStaleReportBanner({ onRegenerate, regenerating }: P
           data-testid="coach-regenerate-report"
           disabled={regenerating}
           onClick={onRegenerate}
-          className="flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 text-[9px] font-black uppercase tracking-widest text-white disabled:opacity-50 shrink-0"
+          className="flex min-h-[40px] items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-white disabled:opacity-50 shrink-0"
         >
           <RefreshCw size={14} className={regenerating ? 'animate-spin' : ''} />
           {t('coach.report.regenerate')}

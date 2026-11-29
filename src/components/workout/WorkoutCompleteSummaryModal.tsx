@@ -88,11 +88,11 @@ export default function WorkoutCompleteSummaryModal({
 
               <h3
                 id="workout-complete-title"
-                className="text-xl sm:text-2xl font-black italic uppercase tracking-tighter text-center mb-1"
+                className="text-xl sm:text-2xl font-semibold  uppercase tracking-tight text-center mb-1"
               >
                 {t('work.complete.title')}
               </h3>
-              <p className="text-[var(--text-muted)] text-[10px] font-black uppercase tracking-widest text-center mb-6 leading-relaxed">
+              <p className="text-[var(--text-muted)] text-[10px] font-semibold uppercase tracking-[0.12em] text-center mb-6 leading-relaxed">
                 {prCount > 0
                   ? t('work.complete.subtitlePr', { n: String(prCount) })
                   : t('work.complete.subtitle')}
@@ -109,7 +109,7 @@ export default function WorkoutCompleteSummaryModal({
 
                   {summary.muscleShares.length > 0 && (
                     <section className="mb-5 text-left">
-                      <p className="text-[8px] font-black text-[var(--text-muted)] uppercase tracking-widest mb-3">
+                      <p className="text-[8px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.12em] mb-3">
                         {t('work.complete.muscles')}
                       </p>
                       <ul className="space-y-2.5">
@@ -119,7 +119,7 @@ export default function WorkoutCompleteSummaryModal({
                               <span className="text-[10px] font-bold uppercase tracking-wide truncate">
                                 {t(row.labelKey)}
                               </span>
-                              <span className="text-[10px] font-black tabular-nums shrink-0">{row.percent}%</span>
+                              <span className="text-[10px] font-semibold tabular-nums shrink-0">{row.percent}%</span>
                             </div>
                             <div className="h-1.5 rounded-full bg-[var(--background)] overflow-hidden">
                               <div
@@ -134,7 +134,7 @@ export default function WorkoutCompleteSummaryModal({
                   )}
 
                   <section className="mb-5 text-left">
-                    <p className="text-[8px] font-black text-[var(--text-muted)] uppercase tracking-widest mb-3">
+                    <p className="text-[8px] font-semibold text-[var(--text-muted)] uppercase tracking-[0.12em] mb-3">
                       {t('work.complete.prsTitle')}
                     </p>
                     {summary.weightPrs.length === 0 ? (
@@ -147,7 +147,7 @@ export default function WorkoutCompleteSummaryModal({
                             className="flex items-start justify-between gap-3 bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-3 py-2.5"
                           >
                             <span className="text-[11px] font-bold leading-snug min-w-0">{pr.exerciseName}</span>
-                            <span className="text-[10px] font-black tabular-nums text-brand shrink-0 text-right">
+                            <span className="text-[10px] font-semibold tabular-nums text-brand shrink-0 text-right">
                               {pr.isFirstRecord
                                 ? t('work.complete.prFirst', { kg: formatWeight(pr.newMaxKg, unit) })
                                 : t('work.complete.prFromTo', {
@@ -197,7 +197,7 @@ export default function WorkoutCompleteSummaryModal({
                 type="button"
                 onClick={onShareFeed}
                 disabled={isPosting}
-                className="w-full min-h-[48px] ui-btn-brand rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-brand/20 flex items-center justify-center gap-2 disabled:opacity-50 touch-manipulation"
+                className="w-full min-h-[48px] ui-btn-brand rounded-2xl font-semibold uppercase tracking-[0.12em] text-[10px] shadow-lg shadow-brand/20 flex items-center justify-center gap-2 disabled:opacity-50 touch-manipulation"
               >
                 <Share2 size={16} />
                 {isPosting ? t('work.complete.sharing') : t('work.complete.share')}
@@ -205,7 +205,7 @@ export default function WorkoutCompleteSummaryModal({
               <button
                 type="button"
                 onClick={onCopyShare}
-                className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 touch-manipulation"
+                className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[10px] flex items-center justify-center gap-2 touch-manipulation"
               >
                 <Share2 size={16} />
                 {t('work.complete.copyShare')}
@@ -213,7 +213,7 @@ export default function WorkoutCompleteSummaryModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="w-full min-h-[44px] text-[var(--text-muted)] font-black uppercase tracking-widest text-[10px] touch-manipulation"
+                className="w-full min-h-[44px] text-[var(--text-muted)] font-semibold uppercase tracking-[0.12em] text-[10px] touch-manipulation"
               >
                 {t('work.complete.close')}
               </button>
@@ -235,11 +235,11 @@ function StatTile({
 }) {
   return (
     <div className="bg-[var(--background)] p-3 sm:p-4 rounded-2xl border border-[var(--border-muted)] text-center">
-      <p className="text-[8px] font-black text-[var(--text-muted)] uppercase mb-1 flex items-center justify-center gap-1">
+      <p className="text-[8px] font-semibold text-[var(--text-muted)] uppercase mb-1 flex items-center justify-center gap-1">
         {icon}
         {label}
       </p>
-      <p className="text-base sm:text-lg font-black italic tabular-nums">{value}</p>
+      <p className="text-base sm:text-lg font-semibold  tabular-nums">{value}</p>
     </div>
   );
 }

@@ -193,14 +193,14 @@ function BlockRowEditor({
       </button>
       <div className="flex items-center gap-2 mb-1 pr-8">
         <LayoutList size={16} className="text-brand shrink-0" />
-        <span className="text-[10px] font-black uppercase tracking-widest text-brand">{t('work.editor.structure')}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">{t('work.editor.structure')}</span>
       </div>
-      <p className="text-xs font-black text-[var(--text-primary)] mb-2">{blockSummaryLabel(ex)}</p>
+      <p className="text-xs font-semibold text-[var(--text-primary)] mb-2">{blockSummaryLabel(ex)}</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {(fmt === 'emom' || fmt === 'amrap') && (
           <div>
-            <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block flex items-center gap-1">
+            <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block flex items-center gap-1">
               <Clock size={9} /> {t('work.editor.durationMin')}
             </label>
             <input
@@ -212,13 +212,13 @@ function BlockRowEditor({
                 n[blockFlatIndex] = { ...n[blockFlatIndex], structureMinutes: parseInt(e.target.value, 10) || 0 };
                 onListChange(n);
               }}
-              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
             />
           </div>
         )}
         {fmt === 'circuit' && (
           <div>
-            <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">{t('work.editor.rounds')}</label>
+            <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">{t('work.editor.rounds')}</label>
             <input
               type="number"
               min={1}
@@ -228,14 +228,14 @@ function BlockRowEditor({
                 n[blockFlatIndex] = { ...n[blockFlatIndex], structureRounds: parseInt(e.target.value, 10) || 0 };
                 onListChange(n);
               }}
-              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
             />
           </div>
         )}
         {(fmt === 'hiit_tabata' || fmt === 'intervals') && (
           <>
             <div>
-              <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">{t('work.editor.workSecFull')}</label>
+              <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">{t('work.editor.workSecFull')}</label>
               <input
                 type="number"
                 min={1}
@@ -245,11 +245,11 @@ function BlockRowEditor({
                   n[blockFlatIndex] = { ...n[blockFlatIndex], intervalWorkSec: parseInt(e.target.value, 10) || 0 };
                   onListChange(n);
                 }}
-                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">{t('work.editor.restSecFull')}</label>
+              <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">{t('work.editor.restSecFull')}</label>
               <input
                 type="number"
                 min={0}
@@ -259,14 +259,14 @@ function BlockRowEditor({
                   n[blockFlatIndex] = { ...n[blockFlatIndex], intervalRestSec: parseInt(e.target.value, 10) || 0 };
                   onListChange(n);
                 }}
-                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
               />
             </div>
           </>
         )}
         {fmt === 'hiit_tabata' && (
           <div>
-            <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">{t('work.editor.rounds')}</label>
+            <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">{t('work.editor.rounds')}</label>
             <input
               type="number"
               min={1}
@@ -276,13 +276,13 @@ function BlockRowEditor({
                 n[blockFlatIndex] = { ...n[blockFlatIndex], structureRounds: parseInt(e.target.value, 10) || 0 };
                 onListChange(n);
               }}
-              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
             />
           </div>
         )}
         {fmt === 'intervals' && (
           <div>
-            <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">Wiederholungen Sequenz</label>
+            <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">Wiederholungen Sequenz</label>
             <input
               type="number"
               min={1}
@@ -292,13 +292,13 @@ function BlockRowEditor({
                 n[blockFlatIndex] = { ...n[blockFlatIndex], intervalRepeat: parseInt(e.target.value, 10) || 0 };
                 onListChange(n);
               }}
-              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+              className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
             />
           </div>
         )}
       </div>
       <div>
-        <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">Notiz (optional)</label>
+        <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">Notiz (optional)</label>
         <input
           type="text"
           value={ex.notes || ''}
@@ -314,8 +314,8 @@ function BlockRowEditor({
 
       <div className="rounded-2xl border border-brand/20 bg-[var(--background)]/80 p-4 space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">Im Block</p>
-          <span className="text-[9px] font-black uppercase text-brand">{kids.length} Einträge</span>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Im Block</p>
+          <span className="text-[9px] font-semibold uppercase text-brand">{kids.length} Einträge</span>
         </div>
 
         <div className="space-y-3 pl-2 border-l-2 border-brand/30">
@@ -363,14 +363,14 @@ function BlockRowEditor({
               <button
                 type="button"
                 onClick={() => onOpenPaletteInside(bid, 'strength')}
-                className="flex-1 min-w-[120px] min-h-[48px] py-3 border border-dashed border-[var(--border-muted)] rounded-xl text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand transition-all flex items-center justify-center gap-2 touch-manipulation"
+                className="flex-1 min-w-[120px] min-h-[48px] py-3 border border-dashed border-[var(--border-muted)] rounded-xl text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand transition-all flex items-center justify-center gap-2 touch-manipulation"
               >
                 <Plus size={14} /> Kraft im Block
               </button>
               <button
                 type="button"
                 onClick={() => onOpenPaletteInside(bid, 'cardio')}
-                className="flex-1 min-w-[120px] min-h-[48px] py-3 border border-dashed border-[var(--border-muted)] rounded-xl text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand transition-all flex items-center justify-center gap-2 touch-manipulation"
+                className="flex-1 min-w-[120px] min-h-[48px] py-3 border border-dashed border-[var(--border-muted)] rounded-xl text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand transition-all flex items-center justify-center gap-2 touch-manipulation"
               >
                 <Plus size={14} /> Cardio im Block
               </button>
@@ -379,7 +379,7 @@ function BlockRowEditor({
             <button
               type="button"
               onClick={() => onOpenPaletteInside(bid, templateType === 'Strength' ? 'strength' : 'cardio')}
-              className="flex-1 min-w-[120px] min-h-[48px] py-3 border border-dashed border-[var(--border-muted)] rounded-xl text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand transition-all flex items-center justify-center gap-2 touch-manipulation"
+              className="flex-1 min-w-[120px] min-h-[48px] py-3 border border-dashed border-[var(--border-muted)] rounded-xl text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand transition-all flex items-center justify-center gap-2 touch-manipulation"
             >
               <Plus size={14} /> Übung im Block
             </button>
@@ -389,7 +389,7 @@ function BlockRowEditor({
             <button
               type="button"
               onClick={() => setStructureInsideOpen(o => !o)}
-              className="w-full min-h-[48px] py-3 border border-dashed border-brand/40 rounded-xl text-[9px] font-black uppercase tracking-widest text-brand hover:bg-brand/10 transition-all flex items-center justify-center gap-2 touch-manipulation"
+              className="w-full min-h-[48px] py-3 border border-dashed border-brand/40 rounded-xl text-[9px] font-semibold uppercase tracking-[0.12em] text-brand hover:bg-brand/10 transition-all flex items-center justify-center gap-2 touch-manipulation"
             >
               <LayoutList size={14} /> Struktur im Block <ChevronDown size={12} className={cn(structureInsideOpen && 'rotate-180')} />
             </button>
@@ -413,7 +413,7 @@ function BlockRowEditor({
                     <button
                       key={k}
                       type="button"
-                      className="w-full text-left min-h-[48px] px-4 py-3 text-[10px] font-black uppercase hover:bg-[var(--background)] flex items-center touch-manipulation"
+                      className="w-full text-left min-h-[48px] px-4 py-3 text-[10px] font-semibold uppercase hover:bg-[var(--background)] flex items-center touch-manipulation"
                       onClick={() => {
                         onAddStructureInside(bid, k);
                         setStructureInsideOpen(false);
@@ -494,7 +494,7 @@ function NormalExerciseRow({
       <div className="flex items-start justify-between gap-2 mb-3">
         <span
           className={cn(
-            'text-[8px] font-black uppercase tracking-widest px-2 py-1 rounded-lg',
+            'text-[8px] font-semibold uppercase tracking-[0.12em] px-2 py-1 rounded-lg',
             isCardio ? 'bg-orange-500/15 text-orange-600' : 'bg-blue-500/15 text-blue-600',
           )}
         >
@@ -525,7 +525,7 @@ function NormalExerciseRow({
             >
               <p
                 className={cn(
-                  'text-base sm:text-lg font-black leading-snug text-[var(--text-primary)]',
+                  'text-base sm:text-lg font-semibold leading-snug text-[var(--text-primary)]',
                   !ex.name && 'text-[var(--text-muted)]',
                 )}
               >
@@ -536,7 +536,7 @@ function NormalExerciseRow({
               <button
                 type="button"
                 onClick={onPickLibrary}
-                className="min-h-[40px] px-3 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] text-[9px] font-black uppercase tracking-widest text-[var(--text-primary)] flex items-center gap-1.5 touch-manipulation"
+                className="min-h-[40px] px-3 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] flex items-center gap-1.5 touch-manipulation"
               >
                 <Search size={12} /> Bibliothek
               </button>
@@ -545,14 +545,14 @@ function NormalExerciseRow({
                   <button
                     type="button"
                     onClick={openDetail}
-                    className="min-h-[40px] px-3 rounded-xl border border-[var(--border-muted)] text-[9px] font-black uppercase tracking-widest touch-manipulation"
+                    className="min-h-[40px] px-3 rounded-xl border border-[var(--border-muted)] text-[9px] font-semibold uppercase tracking-[0.12em] touch-manipulation"
                   >
                     {t('exercise.action.info')}
                   </button>
                   <button
                     type="button"
                     onClick={openSwap}
-                    className="min-h-[40px] px-3 rounded-xl border border-brand/30 text-[9px] font-black uppercase tracking-widest text-brand touch-manipulation"
+                    className="min-h-[40px] px-3 rounded-xl border border-brand/30 text-[9px] font-semibold uppercase tracking-[0.12em] text-brand touch-manipulation"
                   >
                     {t('exercise.action.swap')}
                   </button>
@@ -563,11 +563,11 @@ function NormalExerciseRow({
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          <label className="text-xs font-black uppercase text-[var(--text-muted)] whitespace-nowrap">Supersatz</label>
+          <label className="text-xs font-semibold uppercase text-[var(--text-muted)] whitespace-nowrap">Supersatz</label>
           <select
             value={ex.supersetGroup || ''}
             onChange={e => onUpdate({ supersetGroup: e.target.value || undefined })}
-            className="flex-1 min-w-[80px] text-[10px] font-black uppercase bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg px-3 py-2 min-h-[44px] focus:outline-none focus:border-brand touch-manipulation"
+            className="flex-1 min-w-[80px] text-[10px] font-semibold uppercase bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg px-3 py-2 min-h-[44px] focus:outline-none focus:border-brand touch-manipulation"
           >
             {SUPERSET_OPTIONS.map(o => (
               <option key={o || '—'} value={o}>
@@ -581,7 +581,7 @@ function NormalExerciseRow({
           <>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block flex items-center gap-1">
+                <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block flex items-center gap-1">
                   <Timer size={9} /> {t('work.editor.durationMin')}
                 </label>
                 <input
@@ -593,11 +593,11 @@ function NormalExerciseRow({
                     onUpdate({ durationSec: Number.isFinite(m) && m > 0 ? m * 60 : undefined });
                   }}
                   placeholder="—"
-                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block flex items-center gap-1">
+                <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block flex items-center gap-1">
                   <Ruler size={9} /> {t('work.editor.distanceKm')}
                 </label>
                 <input
@@ -610,15 +610,15 @@ function NormalExerciseRow({
                     onUpdate({ distanceKm: Number.isFinite(v) ? v : undefined });
                   }}
                   placeholder="—"
-                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
                 />
               </div>
             </div>
             <div className="rounded-xl border border-dashed border-[var(--border-muted)] p-4 space-y-3">
-              <p className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest">{t('work.editor.intervalOptional')}</p>
+              <p className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('work.editor.intervalOptional')}</p>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="text-[10px] font-black uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.workSec')}</label>
+                  <label className="text-[10px] font-semibold uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.workSec')}</label>
                   <input
                     type="number"
                     min={0}
@@ -627,11 +627,11 @@ function NormalExerciseRow({
                       const v = parseInt(e.target.value, 10);
                       onUpdate({ intervalWorkSec: Number.isFinite(v) && v > 0 ? v : undefined });
                     }}
-                    className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-black focus:border-brand focus:outline-none"
+                    className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-semibold focus:border-brand focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.restSec')}</label>
+                  <label className="text-[10px] font-semibold uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.restSec')}</label>
                   <input
                     type="number"
                     min={0}
@@ -640,11 +640,11 @@ function NormalExerciseRow({
                       const v = parseInt(e.target.value, 10);
                       onUpdate({ intervalRestSec: Number.isFinite(v) && v >= 0 ? v : undefined });
                     }}
-                    className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-black focus:border-brand focus:outline-none"
+                    className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-semibold focus:border-brand focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-black uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.repeats')}</label>
+                  <label className="text-[10px] font-semibold uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.repeats')}</label>
                   <input
                     type="number"
                     min={1}
@@ -653,19 +653,19 @@ function NormalExerciseRow({
                       const v = parseInt(e.target.value, 10);
                       onUpdate({ intervalRepeat: Number.isFinite(v) && v > 0 ? v : undefined });
                     }}
-                    className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-black focus:border-brand focus:outline-none"
+                    className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-semibold focus:border-brand focus:outline-none"
                   />
                 </div>
               </div>
               {hasIntervals && (
                 <div>
-                  <label className="text-[10px] font-black uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.setsAsRounds')}</label>
+                  <label className="text-[10px] font-semibold uppercase text-[var(--text-muted)] mb-0.5 block">{t('work.editor.setsAsRounds')}</label>
                   <input
                     type="number"
                     min={1}
                     value={typeof ex.sets === 'number' ? ex.sets : 1}
                     onChange={e => onUpdate({ sets: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full max-w-[5rem] bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-black focus:border-brand focus:outline-none"
+                    className="w-full max-w-[5rem] bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-lg py-2 px-2 text-center text-xs font-semibold focus:border-brand focus:outline-none"
                   />
                 </div>
               )}
@@ -674,41 +674,41 @@ function NormalExerciseRow({
         ) : (
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">{t('work.editor.sets')}</label>
+              <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">{t('work.editor.sets')}</label>
               <input
                 type="number"
                 value={typeof ex.sets === 'number' ? ex.sets : 0}
                 min={1}
                 onChange={e => onUpdate({ sets: parseInt(e.target.value, 10) || 1 })}
-                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">Wdh.</label>
+              <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">Wdh.</label>
               <input
                 type="number"
                 value={ex.reps || 0}
                 min={0}
                 onChange={e => onUpdate({ reps: parseInt(e.target.value, 10) })}
-                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">KG</label>
+              <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">KG</label>
               <input
                 type="number"
                 value={ex.weight || 0}
                 step={2.5}
                 min={0}
                 onChange={e => onUpdate({ weight: parseFloat(e.target.value) })}
-                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-black focus:border-brand focus:outline-none"
+                className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-xl py-2.5 px-3 text-center text-sm font-semibold focus:border-brand focus:outline-none"
               />
             </div>
           </div>
         )}
 
         <div>
-          <label className="text-xs font-black uppercase text-[var(--text-muted)] tracking-widest mb-1 block">Notiz (optional)</label>
+          <label className="text-xs font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1 block">Notiz (optional)</label>
           <input
             type="text"
             value={ex.notes || ''}
@@ -867,14 +867,14 @@ function ExerciseList({
             <button
               type="button"
               onClick={() => openPaletteForNew('strength', null)}
-              className="flex-1 py-4 border-2 border-dashed border-[var(--border-muted)] rounded-2xl text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand hover:bg-brand/5 transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-4 border-2 border-dashed border-[var(--border-muted)] rounded-2xl text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand hover:bg-brand/5 transition-all flex items-center justify-center gap-2"
             >
               <Plus size={16} /> {t('work.editor.addStrength')}
             </button>
             <button
               type="button"
               onClick={() => openPaletteForNew('cardio', null)}
-              className="flex-1 py-4 border-2 border-dashed border-[var(--border-muted)] rounded-2xl text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand hover:bg-brand/5 transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-4 border-2 border-dashed border-[var(--border-muted)] rounded-2xl text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand hover:bg-brand/5 transition-all flex items-center justify-center gap-2"
             >
               <Plus size={16} /> {t('work.editor.addCardio')}
             </button>
@@ -883,7 +883,7 @@ function ExerciseList({
           <button
             type="button"
             onClick={() => openPaletteForNew(templateType === 'Strength' ? 'strength' : 'cardio', null)}
-            className="flex-1 py-4 border-2 border-dashed border-[var(--border-muted)] rounded-2xl text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand hover:bg-brand/5 transition-all flex items-center justify-center gap-2"
+            className="flex-1 py-4 border-2 border-dashed border-[var(--border-muted)] rounded-2xl text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand hover:bg-brand/5 transition-all flex items-center justify-center gap-2"
           >
             <Plus size={16} />{' '}
             {templateType === 'Cardio' ? t('work.editor.addCardioFromLib') : t('work.editor.addFromLib')}
@@ -894,7 +894,7 @@ function ExerciseList({
           <button
             type="button"
             onClick={() => setStructureOpen(o => !o)}
-            className="w-full py-4 border-2 border-dashed border-brand/40 rounded-2xl text-[9px] font-black uppercase tracking-widest text-brand hover:bg-brand/10 transition-all flex items-center justify-center gap-2"
+            className="w-full py-4 border-2 border-dashed border-brand/40 rounded-2xl text-[9px] font-semibold uppercase tracking-[0.12em] text-brand hover:bg-brand/10 transition-all flex items-center justify-center gap-2"
           >
             <LayoutList size={16} /> Struktur <ChevronDown size={14} className={cn(structureOpen && 'rotate-180')} />
           </button>
@@ -918,7 +918,7 @@ function ExerciseList({
                   <button
                     key={k}
                     type="button"
-                    className="w-full text-left px-4 py-3 text-[10px] font-black uppercase hover:bg-[var(--background)]"
+                    className="w-full text-left px-4 py-3 text-[10px] font-semibold uppercase hover:bg-[var(--background)]"
                     onClick={() => addStructure(k)}
                   >
                     {label}
@@ -975,7 +975,7 @@ function TypePicker({ value, onChange }: { value: string; onChange: (v: 'Strengt
           >
             <t.icon size={18} />
           </div>
-          <p className="text-[9px] font-black uppercase tracking-widest">{t.id}</p>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em]">{t.id}</p>
           <p className="text-[8px] text-[var(--text-muted)] font-medium leading-tight">{t.desc}</p>
         </button>
       ))}
@@ -1029,8 +1029,8 @@ function PlanEditor({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Wochenübersicht</p>
-        <p className="text-[9px] font-black uppercase tracking-widest text-brand">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Wochenübersicht</p>
+        <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand">
           {summary.train} Trainingstage · {summary.rest} Ruhetage · {summary.ex} Bausteine
         </p>
       </div>
@@ -1046,12 +1046,12 @@ function PlanEditor({
               i === activeIdx ? 'border-brand bg-brand/10 shadow-lg shadow-brand/10' : 'border-[var(--border-muted)] bg-[var(--card-bg)] hover:border-brand/40',
             )}
           >
-            <p className="text-[10px] font-black text-[var(--text-primary)]">{dayShort(d.day)}</p>
+            <p className="text-[10px] font-semibold text-[var(--text-primary)]">{dayShort(d.day)}</p>
             <p className="text-[8px] font-bold text-[var(--text-muted)] uppercase mt-0.5 truncate">{d.day.slice(0, 3)}</p>
             {d.isRest ? (
-              <span className="mt-2 inline-block text-[8px] font-black uppercase text-[var(--text-muted)]">Ruhe</span>
+              <span className="mt-2 inline-block text-[8px] font-semibold uppercase text-[var(--text-muted)]">Ruhe</span>
             ) : (
-              <span className="mt-2 inline-block text-[8px] font-black uppercase text-brand">{d.exercises.length} Üb.</span>
+              <span className="mt-2 inline-block text-[8px] font-semibold uppercase text-brand">{d.exercises.length} Üb.</span>
             )}
           </button>
         ))}
@@ -1072,7 +1072,7 @@ function PlanEditor({
               type="button"
               onClick={toggleRestDay}
               className={cn(
-                'min-w-[48px] min-h-[48px] rounded-2xl flex items-center justify-center text-xs font-black transition-all',
+                'min-w-[48px] min-h-[48px] rounded-2xl flex items-center justify-center text-xs font-semibold transition-all',
                 day.isRest ? 'bg-[var(--border-muted)] text-[var(--text-muted)]' : 'ui-mark-selected',
               )}
               aria-pressed={!day.isRest}
@@ -1081,14 +1081,14 @@ function PlanEditor({
             </button>
             <div className="flex-1 min-w-0">
               {day.isRest ? (
-                <p className="text-sm font-black uppercase text-[var(--text-muted)]">Ruhetag — {day.day}</p>
+                <p className="text-sm font-semibold uppercase text-[var(--text-muted)]">Ruhetag — {day.day}</p>
               ) : (
                 <input
                   type="text"
                   value={day.name || ''}
                   onChange={e => updateDay(activeIdx, { ...day, name: e.target.value })}
                   placeholder={`${day.day} Session`}
-                  className="w-full text-base sm:text-lg font-black bg-transparent focus:outline-none text-[var(--text-primary)] placeholder:opacity-30"
+                  className="w-full text-base sm:text-lg font-semibold bg-transparent focus:outline-none text-[var(--text-primary)] placeholder:opacity-30"
                 />
               )}
             </div>
@@ -1106,7 +1106,7 @@ function PlanEditor({
                 }
                 setPendingDayFocus(next);
               }}
-              className="text-[10px] font-black uppercase bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-3 min-h-[48px] focus:outline-none focus:border-brand shrink-0"
+              className="text-[10px] font-semibold uppercase bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-3 min-h-[48px] focus:outline-none focus:border-brand shrink-0"
             >
               <option value="Strength">Strength</option>
               <option value="Cardio">Cardio</option>
@@ -1117,7 +1117,7 @@ function PlanEditor({
 
         {!day.isRest && (
           <div className="p-5">
-            <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3">Inhalt</p>
+            <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3">Inhalt</p>
             <ExerciseList
               exercises={day.exercises}
               templateType={day.type || 'Strength'}
@@ -1147,7 +1147,7 @@ function PlanEditor({
               style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
               onClick={e => e.stopPropagation()}
             >
-              <h3 className="text-lg font-black italic uppercase tracking-tighter mb-4">Schwerpunkt wechseln?</h3>
+              <h3 className="text-lg font-semibold  uppercase tracking-tight mb-4">Schwerpunkt wechseln?</h3>
               <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed mb-8">
                 Fortfahren schaltet einen neuen Aufbau frei und entfernt alle Bausteine unter dem bisherigen Fokus für diesen
                 Tag.
@@ -1156,7 +1156,7 @@ function PlanEditor({
                 <button
                   type="button"
                   onClick={() => setPendingDayFocus(null)}
-                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] touch-manipulation"
+                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] touch-manipulation"
                 >
                   Abbrechen
                 </button>
@@ -1166,7 +1166,7 @@ function PlanEditor({
                     if (pendingDayFocus) updateDay(activeIdx, { ...day, type: pendingDayFocus, exercises: [] });
                     setPendingDayFocus(null);
                   }}
-                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl bg-red-500 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-500/20 touch-manipulation"
+                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl bg-red-500 text-white text-[10px] font-semibold uppercase tracking-[0.12em] shadow-lg shadow-red-500/20 touch-manipulation"
                 >
                   Fortfahren
                 </button>
@@ -1193,7 +1193,7 @@ function PlanEditor({
               style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
               onClick={e => e.stopPropagation()}
             >
-              <h3 className="text-lg font-black italic uppercase tracking-tighter mb-4">Ruhetag setzen?</h3>
+              <h3 className="text-lg font-semibold  uppercase tracking-tight mb-4">Ruhetag setzen?</h3>
               <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed mb-8">
                 Alle Übungen dieses Tages werden entfernt. Das lässt sich nicht rückgängig machen.
               </p>
@@ -1201,7 +1201,7 @@ function PlanEditor({
                 <button
                   type="button"
                   onClick={() => setPendingRestClear(false)}
-                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] touch-manipulation"
+                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] touch-manipulation"
                 >
                   Abbrechen
                 </button>
@@ -1211,7 +1211,7 @@ function PlanEditor({
                     updateDay(activeIdx, { ...day, isRest: true, exercises: [] });
                     setPendingRestClear(false);
                   }}
-                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl bg-red-500 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-500/20 touch-manipulation"
+                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl bg-red-500 text-white text-[10px] font-semibold uppercase tracking-[0.12em] shadow-lg shadow-red-500/20 touch-manipulation"
                 >
                   Ruhetag setzen
                 </button>
@@ -1291,11 +1291,11 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
             <X size={20} />
           </button>
           <div className="min-w-0">
-            <h2 className="text-xl font-black italic uppercase tracking-tighter truncate">
+            <h2 className="text-xl font-semibold  uppercase tracking-tight truncate">
               {isEdit ? 'Bearbeiten' : 'Neu'} · {mode === 'plan' ? 'Trainingsplan' : 'Workout'}
             </h2>
             {modeChosen && (
-              <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {mode === 'plan' ? 'Woche strukturieren & aktivieren' : 'Einzelnes Training · frei starten'}
               </p>
             )}
@@ -1311,7 +1311,7 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
             <button
               type="button"
               onClick={handleSave}
-              className="flex items-center gap-2 ui-btn-brand min-h-[44px] px-5 py-2.5 rounded-xl font-black uppercase text-[10px] tracking-widest shadow-lg shadow-brand/20 hover:opacity-90 transition-opacity touch-manipulation"
+              className="flex items-center gap-2 ui-btn-brand min-h-[44px] px-5 py-2.5 rounded-xl font-semibold uppercase text-[10px] tracking-[0.12em] shadow-lg shadow-brand/20 hover:opacity-90 transition-opacity touch-manipulation"
             >
               <Save size={15} /> Speichern
             </button>
@@ -1325,8 +1325,8 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
           {!modeChosen && (
             <div className="space-y-6">
               <div className="text-center">
-                <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">Was möchtest du anlegen?</p>
-                <h3 className="text-2xl font-black italic uppercase tracking-tighter">Typ wählen</h3>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">Was möchtest du anlegen?</p>
+                <h3 className="text-2xl font-semibold  uppercase tracking-tight">Typ wählen</h3>
               </div>
               <div className="grid grid-cols-1 gap-5 sm:gap-6 max-w-lg mx-auto">
                 <button
@@ -1340,7 +1340,7 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
                   <div className="w-14 h-14 bg-[var(--background)] group-hover:border group-hover:border-brand/40 group-hover:bg-brand/10 rounded-2xl flex items-center justify-center text-[var(--text-muted)] group-hover:text-brand transition-all mb-4">
                     <Dumbbell size={24} />
                   </div>
-                  <h4 className="text-lg font-black uppercase italic tracking-tight mb-1">Einzelworkout</h4>
+                  <h4 className="text-lg font-semibold uppercase  tracking-tight mb-1">Einzelworkout</h4>
                   <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">
                     Ein gespeichertes Training für Extra-Workouts — inkl. Hybrid, Supersätze und Cardio-Intervalle aus der Übungsbibliothek.
                   </p>
@@ -1356,7 +1356,7 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
                   <div className="w-14 h-14 bg-[var(--background)] group-hover:border group-hover:border-brand/40 group-hover:bg-brand/10 rounded-2xl flex items-center justify-center text-[var(--text-muted)] group-hover:text-brand transition-all mb-4">
                     <Calendar size={24} />
                   </div>
-                  <h4 className="text-lg font-black uppercase italic tracking-tight mb-1">Wochenplan</h4>
+                  <h4 className="text-lg font-semibold uppercase  tracking-tight mb-1">Wochenplan</h4>
                   <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">
                     Volle Woche mit Ruhetagen: Tag auswählen, Fokus setzen, Übungen aus derselben Bibliothek wie beim Einzelworkout.
                   </p>
@@ -1368,17 +1368,17 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
           {modeChosen && mode === 'workout' && (
             <div className="space-y-8">
               <div className="space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Name</label>
+                <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={e => setName(e.target.value)}
                   placeholder="z. B. Upper Power"
-                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-5 text-lg font-black focus:border-brand focus:outline-none placeholder:opacity-30"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-5 text-lg font-semibold focus:border-brand focus:outline-none placeholder:opacity-30"
                 />
               </div>
               <div className="space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Schwerpunkt</label>
+                <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Schwerpunkt</label>
                 <TypePicker
                   value={type}
                   onChange={next => {
@@ -1393,8 +1393,8 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
               </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Bausteine</label>
-                  <span className="text-[10px] font-black uppercase text-brand">{exercises.length} Einträge</span>
+                  <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Bausteine</label>
+                  <span className="text-[10px] font-semibold uppercase text-brand">{exercises.length} Einträge</span>
                 </div>
                 <ExerciseList exercises={exercises} templateType={type} onChange={setExercises} />
               </div>
@@ -1404,13 +1404,13 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
           {modeChosen && mode === 'plan' && (
             <div className="space-y-8">
               <div className="space-y-3">
-                <label className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Planname</label>
+                <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">Planname</label>
                 <input
                   type="text"
                   value={planName}
                   onChange={e => setPlanName(e.target.value)}
                   placeholder="z. B. 4-Tage Kraft + Cardio"
-                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-5 text-lg font-black focus:border-brand focus:outline-none placeholder:opacity-30"
+                  className="w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-5 text-lg font-semibold focus:border-brand focus:outline-none placeholder:opacity-30"
                 />
               </div>
               <p className="text-[10px] text-[var(--text-muted)] font-bold leading-relaxed">
@@ -1442,7 +1442,7 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
               style={{ paddingBottom: 'max(1.25rem, env(safe-area-inset-bottom))' }}
               onClick={e => e.stopPropagation()}
             >
-              <h3 className="text-lg font-black italic uppercase tracking-tighter mb-4">Schwerpunkt wechseln?</h3>
+              <h3 className="text-lg font-semibold  uppercase tracking-tight mb-4">Schwerpunkt wechseln?</h3>
               <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed mb-8">
                 Fortfahren schaltet einen neuen Aufbau frei und entfernt alle Bausteine unter dem bisherigen Schwerpunkt
                 (Strength / Cardio / Hybrid).
@@ -1451,7 +1451,7 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
                 <button
                   type="button"
                   onClick={() => setPendingFocus(null)}
-                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] touch-manipulation"
+                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] touch-manipulation"
                 >
                   Abbrechen
                 </button>
@@ -1464,7 +1464,7 @@ export default function WorkoutTemplateEditor({ template, onSave, onClose }: Pro
                     }
                     setPendingFocus(null);
                   }}
-                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl bg-red-500 text-white text-[10px] font-black uppercase tracking-widest shadow-lg shadow-red-500/20 touch-manipulation"
+                  className="flex-1 min-h-[52px] py-3.5 rounded-2xl bg-red-500 text-white text-[10px] font-semibold uppercase tracking-[0.12em] shadow-lg shadow-red-500/20 touch-manipulation"
                 >
                   Fortfahren
                 </button>

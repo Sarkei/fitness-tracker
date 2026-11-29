@@ -15,7 +15,7 @@ export default function CoachWeekTypeLegend({ strengthLabel, cardioLabel, classN
   return (
     <div
       className={cn(
-        'flex flex-wrap items-center gap-3 text-[9px] font-black uppercase tracking-widest',
+        'flex flex-wrap items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.12em]',
         className,
       )}
     >

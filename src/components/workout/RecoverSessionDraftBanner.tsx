@@ -75,7 +75,7 @@ export default function RecoverSessionDraftBanner() {
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-widest text-amber-700 dark:text-amber-400">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-700 dark:text-amber-400">
               {t('work.recover.badge')}
             </p>
             <p className="text-sm font-bold text-[var(--text-primary)] mt-1">
@@ -97,7 +97,7 @@ export default function RecoverSessionDraftBanner() {
               type="button"
               disabled={busy}
               onClick={() => setDismissed(true)}
-              className="min-h-[44px] px-4 rounded-xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-50"
+              className="min-h-[44px] px-4 rounded-xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-[var(--text-primary)] disabled:opacity-50"
             >
               {t('work.recover.dismiss')}
             </button>
@@ -105,7 +105,7 @@ export default function RecoverSessionDraftBanner() {
               type="button"
               disabled={busy}
               onClick={() => void handleRecover()}
-              className="min-h-[44px] px-4 rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest flex items-center gap-2 disabled:opacity-50"
+              className="min-h-[44px] px-4 rounded-xl ui-btn-brand text-[10px] font-semibold uppercase tracking-[0.12em] flex items-center gap-2 disabled:opacity-50"
             >
               {busy ? <Loader2 size={14} className="animate-spin" /> : <RotateCcw size={14} />}
               {t('work.recover.action')}

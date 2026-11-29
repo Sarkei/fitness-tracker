@@ -131,7 +131,7 @@ function Kpi({
         <Icon size={20} strokeWidth={2.25} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{label}</p>
         <p className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-1">{value}</p>
         {hint ? <p className="text-[11px] text-[var(--text-muted)] mt-1 font-medium leading-snug">{hint}</p> : null}
       </div>
@@ -158,7 +158,7 @@ function SectionTitle({
     <>
       <h3 className="text-lg sm:text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{title}</h3>
       {subtitle ? (
-        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--text-muted)] mt-0.5 sm:mt-1">{subtitle}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-0.5 sm:mt-1">{subtitle}</p>
       ) : null}
     </>
   );
@@ -192,7 +192,7 @@ type GoalType = 'lose' | 'maintain' | 'gain';
 function StatsGroupDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--text-muted)] whitespace-nowrap">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] whitespace-nowrap">{label}</span>
       <div className="h-px flex-1 bg-[var(--border-muted)]" />
     </div>
   );
@@ -430,7 +430,7 @@ export default function StatisticsPage() {
     <div className="flex flex-col gap-10 sm:gap-12 pb-4 lg:pb-16">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[var(--text-muted)]">{t('stats.subtitle.label')}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('stats.subtitle.label')}</p>
           <h1 className="mt-0.5 text-[26px] leading-tight text-[var(--text-primary)] sm:text-3xl" style={{ fontFamily: 'var(--font-serif)' }}>
             {t('stats.title')}
           </h1>

@@ -13,7 +13,7 @@ export function uiChoice(selected: boolean, extra?: string) {
 }
 
 export const uiBtnPrimary =
-  'inline-flex items-center justify-center gap-2 border border-brand/40 bg-brand/10 text-brand font-black uppercase tracking-widest rounded-xl hover:bg-brand/15 hover:border-brand disabled:opacity-50 transition-colors';
+  'inline-flex items-center justify-center gap-2 border border-brand/40 bg-brand/10 text-brand font-semibold uppercase tracking-[0.12em] rounded-xl hover:bg-brand/15 hover:border-brand disabled:opacity-50 transition-colors';
 
 /** @deprecated Nutze uiBtnPrimary / ui-btn-brand — kein Vollflächen-Brand mehr. */
 export const uiBtnPrimarySolid = uiBtnPrimary;

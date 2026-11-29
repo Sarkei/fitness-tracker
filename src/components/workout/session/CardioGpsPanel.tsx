@@ -120,12 +120,12 @@ export default function CardioGpsPanel({
   if (phase === 'ready') {
     return (
       <div className="rounded-2xl border border-orange-500/30 bg-orange-500/5 p-4 space-y-3">
-        <p className="text-[10px] font-black uppercase tracking-widest text-orange-400">{t('workout.session.gps.title')}</p>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-orange-400">{t('workout.session.gps.title')}</p>
         <p className="text-xs text-muted">{exercise.name}</p>
         <button
           type="button"
           onClick={() => setPhase('running')}
-          className="w-full min-h-[48px] rounded-xl bg-orange-500 text-[var(--ink)] font-black uppercase text-[10px] tracking-widest flex items-center justify-center gap-2"
+          className="w-full min-h-[48px] rounded-xl bg-orange-500 text-[var(--ink)] font-semibold uppercase text-[10px] tracking-[0.12em] flex items-center justify-center gap-2"
         >
           <Play size={18} fill="white" /> {t('workout.session.gps.start')}
         </button>
@@ -159,15 +159,15 @@ export default function CardioGpsPanel({
           </div>
         )}
         <div className="p-4 space-y-3">
-          <p className="text-3xl font-black tabular-nums text-center">{formatTime(elapsed)}</p>
+          <p className="text-3xl font-semibold tabular-nums text-center">{formatTime(elapsed)}</p>
           {showMap && (
-            <p className="text-center text-brand font-black tabular-nums">{gpsDistance.toFixed(2)} km</p>
+            <p className="text-center text-brand font-semibold tabular-nums">{gpsDistance.toFixed(2)} km</p>
           )}
           <div className="flex gap-2">
             <button
               type="button"
               onClick={() => setPaused(p => !p)}
-              className="flex-1 min-h-[44px] rounded-xl bg-surface-2 text-[10px] font-black uppercase"
+              className="flex-1 min-h-[44px] rounded-xl bg-surface-2 text-[10px] font-semibold uppercase"
             >
               {paused ? t('cardio.resume') : t('cardio.pause')}
             </button>
@@ -177,7 +177,7 @@ export default function CardioGpsPanel({
                 setPhase('done');
                 setManualDistance(gpsDistance > 0 ? gpsDistance.toFixed(2) : '');
               }}
-              className="flex-1 min-h-[44px] rounded-xl bg-orange-500 text-[var(--ink)] text-[10px] font-black uppercase flex items-center justify-center gap-1"
+              className="flex-1 min-h-[44px] rounded-xl bg-orange-500 text-[var(--ink)] text-[10px] font-semibold uppercase flex items-center justify-center gap-1"
             >
               <Square size={14} /> {t('cardio.finish')}
             </button>
@@ -189,10 +189,10 @@ export default function CardioGpsPanel({
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 space-y-3">
-      <p className="text-[10px] font-black uppercase text-brand">{t('cardio.done.title')}</p>
+      <p className="text-[10px] font-semibold uppercase text-brand">{t('cardio.done.title')}</p>
       <div className="grid grid-cols-2 gap-2 text-center">
         <div className="bg-surface-2 rounded-xl p-3">
-          <p className="text-xl font-black tabular-nums">{formatTime(elapsed)}</p>
+          <p className="text-xl font-semibold tabular-nums">{formatTime(elapsed)}</p>
         </div>
         <div className="bg-surface-2 rounded-xl p-3">
           <input
@@ -200,7 +200,7 @@ export default function CardioGpsPanel({
             step="0.1"
             value={manualDistance}
             onChange={e => setManualDistance(e.target.value)}
-            className="w-full text-center text-xl font-black bg-transparent text-[var(--ink)]"
+            className="w-full text-center text-xl font-semibold bg-transparent text-[var(--ink)]"
             placeholder="km"
           />
         </div>
@@ -212,7 +212,7 @@ export default function CardioGpsPanel({
             type="button"
             onClick={() => setRpe(n)}
             className={cn(
-              'flex-1 h-10 rounded-lg font-black text-sm',
+              'flex-1 h-10 rounded-lg font-semibold text-sm',
               rpe === n ? 'ui-mark-selected' : 'bg-surface-2 text-muted',
             )}
           >
@@ -223,7 +223,7 @@ export default function CardioGpsPanel({
       <button
         type="button"
         onClick={submit}
-        className="w-full min-h-[48px] ui-btn-brand rounded-xl font-black uppercase text-[10px]"
+        className="w-full min-h-[48px] ui-btn-brand rounded-xl font-semibold uppercase text-[10px]"
       >
         <Check size={16} className="inline mr-1" /> {t('workout.session.gps.apply')}
       </button>

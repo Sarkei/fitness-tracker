@@ -15,7 +15,7 @@ function highlightNumbers(text: string, keyPrefix: string): ReactNode[] {
       nodes.push(<Fragment key={`${keyPrefix}-t-${i++}`}>{text.slice(last, m.index)}</Fragment>);
     }
     nodes.push(
-      <span key={`${keyPrefix}-n-${i++}`} className="font-black text-brand tabular-nums">
+      <span key={`${keyPrefix}-n-${i++}`} className="font-semibold text-brand tabular-nums">
         {m[0]}
       </span>,
     );
@@ -44,7 +44,7 @@ export function ReportRichText({ text, className }: { text: string; className?: 
       );
     }
     parts.push(
-      <strong key={`b-${partIdx++}`} className="font-black text-[var(--text-primary)]">
+      <strong key={`b-${partIdx++}`} className="font-semibold text-[var(--text-primary)]">
         {highlightNumbers(match[1], `bold-${partIdx}`)}
       </strong>,
     );

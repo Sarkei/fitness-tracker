@@ -112,11 +112,11 @@ export default function CoachMealDetailModal({
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-muted)] p-5 pt-[max(1.25rem,env(safe-area-inset-top))]">
           <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-widest text-brand">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand">
               {dayLabel ? `${dayLabel} · ` : ''}
               {t(`nut.cat.${mealCategory}` as 'nut.cat.snack')}
             </p>
-            <h3 className="truncate text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)]">
+            <h3 className="truncate text-lg font-semibold  uppercase tracking-tight text-[var(--text-primary)]">
               {title}
             </h3>
             {cookServings > 1 && (
@@ -148,8 +148,8 @@ export default function CoachMealDetailModal({
               { label: 'F', value: `${macros.fat}g` },
             ].map(m => (
               <div key={m.label} className="text-center">
-                <p className="text-base font-black text-[var(--text-primary)]">{m.value}</p>
-                <p className="text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                <p className="text-base font-semibold text-[var(--text-primary)]">{m.value}</p>
+                <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   {m.label}
                   <span className="block normal-case font-medium">{t('coach.meal.perServing')}</span>
                 </p>
@@ -159,7 +159,7 @@ export default function CoachMealDetailModal({
 
           {ingredients.length > 0 && (
             <motion.div>
-              <p className="mb-2 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('coach.meal.ingredients')}
               </p>
               <ul className="space-y-2">
@@ -170,7 +170,7 @@ export default function CoachMealDetailModal({
                   >
                     <span className="font-bold text-[var(--text-primary)]">{ing.name}</span>
                     {(ing.amount != null || ing.unit) && (
-                      <span className="shrink-0 text-[10px] font-black uppercase text-[var(--text-muted)]">
+                      <span className="shrink-0 text-[10px] font-semibold uppercase text-[var(--text-muted)]">
                         {[ing.amount, ing.unit].filter(Boolean).join(' ')}
                       </span>
                     )}
@@ -182,7 +182,7 @@ export default function CoachMealDetailModal({
 
           {prepSteps.length > 0 && (
             <motion.div>
-              <p className="mb-2 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('coach.meal.prep')}
               </p>
               <ol className="list-decimal space-y-2 pl-5 text-sm font-medium leading-relaxed text-[var(--text-primary)]">
@@ -194,13 +194,13 @@ export default function CoachMealDetailModal({
           )}
 
           {typeof meal.notes === 'string' && meal.notes.trim() ? (
-            <p className="text-xs font-medium italic text-[var(--text-muted)]">{meal.notes.trim()}</p>
+            <p className="text-xs font-medium  text-[var(--text-muted)]">{meal.notes.trim()}</p>
           ) : null}
         </div>
 
         <div className="shrink-0 space-y-3 border-t border-[var(--border-muted)] bg-[var(--background)] p-5">
           <div>
-            <p className="mb-1 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+            <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {t('coach.meal.logCategory')}
             </p>
             <select
@@ -217,7 +217,7 @@ export default function CoachMealDetailModal({
           </div>
 
           <div className="flex items-center justify-between gap-4">
-            <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {t('coach.meal.portionsEaten')}
             </p>
             <div className="flex items-center gap-2">
@@ -229,7 +229,7 @@ export default function CoachMealDetailModal({
               >
                 <Minus size={16} />
               </button>
-              <span className="min-w-[3rem] text-center text-lg font-black text-[var(--text-primary)]">{portions}</span>
+              <span className="min-w-[3rem] text-center text-lg font-semibold text-[var(--text-primary)]">{portions}</span>
               <button
                 type="button"
                 onClick={() => setPortions(p => Math.min(12, Math.round((p + 0.25) * 4) / 4))}

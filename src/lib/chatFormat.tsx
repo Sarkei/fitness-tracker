@@ -17,19 +17,19 @@
 import type { ReactNode } from 'react';
 
 type Token =
-  | { kind: 'bold' | 'italic' | 'strike' | 'code'; children: ReactNode[] }
+  | { kind: 'bold' | '' | 'strike' | 'code'; children: ReactNode[] }
   | { kind: 'text'; value: string };
 
 const INLINE_PATTERNS: Array<{
-  kind: 'bold' | 'italic' | 'strike' | 'code';
+  kind: 'bold' | '' | 'strike' | 'code';
   re: RegExp;
 }> = [
   // Code zuerst, damit Inhalt in Backticks nicht weiter formatiert wird.
   { kind: 'code', re: /`([^`\n]+)`/ },
   { kind: 'bold', re: /\*\*([^*\n]+)\*\*/ },
   { kind: 'bold', re: /\*([^*\n]+)\*/ },
-  { kind: 'italic', re: /__([^_\n]+)__/ },
-  { kind: 'italic', re: /_([^_\n]+)_/ },
+  { kind: '', re: /__([^_\n]+)__/ },
+  { kind: '', re: /_([^_\n]+)_/ },
   { kind: 'strike', re: /~([^~\n]+)~/ },
 ];
 
@@ -68,9 +68,9 @@ function renderToken(kind: Token['kind'], children: ReactNode[], key: string): R
           {children}
         </strong>
       );
-    case 'italic':
+    case '':
       return (
-        <em key={key} className="italic">
+        <em key={key} className="">
           {children}
         </em>
       );

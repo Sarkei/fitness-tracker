@@ -813,18 +813,18 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
   const renderStrengthSets = (exIdx: number, sets: SetDetail[]) => (
     <div className="mt-1">
       <div className="grid grid-cols-[2.75rem_1fr_1fr_2.5rem_3rem_2.5rem] gap-1.5 px-1 mb-2">
-        <span className="text-center text-[10px] font-black uppercase tracking-widest text-muted">
+        <span className="text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
           {t('workout.session.col.type')}
         </span>
-        <span className="text-center text-[10px] font-black uppercase tracking-widest text-muted">
+        <span className="text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
           {unitLabel}
         </span>
-        <span className="text-center text-[10px] font-black uppercase tracking-widest text-muted">
+        <span className="text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
           {t('workout.session.col.reps')}
         </span>
-        <span className="text-center text-[10px] font-black uppercase tracking-widest text-muted">RPE</span>
-        <span className="text-center text-[10px] font-black uppercase tracking-widest text-muted">✓</span>
-        <span className="text-center text-[10px] font-black uppercase tracking-widest text-muted" aria-hidden>
+        <span className="text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">RPE</span>
+        <span className="text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">✓</span>
+        <span className="text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-muted" aria-hidden>
           {' '}
         </span>
       </div>
@@ -848,7 +848,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
               title={setTypeLabel(s.type, t)}
               aria-label={setTypeLabel(s.type, t)}
               onClick={() => setSetTypePicker({ exIdx, setIdx: idx })}
-              className="w-11 h-11 rounded-xl flex flex-col items-center justify-center font-black text-[10px] relative mx-auto bg-black/30 border border-white/10 touch-manipulation min-h-[44px]"
+              className="w-11 h-11 rounded-xl flex flex-col items-center justify-center font-semibold text-[10px] relative mx-auto bg-black/30 border border-white/10 touch-manipulation min-h-[44px]"
             >
               <span>{idx + 1}</span>
               <span className="text-[9px] uppercase opacity-80">
@@ -876,7 +876,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                 }
               }}
               className={cn(
-                'w-full min-h-[48px] text-center text-lg font-black tabular-nums bg-black/40 rounded-xl focus:outline-none focus:ring-2 appearance-none',
+                'w-full min-h-[48px] text-center text-lg font-semibold tabular-nums bg-black/40 rounded-xl focus:outline-none focus:ring-2 appearance-none',
                 s.completed ? 'text-[var(--ink)] focus:ring-white/50' : 'text-[var(--ink)] focus:ring-brand',
               )}
             />
@@ -896,7 +896,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                 }
               }}
               className={cn(
-                'w-full min-h-[48px] text-center text-lg font-black tabular-nums bg-black/40 rounded-xl focus:outline-none focus:ring-2 appearance-none',
+                'w-full min-h-[48px] text-center text-lg font-semibold tabular-nums bg-black/40 rounded-xl focus:outline-none focus:ring-2 appearance-none',
                 s.completed ? 'text-[var(--ink)] focus:ring-white/50' : 'text-[var(--ink)] focus:ring-brand',
               )}
             />
@@ -923,7 +923,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                   else focusAfterSet(exIdx, idx);
                 }
               }}
-              className="w-full min-h-[48px] text-center text-sm font-black tabular-nums bg-black/40 rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
+              className="w-full min-h-[48px] text-center text-sm font-semibold tabular-nums bg-black/40 rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
             />
             <button
               type="button"
@@ -960,7 +960,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
       <button
         type="button"
         onClick={() => addSet(exIdx)}
-        className="w-full min-h-[44px] flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted border-2 border-dashed border-line rounded-2xl hover:bg-surface transition-colors touch-manipulation"
+        className="w-full min-h-[44px] flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted border-2 border-dashed border-line rounded-2xl hover:bg-surface transition-colors touch-manipulation"
       >
         <Plus size={14} /> {t('workout.session.addSet')}
       </button>
@@ -998,13 +998,13 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
     return (
     <div className="space-y-3 mt-2">
       {coachHint && (
-        <p className="text-[9px] font-black uppercase tracking-widest text-cyan-400/90 bg-cyan-500/10 px-2 py-1.5 rounded-lg">
+        <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-cyan-400/90 bg-cyan-500/10 px-2 py-1.5 rounded-lg">
           {coachHint}
         </p>
       )}
       <div className={cn('grid gap-3', showDistance ? 'grid-cols-2' : 'grid-cols-1')}>
         <div>
-          <label className="text-[9px] font-black uppercase tracking-widest text-muted mb-1.5 block">
+          <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5 block">
             {t('workout.session.col.duration')}
           </label>
           <input
@@ -1024,12 +1024,12 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                 else focusAfterSet(exIdx, 0);
               }
             }}
-            className="w-full min-h-[52px] text-center text-xl font-black tabular-nums bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
+            className="w-full min-h-[52px] text-center text-xl font-semibold tabular-nums bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
           />
         </div>
         {showDistance ? (
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-muted mb-1.5 block">
+            <label className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mb-1.5 block">
               {t('workout.session.col.distance')}
             </label>
             <input
@@ -1049,7 +1049,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                   else focusAfterSet(exIdx, 0);
                 }
               }}
-              className="w-full min-h-[52px] text-center text-xl font-black tabular-nums bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
+              className="w-full min-h-[52px] text-center text-xl font-semibold tabular-nums bg-surface border border-line rounded-xl text-[var(--ink)] focus:ring-2 focus:ring-brand focus:outline-none"
             />
           </div>
         ) : null}
@@ -1063,7 +1063,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
         type="button"
         onClick={() => toggleSet(exIdx, 0)}
         className={cn(
-          'w-full min-h-[52px] rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all touch-manipulation',
+          'w-full min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[10px] flex items-center justify-center gap-2 transition-all touch-manipulation',
           sets[0]?.completed ? 'ui-mark-selected' : 'bg-surface border border-line text-muted',
         )}
       >
@@ -1076,7 +1076,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
 
   const renderBlock = (exIdx: number, ex: Exercise, sets: SetDetail[]) => (
     <div className="mt-2 space-y-3">
-      <p className="text-[10px] font-black uppercase tracking-widest text-brand">{blockFormatLabel(ex, t)}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">{blockFormatLabel(ex, t)}</p>
       {(ex.structureMinutes != null || ex.structureRounds != null) && (
         <p className="text-xs text-muted font-medium">
           {ex.structureMinutes != null ? `${ex.structureMinutes} min` : ''}
@@ -1091,7 +1091,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
           markSetCompleted(exIdx, 0, done);
         }}
         className={cn(
-          'w-full min-h-[52px] rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 touch-manipulation',
+          'w-full min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[10px] flex items-center justify-center gap-2 touch-manipulation',
           sets[0]?.completed ? 'ui-mark-selected' : 'bg-surface border border-line text-muted',
         )}
       >
@@ -1158,12 +1158,12 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                 onClick={openDetail}
                 className="text-left w-full touch-manipulation active:opacity-90"
               >
-                <p className="font-black uppercase tracking-tight text-sm leading-tight hover:text-brand transition-colors">
+                <p className="font-semibold uppercase tracking-tight text-sm leading-tight hover:text-brand transition-colors">
                   {ex.name}
                 </p>
               </button>
               {ex.supersetGroup && (
-                <p className="text-[8px] font-black uppercase tracking-widest text-purple-400 mt-0.5">
+                <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-purple-400 mt-0.5">
                   {t('workout.session.supersetTag', { group: ex.supersetGroup })}
                 </p>
               )}
@@ -1171,7 +1171,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
           ) : (
             <div className="flex-1 min-w-0">
               {ex.supersetGroup && (
-                <p className="text-[8px] font-black uppercase tracking-widest text-purple-400">
+                <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-purple-400">
                   {t('workout.session.supersetTag', { group: ex.supersetGroup })}
                 </p>
               )}
@@ -1210,7 +1210,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
           <p className="text-xs text-muted mb-2 leading-relaxed">{ex.notes}</p>
         )}
         {prescriptionHint && mode !== 'block' && (
-          <p className="text-[9px] font-black uppercase tracking-widest text-brand/90 bg-brand/10 px-2 py-1.5 rounded-lg mb-2">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand/90 bg-brand/10 px-2 py-1.5 rounded-lg mb-2">
             {prescriptionHint}
           </p>
         )}
@@ -1219,12 +1219,12 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
           !isBodyweightExercise(ex) && (
           <div className="flex flex-wrap gap-2 mb-2">
             {historicalPR > 0 && (
-              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-orange-500/10 text-orange-400 px-2 py-1 rounded-lg">
+              <span className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] bg-orange-500/10 text-orange-400 px-2 py-1 rounded-lg">
                 <Trophy size={11} /> PR {historicalPR} kg
               </span>
             )}
             {lastHint && (
-              <span className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-cyan-500/10 text-cyan-400 px-2 py-1 rounded-lg">
+              <span className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] bg-cyan-500/10 text-cyan-400 px-2 py-1 rounded-lg">
                 <Clock size={11} /> {lastHint.weight}×{lastHint.reps}
               </span>
             )}
@@ -1240,7 +1240,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                     });
                   }
                 }}
-                className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-brand/10 text-brand px-2 py-1 rounded-lg touch-manipulation"
+                className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] bg-brand/10 text-brand px-2 py-1 rounded-lg touch-manipulation"
               >
                 <TrendingUp size={11} /> {t('workout.session.applyCoach')}
               </button>
@@ -1254,7 +1254,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                     updateSet(exIdx, si, { weight: suggestion.weightKg, reps: suggestion.reps });
                   }
                 }}
-                className="inline-flex items-center gap-1 text-[9px] font-black uppercase tracking-widest bg-violet-500/10 text-violet-300 px-2 py-1 rounded-lg touch-manipulation"
+                className="inline-flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.12em] bg-violet-500/10 text-violet-300 px-2 py-1 rounded-lg touch-manipulation"
               >
                 <TrendingUp size={11} /> {t(suggestion.reasonKey)} · {suggestion.weightKg}×{suggestion.reps}
               </button>
@@ -1305,12 +1305,12 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
               setExpandedKey(open ? null : key);
             }}
           >
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 font-black text-xs">
+            <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0 font-semibold text-xs">
               Z
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-black uppercase tracking-tight text-sm">{block?.name || blockFormatLabel(block, t)}</p>
-              <p className="text-[9px] font-black uppercase tracking-widest text-cyan-400/80 mt-0.5">
+              <p className="font-semibold uppercase tracking-tight text-sm">{block?.name || blockFormatLabel(block, t)}</p>
+              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-cyan-400/80 mt-0.5">
                 {t('workout.session.circuit.label', { n: item.childExIndices.length })}
               </p>
             </div>
@@ -1383,10 +1383,10 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
               <Link2 size={16} />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-black uppercase tracking-tight text-sm">
+              <p className="font-semibold uppercase tracking-tight text-sm">
                 {t('workout.session.supersetTitle', { group: item.group })}
               </p>
-              <p className="text-[9px] font-black uppercase tracking-widest text-purple-400/80 mt-0.5">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-purple-400/80 mt-0.5">
                 {t('workout.session.supersetHint', { n: item.exIndices.length })}
               </p>
             </div>
@@ -1437,15 +1437,15 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
         >
           <div
             className={cn(
-              'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-black text-xs',
+              'w-8 h-8 rounded-lg flex items-center justify-center shrink-0 font-semibold text-xs',
               done ? 'ui-mark-selected' : 'bg-surface-2 text-muted',
             )}
           >
             {done ? <Check size={16} strokeWidth={3} /> : itemIndex + 1}
           </div>
           <motion.div className="flex-1 min-w-0">
-            <p className="font-black uppercase tracking-tight text-sm leading-tight pr-6">{ex.name}</p>
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted mt-1">
+            <p className="font-semibold uppercase tracking-tight text-sm leading-tight pr-6">{ex.name}</p>
+            <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mt-1">
               {exerciseSessionMode(ex) === 'cardio'
                 ? t('workout.session.type.cardio')
                 : exerciseSessionMode(ex) === 'block'
@@ -1494,7 +1494,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
           <X size={24} />
         </button>
         <div className="text-center truncate px-2 flex-1 min-w-0">
-          <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted truncate">
+          <h2 className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted truncate">
             {workout.name || t('workout.new')}
           </h2>
           <button
@@ -1503,11 +1503,11 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
             onClick={() => setIsPaused(!isPaused)}
           >
             <Timer size={12} className={cn(isPaused ? 'text-yellow-500' : 'text-brand')} />
-            <span className={cn('text-lg font-black tabular-nums', isPaused && 'text-yellow-500')}>
+            <span className={cn('text-lg font-semibold tabular-nums', isPaused && 'text-yellow-500')}>
               {Math.floor(elapsedTime / 60)}:{String(elapsedTime % 60).padStart(2, '0')}
             </span>
           </button>
-          <p className="text-[9px] font-black uppercase tracking-widest text-muted mt-0.5">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mt-0.5">
             {t('workout.session.progress', { done: completedCount, total: exercises.length })}
           </p>
         </div>
@@ -1515,7 +1515,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
           <button
             type="button"
             onClick={completeWorkout}
-            className="flex items-center gap-1.5 bg-surface-2 text-ink px-3 py-2 min-h-[44px] rounded-lg text-[10px] font-black uppercase tracking-widest border border-line"
+            className="flex items-center gap-1.5 bg-surface-2 text-ink px-3 py-2 min-h-[44px] rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] border border-line"
           >
             <Check size={14} /> {t('workout.finishBtn')}
           </button>
@@ -1523,7 +1523,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
       </motion.div>
 
       {deloadActive && (
-        <div className="flex-none px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 text-[10px] font-black uppercase tracking-widest text-amber-400 text-center">
+        <div className="flex-none px-4 py-2 bg-amber-500/10 border-b border-amber-500/20 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-400 text-center">
           {t('progressive.overload.deloadBanner')}
         </div>
       )}
@@ -1532,21 +1532,21 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
         <button
           type="button"
           onClick={() => setShowLiveEdit(true)}
-          className="min-h-[44px] px-3 rounded-xl bg-surface-2 text-[10px] font-black uppercase tracking-widest text-ink flex items-center gap-1.5 touch-manipulation"
+          className="min-h-[44px] px-3 rounded-xl bg-surface-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink flex items-center gap-1.5 touch-manipulation"
         >
           <ListOrdered size={16} /> {t('workout.session.liveEdit.short')}
         </button>
         <button
           type="button"
           onClick={() => setShowPalette(true)}
-          className="min-h-[44px] px-3 rounded-xl bg-surface-2 text-[10px] font-black uppercase tracking-widest text-ink flex items-center gap-1.5 touch-manipulation"
+          className="min-h-[44px] px-3 rounded-xl bg-surface-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink flex items-center gap-1.5 touch-manipulation"
         >
           <Plus size={14} /> {t('workout.session.addExercise')}
         </button>
         <button
           type="button"
           onClick={toggleWeightUnit}
-          className="min-h-[40px] px-3 rounded-xl bg-surface-2 text-[10px] font-black uppercase tracking-widest text-ink"
+          className="min-h-[40px] px-3 rounded-xl bg-surface-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink"
         >
           {weightUnit.toUpperCase()}
         </button>
@@ -1556,7 +1556,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
             setPlateTarget(60);
             setShowPlate(true);
           }}
-          className="min-h-[40px] px-3 rounded-xl bg-surface-2 text-[10px] font-black uppercase tracking-widest text-ink flex items-center gap-1.5"
+          className="min-h-[40px] px-3 rounded-xl bg-surface-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink flex items-center gap-1.5"
         >
           <Scale size={14} /> {t('workout.session.plates')}
         </button>
@@ -1570,8 +1570,8 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                 <Bell size={18} className="text-brand animate-pulse" />
               </motion.div>
               <motion.div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-brand">{t('workout.session.rest')}</p>
-                <p className="text-xl font-black tabular-nums">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">{t('workout.session.rest')}</p>
+                <p className="text-xl font-semibold tabular-nums">
                   {Math.floor(restTimer / 60)}:{String(restTimer % 60).padStart(2, '0')}
                 </p>
               </motion.div>
@@ -1633,7 +1633,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                   exerciseRestSeconds: setExerciseRestInProfile(profile, ex.name, secs),
                 });
               }}
-              className="w-full min-h-[44px] rounded-xl bg-surface-2 border border-brand/30 text-[10px] font-black uppercase tracking-widest text-brand touch-manipulation"
+              className="w-full min-h-[44px] rounded-xl bg-surface-2 border border-brand/30 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand touch-manipulation"
             >
               {t('workout.session.restSaveDefault', {
                 sec: formatRestSeconds(Math.max(15, restTimer)),
@@ -1714,7 +1714,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                       : 'border-brand/30 bg-brand/10 text-brand',
                 )}
               >
-                <p className="text-[9px] font-black uppercase tracking-[0.2em]">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em]">
                   {t(
                     `workout.session.phase.${exercises[focusedExIdx].sessionPhase}` as 'workout.session.phase.main',
                   )}
@@ -1723,10 +1723,10 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
             )}
             <div className="rounded-2xl border border-line bg-surface-2 overflow-hidden">
               <div className="px-4 pt-4 pb-2 border-b border-line">
-                <p className="font-black uppercase tracking-tight text-base leading-tight">
+                <p className="font-semibold uppercase tracking-tight text-base leading-tight">
                   {exercises[focusedExIdx].name}
                 </p>
-                <p className="text-[9px] font-black uppercase tracking-widest text-muted mt-1">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-muted mt-1">
                   {exercises[focusedExIdx].mobilityTimer
                     ? t(
                         `workout.session.phase.${exercises[focusedExIdx].sessionPhase ?? 'warmup'}` as 'workout.session.phase.warmup',
@@ -1768,7 +1768,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
               <button
                 type="button"
                 onClick={completeWorkout}
-                className="w-full min-h-[56px] rounded-2xl ui-btn-brand font-black uppercase tracking-widest text-sm shadow-xl shadow-brand/30 flex items-center justify-center gap-2 touch-manipulation"
+                className="w-full min-h-[56px] rounded-2xl ui-btn-brand font-semibold uppercase tracking-[0.12em] text-sm shadow-xl shadow-brand/30 flex items-center justify-center gap-2 touch-manipulation"
               >
                 <Check size={22} strokeWidth={3} />
                 {t('workout.session.finishAll')}
@@ -1841,12 +1841,12 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
             className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4"
           >
             <motion.div className="bg-surface border border-line rounded-3xl p-6 w-full max-w-sm">
-              <h3 className="text-lg font-black uppercase tracking-tight mb-4">{t('workout.session.plates')}</h3>
+              <h3 className="text-lg font-semibold uppercase tracking-tight mb-4">{t('workout.session.plates')}</h3>
               <input
                 type="number"
                 value={plateTarget}
                 onChange={e => setPlateTarget(parseFloat(e.target.value) || 0)}
-                className="w-full min-h-[48px] text-center text-xl font-black bg-surface-2 rounded-xl text-[var(--ink)] mb-4"
+                className="w-full min-h-[48px] text-center text-xl font-semibold bg-surface-2 rounded-xl text-[var(--ink)] mb-4"
               />
               <p className="text-sm text-ink mb-2">
                 {t('workout.session.plateResult', {
@@ -1862,7 +1862,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
               <button
                 type="button"
                 onClick={() => setShowPlate(false)}
-                className="w-full min-h-[48px] ui-btn-brand rounded-xl font-black uppercase text-[10px]"
+                className="w-full min-h-[48px] ui-btn-brand rounded-xl font-semibold uppercase text-[10px]"
               >
                 {t('workout.session.plateClose')}
               </button>
@@ -1880,7 +1880,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
             className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-6"
           >
             <motion.div className="bg-surface border border-line rounded-3xl p-6 w-full max-w-sm">
-              <h3 className="text-lg font-black uppercase tracking-tight mb-3">{t('workout.session.editNotes')}</h3>
+              <h3 className="text-lg font-semibold uppercase tracking-tight mb-3">{t('workout.session.editNotes')}</h3>
               <textarea
                 className="w-full min-h-[100px] bg-surface-2 rounded-xl p-3 text-sm text-[var(--ink)] mb-4"
                 defaultValue={exercises[editNotesIdx]?.notes || ''}
@@ -1890,7 +1890,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                 <button
                   type="button"
                   onClick={() => setEditNotesIdx(null)}
-                  className="flex-1 min-h-[48px] bg-surface-2 rounded-xl text-[10px] font-black uppercase"
+                  className="flex-1 min-h-[48px] bg-surface-2 rounded-xl text-[10px] font-semibold uppercase"
                 >
                   {t('workout.session.resume')}
                 </button>
@@ -1901,7 +1901,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                     if (editNotesIdx != null) updateExerciseNotes(editNotesIdx, el?.value || '');
                     setEditNotesIdx(null);
                   }}
-                  className="flex-1 min-h-[48px] ui-btn-brand rounded-xl text-[10px] font-black uppercase"
+                  className="flex-1 min-h-[48px] ui-btn-brand rounded-xl text-[10px] font-semibold uppercase"
                 >
                   {t('workout.session.notesSave')}
                 </button>
@@ -1925,10 +1925,10 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
               exit={{ scale: 0.95 }}
               className="bg-surface border border-line p-8 rounded-3xl w-full max-w-sm text-center"
             >
-              <h3 className="text-xl font-black uppercase tracking-tight mb-2">{t('workout.session.abortTitle')}</h3>
+              <h3 className="text-xl font-semibold uppercase tracking-tight mb-2">{t('workout.session.abortTitle')}</h3>
               <p className="text-muted text-sm mb-8">{t('workout.session.abortBody')}</p>
               <div className="flex gap-3">
-                <button type="button" onClick={() => setShowAbortConfirm(false)} className="flex-1 min-h-[48px] bg-surface-2 text-[var(--ink)] font-black uppercase tracking-widest text-[10px] rounded-xl">
+                <button type="button" onClick={() => setShowAbortConfirm(false)} className="flex-1 min-h-[48px] bg-surface-2 text-[var(--ink)] font-semibold uppercase tracking-[0.12em] text-[10px] rounded-xl">
                   {t('workout.session.resume')}
                 </button>
                 <button
@@ -1937,7 +1937,7 @@ export default function WorkoutSessionPlayer({ workout, onComplete, onCancel }: 
                     clearSessionDraft();
                     onCancel();
                   }}
-                  className="flex-1 min-h-[48px] bg-red-500/10 text-red-500 border border-red-500/20 font-black uppercase tracking-widest text-[10px] rounded-xl"
+                  className="flex-1 min-h-[48px] bg-red-500/10 text-red-500 border border-red-500/20 font-semibold uppercase tracking-[0.12em] text-[10px] rounded-xl"
                 >
                   {t('workout.session.abort')}
                 </button>

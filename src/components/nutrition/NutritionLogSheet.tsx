@@ -990,7 +990,7 @@ export default function NutritionLogSheet({
             <h2 className="text-sm font-bold tracking-wide uppercase">
               {isEdit ? t('nut.log.editTitle') : t('nut.log.title')}
             </h2>
-            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">
+            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {t('nut.log.day', { date: effectiveDate })}
             </p>
           </div>
@@ -1169,7 +1169,7 @@ export default function NutritionLogSheet({
                     </p>
                     <button
                       type="button"
-                      className="min-h-[40px] px-3 rounded-lg border border-white/15 text-[10px] font-black uppercase tracking-widest text-white/80"
+                      className="min-h-[40px] px-3 rounded-lg border border-white/15 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80"
                       onClick={() => setSearchRetryTick(n => n + 1)}
                     >
                       {t('nut.foodLog.searchRetry')}

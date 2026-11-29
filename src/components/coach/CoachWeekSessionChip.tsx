@@ -68,15 +68,15 @@ export default function CoachWeekSessionChip({
             )}
           >
             {slot ? (
-              <p className="text-[8px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)] mb-0.5">
+              <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-0.5">
                 {slot}
               </p>
             ) : null}
-            <p className="font-black uppercase tracking-tight text-sm text-[var(--text-primary)] leading-snug line-clamp-2">
+            <p className="font-semibold uppercase tracking-tight text-sm text-[var(--text-primary)] leading-snug line-clamp-2">
               {title}
             </p>
             {duration != null ? (
-              <p className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-widest mt-0.5 inline-flex items-center gap-0.5">
+              <p className="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-[0.12em] mt-0.5 inline-flex items-center gap-0.5">
                 <Clock size={9} aria-hidden />
                 {duration} min
               </p>
@@ -94,7 +94,7 @@ export default function CoachWeekSessionChip({
                 className={cn(
                   'flex items-center justify-center gap-1 px-2 py-1.5 text-[8px] min-h-[32px] min-w-[32px]',
                   startMode === 'resume'
-                    ? 'rounded-lg border-2 border-brand bg-brand/15 text-brand font-black uppercase'
+                    ? 'rounded-lg border-2 border-brand bg-brand/15 text-brand font-semibold uppercase'
                     : 'ui-btn-brand-sm',
                 )}
                 title={t(startMode === 'resume' ? 'work.resume' : 'work.start')}

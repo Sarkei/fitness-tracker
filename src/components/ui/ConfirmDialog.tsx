@@ -60,7 +60,7 @@ export default function ConfirmDialog({
           >
             <h3
               id="confirm-dialog-title"
-              className="text-lg sm:text-xl font-black uppercase tracking-tight text-[var(--text-primary)] mb-2"
+              className="text-lg sm:text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)] mb-2"
             >
               {title}
             </h3>
@@ -73,7 +73,7 @@ export default function ConfirmDialog({
               <button
                 type="button"
                 onClick={onCancel}
-                className="flex-1 min-h-[48px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] font-black uppercase tracking-widest text-[10px] rounded-xl hover:border-brand transition-colors touch-manipulation"
+                className="flex-1 min-h-[48px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] font-semibold uppercase tracking-[0.12em] text-[10px] rounded-xl hover:border-brand transition-colors touch-manipulation"
               >
                 {cancel}
               </button>
@@ -81,7 +81,7 @@ export default function ConfirmDialog({
                 type="button"
                 onClick={onConfirm}
                 className={cn(
-                  'flex-1 min-h-[48px] font-black uppercase tracking-widest text-[10px] rounded-xl touch-manipulation transition-colors',
+                  'flex-1 min-h-[48px] font-semibold uppercase tracking-[0.12em] text-[10px] rounded-xl touch-manipulation transition-colors',
                   variant === 'danger'
                     ? 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20'
                     : 'ui-btn-brand',

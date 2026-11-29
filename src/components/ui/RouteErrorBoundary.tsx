@@ -24,7 +24,7 @@ export default class RouteErrorBoundary extends Component<Props, State> {
     if (this.state.error) {
       return (
         <div className="rounded-2xl border border-red-500/30 bg-red-500/10 p-6 space-y-3">
-          <p className="text-sm font-black uppercase tracking-widest text-red-600">
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-red-600">
             {this.props.title ?? 'Seite konnte nicht geladen werden'}
           </p>
           <p className="text-xs text-[var(--text-muted)] font-medium break-words">
@@ -36,7 +36,7 @@ export default class RouteErrorBoundary extends Component<Props, State> {
               this.setState({ error: null });
               window.location.reload();
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest"
+            className="min-h-[44px] px-4 py-2 rounded-xl ui-btn-brand text-[10px] font-semibold uppercase tracking-[0.12em]"
           >
             Neu laden
           </button>

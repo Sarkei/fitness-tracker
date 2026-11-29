@@ -457,7 +457,7 @@ export default function TrainingsplanPage() {
                   );
                 })}
                 {eintraege.length === 0 && (
-                  <p className="text-[9.5px] italic text-[var(--text-muted)]">frei</p>
+                  <p className="text-[9.5px]  text-[var(--text-muted)]">frei</p>
                 )}
                 <button
                   type="button"

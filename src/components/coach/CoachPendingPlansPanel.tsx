@@ -85,7 +85,7 @@ export default function CoachPendingPlansPanel({ plans, onRefresh, onReady, onRe
           <div className="flex items-start gap-3 min-w-0 flex-1">
             <Loader2 size={20} className="animate-spin text-brand shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-widest text-brand">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">
                 {t('coach.gen.stillGenerating')}
               </p>
               <p className="text-xs font-medium text-[var(--text-muted)] mt-1">
@@ -93,7 +93,7 @@ export default function CoachPendingPlansPanel({ plans, onRefresh, onReady, onRe
                 {p.discipline ? ` · ${p.discipline}` : ''}
               </p>
               {resumeId === p.id && resumePhase && (
-                <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mt-1">
+                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-1">
                   {t(`coach.gen.phase.${resumePhase}` as 'coach.gen.phase.ai')}
                 </p>
               )}
@@ -103,7 +103,7 @@ export default function CoachPendingPlansPanel({ plans, onRefresh, onReady, onRe
             type="button"
             disabled={busyId === p.id}
             onClick={() => void removePlan(p.id)}
-            className="shrink-0 min-h-[40px] px-3 rounded-xl border border-[var(--border-muted)] text-[9px] font-black uppercase tracking-widest hover:border-red-300 hover:text-red-600 disabled:opacity-50"
+            className="shrink-0 min-h-[40px] px-3 rounded-xl border border-[var(--border-muted)] text-[9px] font-semibold uppercase tracking-[0.12em] hover:border-red-300 hover:text-red-600 disabled:opacity-50"
           >
             {busyId === p.id ? <Loader2 size={12} className="animate-spin" /> : t('coach.gen.cancel')}
           </button>
@@ -118,7 +118,7 @@ export default function CoachPendingPlansPanel({ plans, onRefresh, onReady, onRe
           <div className="flex items-start gap-3">
             <AlertCircle size={20} className="text-red-600 shrink-0 mt-0.5" />
             <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-black uppercase tracking-widest text-red-700 dark:text-red-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-red-700 dark:text-red-400">
                 {t('coach.gen.failedCardTitle')}
               </p>
               <p className="text-xs font-medium text-red-800/90 dark:text-red-200/90 mt-1 leading-relaxed">
@@ -139,7 +139,7 @@ export default function CoachPendingPlansPanel({ plans, onRefresh, onReady, onRe
               type="button"
               disabled={busyId === p.id}
               onClick={() => void removePlan(p.id)}
-              className="flex min-h-[40px] items-center gap-2 rounded-xl border border-red-200 px-4 text-[9px] font-black uppercase tracking-widest text-red-700 disabled:opacity-50"
+              className="flex min-h-[40px] items-center gap-2 rounded-xl border border-red-200 px-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-700 disabled:opacity-50"
             >
               {busyId === p.id ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
               {t('coach.gen.deleteFailed')}

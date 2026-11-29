@@ -237,7 +237,7 @@ export default function DailyNutritionAiReview({
     <div className="pt-6 mt-2 border-t border-[var(--border-muted)] space-y-3">
       <div className="flex items-center gap-2 min-w-0">
         <Brain size={16} className="text-brand shrink-0" />
-        <h4 className="text-[9px] font-black uppercase tracking-[0.25em] text-[var(--text-muted)] truncate">
+        <h4 className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] truncate">
           {t('nut.dayAi.title')}
         </h4>
         {loading && <Loader2 size={14} className={cn('animate-spin text-brand shrink-0 ml-auto')} aria-hidden />}
@@ -247,7 +247,7 @@ export default function DailyNutritionAiReview({
         <p className="text-[10px] text-[var(--text-muted)] leading-relaxed">{t('nut.aiDisabled')}</p>
       )}
       {!showDisabled && emptyDay && (
-        <p className="text-[10px] text-[var(--text-muted)] leading-relaxed italic">{t('nut.dayAi.hintEmpty')}</p>
+        <p className="text-[10px] text-[var(--text-muted)] leading-relaxed ">{t('nut.dayAi.hintEmpty')}</p>
       )}
       {error && (
         <p className="text-[10px] text-red-500 leading-relaxed" role="status">
@@ -264,7 +264,7 @@ export default function DailyNutritionAiReview({
           >
             {blocks.map((b) => (
               <div key={b.key} className="space-y-1.5">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand">{blockTitle(b.key)}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">{blockTitle(b.key)}</p>
                 <ul className="list-disc space-y-1 pl-4 text-[11px] md:text-xs leading-snug marker:text-brand/80">
                   {b.bullets.length > 0 ? (
                     b.bullets.map((line, i) => (
@@ -280,7 +280,7 @@ export default function DailyNutritionAiReview({
             ))}
           </div>
           {!loading && (
-            <p className="text-[9px] text-[var(--text-muted)] leading-relaxed italic">{t('nut.dayAi.disclaimer')}</p>
+            <p className="text-[9px] text-[var(--text-muted)] leading-relaxed ">{t('nut.dayAi.disclaimer')}</p>
           )}
         </>
       )}
@@ -301,7 +301,7 @@ export default function DailyNutritionAiReview({
               ))}
           </div>
           {!loading && (
-            <p className="text-[9px] text-[var(--text-muted)] leading-relaxed italic">{t('nut.dayAi.disclaimer')}</p>
+            <p className="text-[9px] text-[var(--text-muted)] leading-relaxed ">{t('nut.dayAi.disclaimer')}</p>
           )}
         </>
       )}

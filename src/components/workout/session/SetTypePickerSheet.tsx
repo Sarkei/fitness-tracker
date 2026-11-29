@@ -35,7 +35,7 @@ export default function SetTypePickerSheet({ open, current, setNumber, onClose, 
         className="w-full max-w-sm rounded-2xl border border-line bg-surface p-2 shadow-2xl"
         onClick={e => e.stopPropagation()}
       >
-        <p className="px-3 py-2 text-[11px] font-black uppercase tracking-widest text-muted">
+        <p className="px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
           {t('workout.session.setTypePicker.title', { n: String(setNumber) })}
         </p>
         {SET_TYPE_CYCLE.map(type => (
@@ -50,14 +50,14 @@ export default function SetTypePickerSheet({ open, current, setNumber, onClose, 
               current === type ? 'bg-brand/15 ring-1 ring-brand/40' : 'hover:bg-surface-2'
             }`}
           >
-            <span className="text-sm font-black text-[var(--ink)]">{labelFor(type, t)}</span>
+            <span className="text-sm font-semibold text-[var(--ink)]">{labelFor(type, t)}</span>
             <span className="text-[11px] text-muted">{hintFor(type, t)}</span>
           </button>
         ))}
         <button
           type="button"
           onClick={onClose}
-          className="w-full min-h-[44px] mt-1 rounded-xl text-[10px] font-black uppercase tracking-widest text-muted hover:bg-surface-2"
+          className="w-full min-h-[44px] mt-1 rounded-xl text-[10px] font-semibold uppercase tracking-[0.12em] text-muted hover:bg-surface-2"
         >
           {t('workout.session.resume')}
         </button>

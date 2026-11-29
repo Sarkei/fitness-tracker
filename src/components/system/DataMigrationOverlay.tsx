@@ -72,7 +72,7 @@ export default function DataMigrationOverlay() {
           {status === 'running' ? <Loader2 size={32} className="animate-spin" /> : <Database size={32} />}
         </div>
         <div>
-          <h2 className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)]">
+          <h2 className="text-lg font-semibold  uppercase tracking-tight text-[var(--text-primary)]">
             Daten werden aktualisiert
           </h2>
           <p className="mt-2 text-sm text-[var(--text-muted)] leading-relaxed">
@@ -86,14 +86,14 @@ export default function DataMigrationOverlay() {
             <button
               type="button"
               onClick={() => void run()}
-              className="w-full min-h-[52px] rounded-2xl ui-btn-brand font-black uppercase tracking-widest text-[10px]"
+              className="w-full min-h-[52px] rounded-2xl ui-btn-brand font-semibold uppercase tracking-[0.12em] text-[10px]"
             >
               Erneut versuchen
             </button>
             <button
               type="button"
               onClick={() => void skipMigration()}
-              className="w-full min-h-[48px] rounded-2xl border border-[var(--border-muted)] text-[var(--text-muted)] font-black uppercase tracking-widest text-[9px]"
+              className="w-full min-h-[48px] rounded-2xl border border-[var(--border-muted)] text-[var(--text-muted)] font-semibold uppercase tracking-[0.12em] text-[9px]"
             >
               Überspringen und fortfahren
             </button>

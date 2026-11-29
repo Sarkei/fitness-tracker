@@ -695,7 +695,7 @@ export default function ProfilePage() {
                         key={p}
                         onClick={() => setGoalsForm({ ...goalsForm, dailyCalories: calcProtocolCalories(tdee, p) })}
                         className={cn(
-                          "flex-1 py-2 rounded-lg text-[8px] font-semibold tracking-widest transition-all border",
+                          "flex-1 py-2 rounded-lg text-[8px] font-semibold tracking-[0.12em] transition-all border",
                           goalsForm.dailyCalories === calcProtocolCalories(tdee, p)
                             ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]"
                             : "bg-[var(--background)] border-[var(--line)] text-[var(--text-muted)] hover:border-brand"

@@ -188,7 +188,7 @@ export default function ExerciseDetailModal({
             style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-muted)] p-4 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-4">
-              <h3 className="text-sm font-black italic uppercase tracking-tighter text-[var(--text-primary)] pr-2 line-clamp-2">
+              <h3 className="text-sm font-semibold  uppercase tracking-tight text-[var(--text-primary)] pr-2 line-clamp-2">
                 {ex.name}
               </h3>
               <button
@@ -203,7 +203,7 @@ export default function ExerciseDetailModal({
 
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 space-y-4 [-webkit-overflow-scrolling:touch]">
               {loading && (
-                <p className="text-center text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] flex items-center justify-center gap-2">
+                <p className="text-center text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] flex items-center justify-center gap-2">
                   <Loader2 size={14} className="animate-spin" />
                   {t('exercise.detail.loading')}
                 </p>
@@ -211,7 +211,7 @@ export default function ExerciseDetailModal({
 
               {resolveError && !loading && (
                 <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 p-3 space-y-1">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-orange-600">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-orange-600">
                     {t('exercise.detail.unavailable')}
                   </p>
                   <p className="text-xs text-[var(--text-primary)] leading-relaxed">{resolveError}</p>
@@ -222,7 +222,7 @@ export default function ExerciseDetailModal({
 
               {muscleLine && (
                 <div className="rounded-xl border border-brand/25 bg-brand/5 p-3">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-brand mb-1">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand mb-1">
                     {t('exercise.detail.muscles')}
                   </p>
                   <p className="text-sm font-bold text-[var(--text-primary)]">{muscleLine}</p>
@@ -231,22 +231,22 @@ export default function ExerciseDetailModal({
 
               <div className="flex flex-wrap gap-2">
                 {ex.bodyPart && (
-                  <span className="rounded-lg bg-[var(--background)] px-2 py-1 text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)] border border-[var(--border-muted)]">
+                  <span className="rounded-lg bg-[var(--background)] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] border border-[var(--border-muted)]">
                     {labelBodyPart(ex.bodyPart)}
                   </span>
                 )}
                 {ex.targetMuscle && (
-                  <span className="rounded-lg bg-brand/15 px-2 py-1 text-[8px] font-black uppercase tracking-widest text-brand">
+                  <span className="rounded-lg bg-brand/15 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-brand">
                     {labelTargetMuscle(ex.targetMuscle)}
                   </span>
                 )}
                 {ex.equipment && (
-                  <span className="rounded-lg bg-[var(--background)] px-2 py-1 text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)] border border-[var(--border-muted)]">
+                  <span className="rounded-lg bg-[var(--background)] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] border border-[var(--border-muted)]">
                     {ex.equipment}
                   </span>
                 )}
                 {ex.difficulty && (
-                  <span className="rounded-lg bg-orange-500/15 px-2 py-1 text-[8px] font-black uppercase tracking-widest text-orange-600">
+                  <span className="rounded-lg bg-orange-500/15 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-orange-600">
                     {ex.difficulty}
                   </span>
                 )}
@@ -254,7 +254,7 @@ export default function ExerciseDetailModal({
 
               {ex.secondaryMuscles && ex.secondaryMuscles.length > 0 && (
                 <p className="text-xs text-[var(--text-muted)]">
-                  <span className="font-black uppercase tracking-widest text-[9px]">
+                  <span className="font-semibold uppercase tracking-[0.12em] text-[9px]">
                     {t('exercise.detail.secondary')}:{' '}
                   </span>
                   {ex.secondaryMuscles.map(m => labelTargetMuscle(m) || m).join(', ')}
@@ -267,7 +267,7 @@ export default function ExerciseDetailModal({
 
               {ex.instructions && ex.instructions.length > 0 && (
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
                     {t('exercise.detail.instructions')}
                   </p>
                   <ol className="list-decimal list-inside space-y-2 text-sm text-[var(--text-primary)]">
@@ -282,7 +282,7 @@ export default function ExerciseDetailModal({
 
               {ex.exerciseTips && ex.exerciseTips.length > 0 && (
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
                     {t('exercise.detail.tips')}
                   </p>
                   <ul className="space-y-1.5 text-sm text-[var(--text-primary)]">
@@ -298,7 +298,7 @@ export default function ExerciseDetailModal({
 
               {(ex as { commonMistakes?: string[] }).commonMistakes?.length ? (
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
                     Häufige Fehler
                   </p>
                   <ul className="space-y-1.5 text-sm text-[var(--text-primary)]">
@@ -314,7 +314,7 @@ export default function ExerciseDetailModal({
 
               {(ex as { breathing?: string }).breathing ? (
                 <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
-                  <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">
                     Atmung
                   </p>
                   <p className="text-sm leading-relaxed text-[var(--text-primary)]">
@@ -332,7 +332,7 @@ export default function ExerciseDetailModal({
               {!historieLaedt && historie && historie.anzahl > 0 && (
                 <div>
                   <div className="mb-2 flex items-baseline justify-between gap-2">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                    <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                       Dein Verlauf
                     </p>
                     {historie.rekord != null && (
@@ -346,10 +346,10 @@ export default function ExerciseDetailModal({
                     <table className="w-full text-[11.5px]">
                       <thead>
                         <tr className="bg-[var(--background)] text-[9px] uppercase tracking-wider text-[var(--text-muted)]">
-                          <th className="px-2 py-1.5 text-left font-black">Datum</th>
-                          <th className="px-2 py-1.5 text-left font-black">Sätze</th>
-                          <th className="px-2 py-1.5 text-right font-black">Bestes</th>
-                          <th className="px-2 py-1.5 text-right font-black">Volumen</th>
+                          <th className="px-2 py-1.5 text-left font-semibold">Datum</th>
+                          <th className="px-2 py-1.5 text-left font-semibold">Sätze</th>
+                          <th className="px-2 py-1.5 text-right font-semibold">Bestes</th>
+                          <th className="px-2 py-1.5 text-right font-semibold">Volumen</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -388,7 +388,7 @@ export default function ExerciseDetailModal({
 
               {ex.variations && ex.variations.length > 0 && (
                 <div>
-                  <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
                     {t('exercise.detail.variations')}
                   </p>
                   <ul className="space-y-1 text-sm text-[var(--text-muted)]">
@@ -409,7 +409,7 @@ export default function ExerciseDetailModal({
                     onClose();
                   }}
                   className={cn(
-                    'w-full min-h-[52px] rounded-2xl font-black uppercase tracking-widest text-[10px]',
+                    'w-full min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[10px]',
                     'ui-btn-brand flex items-center justify-center gap-2 touch-manipulation active:opacity-90',
                   )}
                 >

@@ -43,7 +43,7 @@ export default function CoachSessionFeedbackBar({ planId, sessionKey, onDone, on
       animate={{ opacity: 1, y: 0 }}
       className="rounded-2xl border border-brand/30 bg-brand/5 p-4 space-y-3"
     >
-      <p className="text-[10px] font-black uppercase tracking-widest text-brand">{t('coach.feedback.title')}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">{t('coach.feedback.title')}</p>
       <div className="grid grid-cols-3 gap-2">
         {(['easy', 'ok', 'hard'] as const).map((r) => (
           <button
@@ -52,7 +52,7 @@ export default function CoachSessionFeedbackBar({ planId, sessionKey, onDone, on
             disabled={busy}
             onClick={() => void submit(r)}
             className={cn(
-              'min-h-[44px] rounded-xl text-[9px] font-black uppercase tracking-widest disabled:opacity-50',
+              'min-h-[44px] rounded-xl text-[9px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50',
               r === 'easy' && 'bg-green-100 text-green-800',
               r === 'ok' && 'bg-blue-100 text-blue-800',
               r === 'hard' && 'bg-orange-100 text-orange-800',

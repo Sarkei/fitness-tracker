@@ -25,7 +25,7 @@ function ExerciseThumb({ item }: { item: LibraryExercise }) {
   const gif = getExerciseGifUrl(item.key, item.gifUrl);
   if (!gif) {
     return (
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-[10px] font-black text-[var(--text-muted)]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-[10px] font-semibold text-[var(--text-muted)]">
         ·
       </span>
     );
@@ -161,7 +161,7 @@ export default function ExerciseSwapModal({
             <div className="min-w-0 pr-2">
               <div className="flex items-center gap-2">
                 <RefreshCw size={16} className="shrink-0 text-brand" />
-                <h3 className="text-sm font-black italic uppercase tracking-tighter text-[var(--text-primary)]">
+                <h3 className="text-sm font-semibold  uppercase tracking-tight text-[var(--text-primary)]">
                   {t('exercise.swap.title')}
                 </h3>
               </div>
@@ -199,13 +199,13 @@ export default function ExerciseSwapModal({
 
             {showSimilar && (
               <section className="border-b border-[var(--border-muted)] p-3 space-y-2">
-                <p className="text-[9px] font-black uppercase tracking-widest text-brand">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand">
                   {t('exercise.swap.similarSection')}
                 </p>
                 {similarLoading && (
                   <div className="flex items-center gap-2 py-2 text-[var(--text-muted)]">
                     <Loader2 size={14} className="animate-spin" />
-                    <span className="text-[10px] font-bold uppercase tracking-widest">{t('exercise.detail.similarLoading')}</span>
+                    <span className="text-[10px] font-bold uppercase tracking-[0.12em]">{t('exercise.detail.similarLoading')}</span>
                   </div>
                 )}
                 {!similarLoading && similar.length === 0 && (
@@ -220,13 +220,13 @@ export default function ExerciseSwapModal({
             )}
 
             <section className="p-3 space-y-2">
-              <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {searchSectionTitle}
               </p>
               {searchLoading && (
                 <div className="flex items-center justify-center gap-2 py-6 text-[var(--text-muted)]">
                   <Loader2 size={18} className="animate-spin" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">{t('exercise.detail.loading')}</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em]">{t('exercise.detail.loading')}</span>
                 </div>
               )}
               {!searchLoading && searchOnly.length === 0 && apiConfigured === true && (
@@ -264,7 +264,7 @@ function SwapRow({
     >
       <ExerciseThumb item={item} />
       <span className="flex-1 text-sm font-bold text-[var(--text-primary)] leading-snug line-clamp-2">{label}</span>
-      <span className="text-[8px] font-black uppercase text-brand shrink-0">{pickLabel}</span>
+      <span className="text-[8px] font-semibold uppercase text-brand shrink-0">{pickLabel}</span>
     </button>
   );
 }

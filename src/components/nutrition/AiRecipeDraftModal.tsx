@@ -52,14 +52,14 @@ export default function AiRecipeDraftModal({ open, busy, onClose, onSubmit }: Pr
         className="relative z-10 w-full max-w-md bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-[2rem] border border-[var(--border-muted)] p-6 lg:p-8 shadow-2xl"
       >
         <div className="flex justify-between items-start gap-3 mb-6">
-          <h3 className="text-lg font-black italic uppercase tracking-tighter">{t('nut.tmpl.aiRecipe')}</h3>
+          <h3 className="text-lg font-semibold  uppercase tracking-tight">{t('nut.tmpl.aiRecipe')}</h3>
           <button type="button" onClick={onClose} disabled={busy} className="p-2 rounded-xl hover:bg-[var(--background)]" aria-label={t('nut.mission.close')}>
             <X size={18} />
           </button>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('nut.tmpl.aiPromptIdea')}</label>
+            <label className="text-[9px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('nut.tmpl.aiPromptIdea')}</label>
             <textarea
               required
               rows={3}
@@ -69,7 +69,7 @@ export default function AiRecipeDraftModal({ open, busy, onClose, onSubmit }: Pr
             />
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('nut.tmpl.aiPromptAllergies')}</label>
+            <label className="text-[9px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('nut.tmpl.aiPromptAllergies')}</label>
             <input
               value={allergies}
               onChange={e => setAllergies(e.target.value)}
@@ -77,7 +77,7 @@ export default function AiRecipeDraftModal({ open, busy, onClose, onSubmit }: Pr
             />
           </div>
           <div>
-            <label className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('nut.tmpl.aiPromptYields')}</label>
+            <label className="text-[9px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('nut.tmpl.aiPromptYields')}</label>
             <input
               type="number"
               min={1}
@@ -91,7 +91,7 @@ export default function AiRecipeDraftModal({ open, busy, onClose, onSubmit }: Pr
             type="submit"
             disabled={busy || !idea.trim()}
             className={cn(
-              'w-full min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50',
+              'w-full min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2 disabled:opacity-50',
             )}
           >
             {busy && <Loader2 size={14} className="animate-spin" />}

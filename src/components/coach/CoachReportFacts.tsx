@@ -52,7 +52,7 @@ export default function CoachReportFacts({
 
   return (
     <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6 space-y-5">
-      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
         {t('coach.report.factsTitle')}
       </p>
 
@@ -66,7 +66,7 @@ export default function CoachReportFacts({
       </div>
 
       {facts.planType === 'workout' && facts.training && (
-        <div className="flex flex-wrap gap-2 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+        <div className="flex flex-wrap gap-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
           {facts.training.avgRpe != null && (
             <span className="rounded-lg bg-[var(--background)] px-2 py-1">
               Ø RPE {facts.training.avgRpe}
@@ -85,7 +85,7 @@ export default function CoachReportFacts({
 
       {facts.planType === 'workout' && workoutRows.length > 0 && (
         <div className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             {t('coach.report.sessionsTable')}
           </p>
           <ul className="space-y-1.5">
@@ -110,7 +110,7 @@ export default function CoachReportFacts({
         <div className="rounded-xl border border-orange-200 bg-orange-50 p-4 space-y-3">
           <div className="flex gap-2 items-center">
             <AlertCircle size={14} className="text-orange-600 shrink-0" />
-            <p className="text-[9px] font-black uppercase tracking-widest text-orange-700">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-orange-700">
               {t('coach.report.matchHint')}
             </p>
           </div>
@@ -143,7 +143,7 @@ export default function CoachReportFacts({
 
       {facts.planType === 'nutrition' && nutritionRows.length > 0 && (
         <div className="space-y-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             {t('coach.report.mealsTable')}
           </p>
           <ul className="space-y-1 max-h-48 overflow-y-auto">
@@ -187,8 +187,8 @@ export default function CoachReportFacts({
 function FactChip({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-[var(--background)] p-3 text-center">
-      <p className="text-lg font-black text-[var(--text-primary)]">{value}</p>
-      <p className="text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)] mt-0.5">{label}</p>
+      <p className="text-lg font-semibold text-[var(--text-primary)]">{value}</p>
+      <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-0.5">{label}</p>
     </div>
   );
 }

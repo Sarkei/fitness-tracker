@@ -23,7 +23,7 @@ export default function EmptyState({ icon: Icon, title, description, action, cla
         </div>
       )}
       <div className="space-y-2">
-        <p className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{title}</p>
+        <p className="text-lg font-semibold  uppercase tracking-tight text-[var(--text-primary)]">{title}</p>
         {description && (
           <p className="text-sm text-[var(--text-muted)] font-medium max-w-md mx-auto leading-relaxed">{description}</p>
         )}
@@ -32,7 +32,7 @@ export default function EmptyState({ icon: Icon, title, description, action, cla
         <button
           type="button"
           onClick={action.onClick}
-          className="inline-flex min-h-[44px] items-center gap-2 ui-btn-brand px-6 rounded-xl text-[10px] font-black uppercase tracking-widest"
+          className="inline-flex min-h-[44px] items-center gap-2 ui-btn-brand px-6 rounded-xl text-[10px] font-semibold uppercase tracking-[0.12em]"
         >
           {action.label}
         </button>

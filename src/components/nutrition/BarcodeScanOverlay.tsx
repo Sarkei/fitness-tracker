@@ -28,7 +28,7 @@ export default function BarcodeScanOverlay({ hint, className }: BarcodeScanOverl
             <div className="barcode-scan-line absolute left-0 right-0 h-0.5 bg-brand" />
           </div>
         </div>
-        <p className="relative z-10 mt-4 max-w-[260px] text-center text-[10px] font-black uppercase tracking-widest text-white drop-shadow-md">
+        <p className="relative z-10 mt-4 max-w-[260px] text-center text-[10px] font-semibold uppercase tracking-[0.12em] text-white drop-shadow-md">
           {hint}
         </p>
       </div>

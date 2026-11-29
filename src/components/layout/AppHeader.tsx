@@ -1,6 +1,17 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Dumbbell, Menu, Moon, Sun, X } from 'lucide-react';
+import {
+  CalendarCheck,
+  Dumbbell,
+  Heart,
+  Menu,
+  Moon,
+  Sun,
+  TrendingUp,
+  Utensils,
+  X,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '@/src/lib/AuthContext';
 import { useI18n } from '@/src/lib/i18n';
 import { applyTheme, getStoredTheme, persistTheme, resolveTheme, type ThemeMode } from '@/src/lib/themePreference';
@@ -9,28 +20,34 @@ import { applyTheme, getStoredTheme, persistTheme, resolveTheme, type ThemeMode 
  * Kopfzeile nach der Portfolio-Vorlage (knowledge/design-system/layout.md, Abschnitt 2):
  * Marke links, Navigation als Pillen mittig, Theme-Knopf und Mobilmenü rechts.
  */
-type NavEntry = { to: string; labelKey: string; end?: boolean };
-
 /**
- * Eine Liste für **beide** Breakpoints.
+ * Navigation — zwei Fassungen aus einer Quelle.
  *
- * Vorher hatte der Desktop sechs Pillen und gar kein Menü (der Knopf war per
- * CSS ab 768 px ausgeblendet), das Handy dagegen sechs plus Einträge im
- * Aufklappmenü. Die Ansichten /workouts, /nutrition und /social waren damit nur
- * mobil erreichbar, /progress gar nicht. Jetzt gilt überall dieselbe Navigation.
+ * `PRIMARY` sind die täglichen Ziele: am Rechner die Pillen in der Kopfzeile,
+ * auf dem Handy die Leiste unten (fünf Plätze, das passt ohne Scrollen).
+ * Der Rest liegt hinter „Mehr". Vorher war /progress auf keinem Gerät
+ * erreichbar und /workouts, /nutrition, /social nur auf dem Handy.
  */
+type NavEntry = { to: string; labelKey: string; end?: boolean; icon?: LucideIcon };
+
 const PRIMARY: NavEntry[] = [
-  { to: '/', labelKey: 'nav.today', end: true },
-  { to: '/training', labelKey: 'nav.training' },
-  { to: '/foods', labelKey: 'nav.nutrition.short' },
-  { to: '/progress', labelKey: 'nav.progress' },
-  { to: '/health', labelKey: 'nav.wellness.short' },
+  { to: '/', labelKey: 'nav.today', end: true, icon: CalendarCheck },
+  { to: '/training', labelKey: 'nav.training', icon: Dumbbell },
+  { to: '/foods', labelKey: 'nav.nutrition.short', icon: Utensils },
+  { to: '/progress', labelKey: 'nav.progress', icon: TrendingUp },
+  { to: '/health', labelKey: 'nav.wellness.short', icon: Heart },
+];
+
+/** Ziele, die nicht in die Leiste unten passen (und am Rechner Pillen sind). */
+const DESKTOP_EXTRA: NavEntry[] = [
   { to: '/coach', labelKey: 'nav.coach.short' },
   { to: '/profile', labelKey: 'nav.profile' },
 ];
 
-/** Ausführliche Ansichten — Details, die nicht in die Hauptleiste gehören. */
+/** Ausführliche Ansichten — Details, die nie in eine Leiste gehören. */
 const SECONDARY: NavEntry[] = [
+  { to: '/coach', labelKey: 'nav.coach.short' },
+  { to: '/profile', labelKey: 'nav.profile' },
   { to: '/workouts', labelKey: 'nav.workouts' },
   { to: '/nutrition', labelKey: 'nav.nutrition' },
   { to: '/verlauf', labelKey: 'nav.history' },
@@ -95,7 +112,8 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="app-header">
+    <>
+      <header className="app-header">
       <div className="app-container app-header__inner">
         <Link className="app-brand" to="/" aria-label={`${t('app.name')} — ${t('nav.today')}`}>
           <span className="app-brand__mark" aria-hidden>
@@ -108,7 +126,7 @@ export default function AppHeader() {
         </Link>
 
         <nav className="app-nav" aria-label={t('nav.primary')}>
-          {PRIMARY.map((item) => {
+          {[...PRIMARY, ...DESKTOP_EXTRA].map((item) => {
             const active = isPillActive(item, location.pathname);
             return (
               <Link
@@ -147,19 +165,9 @@ export default function AppHeader() {
 
       {open ? (
         <nav className="app-mobile-nav" aria-label={t('nav.primary')}>
-          {PRIMARY.map((item) => {
-            const active = isPillActive(item, location.pathname);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={`app-mobile-nav__item${active ? ' is-active' : ''}`}
-                aria-current={active ? 'page' : undefined}
-              >
-                {t(item.labelKey)}
-              </Link>
-            );
-          })}
+          {/* Am Rechner stehen Coach und Profil schon als Pille oben — im Menü
+              nur die ausführlichen Ansichten. Auf dem Handy fehlen sie in der
+              Leiste unten, deshalb sind sie dort Teil des Menüs. */}
           <p className="app-mobile-nav__label">{t('nav.more')}</p>
           {SECONDARY.map((item) => {
             /* Einträge mit Abfrage (`/coach?plans=1`) werden über den Pfad aktiv. */
@@ -177,6 +185,38 @@ export default function AppHeader() {
           })}
         </nav>
       ) : null}
-    </header>
+
+      </header>
+
+      {/* Handy: feste Leiste unten. Am Rechner gibt es sie nicht — dort stehen
+          dieselben Ziele als Pillen in der Kopfzeile. Bewusst außerhalb des
+          <header>: dessen backdrop-filter würde sie sonst einrahmen. */}
+      <nav className="app-tabbar" aria-label={t('nav.primary')}>
+        {PRIMARY.map(({ to, labelKey, icon: Icon, end }) => {
+          const active = isPillActive({ to, labelKey, end }, location.pathname);
+          return (
+            <Link
+              key={to}
+              to={to}
+              className={`app-tabbar__item${active ? ' is-active' : ''}`}
+              aria-current={active ? 'page' : undefined}
+            >
+              {Icon ? <Icon size={20} strokeWidth={1.9} /> : null}
+              <span>{t(labelKey)}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          className={`app-tabbar__item${open ? ' is-active' : ''}`}
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={t('nav.more')}
+        >
+          <Menu size={20} strokeWidth={1.9} />
+          <span>{t('nav.more')}</span>
+        </button>
+      </nav>
+    </>
   );
 }

@@ -59,7 +59,7 @@ export default function CoachSessionDetailContent({
 
       {warmupRows.length > 0 ? (
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-brand mb-2">{t('coach.day.warmup')}</p>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand mb-2">{t('coach.day.warmup')}</p>
           <div className="space-y-2">
             {warmupRows.map((ex, i) => (
               <div key={`w-${i}`} className="flex items-stretch gap-2 bg-[var(--background)] rounded-xl p-3">
@@ -89,7 +89,7 @@ export default function CoachSessionDetailContent({
 
       {coachRowHasExercises(d) ? (
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3">
             {t('coach.day.exercises')}
           </p>
           <div className="space-y-2">
@@ -144,7 +144,7 @@ export default function CoachSessionDetailContent({
 
       {cooldownRows.length > 0 ? (
         <div>
-          <p className="text-[9px] font-black uppercase tracking-widest text-brand mb-2">{t('coach.day.cooldown')}</p>
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand mb-2">{t('coach.day.cooldown')}</p>
           <div className="space-y-2">
             {cooldownRows.map((ex, i) => (
               <div key={`c-${i}`} className="flex items-stretch gap-2 bg-[var(--background)] rounded-xl p-3">
@@ -173,7 +173,7 @@ export default function CoachSessionDetailContent({
       ) : null}
 
       {typeof d.notes === 'string' && d.notes.trim() ? (
-        <p className="text-xs font-medium italic leading-relaxed text-[var(--text-primary)]/85">{d.notes}</p>
+        <p className="text-xs font-medium  leading-relaxed text-[var(--text-primary)]/85">{d.notes}</p>
       ) : null}
 
       {!preview && onSaveAsTemplate ? (
@@ -184,7 +184,7 @@ export default function CoachSessionDetailContent({
             e.stopPropagation();
             onSaveAsTemplate();
           }}
-          className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand transition-colors disabled:opacity-50"
+          className="flex w-full min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand transition-colors disabled:opacity-50"
         >
           {templateBusy ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
           {t('coach.tpl.saveSession')}
@@ -209,7 +209,7 @@ function ExerciseLine({
 
   return (
     <>
-      <p className="font-black uppercase text-sm tracking-tight text-[var(--text-primary)] break-words leading-snug">
+      <p className="font-semibold uppercase text-sm tracking-tight text-[var(--text-primary)] break-words leading-snug">
         {displayCoachExerciseName(
           {
             name: String(ex.name ?? ''),
@@ -220,7 +220,7 @@ function ExerciseLine({
       </p>
       <div className="flex flex-wrap gap-x-3 gap-y-0.5">
         {(ex.sets || ex.reps) ? (
-          <p className="text-[10px] font-black text-brand">
+          <p className="text-[10px] font-semibold text-brand">
             {String(ex.sets ?? '')}×{String(ex.reps ?? '')}
           </p>
         ) : null}
@@ -237,7 +237,7 @@ function ExerciseLine({
         <p className="text-[10px] text-[var(--text-muted)] font-medium break-words leading-relaxed">{ex.notes}</p>
       ) : null}
       {showCoachHint && t ? (
-        <p className="text-[8px] font-black uppercase tracking-widest text-brand/80 pt-0.5">
+        <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-brand/80 pt-0.5">
           {t('exercise.action.info')} →
         </p>
       ) : null}
@@ -260,7 +260,7 @@ function CardioBlock({ session, t }: { session: Record<string, unknown>; t: TFn 
   if (!hasCardioPayload && looksCardio && fallbackDesc) {
     return (
       <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
-        <p className="mb-2 text-[9px] font-black uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+        <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-cyan-600 dark:text-cyan-400">
           {t('coach.day.cardio')}
         </p>
         <p className="break-words text-sm font-medium leading-relaxed text-[var(--text-primary)]">{fallbackDesc}</p>
@@ -271,7 +271,7 @@ function CardioBlock({ session, t }: { session: Record<string, unknown>; t: TFn 
 
   return (
     <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
-      <p className="mb-2 text-[9px] font-black uppercase tracking-widest text-cyan-600 dark:text-cyan-400">
+      <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-cyan-600 dark:text-cyan-400">
         {t('coach.day.cardio')}
       </p>
       {c!.details ? (
@@ -280,7 +280,7 @@ function CardioBlock({ session, t }: { session: Record<string, unknown>; t: TFn 
         </p>
       ) : null}
       <div className="grid grid-cols-2 gap-3 text-sm">
-        {c!.distance ? <span className="font-black text-[var(--text-primary)]">{String(c!.distance)}</span> : null}
+        {c!.distance ? <span className="font-semibold text-[var(--text-primary)]">{String(c!.distance)}</span> : null}
         {c!.duration ? <span className="font-bold text-[var(--text-primary)]">{String(c!.duration)}</span> : null}
         {c!.pace ? (
           <span className="font-bold text-[var(--text-primary)]">Pace: {String(c!.pace)}</span>

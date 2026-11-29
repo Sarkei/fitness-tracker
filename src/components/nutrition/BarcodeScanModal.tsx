@@ -68,7 +68,7 @@ const unitToGrams: Record<string, number> = {
 };
 
 const barcodeQuantityFieldClass =
-  'box-border flex h-[52px] min-h-[52px] w-full items-center rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 text-lg font-black leading-none text-[var(--text-primary)]';
+  'box-border flex h-[52px] min-h-[52px] w-full items-center rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 text-lg font-semibold leading-none text-[var(--text-primary)]';
 
 const barcodeUnitLabelKey: Record<string, string> = {
   portion: 'nut.barcode.unitLabel.portion',
@@ -520,7 +520,7 @@ export default function BarcodeScanModal({
             type="button"
             onClick={() => onMealCategoryChange(cat)}
             className={cn(
-              'min-h-[40px] flex-1 rounded-xl px-2 text-[9px] font-black uppercase tracking-widest touch-manipulation',
+              'min-h-[40px] flex-1 rounded-xl px-2 text-[9px] font-semibold uppercase tracking-[0.12em] touch-manipulation',
               mealCategory === cat
                 ? 'ui-mark-selected'
                 : 'border border-[var(--border-muted)] bg-[var(--background)] text-[var(--text-muted)]',
@@ -554,7 +554,7 @@ export default function BarcodeScanModal({
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ScanBarcode size={20} className="text-brand" />
-            <h3 className="text-lg font-black uppercase italic tracking-tighter text-[var(--text-primary)]">
+            <h3 className="text-lg font-semibold uppercase  tracking-tight text-[var(--text-primary)]">
               {phase === 'preview' ? t('nut.barcode.foundTitle') : t('nut.barcode.title')}
             </h3>
           </div>
@@ -607,7 +607,7 @@ export default function BarcodeScanModal({
               {cameraPhase === 'starting' ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/70">
                   <Loader2 className="animate-spin text-brand" size={28} />
-                  <p className="text-[10px] font-black uppercase tracking-widest text-white/80">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80">
                     {t('nut.barcode.starting')}
                   </p>
                 </div>
@@ -633,7 +633,7 @@ export default function BarcodeScanModal({
           {phase === 'lookup' ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--background)]">
               <Loader2 className="animate-spin text-brand" size={36} />
-              <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {t('nut.barcode.lookupBusy')}
               </p>
               {scannedCode ? (
@@ -645,10 +645,10 @@ export default function BarcodeScanModal({
           {phase === 'preview' && foundFood ? (
             <div className="space-y-3 rounded-2xl border border-[var(--border-muted)] bg-gradient-to-b from-[var(--background)] to-[var(--card-bg)] p-4">
               <div>
-                <p className="mb-1 text-[9px] font-black uppercase tracking-widest text-brand">
+                <p className="mb-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-brand">
                   {t('nut.barcode.offSection')}
                 </p>
-                <h4 className="text-base font-black leading-snug text-[var(--text-primary)]">
+                <h4 className="text-base font-semibold leading-snug text-[var(--text-primary)]">
                   {foundFood.name}
                 </h4>
                 {ean ? (
@@ -659,26 +659,26 @@ export default function BarcodeScanModal({
               </div>
               <div className="grid grid-cols-4 gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
                 <div className="text-center">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-[var(--text-muted)]">kcal</p>
-                  <p className="text-sm font-black text-[var(--text-primary)]">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">kcal</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {directTrackMode ? portionNutrition.calories : foundFood.nutrients.calories}
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-[var(--text-muted)]">P</p>
-                  <p className="text-sm font-black text-[var(--text-primary)]">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">P</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {directTrackMode ? portionNutrition.protein : foundFood.nutrients.protein}g
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-[var(--text-muted)]">K</p>
-                  <p className="text-sm font-black text-[var(--text-primary)]">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">K</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {directTrackMode ? portionNutrition.carbs : foundFood.nutrients.carbs}g
                   </p>
                 </div>
                 <div className="text-center">
-                  <p className="text-[9px] font-black uppercase tracking-wider text-[var(--text-muted)]">F</p>
-                  <p className="text-sm font-black text-[var(--text-primary)]">
+                  <p className="text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">F</p>
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
                     {directTrackMode ? portionNutrition.fat : foundFood.nutrients.fat}g
                   </p>
                 </div>
@@ -690,7 +690,7 @@ export default function BarcodeScanModal({
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                         {t('nut.foodLog.amount')}
                       </p>
                       <input
@@ -702,7 +702,7 @@ export default function BarcodeScanModal({
                       />
                     </div>
                     <div>
-                      <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                         {t('nut.foodLog.unit')}
                       </p>
                       <select
@@ -725,7 +725,7 @@ export default function BarcodeScanModal({
                   ) : null}
                   {mealTypeButtons ? (
                     <div>
-                      <p className="mb-2 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                      <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                         {t('nut.barcode.mealTime')}
                       </p>
                       <div className="flex gap-2">{mealTypeButtons}</div>
@@ -739,7 +739,7 @@ export default function BarcodeScanModal({
 
         {phase === 'scan' && process.env.NODE_ENV === 'development' ? (
           <div className="mb-3 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-2 text-[10px]">
-            <p className="font-black uppercase tracking-wide text-[var(--text-muted)]">Scanner Debug</p>
+            <p className="font-semibold uppercase tracking-wide text-[var(--text-muted)]">Scanner Debug</p>
             <p className="text-[var(--text-primary)]">Engine: {debugInfo.engine}</p>
             <p className="text-[var(--text-primary)]">Camera: {debugInfo.cameraPath}</p>
             <p className="text-[var(--text-primary)]">Scan frames: {debugInfo.scanFrames}</p>
@@ -766,7 +766,7 @@ export default function BarcodeScanModal({
             <button
               type="button"
               onClick={restartScan}
-              className="flex min-h-[48px] flex-1 touch-manipulation items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]"
+              className="flex min-h-[48px] flex-1 touch-manipulation items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]"
             >
               <RotateCcw size={16} />
               {t('nut.barcode.scanAgain')}
@@ -795,7 +795,7 @@ export default function BarcodeScanModal({
               type="button"
               disabled={loading}
               onClick={() => photoInputRef.current?.click()}
-              className="mb-4 flex min-h-[48px] w-full touch-manipulation items-center justify-center gap-2 rounded-xl border border-brand/35 bg-brand/10 text-[10px] font-black uppercase tracking-widest text-brand disabled:opacity-50"
+              className="mb-4 flex min-h-[48px] w-full touch-manipulation items-center justify-center gap-2 rounded-xl border border-brand/35 bg-brand/10 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand disabled:opacity-50"
             >
               <Camera size={16} />
               {t('nut.barcode.scanFromPhoto')}
@@ -809,7 +809,7 @@ export default function BarcodeScanModal({
               onChange={e => void onPhotoSelected(e)}
             />
 
-            <label className="mb-1 block text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+            <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {t('nut.barcode.manualLabel')}
             </label>
             <div className="flex gap-2">

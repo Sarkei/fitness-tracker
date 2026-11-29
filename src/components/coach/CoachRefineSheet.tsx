@@ -66,7 +66,7 @@ export default function CoachRefineSheet({ open, planType, busy, onClose, onSubm
         <div className="flex items-center justify-between border-b border-[var(--border-muted)] px-6 py-4">
           <div className="flex items-center gap-2">
             <Sparkles size={18} className="text-brand" />
-            <p className="text-sm font-black uppercase tracking-widest">{t('coach.refine.sheetTitle')}</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.12em]">{t('coach.refine.sheetTitle')}</p>
           </div>
           <button type="button" onClick={onClose} className="rounded-full p-2 hover:bg-[var(--background)]">
             <X size={18} />
@@ -83,7 +83,7 @@ export default function CoachRefineSheet({ open, planType, busy, onClose, onSubm
                 type="button"
                 data-testid={key === 'coach.refine.chip.lessVolume' ? 'coach-refine-chip-less-volume' : undefined}
                 onClick={() => appendChip(key)}
-                className="rounded-full border border-[var(--border-muted)] bg-[var(--background)] px-3 py-1.5 text-[9px] font-black uppercase tracking-widest text-[var(--text-primary)] hover:border-brand/40"
+                className="rounded-full border border-[var(--border-muted)] bg-[var(--background)] px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] hover:border-brand/40"
               >
                 {t(key)}
               </button>
@@ -96,7 +96,7 @@ export default function CoachRefineSheet({ open, planType, busy, onClose, onSubm
                 type="button"
                 onClick={() => setScope('full_week')}
                 className={cn(
-                  'flex-1 rounded-xl py-2 text-[9px] font-black uppercase tracking-widest',
+                  'flex-1 rounded-xl py-2 text-[9px] font-semibold uppercase tracking-[0.12em]',
                   scope === 'full_week' ? 'ui-mark-selected' : 'bg-[var(--background)] text-[var(--text-muted)]',
                 )}
               >
@@ -106,7 +106,7 @@ export default function CoachRefineSheet({ open, planType, busy, onClose, onSubm
                 type="button"
                 onClick={() => setScope('single_day')}
                 className={cn(
-                  'flex-1 rounded-xl py-2 text-[9px] font-black uppercase tracking-widest',
+                  'flex-1 rounded-xl py-2 text-[9px] font-semibold uppercase tracking-[0.12em]',
                   scope === 'single_day' ? 'ui-mark-selected' : 'bg-[var(--background)] text-[var(--text-muted)]',
                 )}
               >

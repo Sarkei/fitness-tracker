@@ -70,7 +70,7 @@ export default function CoachEquipmentMultiselect({ value, onChange, t, initialO
         aria-expanded={open}
       >
         <div className="min-w-0">
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+          <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             {t('coach.onb.equip.selected')}
           </p>
           <p className="text-[11px] font-bold text-[var(--text-primary)] mt-0.5 line-clamp-2">{summary}</p>
@@ -88,7 +88,7 @@ export default function CoachEquipmentMultiselect({ value, onChange, t, initialO
             if (!ids.length) return null;
             return (
               <div key={cat}>
-                <p className="text-[9px] font-black uppercase tracking-widest text-brand mb-2">
+                <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-brand mb-2">
                   {t(`coach.onb.equip.cat.${cat}` as 'coach.onb.equip.cat.calisthenics')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -100,7 +100,7 @@ export default function CoachEquipmentMultiselect({ value, onChange, t, initialO
                         type="button"
                         onClick={() => setSelection(toggleCoachEquipment([...selected], id))}
                         className={cn(
-                          'min-h-[44px] rounded-xl px-3 py-2 text-[10px] font-black uppercase tracking-widest text-left flex items-center justify-between gap-2',
+                          'min-h-[44px] rounded-xl px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-left flex items-center justify-between gap-2',
                           uiChoice(sel),
                         )}
                       >

@@ -41,7 +41,7 @@ function ExerciseThumb({ item }: { item: LibraryExercise }) {
   const gif = getExerciseGifUrl(item.key, item.gifUrl);
   if (!gif) {
     return (
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-[10px] font-black text-[var(--text-muted)]">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--background)] text-[10px] font-semibold text-[var(--text-muted)]">
         {item.category === 'strength' ? 'K' : 'C'}
       </span>
     );
@@ -185,10 +185,10 @@ export default function ExercisePaletteModal({
           >
             <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-muted)] px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:pt-4">
               <div>
-                <h3 className="text-sm font-black italic uppercase tracking-tighter text-[var(--text-primary)]">
+                <h3 className="text-sm font-semibold  uppercase tracking-tight text-[var(--text-primary)]">
                   {multiSelect ? 'Übungen auswählen' : 'Übung wählen'}
                 </h3>
-                <p className="text-[8px] font-black uppercase tracking-widest text-brand mt-0.5">ExerciseDB</p>
+                <p className="text-[8px] font-semibold uppercase tracking-[0.12em] text-brand mt-0.5">ExerciseDB</p>
               </div>
               <button
                 type="button"
@@ -212,7 +212,7 @@ export default function ExercisePaletteModal({
                       setCardioTag('all');
                     }}
                     className={cn(
-                      'min-h-[44px] flex-1 touch-manipulation py-2.5 text-[9px] font-black uppercase tracking-widest',
+                      'min-h-[44px] flex-1 touch-manipulation py-2.5 text-[9px] font-semibold uppercase tracking-[0.12em]',
                       effectiveTab === k ? 'bg-brand/15 text-brand' : 'text-[var(--text-muted)]',
                     )}
                   >
@@ -230,7 +230,7 @@ export default function ExercisePaletteModal({
                     type="button"
                     onClick={() => setCardioTag(c.id)}
                     className={cn(
-                      'min-h-[36px] shrink-0 rounded-full px-3 py-1.5 text-[8px] font-black uppercase tracking-widest whitespace-nowrap',
+                      'min-h-[36px] shrink-0 rounded-full px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap',
                       cardioTag === c.id ? 'ui-mark-selected' : 'bg-[var(--background)] text-[var(--text-muted)] border border-[var(--border-muted)]',
                     )}
                   >
@@ -256,7 +256,7 @@ export default function ExercisePaletteModal({
                         type="button"
                         onClick={() => setMuscleFilter(c.id)}
                         className={cn(
-                          'min-h-[36px] w-full rounded-xl px-2 py-1.5 text-[8px] font-black uppercase tracking-widest touch-manipulation',
+                          'min-h-[36px] w-full rounded-xl px-2 py-1.5 text-[8px] font-semibold uppercase tracking-[0.12em] touch-manipulation',
                           muscleFilter === c.id
                             ? 'ui-mark-selected'
                             : 'border border-[var(--border-muted)] bg-[var(--background)] text-[var(--text-muted)]',
@@ -294,13 +294,13 @@ export default function ExercisePaletteModal({
               {apiConfigured === null && !USE_LOCAL_EXERCISE_LIBRARY && (
                 <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
                   <Loader2 size={18} className="animate-spin" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">ExerciseDB-Status…</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em]">ExerciseDB-Status…</span>
                 </div>
               )}
               {remoteLoading && apiConfigured === true && (
                 <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
                   <Loader2 size={18} className="animate-spin" />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Laden…</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.12em]">Laden…</span>
                 </div>
               )}
               {!remoteLoading && apiConfigured !== null && list.length === 0 && !showRemoteHint && !remoteError && (
@@ -343,7 +343,7 @@ export default function ExercisePaletteModal({
                             {item.name}
                           </p>
                         </button>
-                        <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mt-0.5 pl-0">
+                        <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-0.5 pl-0">
                           {item.targetMuscle || item.bodyPart || (item.category === 'strength' ? 'Kraft' : 'Cardio')}
                         </p>
                       </div>
@@ -371,7 +371,7 @@ export default function ExercisePaletteModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="min-h-[52px] flex-1 rounded-2xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]"
+                  className="min-h-[52px] flex-1 rounded-2xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]"
                 >
                   Abbrechen
                 </button>
@@ -379,7 +379,7 @@ export default function ExercisePaletteModal({
                   type="button"
                   disabled={selectedItems.length === 0}
                   onClick={confirmMulti}
-                  className="min-h-[52px] flex-[2] rounded-2xl ui-btn-brand text-[10px] font-black uppercase tracking-widest disabled:opacity-40"
+                  className="min-h-[52px] flex-[2] rounded-2xl ui-btn-brand text-[10px] font-semibold uppercase tracking-[0.12em] disabled:opacity-40"
                 >
                   {selectedItems.length > 0 ? `${selectedItems.length} hinzufügen` : 'Übungen wählen'}
                 </button>

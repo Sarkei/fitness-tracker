@@ -38,7 +38,7 @@ export default function CoachBulkRationConfirmSheet({
     <div className={mobileSheetOverlayClass('bg-black/50')}>
       <div className="w-full max-w-md rounded-t-[2rem] bg-[var(--card-bg)] p-6 shadow-2xl sm:rounded-[2rem]">
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm font-black uppercase tracking-widest">{t('coach.bulkRation.title')}</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.12em]">{t('coach.bulkRation.title')}</p>
           <button
             type="button"
             onClick={onClose}
@@ -54,7 +54,7 @@ export default function CoachBulkRationConfirmSheet({
 
         {busy && (
           <div className="mt-4 space-y-2">
-            <div className="flex justify-between text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+            <div className="flex justify-between text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               <span>
                 {progress
                   ? t('coach.bulkRation.progress', { current: progress.current, total: progress.total })
@@ -75,7 +75,7 @@ export default function CoachBulkRationConfirmSheet({
           <button
             type="button"
             onClick={onClose}
-            className="flex-1 min-h-[44px] rounded-xl border border-[var(--border-muted)] text-[10px] font-black uppercase tracking-widest"
+            className="flex-1 min-h-[44px] rounded-xl border border-[var(--border-muted)] text-[10px] font-semibold uppercase tracking-[0.12em]"
           >
             {busy ? t('coach.bulkRation.cancel') : t('coach.wk.reorderCancel')}
           </button>

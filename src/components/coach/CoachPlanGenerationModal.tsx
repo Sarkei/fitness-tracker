@@ -95,14 +95,14 @@ export default function CoachPlanGenerationModal({
             {error ? <XCircle size={28} /> : <Brain size={28} />}
           </div>
           <div className="min-w-0 flex-1">
-            <p id="coach-gen-title" className="text-lg font-black uppercase italic tracking-tight text-[var(--text-primary)]">
+            <p id="coach-gen-title" className="text-lg font-semibold uppercase  tracking-tight text-[var(--text-primary)]">
               {error ? t('coach.gen.failedTitle') : t('coach.gen.title')}
             </p>
             {planLabel ? (
-              <p className="mt-1 text-[10px] font-black uppercase tracking-widest text-brand">{planLabel}</p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand">{planLabel}</p>
             ) : null}
             {queueHint ? (
-              <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">{queueHint}</p>
+              <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">{queueHint}</p>
             ) : null}
           </div>
           {!error ? <Loader2 size={22} className="shrink-0 animate-spin text-brand" /> : null}
@@ -118,7 +118,7 @@ export default function CoachPlanGenerationModal({
               <li
                 key={step.id}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-[10px] font-black uppercase tracking-widest transition-colors',
+                  'flex items-center gap-3 rounded-xl border px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors',
                   step.active
                     ? 'border-brand bg-brand/10 text-brand'
                     : step.done
@@ -140,7 +140,7 @@ export default function CoachPlanGenerationModal({
           </ul>
         )}
 
-        <p className="mt-4 text-center text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+        <p className="mt-4 text-center text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
           {t('coach.gen.elapsed', { sec: elapsedSec })}
         </p>
 
@@ -149,7 +149,7 @@ export default function CoachPlanGenerationModal({
             type="button"
             disabled={cancelling}
             onClick={onCancel}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)] hover:border-red-300 hover:text-red-600 disabled:opacity-50"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] hover:border-red-300 hover:text-red-600 disabled:opacity-50"
           >
             {cancelling ? <Loader2 size={14} className="animate-spin" /> : null}
             {error ? t('coach.gen.close') : t('coach.gen.cancel')}

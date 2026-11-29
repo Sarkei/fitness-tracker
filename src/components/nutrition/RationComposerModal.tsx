@@ -187,7 +187,7 @@ export function IngredientPickerModal({ onClose, onPick }: { onClose: () => void
         }}
       >
         <div className="p-4 border-b border-[var(--border-muted)] flex items-center justify-between shrink-0">
-          <h4 className="text-sm font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{t('nut.picker.title')}</h4>
+          <h4 className="text-sm font-semibold  uppercase tracking-tight text-[var(--text-primary)]">{t('nut.picker.title')}</h4>
           <button
             type="button"
             onClick={onClose}
@@ -203,7 +203,7 @@ export function IngredientPickerModal({ onClose, onPick }: { onClose: () => void
               <button
                 type="button"
                 onClick={backToSearch}
-                className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-brand"
+                className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand"
               >
                 <ArrowLeft size={14} /> {t('nut.picker.backSearch')}
               </button>
@@ -287,7 +287,7 @@ export function IngredientPickerModal({ onClose, onPick }: { onClose: () => void
                         void runAiLookup();
                       }}
                       disabled={!search.trim() || !aiCaps.enabled}
-                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 text-[10px] font-black uppercase tracking-widest text-brand disabled:opacity-50"
+                      className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-brand/30 bg-brand/10 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand disabled:opacity-50"
                     >
                       {t('nut.common.retry')}
                     </button>
@@ -305,7 +305,7 @@ export function IngredientPickerModal({ onClose, onPick }: { onClose: () => void
                       <button
                         type="button"
                         onClick={() => void runAiLookup()}
-                        className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand/10 text-brand text-[10px] font-black uppercase tracking-widest hover:bg-brand/15"
+                        className="w-full min-h-[48px] flex items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand/10 text-brand text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-brand/15"
                       >
                         <Brain size={16} /> {t('nut.picker.suggestAi')}
                       </button>
@@ -362,7 +362,7 @@ export function IngredientPickerModal({ onClose, onPick }: { onClose: () => void
                           <button
                             type="button"
                             onClick={() => void runAiLookup()}
-                            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand/10 text-[10px] font-black uppercase tracking-widest text-brand hover:bg-brand/15"
+                            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-brand/40 bg-brand/10 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand hover:bg-brand/15"
                           >
                             <Brain size={16} /> {t('nut.picker.suggestAi')}
                           </button>
@@ -375,7 +375,7 @@ export function IngredientPickerModal({ onClose, onPick }: { onClose: () => void
                     {similarPick.length > 0 && (
                       <>
                         {(strongPick.length > 0 || showWeakPickHelp) && (
-                          <p className="px-4 pt-1 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                          <p className="px-4 pt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                             {t('nut.picker.similarSection')}
                           </p>
                         )}
@@ -555,7 +555,7 @@ export default function RationComposerModal({
           className="relative z-10 flex max-h-[var(--vv-height,92dvh)] w-full max-w-lg flex-col overflow-hidden rounded-t-[2rem] border border-[var(--border-muted)] bg-[var(--card-bg)] shadow-2xl lg:max-h-[var(--vv-height,92dvh)] lg:rounded-[2rem]"
         >
           <div className="flex shrink-0 items-center justify-between border-b border-[var(--border-muted)] p-5 pt-[max(1rem,env(safe-area-inset-top))] md:pt-5">
-            <h3 className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)]">
+            <h3 className="text-lg font-semibold  uppercase tracking-tight text-[var(--text-primary)]">
               {editingTemplateId ? t('nut.ration.titleEdit') : t('nut.ration.title')}
             </h3>
             <button
@@ -568,7 +568,7 @@ export default function RationComposerModal({
           </div>
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain p-5 [-webkit-overflow-scrolling:touch]">
             <div>
-              <label className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('nut.ration.name')}</label>
+              <label className="text-[10px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('nut.ration.name')}</label>
               <input
                 value={name}
                 onChange={e => setName(e.target.value)}
@@ -577,7 +577,7 @@ export default function RationComposerModal({
               />
             </div>
             <div>
-              <label className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('nut.ration.yields')}</label>
+              <label className="text-[10px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('nut.ration.yields')}</label>
               <input
                 type="text"
                 inputMode="numeric"
@@ -592,13 +592,13 @@ export default function RationComposerModal({
             </div>
 
             <div>
-              <p className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest mb-2">{t('nut.ration.ingredients')}</p>
+              <p className="text-[10px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-2">{t('nut.ration.ingredients')}</p>
               <div className="rounded-xl border border-[var(--border-muted)] overflow-hidden bg-[var(--background)]">
                 <div className="md:hidden divide-y divide-[var(--border-muted)]">
                   <button
                     type="button"
                     onClick={() => setPickerOpen(true)}
-                    className="w-full min-h-[52px] flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-brand hover:bg-[var(--card-bg)] transition-colors touch-manipulation"
+                    className="w-full min-h-[52px] flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand hover:bg-[var(--card-bg)] transition-colors touch-manipulation"
                   >
                     <Plus size={18} strokeWidth={2.5} />
                     {t('nut.ration.addLine')}
@@ -625,7 +625,7 @@ export default function RationComposerModal({
                           </button>
                         </div>
                         <div>
-                          <span className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-wider">
+                          <span className="text-[10px] font-semibold uppercase text-[var(--text-muted)] tracking-wider">
                             {t('nut.ration.th.g')}
                           </span>
                           <input
@@ -679,12 +679,12 @@ export default function RationComposerModal({
                 <table className="hidden md:table w-full text-left text-[11px]">
                   <thead>
                     <tr className="border-b border-[var(--border-muted)] bg-[var(--card-bg)]">
-                      <th className="py-2 px-2 font-black uppercase text-[10px] text-[var(--text-muted)] w-12 text-center"> </th>
-                      <th className="py-2 px-2 font-black uppercase text-[10px] text-[var(--text-muted)]">{t('nut.ration.th.ing')}</th>
-                      <th className="py-2 px-2 font-black uppercase text-[10px] text-[var(--text-muted)] w-24 sm:w-28">
+                      <th className="py-2 px-2 font-semibold uppercase text-[10px] text-[var(--text-muted)] w-12 text-center"> </th>
+                      <th className="py-2 px-2 font-semibold uppercase text-[10px] text-[var(--text-muted)]">{t('nut.ration.th.ing')}</th>
+                      <th className="py-2 px-2 font-semibold uppercase text-[10px] text-[var(--text-muted)] w-24 sm:w-28">
                         {t('nut.ration.th.g')}
                       </th>
-                      <th className="py-2 px-2 font-black uppercase text-[10px] text-[var(--text-muted)] w-10 sm:w-12" />
+                      <th className="py-2 px-2 font-semibold uppercase text-[10px] text-[var(--text-muted)] w-10 sm:w-12" />
                     </tr>
                   </thead>
                   <tbody>
@@ -693,7 +693,7 @@ export default function RationComposerModal({
                         <button
                           type="button"
                           onClick={() => setPickerOpen(true)}
-                          className="w-full min-h-[52px] flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-widest text-brand hover:bg-[var(--card-bg)] transition-colors touch-manipulation"
+                          className="w-full min-h-[52px] flex items-center justify-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-brand hover:bg-[var(--card-bg)] transition-colors touch-manipulation"
                         >
                           <Plus size={18} strokeWidth={2.5} />
                           {t('nut.ration.addLine')}
@@ -785,14 +785,14 @@ export default function RationComposerModal({
             </div>
 
             <div className="rounded-2xl border border-[var(--border-muted)] p-4 bg-[var(--background)] space-y-2">
-              <p className="text-[10px] font-black uppercase text-[var(--text-muted)]">{t('nut.ration.sum')}</p>
-              <p className="text-sm font-black text-[var(--text-primary)]">
+              <p className="text-[10px] font-semibold uppercase text-[var(--text-muted)]">{t('nut.ration.sum')}</p>
+              <p className="text-sm font-semibold text-[var(--text-primary)]">
                 {Math.round(totals.calories)} kcal · P {Math.round(totals.protein * 10) / 10}g · C {Math.round(totals.carbs * 10) / 10}g · F{' '}
                 {Math.round(totals.fat * 10) / 10}g
               </p>
               {yieldsValid && yieldsNum > 1 && (
                 <p className="text-[11px] text-[var(--text-muted)] pt-1 border-t border-[var(--border-muted)]">
-                  <span className="font-black text-[var(--text-primary)]">{t('nut.ration.perPortion', { n: yieldsNum })}</span>{' '}
+                  <span className="font-semibold text-[var(--text-primary)]">{t('nut.ration.perPortion', { n: yieldsNum })}</span>{' '}
                   {Math.round(perPortion.calories)} kcal · P {Math.round(perPortion.protein * 10) / 10}g · C{' '}
                   {Math.round(perPortion.carbs * 10) / 10}g · F {Math.round(perPortion.fat * 10) / 10}g
                 </p>
@@ -803,7 +803,7 @@ export default function RationComposerModal({
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 min-h-[52px] sm:min-h-[48px] rounded-xl border border-[var(--border-muted)] font-black uppercase text-[10px] text-[var(--text-muted)] touch-manipulation"
+              className="flex-1 min-h-[52px] sm:min-h-[48px] rounded-xl border border-[var(--border-muted)] font-semibold uppercase text-[10px] text-[var(--text-muted)] touch-manipulation"
             >
               {t('nut.ration.cancel')}
             </button>
@@ -812,7 +812,7 @@ export default function RationComposerModal({
               disabled={!name.trim() || lines.length === 0 || !allGramsValid || !yieldsValid}
               onClick={save}
               className={cn(
-                'flex-1 min-h-[52px] sm:min-h-[48px] rounded-xl font-black uppercase text-[10px] ui-btn-brand shadow-lg shadow-brand/20 disabled:opacity-50 flex items-center justify-center gap-2 touch-manipulation',
+                'flex-1 min-h-[52px] sm:min-h-[48px] rounded-xl font-semibold uppercase text-[10px] ui-btn-brand shadow-lg shadow-brand/20 disabled:opacity-50 flex items-center justify-center gap-2 touch-manipulation',
               )}
             >
               <Plus size={16} /> {editingTemplateId ? t('nut.ration.saveUpdate') : t('nut.ration.save')}

@@ -142,7 +142,7 @@ export default function PhotoMealSheet({
       >
 
         <div className="flex items-center justify-between border-b border-[var(--border-muted)] px-4 py-3">
-          <p className="text-sm font-black uppercase tracking-tighter">Essen erfassen</p>
+          <p className="text-sm font-semibold uppercase tracking-tight">Essen erfassen</p>
           <button className="rounded-full p-1.5 text-[var(--text-muted)]" onClick={onClose} aria-label="Schließen">
             <X className="h-4 w-4" />
           </button>
@@ -161,7 +161,7 @@ export default function PhotoMealSheet({
               />
               {/* Beschreibung zuerst — gross und oben */}
               <div className="space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)]">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   Beschreibung
                 </p>
                 <textarea
