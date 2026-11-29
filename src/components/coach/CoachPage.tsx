@@ -266,10 +266,10 @@ function PlanCard({ plan, onClick, compact }: { plan: CoachPlan; onClick: () => 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <p className="font-black uppercase italic tracking-tight text-base text-[var(--text-primary)] truncate">
+              <p className="font-semibold uppercase tracking-tight text-base text-[var(--text-primary)] truncate">
                 {meta.label}
               </p>
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mt-0.5 truncate">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-0.5 truncate">
                 {plan.plan_mode === 'event'
                   ? t('coach.plan.event', { name: plan.event_name || '—' })
                   : t('coach.plan.ongoing')}
@@ -277,7 +277,7 @@ function PlanCard({ plan, onClick, compact }: { plan: CoachPlan; onClick: () => 
             </div>
             <span
               className={cn(
-                'shrink-0 rounded-full px-2 py-0.5 text-[8px] font-black uppercase tracking-widest',
+                'shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em]',
                 plan.status === 'active'
                   ? 'bg-green-500/15 text-green-600 dark:text-green-400'
                   : plan.status === 'paused'
@@ -290,9 +290,9 @@ function PlanCard({ plan, onClick, compact }: { plan: CoachPlan; onClick: () => 
           </div>
 
           {planStartsLabel ? (
-            <p className="mt-2 text-[10px] font-bold text-brand leading-snug">{planStartsLabel}</p>
+            <p className="mt-2 text-[11px] font-bold text-brand leading-snug">{planStartsLabel}</p>
           ) : weekRange ? (
-            <p className="mt-2 text-[10px] font-medium text-[var(--text-muted)] leading-snug">{weekRange}</p>
+            <p className="mt-2 text-[11px] font-medium text-[var(--text-muted)] leading-snug">{weekRange}</p>
           ) : null}
 
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -300,7 +300,7 @@ function PlanCard({ plan, onClick, compact }: { plan: CoachPlan; onClick: () => 
               <span
                 key={chip.key}
                 className={cn(
-                  'inline-flex items-center rounded-lg px-2 py-0.5 text-[8px] font-black uppercase tracking-widest',
+                  'inline-flex items-center rounded-lg px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em]',
                   chip.tone === 'brand' && 'bg-brand/12 text-brand',
                   chip.tone === 'warn' && 'bg-orange-500/12 text-orange-600 dark:text-orange-400',
                   chip.tone === 'muted' && 'bg-[var(--background)] text-[var(--text-muted)]',
@@ -315,7 +315,7 @@ function PlanCard({ plan, onClick, compact }: { plan: CoachPlan; onClick: () => 
         <ChevronRight size={18} className="mt-1 shrink-0 text-[var(--text-muted)]" />
       </div>
 
-      <p className="mt-3 border-t border-[var(--border-muted)] pt-2 text-[8px] font-bold uppercase tracking-widest text-[var(--text-muted)]">
+      <p className="mt-3 border-t border-[var(--border-muted)] pt-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">
         {t('coach.plan.planStart', { date: footerDate })}
       </p>
     </motion.button>
@@ -707,14 +707,14 @@ function WeeklyScheduleView({
       <div className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-widest text-brand">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
               {t('coach.wk.week', { n: weekNumber })}
               {planCurrentWeek != null && weekNumber !== planCurrentWeek
                 ? ` · ${t('coach.plan.currentWeek')} ${planCurrentWeek}`
                 : ''}
             </p>
             {weekRangeLabel && (
-              <p className="text-[9px] font-bold uppercase tracking-widest text-[var(--text-muted)] mt-0.5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-0.5">
                 {weekRangeLabel}
               </p>
             )}
@@ -727,7 +727,7 @@ function WeeklyScheduleView({
                 if (editMode) setLocalDays(sortCoachDays(resolveCoachScheduleDayList(schedule)));
               }}
               className={cn(
-                'flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-[9px] font-black uppercase tracking-widest transition-all touch-manipulation',
+                'flex min-h-[40px] items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all touch-manipulation',
                 editMode ? 'bg-orange-50 text-orange-600' : 'bg-[var(--background)] text-[var(--text-muted)]',
               )}
             >
@@ -736,7 +736,7 @@ function WeeklyScheduleView({
           )}
         </div>
         {schedule.weekFocus && (
-          <p className="font-black uppercase italic tracking-tighter text-lg sm:text-xl text-[var(--text-primary)]">
+          <p className="font-semibold uppercase tracking-tight text-lg sm:text-xl text-[var(--text-primary)]">
             {schedule.weekFocus}
           </p>
         )}
@@ -744,18 +744,18 @@ function WeeklyScheduleView({
           <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">{schedule.coachNotes}</p>
         )}
         {type === 'workout' && isCurrentWeek && (
-          <p className="text-[10px] font-medium leading-relaxed text-[var(--text-muted)] rounded-xl bg-[var(--background)] px-3 py-2">
+          <p className="text-[11px] font-medium leading-relaxed text-[var(--text-muted)] rounded-xl bg-[var(--background)] px-3 py-2">
             {t('coach.sessionStart.hint')}
           </p>
         )}
         {editMode && (
           <div className="flex flex-col gap-2 rounded-xl bg-orange-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-[10px] font-black uppercase tracking-widest text-orange-700">{t('coach.wk.swapHint')}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-orange-700">{t('coach.wk.swapHint')}</p>
             <button
               type="button"
               onClick={saveReorder}
               disabled={saving}
-              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-[9px] font-black uppercase tracking-widest text-white disabled:opacity-50"
+              className="flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-orange-500 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white disabled:opacity-50"
             >
               {saving ? <Loader2 size={12} className="animate-spin" /> : <CheckIcon size={12} />} {t('coach.wk.save')}
             </button>
@@ -771,7 +771,7 @@ function WeeklyScheduleView({
               disabled={templateBusy || aiCaps.loading || !aiCaps.enabled}
               data-testid="coach-refine-open"
               onClick={() => setRefineOpen(true)}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 text-[9px] font-black uppercase tracking-widest text-[var(--text-primary)] disabled:opacity-50"
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] disabled:opacity-50"
             >
               {templateBusy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
               {t('coach.refine.cta')}
@@ -782,7 +782,7 @@ function WeeklyScheduleView({
               type="button"
               disabled={templateBusy}
               onClick={handleSaveWeekWorkoutPlanTemplate}
-              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 text-[9px] font-black uppercase tracking-widest disabled:opacity-50"
+              className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 text-[11px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50"
             >
               {templateBusy ? <Loader2 size={14} className="animate-spin" /> : <Layers size={14} />}
               {t('coach.tpl.wholeWeek')}
@@ -793,7 +793,7 @@ function WeeklyScheduleView({
               type="button"
               disabled={templateBusy}
               onClick={handleSaveAllCoachMealsAsRations}
-              className="flex min-h-[48px] items-center justify-center gap-2 ui-btn-brand px-4 text-[9px] disabled:opacity-50 sm:col-span-2"
+              className="flex min-h-[48px] items-center justify-center gap-2 ui-btn-brand px-4 text-[11px] disabled:opacity-50 sm:col-span-2"
             >
               {templateBusy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               {t('coach.meals.saveWeek')}
@@ -811,9 +811,9 @@ function WeeklyScheduleView({
             { labelKey: 'coach.targets.fat', value: schedule.dailyTargets.fat, unit: 'g' },
           ].map(m => (
             <div key={m.labelKey} className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-4 text-center">
-              <p className="text-xl font-black italic tracking-tighter text-[var(--text-primary)]">{m.value}</p>
-              <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">{t(m.labelKey)}</p>
-              <p className="text-[9px] text-[var(--text-muted)]">{m.unit}{t('coach.targets.perDay')}</p>
+              <p className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">{m.value}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t(m.labelKey)}</p>
+              <p className="text-[11px] text-[var(--text-muted)]">{m.unit}{t('coach.targets.perDay')}</p>
             </div>
           ))}
         </div>
@@ -822,7 +822,7 @@ function WeeklyScheduleView({
       {templateToast && (
         <div
           className={cn(
-            'rounded-xl border px-4 py-3 text-xs font-black',
+            'rounded-xl border px-4 py-3 text-xs font-semibold',
             templateToast.startsWith('✅')
               ? 'border-green-200 bg-green-50 text-green-800'
               : templateToast.startsWith('⚠️')
@@ -871,25 +871,25 @@ function WeeklyScheduleView({
               isTodayDay ? "border-brand shadow-lg shadow-brand/10" : "border-[var(--border-muted)]")}>
             <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4">
               <div className="flex items-start gap-3 flex-shrink-0">
-                <div className={cn("w-10 h-10 rounded-xl flex flex-col items-center justify-center text-[10px] font-black flex-shrink-0 leading-none gap-0.5",
+                <div className={cn("w-10 h-10 rounded-xl flex flex-col items-center justify-center text-[11px] font-semibold flex-shrink-0 leading-none gap-0.5",
                   isTodayDay ? "ui-mark-selected" :
                   isRest ? "bg-surface-2 text-muted" :
                   d.intensity === 'high' || d.intensity === 'very_high' ? "bg-red-50 text-red-500" :
                   d.intensity === 'moderate' ? "bg-orange-50 text-orange-500" : "bg-green-50 text-green-500")}>
                   <span>{formatCoachDayShort(group.day, t)}</span>
                   {dayDateLabel ? (
-                    <span className={cn('text-[10px] font-bold tracking-normal', isTodayDay ? 'text-[var(--accent-ink)]' : 'opacity-70')}>
+                    <span className={cn('text-[11px] font-bold tracking-normal', isTodayDay ? 'text-[var(--accent-ink)]' : 'opacity-70')}>
                       {dayDateLabel}
                     </span>
                   ) : null}
                 </div>
                 {isTodayDay && (
-                  <span className="text-[9px] font-black uppercase tracking-widest ui-btn-brand px-2 py-0.5 rounded-full h-fit sm:hidden">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] ui-btn-brand px-2 py-0.5 rounded-full h-fit sm:hidden">
                     {t('coach.day.today')}
                   </span>
                 )}
                 {isCatchUpDay && (
-                  <span className="text-[9px] font-black uppercase tracking-widest border border-brand/40 text-brand px-2 py-0.5 rounded-full h-fit sm:hidden">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] border border-brand/40 text-brand px-2 py-0.5 rounded-full h-fit sm:hidden">
                     {t('coach.day.catchUp')}
                   </span>
                 )}
@@ -949,7 +949,7 @@ function WeeklyScheduleView({
                 ) : (
                   <>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className={cn("font-black uppercase tracking-tight text-sm", isRest ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]")}>
+                      <p className={cn("font-semibold uppercase tracking-tight text-sm", isRest ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]")}>
                         {isRest
                           ? formatCoachDayTitle(d as { isRest?: boolean; title?: string; sessionType?: string }, t)
                           : multi
@@ -957,21 +957,21 @@ function WeeklyScheduleView({
                             : formatCoachDayTitle(d as { isRest?: boolean; title?: string; sessionType?: string }, t)}
                       </p>
                       {isTodayDay && (
-                        <span className="hidden sm:inline text-[9px] font-black uppercase tracking-widest ui-btn-brand px-2 py-0.5 rounded-full flex-shrink-0">
+                        <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.12em] ui-btn-brand px-2 py-0.5 rounded-full flex-shrink-0">
                           {t('coach.day.today')}
                         </span>
                       )}
                       {isCatchUpDay && (
-                        <span className="hidden sm:inline text-[9px] font-black uppercase tracking-widest border border-brand/40 text-brand px-2 py-0.5 rounded-full flex-shrink-0">
+                        <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.12em] border border-brand/40 text-brand px-2 py-0.5 rounded-full flex-shrink-0">
                           {t('coach.day.catchUp')}
                         </span>
                       )}
-                      <span className="text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)] px-1.5 py-0.5 rounded-md bg-[var(--background)] flex-shrink-0">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1.5 py-0.5 rounded-md bg-[var(--background)] flex-shrink-0">
                         {t('coach.day.weekBadge', { n: weekNumber })}
                       </span>
                     </div>
                     {type === 'nutrition' && !isRest && typeof d.description === 'string' && d.description.trim() ? (
-                      <p className="text-[10px] text-[var(--text-muted)] font-medium line-clamp-2">{d.description}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] font-medium line-clamp-2">{d.description}</p>
                     ) : null}
                   </>
                 )}
@@ -1002,7 +1002,7 @@ function WeeklyScheduleView({
                       e.stopPropagation();
                       setSpontaneousOpen(true);
                     }}
-                    className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-2.5 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:border-brand hover:text-brand disabled:opacity-50"
+                    className="flex min-h-[44px] shrink-0 items-center gap-1 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:border-brand hover:text-brand disabled:opacity-50"
                   >
                     <MapPin size={12} />
                     <span className="hidden sm:inline">{t('coach.spontaneous.cta')}</span>
@@ -1056,24 +1056,24 @@ function WeeklyScheduleView({
                       >
                       <div className="flex justify-between items-start gap-3">
                         <div className="min-w-0">
-                          <p className="text-[9px] font-black uppercase tracking-widest text-brand mb-1">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand mb-1">
                             {t(`nut.cat.${meal.type}` as 'nut.cat.snack')}
                             {cookServings > 1 ? ` · ${t('coach.meal.cookForShort', { n: cookServings })}` : ''}
                           </p>
-                          <p className="font-black uppercase tracking-tight text-sm text-[var(--text-primary)]">{meal.title}</p>
-                          {meal.description && <p className="text-[10px] text-[var(--text-muted)] mt-0.5 font-medium">{meal.description}</p>}
-                          {meal.prepTime && <p className="text-[9px] text-[var(--text-muted)] mt-1 font-bold">⏱ {meal.prepTime}</p>}
+                          <p className="font-semibold uppercase tracking-tight text-sm text-[var(--text-primary)]">{meal.title}</p>
+                          {meal.description && <p className="text-[11px] text-[var(--text-muted)] mt-0.5 font-medium">{meal.description}</p>}
+                          {meal.prepTime && <p className="text-[11px] text-[var(--text-muted)] mt-1 font-bold">⏱ {meal.prepTime}</p>}
                           {ingPreview.length > 0 && (
-                            <p className="text-[10px] text-[var(--text-muted)] mt-1">
+                            <p className="text-[11px] text-[var(--text-muted)] mt-1">
                               {ingPreview.slice(0, 4).join(' · ')}
                               {ingPreview.length > 4 ? ` ${t('coach.ration.more', { n: ingPreview.length - 4 })}` : ''}
                             </p>
                           )}
-                          <p className="text-[9px] font-black uppercase tracking-widest text-brand mt-2">{t('coach.meal.tapDetail')}</p>
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand mt-2">{t('coach.meal.tapDetail')}</p>
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <p className="font-black text-[var(--text-primary)]">{meal.calories} kcal</p>
-                          <p className="text-[9px] text-[var(--text-muted)] font-bold">{t('coach.meal.perServingShort')}</p>
+                          <p className="font-semibold text-[var(--text-primary)]">{meal.calories} kcal</p>
+                          <p className="text-[11px] text-[var(--text-muted)] font-bold">{t('coach.meal.perServingShort')}</p>
                         </div>
                       </div>
                       </button>
@@ -1085,7 +1085,7 @@ function WeeklyScheduleView({
                               onClick={() =>
                                 setMealDetail({ meal: meal as Record<string, unknown>, dayLabel: String(d.day ?? '') })
                               }
-                              className="flex min-h-[48px] flex-1 items-center justify-center gap-2 ui-btn-brand px-4 py-3 text-[9px]"
+                              className="flex min-h-[48px] flex-1 items-center justify-center gap-2 ui-btn-brand px-4 py-3 text-[11px]"
                             >
                               {t('coach.meal.logCta')}
                             </button>
@@ -1097,7 +1097,7 @@ function WeeklyScheduleView({
                             e.stopPropagation();
                             void persistCoachMealRation(meal as Record<string, unknown>, String(d.day ?? ''), mealKey);
                           }}
-                          className="flex min-h-[48px] flex-1 items-center justify-center gap-2 ui-btn-brand px-4 py-3 text-[9px] disabled:opacity-50 touch-manipulation"
+                          className="flex min-h-[48px] flex-1 items-center justify-center gap-2 ui-btn-brand px-4 py-3 text-[11px] disabled:opacity-50 touch-manipulation"
                         >
                           {rationBusy ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
                           {t('coach.ration.save')}
@@ -1109,7 +1109,7 @@ function WeeklyScheduleView({
                 })}
 
                 {typeof d.notes === 'string' && d.notes.trim() ? (
-                  <p className="text-xs font-medium italic leading-relaxed text-[var(--text-primary)]/85">{d.notes}</p>
+                  <p className="text-xs font-medium leading-relaxed text-[var(--text-primary)]/85">{d.notes}</p>
                 ) : null}
               </div>
             )}
@@ -1241,14 +1241,14 @@ function WeeklyReportView({
         <CoachStaleReportBanner onRegenerate={onRegenerateReport} regenerating={regenerating} />
       )}
 
-      <div className="bg-surface-3 text-ink rounded-[2rem] p-8">
+      <div className="bg-surface-3 text-ink rounded-2xl p-8">
         <div className="flex items-start justify-between mb-6">
           <div>
-            <p className="text-[9px] font-black uppercase tracking-widest text-muted">{t('dash.coach.weekAnalysis', { n: weekNumber })}</p>
-            <p className="text-3xl font-black italic uppercase tracking-tighter mt-1">{report.summary?.split('.')[0] || t('dash.coach.weeklyAnalysis')}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{t('dash.coach.weekAnalysis', { n: weekNumber })}</p>
+            <p className="text-3xl font-semibold uppercase tracking-tight mt-1">{report.summary?.split('.')[0] || t('dash.coach.weeklyAnalysis')}</p>
           </div>
           <div className="text-right">
-            <p className="text-4xl font-black italic">{report.overallRating}<span className="text-lg text-muted">/10</span></p>
+            <p className="text-4xl font-semibold">{report.overallRating}<span className="text-lg text-muted">/10</span></p>
             <div className="flex gap-0.5 justify-end mt-1">
               {[...Array(5)].map((_, i) => (
                 <Star key={i} size={14} className={i < STARS ? "text-yellow-400 fill-yellow-400" : "text-muted"} />
@@ -1278,13 +1278,13 @@ function WeeklyReportView({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {report.performanceHighlights?.length > 0 && (
           <div className="bg-green-50 border border-green-100 rounded-2xl p-6">
-            <div className="flex gap-2 mb-3"><CheckCircle size={16} className="text-green-600" /><p className="text-[10px] font-black uppercase tracking-widest text-green-700">{t('dash.coach.strengths')}</p></div>
+            <div className="flex gap-2 mb-3"><CheckCircle size={16} className="text-green-600" /><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-green-700">{t('dash.coach.strengths')}</p></div>
             <ul className="space-y-1">{report.performanceHighlights.map((h: string, i: number) => <li key={i} className="text-xs font-bold text-green-800">· {h}</li>)}</ul>
           </div>
         )}
         {report.areasToImprove?.length > 0 && (
           <div className="bg-orange-50 border border-orange-100 rounded-2xl p-6">
-            <div className="flex gap-2 mb-3"><AlertCircle size={16} className="text-orange-600" /><p className="text-[10px] font-black uppercase tracking-widest text-orange-700">{t('dash.coach.workOn')}</p></div>
+            <div className="flex gap-2 mb-3"><AlertCircle size={16} className="text-orange-600" /><p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-orange-700">{t('dash.coach.workOn')}</p></div>
             <ul className="space-y-1">{report.areasToImprove.map((a: string, i: number) => <li key={i} className="text-xs font-bold text-orange-800">· {a}</li>)}</ul>
           </div>
         )}
@@ -1292,14 +1292,14 @@ function WeeklyReportView({
 
       {report.weekOverWeekComparison && (
         <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6">
-          <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">{t('dash.coach.weekOverWeek')}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">{t('dash.coach.weekOverWeek')}</p>
           <p className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">{report.weekOverWeekComparison}</p>
         </div>
       )}
 
       {report.nextWeekStrategy && (
         <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6">
-          <p className="text-[10px] font-black uppercase tracking-widest text-brand mb-3">{t('dash.coach.nextWeekPlan')}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand mb-3">{t('dash.coach.nextWeekPlan')}</p>
           <p className="text-sm font-bold text-[var(--text-primary)] leading-relaxed">{report.nextWeekStrategy}</p>
           {report.nextWeekChanges?.length > 0 && (
             <ul className="mt-3 space-y-2">
@@ -1315,13 +1315,13 @@ function WeeklyReportView({
 
       {report.completionRate !== undefined && (
         <div className="flex gap-3">
-          <div className={cn("flex-1 rounded-2xl p-4 text-center text-sm font-black", recColor)}>
-            <p className="text-lg font-black">{report.completionRate}%</p>
-            <p className="text-[9px] uppercase tracking-widest mt-0.5">{t('coach.report.completion')}</p>
+          <div className={cn("flex-1 rounded-2xl p-4 text-center text-sm font-semibold", recColor)}>
+            <p className="text-lg font-semibold">{report.completionRate}%</p>
+            <p className="text-[11px] uppercase tracking-[0.12em] mt-0.5">{t('coach.report.completion')}</p>
           </div>
-          <div className={cn("flex-1 rounded-2xl p-4 text-center text-sm font-black uppercase tracking-widest", recColor)}>
-            <p className="text-lg font-black">{formatCoachRecommendation(rec, t)}</p>
-            <p className="text-[9px] uppercase tracking-widest mt-0.5">{t('coach.report.nextWeek')}</p>
+          <div className={cn("flex-1 rounded-2xl p-4 text-center text-sm font-semibold uppercase tracking-[0.12em]", recColor)}>
+            <p className="text-lg font-semibold">{formatCoachRecommendation(rec, t)}</p>
+            <p className="text-[11px] uppercase tracking-[0.12em] mt-0.5">{t('coach.report.nextWeek')}</p>
           </div>
         </div>
       )}
@@ -1333,7 +1333,7 @@ function WeeklyReportView({
 
 function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; onBack: () => void; initialExpandedDay?: string | null; }) {
   const coachActionBtnBase =
-    'flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-3 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] transition-all duration-200';
+    'flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] transition-all duration-200';
   const coachActionBtnHover =
     'shadow-[0_0_0_0_rgba(16,185,129,0)] hover:border-brand/40 hover:text-[var(--text-primary)] hover:shadow-[0_0_16px_rgba(16,185,129,0.18)]';
   const coachActionBtnDangerHover =
@@ -1737,7 +1737,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
   return (
     <div className="space-y-8 pb-20">
       {/* Back + Header */}
-      <button type="button" onClick={onBack} className="flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm font-black uppercase tracking-widest transition-colors">
+      <button type="button" onClick={onBack} className="flex items-center gap-2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-sm font-semibold uppercase tracking-[0.12em] transition-colors">
         {t('coach.backPlans')}
       </button>
 
@@ -1778,13 +1778,13 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
             <Icon size={28} />
           </div>
           <div>
-            <h2 className="text-3xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{meta.label}</h2>
-            <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mt-1">
+            <h2 className="text-3xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{meta.label}</h2>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-1">
               {t('coach.plan.weekContext', { n: plan.current_week })} · {plan.plan_mode === 'event' ? plan.event_name : t('coach.plan.ongoing')}
             </p>
           </div>
         </div>
-        <span className={cn("text-[9px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full",
+        <span className={cn("text-[11px] font-semibold uppercase tracking-[0.12em] px-3 py-1.5 rounded-full",
           plan.status === 'active' ? "bg-green-100 text-green-700" :
           plan.status === 'paused' ? "bg-yellow-100 text-yellow-700" : "bg-surface-2 text-muted")}>
           {plan.status}
@@ -1793,7 +1793,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
 
       {/* Aktionen — Mobile-first Grid */}
       <div className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 space-y-3">
-        <p className="text-[9px] font-black uppercase tracking-[0.35em] text-[var(--text-muted)]">{t('coach.actions.title')}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[var(--text-muted)]">{t('coach.actions.title')}</p>
         {plan.status === 'active' && (
           <>
             <div className="grid grid-cols-2 gap-2">
@@ -1921,7 +1921,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
               className="w-full max-w-lg rounded-3xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 sm:p-6"
             >
               <div className="mb-5 space-y-1">
-                <h3 className="text-base font-black uppercase tracking-wider text-[var(--text-primary)]">
+                <h3 className="text-base font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                   {t('coach.regen.startDate.title')}
                 </h3>
                 <p className="text-sm text-[var(--text-muted)]">{t('coach.onb.startDate.prompt')}</p>
@@ -1933,7 +1933,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
                     type="button"
                     onClick={() => setRegenerateStartDate(opt.id)}
                     className={cn(
-                      'min-h-[56px] rounded-2xl border-2 px-4 py-4 text-[11px] font-black uppercase tracking-widest transition-all',
+                      'min-h-[56px] rounded-2xl border-2 px-4 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                       regenerateStartDate === opt.id
                         ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                         : 'border-[var(--border-muted)] bg-[var(--background)] text-[var(--text-primary)] hover:border-brand/50',
@@ -1947,7 +1947,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
                 <button
                   type="button"
                   onClick={() => setShowRegenerateStartModal(false)}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
                 >
                   {t('coach.wk.reorderCancel')}
                 </button>
@@ -1957,7 +1957,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
                   onClick={() => {
                     void regeneratePlan(regenerateStartDate);
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-2.5 text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] shadow-[0_0_0_0_rgba(16,185,129,0)] transition-all duration-200 hover:border-brand/40 hover:text-[var(--text-primary)] hover:shadow-[0_0_16px_rgba(16,185,129,0.18)] disabled:opacity-50"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] shadow-[0_0_0_0_rgba(16,185,129,0)] transition-all duration-200 hover:border-brand/40 hover:text-[var(--text-primary)] hover:shadow-[0_0_16px_rgba(16,185,129,0.18)] disabled:opacity-50"
                 >
                   {t('coach.regen.startDate.confirm')}
                 </button>
@@ -1974,7 +1974,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
             type="button"
             data-testid={tab === 'reports' ? 'coach-tab-reports' : tab === 'schedule' ? 'coach-tab-schedule' : 'coach-tab-history'}
             onClick={() => setActiveTab(tab)}
-            className={cn("flex-1 py-2.5 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all",
+            className={cn("flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-xl transition-all",
               activeTab === tab ? "bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)]")}>
             {t(`coach.tab.${tab}` as 'coach.tab.schedule')}
           </button>
@@ -1986,7 +1986,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
         <div className="flex gap-2 overflow-x-auto pb-1">
           {plan.schedules.map(s => (
             <button key={s.week_number} onClick={() => setSelectedWeek(s.week_number)}
-              className={cn("flex-shrink-0 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all",
+              className={cn("flex-shrink-0 px-4 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] border transition-all",
                 selectedWeek === s.week_number ? "border-black bg-accent text-[var(--on-accent)]" : "border-[var(--border-muted)] text-[var(--text-muted)] hover:border-[var(--text-muted)]")}>
               {t('coach.wk.week', { n: s.week_number })}
             </button>
@@ -2019,7 +2019,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
               defaultEquipment={planOnboarding.equipment}
               defaultSessionDuration={planOnboarding.sessionDuration}
             />
-          : <div className="text-center py-16 text-[var(--text-muted)]"><Brain size={48} className="mx-auto mb-4 opacity-20" /><p className="font-black uppercase">{t('coach.empty.noSchedule')}</p></div>
+          : <div className="text-center py-16 text-[var(--text-muted)]"><Brain size={48} className="mx-auto mb-4 opacity-20" /><p className="font-semibold uppercase">{t('coach.empty.noSchedule')}</p></div>
       )}
 
       {activeTab === 'reports' && (
@@ -2036,7 +2036,7 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
               aiEnabled={aiCaps.enabled}
             />
           )
-          : <div className="text-center py-16 text-[var(--text-muted)]"><TrendingUp size={48} className="mx-auto mb-4 opacity-20" /><p className="font-black uppercase">{t('coach.empty.noReport')}</p><p className="text-sm mt-2">{t('coach.empty.reportHint')}</p></div>
+          : <div className="text-center py-16 text-[var(--text-muted)]"><TrendingUp size={48} className="mx-auto mb-4 opacity-20" /><p className="font-semibold uppercase">{t('coach.empty.noReport')}</p><p className="text-sm mt-2">{t('coach.empty.reportHint')}</p></div>
       )}
 
       {activeTab === 'history' && (
@@ -2047,18 +2047,18 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
                   className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6 cursor-pointer hover:border-brand/30 transition-colors">
                   <div className="flex justify-between items-center">
                     <div>
-                      <p className="font-black uppercase tracking-tight text-[var(--text-primary)]">Week {r.week_number} Report</p>
-                      <p className="text-[10px] text-[var(--text-muted)] font-bold mt-0.5">{format(parseISO(r.generated_at), 'd MMM yyyy')}</p>
+                      <p className="font-semibold uppercase tracking-tight text-[var(--text-primary)]">Week {r.week_number} Report</p>
+                      <p className="text-[11px] text-[var(--text-muted)] font-bold mt-0.5">{format(parseISO(r.generated_at), 'd MMM yyyy')}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <p className="text-xl font-black text-[var(--text-primary)]">{r.report.overallRating}/10</p>
+                      <p className="text-xl font-semibold text-[var(--text-primary)]">{r.report.overallRating}/10</p>
                       <ChevronRight size={16} className="text-[var(--text-muted)]" />
                     </div>
                   </div>
                   <p className="text-sm text-[var(--text-muted)] mt-2 font-medium line-clamp-2">{r.report.coachMessage}</p>
                 </motion.div>
               ))
-            : <div className="text-center py-16 text-[var(--text-muted)]"><p className="font-black uppercase">{t('coach.detail.noReports')}</p></div>
+            : <div className="text-center py-16 text-[var(--text-muted)]"><p className="font-semibold uppercase">{t('coach.detail.noReports')}</p></div>
           }
         </div>
       )}
@@ -2314,7 +2314,7 @@ export default function CoachPage({
           >
             {typeLabel}
           </h2>
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mt-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-0.5">
             {aiCaps.loading
               ? t('coach.ai.loading')
               : aiCaps.enabled
@@ -2338,7 +2338,7 @@ export default function CoachPage({
           disabled={aiCaps.loading || !aiCaps.enabled}
           onClick={() => aiCaps.enabled && setShowOnboarding(true)}
           className={cn(
-            'flex items-center justify-center gap-2 bg-accent text-[var(--on-accent)] px-5 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-black/10 shrink-0',
+            'flex items-center justify-center gap-2 bg-accent text-[var(--on-accent)] px-5 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-black/10 shrink-0',
             (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:bg-[var(--accent)]',
           )}
         >
@@ -2394,7 +2394,7 @@ export default function CoachPage({
             <TypeIcon size={32} className="text-[var(--text-muted)]" />
           </div>
           <div>
-            <h3 className="text-xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{t('coach.empty.noActive', { label: typeLabel })}</h3>
+            <h3 className="text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('coach.empty.noActive', { label: typeLabel })}</h3>
             <p className="text-sm text-[var(--text-muted)] mt-2 font-medium max-w-xs mx-auto">
               {planType === 'workout'
                 ? t('coach.empty.workout')
@@ -2411,7 +2411,7 @@ export default function CoachPage({
             disabled={aiCaps.loading || !aiCaps.enabled}
             onClick={() => aiCaps.enabled && setShowOnboarding(true)}
             className={cn(
-              'inline-flex items-center gap-2 bg-accent text-[var(--on-accent)] px-7 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-black/10',
+              'inline-flex items-center gap-2 bg-accent text-[var(--on-accent)] px-7 py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-black/10',
               (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:bg-[var(--accent)]',
             )}
           >
@@ -2419,8 +2419,8 @@ export default function CoachPage({
           </button>
 
           {/* How it works mini */}
-          <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-[2rem] p-6 space-y-4 text-left mt-8">
-            <h4 className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)]">{t('coach.how.title')}</h4>
+          <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6 space-y-4 text-left mt-8">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--text-muted)]">{t('coach.how.title')}</h4>
             {[
               { step: '01', titleKey: 'coach.how.1t', descKey: 'coach.how.1d' },
               { step: '02', titleKey: 'coach.how.2t', descKey: 'coach.how.2d' },
@@ -2428,10 +2428,10 @@ export default function CoachPage({
               { step: '04', titleKey: 'coach.how.4t', descKey: 'coach.how.4d' },
             ].map(item => (
               <div key={item.step} className="flex gap-4">
-                <span className="text-[10px] font-black text-brand flex-shrink-0">{item.step}</span>
+                <span className="text-[11px] font-semibold text-brand flex-shrink-0">{item.step}</span>
                 <div>
-                  <p className="font-black uppercase tracking-tight text-xs text-[var(--text-primary)]">{t(item.titleKey)}</p>
-                  <p className="text-[10px] text-[var(--text-muted)] font-medium mt-0.5">{t(item.descKey)}</p>
+                  <p className="font-semibold uppercase tracking-tight text-xs text-[var(--text-primary)]">{t(item.titleKey)}</p>
+                  <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">{t(item.descKey)}</p>
                 </div>
               </div>
             ))}
@@ -2443,7 +2443,7 @@ export default function CoachPage({
       {activePlans.length > 0 && (
         <div className="space-y-2">
           {!embedded && !hideHeader && (
-            <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)] px-1">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--text-muted)] px-1">
               {t('coach.section.active')}
             </h2>
           )}
@@ -2462,7 +2462,7 @@ export default function CoachPage({
       {otherPlans.length > 0 && (
         <div className="space-y-2">
           {!embedded && !hideHeader && (
-            <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--text-muted)] px-1">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[var(--text-muted)] px-1">
               {t('coach.section.other')}
             </h2>
           )}

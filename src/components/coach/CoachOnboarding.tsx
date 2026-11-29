@@ -183,7 +183,7 @@ function BField({ labelKey, unitKey, placeholder, bmKey, benchmarks, onChange, t
     numeric === 'decimal' ? normalizeDecimalInput : normalizeIntegerInput;
   return (
     <div>
-      <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">
         {t(labelKey)}{unitKey && <span className="ml-1 font-medium normal-case text-[var(--text-muted)]/80">({t(unitKey)})</span>}
       </p>
       <input
@@ -207,7 +207,7 @@ function BTimeHhMmField({ labelKey, placeholder, bmKey, benchmarks, onChange, t 
 }) {
   return (
     <div>
-      <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">
         {t(labelKey)}
         <span className="ml-1 font-medium normal-case text-[var(--text-muted)]/80">({t('coach.onb.unit.hhmm')})</span>
       </p>
@@ -249,7 +249,7 @@ function BenchmarksStep({ trainingStyle, equipment, sports, benchmarks, onChange
         <div className="space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <Trophy size={14} className="text-violet-500" />
-            <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">{t('coach.onb.bm.strengthTitle')}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">{t('coach.onb.bm.strengthTitle')}</p>
           </div>
           {hasBarbell && (
             <div className="grid grid-cols-2 gap-3">
@@ -284,7 +284,7 @@ function BenchmarksStep({ trainingStyle, equipment, sports, benchmarks, onChange
         <div className="space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <Trophy size={14} className="text-blue-500" />
-            <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">{t('coach.onb.bm.enduranceTitle')}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">{t('coach.onb.bm.enduranceTitle')}</p>
           </div>
 
           {hasRunning && (
@@ -487,19 +487,19 @@ function SessionVolumeSection({
         kind === 'strength' ? 'border-violet-500/40' : 'border-cyan-500/40',
       )}
     >
-      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">{t(titleKey)}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">{t(titleKey)}</p>
 
       {showSessionsPerWeek && (
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
-            <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {t('coach.onb.volume.sessionsPerWeek')}
             </p>
             <button
               type="button"
               onClick={onCoachDecidesSessions}
               className={cn(
-                'shrink-0 min-h-[36px] px-3 rounded-xl border-2 text-[9px] font-black uppercase tracking-widest transition-all',
+                'shrink-0 min-h-[36px] px-3 rounded-xl border-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                 coachDecidesSessions
                   ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                   : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand/50',
@@ -516,7 +516,7 @@ function SessionVolumeSection({
                   type="button"
                   onClick={() => onSessionsChange(n)}
                   className={cn(
-                    'min-w-[2.5rem] flex-1 py-2.5 rounded-xl font-black text-sm border-2 transition-all',
+                    'min-w-[2.5rem] flex-1 py-2.5 rounded-xl font-semibold text-sm border-2 transition-all',
                     sessions === n ? 'border-brand bg-brand/15 text-brand' : 'border-[var(--border-muted)] hover:border-brand/50',
                   )}
                 >
@@ -530,14 +530,14 @@ function SessionVolumeSection({
 
       <div>
         <div className="flex items-center justify-between gap-2 mb-2">
-          <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             {t('coach.onb.volume.duration')}
           </p>
           <button
             type="button"
             onClick={onCoachDecidesDuration}
             className={cn(
-              'shrink-0 min-h-[36px] px-3 rounded-xl border-2 text-[9px] font-black uppercase tracking-widest transition-all',
+              'shrink-0 min-h-[36px] px-3 rounded-xl border-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
               coachDecidesDuration
                 ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                 : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand/50',
@@ -554,7 +554,7 @@ function SessionVolumeSection({
                 type="button"
                 onClick={() => onDurationChange(n)}
                 className={cn(
-                  'min-w-[3rem] flex-1 py-2.5 rounded-xl font-black text-sm border-2 transition-all',
+                  'min-w-[3rem] flex-1 py-2.5 rounded-xl font-semibold text-sm border-2 transition-all',
                   duration === n ? 'border-brand bg-brand/15 text-brand' : 'border-[var(--border-muted)] hover:border-brand/50',
                 )}
               >
@@ -813,19 +813,19 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
         <div className="p-5 pb-0 md:p-7 md:pb-0 flex-shrink-0 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex items-center justify-between mb-5">
             <div>
-              <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 {planType === 'workout' ? t('coach.onb.brand.workout') : t('coach.onb.brand.nutrition')}
                 {' · '}
                 {t('coach.onb.progress', { current: step + 1, total: totalSteps })}
               </p>
-              <h2 className="mt-0.5 text-xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{t(`coach.onb.step.${stepId}`)}</h2>
+              <h2 className="mt-0.5 text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t(`coach.onb.step.${stepId}`)}</h2>
             </div>
             <button type="button" onClick={onClose} className="rounded-xl p-2 text-[var(--text-muted)] transition-colors hover:bg-[var(--background)] min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label={t('coach.onb.cancel')}><X size={18} /></button>
           </div>
           <div className="h-1 overflow-hidden rounded-full bg-[var(--border-muted)]">
             <motion.div className="h-full rounded-full bg-brand" animate={{ width: `${progress}%` }} transition={{ duration: 0.3 }} />
           </div>
-          <p className="mt-3 text-[10px] font-medium leading-relaxed text-[var(--text-muted)]">
+          <p className="mt-3 text-[11px] font-medium leading-relaxed text-[var(--text-muted)]">
             {t('coach.onboarding.ptDisclaimer')}
           </p>
         </div>
@@ -857,8 +857,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                           <g.icon size={18} />
                         </div>
                         <div>
-                          <p className={cn('font-black uppercase tracking-tight text-sm text-[var(--text-primary)]')}>{t(g.labelKey)}</p>
-                          <p className="text-[10px] text-[var(--text-muted)] font-medium mt-0.5">{t(g.descKey)}</p>
+                          <p className={cn('font-semibold uppercase tracking-tight text-sm text-[var(--text-primary)]')}>{t(g.labelKey)}</p>
+                          <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">{t(g.descKey)}</p>
                         </div>
                         {sel && <Check size={16} className="ml-auto flex-shrink-0 text-brand" />}
                       </button>
@@ -909,8 +909,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                           <s.icon size={22} />
                         </div>
                         <div>
-                          <p className="font-black uppercase italic tracking-tighter text-lg text-[var(--text-primary)]">{t(s.labelKey)}</p>
-                          <p className="text-[10px] text-[var(--text-muted)] font-medium mt-0.5 max-w-xs">{t(s.subKey)}</p>
+                          <p className="font-semibold uppercase tracking-tight text-lg text-[var(--text-primary)]">{t(s.labelKey)}</p>
+                          <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5 max-w-xs">{t(s.subKey)}</p>
                         </div>
                         {sel && <Check size={18} className="ml-auto flex-shrink-0 text-brand" />}
                       </button>
@@ -922,7 +922,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
               {planType === 'workout' && stepId === 'w_strength_setup' && (
                 <div className="space-y-6 pb-8">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3">{t('coach.onb.vibePrompt')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3">{t('coach.onb.vibePrompt')}</p>
                     <div className="space-y-2">
                       {[
                         { id: 'classic_lifting', labelKey: 'coach.onb.vibe.classic_lifting.label', descKey: 'coach.onb.vibe.classic_lifting.desc' },
@@ -934,8 +934,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                           <button key={v.id} onClick={() => upd({ workoutVibe: v.id })}
                             className={cn('w-full p-5 rounded-2xl text-left',
                               uiChoice(sel))}>
-                            <p className={cn('font-black uppercase tracking-tight text-sm text-[var(--text-primary)]')}>{t(v.labelKey)}</p>
-                            <p className="text-[10px] text-[var(--text-muted)] font-medium mt-1">{t(v.descKey)}</p>
+                            <p className={cn('font-semibold uppercase tracking-tight text-sm text-[var(--text-primary)]')}>{t(v.labelKey)}</p>
+                            <p className="text-[11px] text-[var(--text-muted)] font-medium mt-1">{t(v.descKey)}</p>
                           </button>
                         );
                       })}
@@ -943,7 +943,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                   </div>
                   <div>
                     <p className="text-sm font-medium text-[var(--text-muted)] mb-1">{t('coach.onb.equipPrompt')}</p>
-                    <p className="text-[10px] font-bold text-brand mb-4">{t('coach.onb.equip.required')}</p>
+                    <p className="text-[11px] font-bold text-brand mb-4">{t('coach.onb.equip.required')}</p>
                     <CoachEquipmentMultiselect
                       initialOpen
                       value={d.equipment || [...COACH_DEFAULT_EQUIPMENT]}
@@ -966,7 +966,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                             className={cn('min-h-[124px] p-6 rounded-2xl flex flex-col items-center justify-center gap-3',
                               uiChoice(sel))}>
                             <s.icon size={28} />
-                            <p className="font-black uppercase tracking-widest text-[10px]">{t(`coach.onb.sport.${s.id}` as 'coach.onb.sport.running')}</p>
+                            <p className="font-semibold uppercase tracking-[0.12em] text-[11px]">{t(`coach.onb.sport.${s.id}` as 'coach.onb.sport.running')}</p>
                           </button>
                         );
                       })}
@@ -994,8 +994,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         <button key={m.id} onClick={() => upd({ planMode: m.id as any })}
                           className={cn('p-5 rounded-2xl text-left', uiChoice(!!sel))}>
                           <m.icon size={22} className={cn('mb-3', sel ? 'text-brand' : 'text-[var(--text-muted)]')} />
-                          <p className="font-black uppercase tracking-tight text-sm text-[var(--text-primary)]">{t(m.labelKey)}</p>
-                          <p className="mt-1 text-[10px] font-medium text-[var(--text-muted)]">{t(m.descKey)}</p>
+                          <p className="font-semibold uppercase tracking-tight text-sm text-[var(--text-primary)]">{t(m.labelKey)}</p>
+                          <p className="mt-1 text-[11px] font-medium text-[var(--text-muted)]">{t(m.descKey)}</p>
                         </button>
                       );
                     })}
@@ -1003,7 +1003,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
 
                   {d.planMode === 'event' && (
                     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-4 rounded-2xl border border-[var(--border-muted)] bg-[var(--background)] p-5">
-                      <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">{t('coach.onb.event.details')}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('coach.onb.event.details')}</p>
                       <input type="text" placeholder={t('coach.onb.event.namePh')} value={d.eventName || ''}
                         onChange={e => upd({ eventName: e.target.value })}
                         className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand" />
@@ -1021,7 +1021,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
               {planType === 'workout' && stepId === 'w_schedule' && (
                 <div className="space-y-6">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
                       {t('coach.onb.schedule.mode')}
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -1029,7 +1029,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         type="button"
                         onClick={() => upd({ scheduleMode: 'auto' })}
                         className={cn(
-                          'py-3 px-2 rounded-xl font-black text-[10px] uppercase tracking-widest border-2 transition-all',
+                          'py-3 px-2 rounded-xl font-semibold text-[11px] uppercase tracking-[0.12em] border-2 transition-all',
                           (d.scheduleMode || 'auto') === 'auto'
                             ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                             : 'border-[var(--border-muted)] hover:border-brand/50',
@@ -1048,7 +1048,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                           upd(syncOnboardingFromCustomPlan(plan));
                         }}
                         className={cn(
-                          'py-3 px-2 rounded-xl font-black text-[10px] uppercase tracking-widest border-2 transition-all',
+                          'py-3 px-2 rounded-xl font-semibold text-[11px] uppercase tracking-[0.12em] border-2 transition-all',
                           d.scheduleMode === 'custom'
                             ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                             : 'border-[var(--border-muted)] hover:border-brand/50',
@@ -1057,7 +1057,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         {t('coach.onb.schedule.modeCustom')}
                       </button>
                     </div>
-                    <p className="text-[10px] text-[var(--text-muted)] font-medium mt-2">
+                    <p className="text-[11px] text-[var(--text-muted)] font-medium mt-2">
                       {d.scheduleMode === 'custom'
                         ? t('coach.onb.schedule.modeCustomHint')
                         : t('coach.onb.schedule.modeAutoHint')}
@@ -1155,7 +1155,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                   )}
 
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.level')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.level')}</p>
                     <div className="grid grid-cols-2 gap-2">
                       {(
                         [
@@ -1167,8 +1167,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                       ).map(lv => (
                         <button key={lv.id} onClick={() => upd({ fitnessLevel: lv.id })}
                           className={cn('p-4 rounded-xl text-left', uiChoice(d.fitnessLevel === lv.id))}>
-                          <p className="text-xs font-black uppercase tracking-tight text-[var(--text-primary)]">{t(lv.labelKey)}</p>
-                          <p className="text-[9px] text-[var(--text-muted)] font-medium mt-0.5">{t(lv.descKey)}</p>
+                          <p className="text-xs font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t(lv.labelKey)}</p>
+                          <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">{t(lv.descKey)}</p>
                         </button>
                       ))}
                     </div>
@@ -1176,15 +1176,15 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                   {(profileAge || profileGender) && profileBits && (
                     <div className="flex items-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
                       <Check size={14} className="text-green-500 flex-shrink-0" />
-                      <p className="text-[10px] text-[var(--text-muted)] font-bold">{t('coach.onb.profileData', { text: profileBits })}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] font-bold">{t('coach.onb.profileData', { text: profileBits })}</p>
                     </div>
                   )}
 
                   {d.scheduleMode !== 'custom' && (
                   <>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.weekdays')}</p>
-                    <p className="text-[10px] text-[var(--text-muted)] font-medium mb-3">{t('coach.onb.schedule.weekdaysHint')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.weekdays')}</p>
+                    <p className="text-[11px] text-[var(--text-muted)] font-medium mb-3">{t('coach.onb.schedule.weekdaysHint')}</p>
                     <div className="flex flex-wrap gap-2">
                       {COACH_EN_WEEKDAYS.map(dn => {
                         const sel = (d.availableTrainingDays || []).includes(dn);
@@ -1199,7 +1199,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                               upd({ availableTrainingDays: COACH_EN_WEEKDAYS.filter(x => cur.has(x)) });
                             }}
                             className={cn(
-                              'min-h-[44px] min-w-[44px] rounded-xl border-2 px-3 text-[10px] font-black uppercase tracking-widest transition-all',
+                              'min-h-[44px] min-w-[44px] rounded-xl border-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                               sel
                                 ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                                 : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand/40',
@@ -1220,8 +1220,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                       onChange={e => upd({ allowDoubleSessions: e.target.checked })}
                     />
                     <div>
-                      <p className="text-xs font-black uppercase tracking-tight text-[var(--text-primary)]">{t('coach.onb.schedule.doubles')}</p>
-                      <p className="text-[10px] text-[var(--text-muted)] font-medium mt-1">{t('coach.onb.schedule.doublesHint')}</p>
+                      <p className="text-xs font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('coach.onb.schedule.doubles')}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] font-medium mt-1">{t('coach.onb.schedule.doublesHint')}</p>
                     </div>
                   </label>
                   </>
@@ -1229,13 +1229,13 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
 
                   {d.scheduleMode === 'custom' && (
                     <div className="space-y-3">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                         {t('coach.onb.schedule.customTitle')}
                       </p>
-                      <p className="text-[10px] text-[var(--text-muted)] font-medium">
+                      <p className="text-[11px] text-[var(--text-muted)] font-medium">
                         {t('coach.onb.schedule.customHint', { n: countCustomWeekSessions(d.customWeekPlan || {}) })}
                       </p>
-                      <p className="text-[10px] text-[var(--text-muted)] font-medium">
+                      <p className="text-[11px] text-[var(--text-muted)] font-medium">
                         {t('coach.onb.schedule.customDurationHint')}
                       </p>
                       <button
@@ -1243,7 +1243,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         onClick={() => {
                           upd(syncOnboardingFromCustomPlan(buildCoachOnboardingCustomPreset(d)));
                         }}
-                        className="w-full min-h-[44px] rounded-xl border border-brand/40 bg-brand/5 text-[9px] font-black uppercase tracking-widest text-brand hover:bg-brand/10"
+                        className="w-full min-h-[44px] rounded-xl border border-brand/40 bg-brand/5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:bg-brand/10"
                       >
                         {t('coach.onb.schedule.presetWeekdays')}
                       </button>
@@ -1259,7 +1259,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                               key={day}
                               className="rounded-2xl border border-[var(--border-muted)] bg-[var(--background)] p-3 space-y-2"
                             >
-                              <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                                 {t(`coach.onb.wd.${day}` as 'coach.onb.wd.Monday')}
                               </p>
                               {slots.map((slot, slotIdx) => (
@@ -1283,14 +1283,14 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                         }
                                         setDaySlots(next);
                                       }}
-                                      className="min-h-[44px] w-[7.5rem] shrink-0 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-2 text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]"
+                                      className="min-h-[44px] w-[7.5rem] shrink-0 rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]"
                                       aria-label={t('coach.onb.schedule.timeSlot')}
                                     >
                                       <option value="Morning">{t('coach.onb.schedule.morning')}</option>
                                       <option value="Evening">{t('coach.onb.schedule.evening')}</option>
                                     </select>
                                   ) : (
-                                    <span className="text-[9px] font-black text-[var(--text-muted)] w-[7.5rem] shrink-0 uppercase">
+                                    <span className="text-[11px] font-semibold text-[var(--text-muted)] w-[7.5rem] shrink-0 uppercase">
                                       —
                                     </span>
                                   )}
@@ -1335,7 +1335,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                           );
                                           setDaySlots(next);
                                         }}
-                                        className="min-h-[44px] w-[4.5rem] shrink-0 rounded-xl border border-violet-500/40 bg-violet-500/10 px-2 text-[10px] font-black text-[var(--text-primary)]"
+                                        className="min-h-[44px] w-[4.5rem] shrink-0 rounded-xl border border-violet-500/40 bg-violet-500/10 px-2 text-[11px] font-semibold text-[var(--text-primary)]"
                                         aria-label={t('coach.onb.volume.duration')}
                                       >
                                         {(STRENGTH_DURATIONS as readonly number[]).map(n => (
@@ -1357,7 +1357,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                           );
                                           setDaySlots(next);
                                         }}
-                                        className="min-h-[44px] w-[4.5rem] shrink-0 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2 text-[10px] font-black text-[var(--text-primary)]"
+                                        className="min-h-[44px] w-[4.5rem] shrink-0 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-2 text-[11px] font-semibold text-[var(--text-primary)]"
                                         aria-label={t('coach.onb.volume.duration')}
                                       >
                                         {(CARDIO_DURATIONS as readonly number[]).map(n => (
@@ -1371,7 +1371,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                     <button
                                       type="button"
                                       onClick={() => setDaySlots(slots.slice(0, 1))}
-                                      className="text-[9px] font-black uppercase text-[var(--text-muted)] hover:text-red-400 px-1"
+                                      className="text-[11px] font-semibold uppercase text-[var(--text-muted)] hover:text-red-400 px-1"
                                     >
                                       {t('coach.onb.schedule.removeSlot')}
                                     </button>
@@ -1396,7 +1396,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                         },
                                       ]);
                                     }}
-                                    className="text-[9px] font-black uppercase tracking-widest text-brand hover:underline"
+                                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:underline"
                                   >
                                     {t('coach.onb.schedule.swapSlots')}
                                   </button>
@@ -1419,7 +1419,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                         },
                                       ]);
                                     }}
-                                    className="text-[9px] font-black uppercase tracking-widest text-brand hover:underline"
+                                    className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:underline"
                                   >
                                     + {t('coach.onb.schedule.addSecond')}
                                   </button>
@@ -1447,7 +1447,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                 <div className="space-y-5">
                   <p className="text-sm text-[var(--text-muted)] font-medium">{t('coach.onb.optional.lead')}</p>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">
                       {t('coach.onb.optional.injuries')}
                     </p>
                     <div className="flex flex-wrap gap-2 mb-3">
@@ -1463,7 +1463,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                               upd({ injuries: formatInjuriesPlain(nextIds, notes) || undefined });
                             }}
                             className={cn(
-                              'min-h-[40px] px-3 py-2 rounded-xl border-2 text-[10px] font-black uppercase tracking-widest transition-all',
+                              'min-h-[40px] px-3 py-2 rounded-xl border-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                               uiChoice(selected),
                             )}
                           >
@@ -1484,7 +1484,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                     />
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.optional.extra')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.optional.extra')}</p>
                     <input type="text" value={d.extraWishes || ''} onChange={e => upd({ extraWishes: e.target.value })}
                       placeholder={t('coach.onb.optional.extraPh')}
                       className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand" />
@@ -1510,8 +1510,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         className={cn('w-full flex items-center justify-between p-5 rounded-2xl border-2 transition-all',
                           uiChoice(sel))}>
                         <div>
-                          <p className={cn('font-black uppercase tracking-tight text-sm text-[var(--text-primary)]')}>{t(g.labelKey)}</p>
-                          <p className="text-[10px] text-[var(--text-muted)] font-medium mt-0.5">{t(g.descKey)}</p>
+                          <p className={cn('font-semibold uppercase tracking-tight text-sm text-[var(--text-primary)]')}>{t(g.labelKey)}</p>
+                          <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">{t(g.descKey)}</p>
                         </div>
                         {sel && <Check size={16} className="text-brand" />}
                       </button>
@@ -1528,14 +1528,14 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                       { key: 'height', labelKey: 'coach.onb.nBody.height', placeholder: '180', type: 'number' },
                     ] as const).map(f => (
                       <div key={f.key}>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t(f.labelKey)}</p>
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t(f.labelKey)}</p>
                         <input type={f.type} value={(d as any)[f.key] || ''} onChange={e => upd({ [f.key]: parseFloat(e.target.value) } as any)} placeholder={f.placeholder}
                           className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand" />
                       </div>
                     ))}
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.nBody.activity')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.nBody.activity')}</p>
                     <select value={d.activityLevel || ''} onChange={e => upd({ activityLevel: e.target.value })}
                       className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand">
                       <option value="">{t('coach.onb.nBody.select')}</option>
@@ -1549,7 +1549,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                   {(profileAge || profileGender) && profileBits && (
                     <div className="flex items-center gap-2 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
                       <Check size={14} className="text-green-500 flex-shrink-0" />
-                      <p className="text-[10px] text-[var(--text-muted)] font-bold">{t('coach.onb.profileFrom', { text: profileBits })}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] font-bold">{t('coach.onb.profileFrom', { text: profileBits })}</p>
                     </div>
                   )}
                 </div>
@@ -1558,7 +1558,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
               {planType === 'nutrition' && stepId === 'n_diet' && (
                 <div className="space-y-5">
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3">
                       {t('coach.onb.diet.restrictions')} <span className="normal-case font-medium text-[var(--text-muted)]/90">{t('coach.onb.diet.restrictionsSub')}</span>
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -1566,7 +1566,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         const sel = (d.restrictions || []).includes(rid);
                         return (
                           <button key={rid} type="button" onClick={() => toggleArr('restrictions', rid)}
-                            className={cn('px-4 py-2 rounded-full border-2 text-[10px] font-black uppercase tracking-widest transition-all',
+                            className={cn('px-4 py-2 rounded-full border-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                               sel ? 'border-brand bg-brand/15 text-[var(--text-primary)]' : 'border-[var(--border-muted)] hover:border-brand/50 text-[var(--text-muted)]')}>
                             {t(`coach.onb.diet.${rid}` as 'coach.onb.diet.vegan')}
                           </button>
@@ -1575,7 +1575,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                     </div>
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.diet.allergiesOther')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.diet.allergiesOther')}</p>
                     <input type="text" value={d.allergies || ''} onChange={e => upd({ allergies: e.target.value })} placeholder={t('coach.onb.diet.allergiesPh')}
                       className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand" />
                   </div>
@@ -1585,8 +1585,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
               {planType === 'nutrition' && stepId === 'n_schedule' && (
                 <div className="space-y-6">
                                     <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.defaultServings')}</p>
-                    <p className="text-[10px] text-[var(--text-muted)] font-medium mb-3">{t('coach.onb.schedule.defaultServingsHint')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.defaultServings')}</p>
+                    <p className="text-[11px] text-[var(--text-muted)] font-medium mb-3">{t('coach.onb.schedule.defaultServingsHint')}</p>
                     <div className="flex flex-wrap gap-2">
                       {[1, 2, 3, 4, 5, 6].map(n => (
                         <button
@@ -1594,7 +1594,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                           type="button"
                           onClick={() => upd({ defaultMealServings: n })}
                           className={cn(
-                            'min-h-[44px] min-w-[44px] rounded-xl border-2 font-black text-sm transition-all',
+                            'min-h-[44px] min-w-[44px] rounded-xl border-2 font-semibold text-sm transition-all',
                             (d.defaultMealServings ?? 2) === n
                               ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                               : 'border-[var(--border-muted)] hover:border-brand/50',
@@ -1606,8 +1606,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                     </div>
                   </div>
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.nutritionWeekdays')}</p>
-                    <p className="text-[10px] text-[var(--text-muted)] font-medium mb-3">{t('coach.onb.schedule.nutritionWeekdaysHint')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.schedule.nutritionWeekdays')}</p>
+                    <p className="text-[11px] text-[var(--text-muted)] font-medium mb-3">{t('coach.onb.schedule.nutritionWeekdaysHint')}</p>
                     <div className="flex flex-wrap gap-2">
                       {COACH_NUTRITION_WEEKDAYS.map(dn => {
                         const sel = (d.mealScheduleDays || []).includes(dn);
@@ -1617,7 +1617,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                             type="button"
                             onClick={() => toggleNutritionDay(dn)}
                             className={cn(
-                              'min-h-[44px] min-w-[44px] rounded-xl border-2 px-3 text-[10px] font-black uppercase tracking-widest transition-all',
+                              'min-h-[44px] min-w-[44px] rounded-xl border-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                               sel
                                 ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                                 : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand/40',
@@ -1631,13 +1631,13 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                   </div>
                   {(d.mealScheduleDays || []).length > 0 && (
                     <div className="space-y-4">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">{t('coach.onb.schedule.mealSlots')}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('coach.onb.schedule.mealSlots')}</p>
                       {(d.mealScheduleDays || []).map(day => (
                         <div
                           key={day}
                           className="rounded-2xl border border-[var(--border-muted)] bg-[var(--background)] p-4 space-y-3"
                         >
-                          <p className="text-xs font-black uppercase tracking-tight text-[var(--text-primary)]">{t(`coach.onb.wd.${day}` as 'coach.onb.wd.Monday')}</p>
+                          <p className="text-xs font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t(`coach.onb.wd.${day}` as 'coach.onb.wd.Monday')}</p>
                           {COACH_MEAL_SLOT_TYPES.map(slotType => {
                             const on = mealSlotEnabled(day, slotType);
                             const servings = mealSlotServings(day, slotType);
@@ -1653,7 +1653,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                   type="button"
                                   onClick={() => toggleMealSlot(day, slotType)}
                                   className={cn(
-                                    'rounded-lg border-2 px-3 py-2 text-[10px] font-black uppercase tracking-widest transition-all',
+                                    'rounded-lg border-2 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                                     on
                                       ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                                       : 'border-[var(--border-muted)] text-[var(--text-muted)]',
@@ -1663,10 +1663,10 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                                 </button>
                                 {on && (
                                   <div className="ml-auto flex items-center gap-2">
-                                    <span className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">{t('coach.onb.schedule.persons')}</span>
-                                    <button type="button" onClick={() => setMealSlotServings(day, slotType, servings - 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)] font-black">−</button>
-                                    <span className="min-w-[2rem] text-center text-sm font-black">{servings}</span>
-                                    <button type="button" onClick={() => setMealSlotServings(day, slotType, servings + 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)] font-black">+</button>
+                                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('coach.onb.schedule.persons')}</span>
+                                    <button type="button" onClick={() => setMealSlotServings(day, slotType, servings - 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)] font-semibold">−</button>
+                                    <span className="min-w-[2rem] text-center text-sm font-semibold">{servings}</span>
+                                    <button type="button" onClick={() => setMealSlotServings(day, slotType, servings + 1)} className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)] font-semibold">+</button>
                                   </div>
                                 )}
                               </div>
@@ -1677,7 +1677,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                     </div>
                   )}
                   <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">{t('coach.onb.meals.cook')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">{t('coach.onb.meals.cook')}</p>
                     <div className="grid grid-cols-2 gap-2">
                       {([
                         { id: 'minimal', labelKey: 'coach.onb.cook.minimal' },
@@ -1686,7 +1686,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         { id: 'extensive', labelKey: 'coach.onb.cook.extensive' },
                       ] as const).map(c => (
                         <button key={c.id} type="button" onClick={() => upd({ cookingTime: c.id })}
-                          className={cn('p-3 rounded-xl border-2 text-[10px] font-black uppercase tracking-widest transition-all',
+                          className={cn('p-3 rounded-xl border-2 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                             d.cookingTime === c.id ? 'border-brand bg-brand/15 text-[var(--text-primary)]' : 'border-[var(--border-muted)] hover:border-brand/50 text-[var(--text-muted)]')}>
                           {t(c.labelKey)}
                         </button>
@@ -1695,12 +1695,12 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="col-span-2">
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.meals.cuisine')}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.meals.cuisine')}</p>
                       <input type="text" value={d.foodPreferences || ''} onChange={e => upd({ foodPreferences: e.target.value })} placeholder={t('coach.onb.meals.cuisinePh')}
                         className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-4 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand" />
                     </div>
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1">{t('coach.onb.meals.budget')}</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1">{t('coach.onb.meals.budget')}</p>
                       <select value={d.budget || ''} onChange={e => upd({ budget: e.target.value })}
                         className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-3 text-sm font-bold text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-brand">
                         <option value="low">{t('coach.onb.budget.low')}</option>
@@ -1726,7 +1726,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         type="button"
                         onClick={() => upd({ startDate: opt.id })}
                         className={cn(
-                          'min-h-[56px] rounded-2xl border-2 px-4 py-4 text-[11px] font-black uppercase tracking-widest transition-all',
+                          'min-h-[56px] rounded-2xl border-2 px-4 py-4 text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                           d.startDate === opt.id
                             ? 'border-brand bg-brand/15 text-[var(--text-primary)]'
                             : 'border-[var(--border-muted)] bg-[var(--background)] text-[var(--text-primary)] hover:border-brand/50',
@@ -1823,8 +1823,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                         : null,
                     ].filter(Boolean).map((item: any) => (
                       <div key={item.l} className="flex justify-between gap-3 border-b border-[var(--border-muted)] py-2.5">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] shrink-0">{item.l}</span>
-                        <span className="text-sm font-black text-[var(--text-primary)] text-right break-words">{item.v}</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] shrink-0">{item.l}</span>
+                        <span className="text-sm font-semibold text-[var(--text-primary)] text-right break-words">{item.v}</span>
                       </div>
                     ))}
                     {planType === 'nutrition' && [
@@ -1867,8 +1867,8 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                       },
                     ].filter(Boolean).map((item: any) => (
                       <div key={item.l} className="flex justify-between gap-3 border-b border-[var(--border-muted)] py-2.5">
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] shrink-0">{item.l}</span>
-                        <span className="text-sm font-black text-[var(--text-primary)] text-right break-words">{item.v}</span>
+                        <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] shrink-0">{item.l}</span>
+                        <span className="text-sm font-semibold text-[var(--text-primary)] text-right break-words">{item.v}</span>
                       </div>
                     ))}
                   </div>
@@ -1906,7 +1906,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
             <button
               type="button"
               onClick={() => (step > 0 ? setStep(s => s - 1) : onClose())}
-              className="flex items-center gap-2 px-3 py-3 text-sm font-black uppercase tracking-widest text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+              className="flex items-center gap-2 px-3 py-3 text-sm font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
               <ArrowLeft size={16} />{step > 0 ? t('coach.onb.back') : t('coach.onb.cancel')}
             </button>
@@ -1922,7 +1922,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
                 aria-describedby={proceedBlock ? 'coach-onb-proceed-hint' : undefined}
                 className={cn(
                   uiBtnPrimary,
-                  'px-7 py-3 text-[10px]',
+                  'px-7 py-3 text-[11px]',
                   'disabled:!opacity-100 disabled:cursor-not-allowed disabled:border-[var(--border-muted)] disabled:bg-[var(--background)] disabled:text-[var(--text-muted)]',
                 )}
               >
@@ -1930,7 +1930,7 @@ export default function CoachOnboarding({ planType, onComplete, onClose }: Props
               </button>
             ) : (
               <button type="button" onClick={finish}
-                className={cn(uiBtnPrimary, 'px-7 py-3 text-[10px]')}>
+                className={cn(uiBtnPrimary, 'px-7 py-3 text-[11px]')}>
                 <Zap size={14} /> {t('coach.onb.generate')}
               </button>
             )}

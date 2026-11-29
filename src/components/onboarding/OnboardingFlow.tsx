@@ -462,7 +462,7 @@ export default function OnboardingFlow() {
       kurze Schritte stehen mittig, lange scrollen normal.
     */
     <div className="flex min-h-[100dvh] items-start justify-center overflow-y-auto bg-[var(--background)] p-3 text-[var(--text-primary)] transition-colors duration-300 sm:items-center sm:p-4">
-      <div className="my-auto w-full max-w-xl rounded-[1.75rem] border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 shadow-2xl sm:rounded-[2.5rem] sm:p-8 md:p-12">
+      <div className="my-auto w-full max-w-xl rounded-[1.75rem] border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 shadow-2xl sm:rounded-2xl sm:p-8 md:p-12">
         <div className="mb-6 sm:mb-12">
           <div className="mb-5 flex gap-1.5 sm:mb-8 sm:gap-2">
             {progressSteps.map((s, i) => (
@@ -475,7 +475,7 @@ export default function OnboardingFlow() {
               />
             ))}
           </div>
-          <h1 className="mb-2 text-[26px] font-black uppercase italic leading-tight tracking-tighter text-[var(--text-primary)] sm:text-3xl">
+          <h1 className="mb-2 text-[26px] font-semibold uppercase leading-tight tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {titles[stepId]}
           </h1>
           {subs[stepId] ? <p className="text-[var(--text-muted)] font-medium">{subs[stepId]}</p> : null}
@@ -485,7 +485,7 @@ export default function OnboardingFlow() {
           {stepId === 'prefs' && (
             <div className="space-y-6 sm:space-y-8">
               <div>
-                <p className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-3">
+                <p className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-3">
                   {t('onb.language')}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -495,7 +495,7 @@ export default function OnboardingFlow() {
                       type="button"
                       onClick={() => void pickLanguage(l)}
                       className={cn(
-                        'p-4 rounded-2xl font-black uppercase tracking-widest text-sm',
+                        'p-4 rounded-2xl font-semibold uppercase tracking-[0.12em] text-sm',
                         uiChoice(uiPick === l),
                       )}
                     >
@@ -506,7 +506,7 @@ export default function OnboardingFlow() {
               </div>
 
               <div>
-                <p className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-3">
+                <p className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-3">
                   {t('profile.theme')}
                 </p>
                 <div className="grid grid-cols-2 gap-3">
@@ -514,7 +514,7 @@ export default function OnboardingFlow() {
                     type="button"
                     onClick={() => pickTheme('light')}
                     className={cn(
-                      'p-4 rounded-2xl font-black uppercase tracking-widest text-sm flex items-center justify-center gap-2',
+                      'p-4 rounded-2xl font-semibold uppercase tracking-[0.12em] text-sm flex items-center justify-center gap-2',
                       uiChoice(themePick === 'light'),
                     )}
                   >
@@ -525,7 +525,7 @@ export default function OnboardingFlow() {
                     type="button"
                     onClick={() => pickTheme('dark')}
                     className={cn(
-                      'p-4 rounded-2xl font-black uppercase tracking-widest text-sm flex items-center justify-center gap-2',
+                      'p-4 rounded-2xl font-semibold uppercase tracking-[0.12em] text-sm flex items-center justify-center gap-2',
                       uiChoice(themePick === 'dark'),
                     )}
                   >
@@ -536,7 +536,7 @@ export default function OnboardingFlow() {
               </div>
 
               <div>
-                <p className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-3">
+                <p className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-3">
                   {t('onb.focus')}
                 </p>
                 <div className="grid grid-cols-1 gap-3">
@@ -552,7 +552,7 @@ export default function OnboardingFlow() {
                       type="button"
                       onClick={() => setNavPick(id)}
                       className={cn(
-                        'p-4 rounded-2xl font-black uppercase tracking-widest text-xs text-left',
+                        'p-4 rounded-2xl font-semibold uppercase tracking-[0.12em] text-xs text-left',
                         uiChoice(navPick === id),
                       )}
                     >
@@ -560,7 +560,7 @@ export default function OnboardingFlow() {
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] text-[var(--text-muted)] font-medium mt-3">{t('onb.focusHelp')}</p>
+                <p className="text-[11px] text-[var(--text-muted)] font-medium mt-3">{t('onb.focusHelp')}</p>
               </div>
             </div>
           )}
@@ -568,7 +568,7 @@ export default function OnboardingFlow() {
           {stepId === 'basics' && (
             <div className="space-y-6">
               <div>
-                <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
+                <label className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
                   {t('onb.age')}
                 </label>
                 <input
@@ -589,7 +589,7 @@ export default function OnboardingFlow() {
                 />
               </div>
               <div>
-                <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
+                <label className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
                   {t('auth.gender')}
                 </label>
                 <div className="grid grid-cols-2 gap-4">
@@ -599,7 +599,7 @@ export default function OnboardingFlow() {
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, gender: g }))}
                       className={cn(
-                        'p-4 rounded-2xl font-bold uppercase tracking-widest text-sm',
+                        'p-4 rounded-2xl font-bold uppercase tracking-[0.12em] text-sm',
                         uiChoice(formData.gender === g),
                       )}
                     >
@@ -615,7 +615,7 @@ export default function OnboardingFlow() {
             <div className="space-y-6">
               <div className="grid grid-cols-2 gap-3 sm:gap-6">
                 <div>
-                  <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
+                  <label className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
                     {t('onb.height')}
                   </label>
                   <input
@@ -634,7 +634,7 @@ export default function OnboardingFlow() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
+                  <label className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
                     {t('onb.weight')}
                   </label>
                   <input
@@ -654,7 +654,7 @@ export default function OnboardingFlow() {
                 </div>
               </div>
               <div>
-                <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
+                <label className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
                   {t('onb.activity')}
                 </label>
                 <select
@@ -676,7 +676,7 @@ export default function OnboardingFlow() {
           {stepId === 'goals' && (
             <div className="space-y-6">
               <div>
-                <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
+                <label className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
                   {t('onb.primaryGoal')}
                 </label>
                 <div className="grid grid-cols-1 gap-3">
@@ -698,13 +698,13 @@ export default function OnboardingFlow() {
                     >
                       <span
                         className={cn(
-                          'font-black uppercase tracking-widest text-sm',
+                          'font-semibold uppercase tracking-[0.12em] text-sm',
                           formData.goalType === g.id ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]',
                         )}
                       >
                         {g.label}
                       </span>
-                      <span className="text-[10px] font-medium opacity-60 uppercase tracking-widest">{g.sub}</span>
+                      <span className="text-[11px] font-medium opacity-60 uppercase tracking-[0.12em]">{g.sub}</span>
                     </button>
                   ))}
                 </div>
@@ -734,10 +734,10 @@ export default function OnboardingFlow() {
                   />
                   <Moon size={18} className={fastingOn ? 'text-brand' : 'text-[var(--text-muted)]'} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[11px] font-black uppercase tracking-widest">
+                    <span className="block text-[11px] font-semibold uppercase tracking-[0.12em]">
                       {t('onb.fasting.label')}
                     </span>
-                    <span className="mt-0.5 block text-[10px] font-medium leading-snug text-[var(--text-muted)]">
+                    <span className="mt-0.5 block text-[11px] font-medium leading-snug text-[var(--text-muted)]">
                       {t('onb.fasting.sub')}
                     </span>
                   </span>
@@ -775,7 +775,7 @@ export default function OnboardingFlow() {
                               setFastingEat(eat);
                             }}
                             className={cn(
-                              'rounded-xl border-2 px-2 py-2.5 text-[11px] font-black tabular-nums transition-colors',
+                              'rounded-xl border-2 px-2 py-2.5 text-[11px] font-semibold tabular-nums transition-colors',
                               an ? 'border-brand bg-brand/15 text-[var(--text-primary)]' : 'border-[var(--border-muted)] text-[var(--text-muted)]',
                             )}
                           >
@@ -786,7 +786,7 @@ export default function OnboardingFlow() {
                     </div>
                     <div className="grid grid-cols-2 items-end gap-3">
                       <div>
-                        <label className="mb-1.5 block text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                        <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                           {t('onb.fasting.start')}
                         </label>
                         <input
@@ -829,7 +829,7 @@ export default function OnboardingFlow() {
                   onChange={e => coachAiAvailable && setCoachWorkout(e.target.checked)}
                 />
                 <Dumbbell size={18} className={coachWorkout ? 'text-brand' : 'text-[var(--text-muted)]'} />
-                <span className="text-[10px] font-black uppercase tracking-widest">{t('onb.coach.workout')}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">{t('onb.coach.workout')}</span>
               </label>
               <label
                 className={cn(
@@ -846,7 +846,7 @@ export default function OnboardingFlow() {
                   onChange={e => coachAiAvailable && setCoachNutrition(e.target.checked)}
                 />
                 <Apple size={18} className={coachNutrition ? 'text-brand' : 'text-[var(--text-muted)]'} />
-                <span className="text-[10px] font-black uppercase tracking-widest">{t('onb.coach.nutrition')}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">{t('onb.coach.nutrition')}</span>
               </label>
               <label
                 className={cn(
@@ -866,10 +866,10 @@ export default function OnboardingFlow() {
                   }}
                 />
                 <Brain size={18} className="text-[var(--text-muted)]" />
-                <span className="text-[10px] font-black uppercase tracking-widest">{t('onb.coach.skip')}</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em]">{t('onb.coach.skip')}</span>
               </label>
               {(coachWorkout || coachNutrition) && aiCaps.enabled && (
-                <p className="text-[10px] text-brand font-medium bg-brand/10 border border-brand/25 rounded-xl p-3">
+                <p className="text-[11px] text-brand font-medium bg-brand/10 border border-brand/25 rounded-xl p-3">
                   {t('onb.coach.wizardHint')}
                 </p>
               )}

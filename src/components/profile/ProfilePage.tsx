@@ -559,13 +559,13 @@ export default function ProfilePage() {
                 key={k.label}
                 className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5"
               >
-                <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
                   {k.label}
                 </p>
                 <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
                   {k.wert != null ? Number(k.wert).toLocaleString('de-DE') : '—'}
                   {k.wert != null && (
-                    <span className="ml-0.5 text-[10px] font-normal text-[var(--muted)]">{k.einheit}</span>
+                    <span className="ml-0.5 text-[11px] font-normal text-[var(--muted)]">{k.einheit}</span>
                   )}
                 </p>
               </div>
@@ -601,19 +601,19 @@ export default function ProfilePage() {
                   />
                 )}
               </div>
-              <p className="text-[10px] text-[var(--text-muted)] font-semibold tracking-widest mt-2">{t('profile.kgCurrent')}</p>
+              <p className="text-[11px] text-[var(--text-muted)] font-semibold tracking-[0.12em] mt-2">{t('profile.kgCurrent')}</p>
             </div>
             <button
               type="button"
               onClick={() => setIsAddingWeight(true)}
-              className="mt-5 w-full min-h-[48px] rounded-xl bg-[var(--background)] border border-[var(--line)] text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] hover:border-brand transition-colors"
+              className="mt-5 w-full min-h-[48px] rounded-xl bg-[var(--background)] border border-[var(--line)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] hover:border-brand transition-colors"
             >
               {t('profile.updateWeight.open')}
             </button>
           </div>
           <div className="bg-[var(--surface)] p-4 rounded-xl border border-[var(--line)] flex flex-col items-center justify-center text-center">
             <p className="text-3xl font-semibold uppercase">{profile?.measurements?.height ?? '—'}</p>
-            <p className="text-[10px] text-[var(--text-muted)] font-semibold tracking-widest mt-2">{t('profile.cmHeight')}</p>
+            <p className="text-[11px] text-[var(--text-muted)] font-semibold tracking-[0.12em] mt-2">{t('profile.cmHeight')}</p>
           </div>
         </div>
       </div>
@@ -625,7 +625,7 @@ export default function ProfilePage() {
       {/* ── Operational Goals ── */}
       <div className="space-y-6">
         <div className="flex justify-between items-end px-4">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.operationalGoals')}</h3>
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.operationalGoals')}</h3>
           <button
             onClick={() => {
               setGoalsForm({
@@ -639,7 +639,7 @@ export default function ProfilePage() {
               });
               setIsEditingGoals(!isEditingGoals);
             }}
-            className="text-[10px] font-semibold text-brand hover:underline"
+            className="text-[11px] font-semibold text-brand hover:underline"
           >
             {isEditingGoals ? t('profile.cancel') : t('profile.adjust')}
           </button>
@@ -649,7 +649,7 @@ export default function ProfilePage() {
           {isEditingGoals ? (
             <div className="space-y-6">
               <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                   {t('profile.targetWeightLabel')}
                 </label>
                 <div className="flex gap-3">
@@ -678,7 +678,7 @@ export default function ProfilePage() {
                 )}
               </div>
               <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                   {t('profile.dailyKcal')}
                   {tdee ? ` ${t('profile.dailyKcalTdee', { tdee })}` : ''}
                 </label>
@@ -712,7 +712,7 @@ export default function ProfilePage() {
                 )}
               </div>
               <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                   {t('profile.dailySteps')}
                 </label>
                 <input
@@ -725,7 +725,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                   {t('profile.dailyWater')}
                 </label>
                 <input
@@ -740,12 +740,12 @@ export default function ProfilePage() {
 
               {/* Persönliche Trainingsziele pro Woche — unabhängig vom Plan */}
               <div className="pt-2 border-t border-[var(--line)]">
-                <p className="text-[9px] font-semibold text-[var(--text-muted)] tracking-widest mb-3">
+                <p className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-3">
                   Woche · persönliche Ziele
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                    <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                       Einheiten
                     </label>
                     <input
@@ -758,7 +758,7 @@ export default function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                    <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                       Minuten
                     </label>
                     <input
@@ -792,7 +792,7 @@ export default function ProfilePage() {
                     <span className="block text-[11.5px] font-semibold text-[var(--text-primary)]">
                       Coach passt die Ziele an
                     </span>
-                    <span className="block text-[10px] leading-relaxed text-[var(--text-muted)]">
+                    <span className="block text-[11px] leading-relaxed text-[var(--text-muted)]">
                       Wöchentlich neu bewertet: mehr, wenn du zuverlässig dranbleibst; weniger, wenn
                       Erholung oder Zeit knapp sind. Die Zahlen oben sind dann der Startwert.
                     </span>
@@ -816,27 +816,27 @@ export default function ProfilePage() {
                   <Target size={20} />
                 </div>
                 <div>
-                  <p className="text-[15px] font-semibold tabular-nums uppercase tracking-tighter">{profile.goals?.dailyCalories} kcal</p>
-                  <p className="text-[10px] font-semibold text-[var(--text-muted)]">{t('profile.dailyCaloricLoad')}</p>
+                  <p className="text-[15px] font-semibold tabular-nums uppercase tracking-tight">{profile.goals?.dailyCalories} kcal</p>
+                  <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t('profile.dailyCaloricLoad')}</p>
                 </div>
               </div>
               <div className="flex flex-col items-end justify-center">
                 {profile.goals?.weight ? (
                   <>
-                    <p className="text-[15px] font-semibold tabular-nums uppercase text-brand tracking-tighter">{profile.goals.weight} kg</p>
-                    <p className="text-[10px] font-semibold text-[var(--text-muted)]">{t('profile.missionObjective')}</p>
+                    <p className="text-[15px] font-semibold tabular-nums uppercase text-brand tracking-tight">{profile.goals.weight} kg</p>
+                    <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t('profile.missionObjective')}</p>
                   </>
                 ) : (
                   <>
                     <p className={cn("text-[11px] font-semibold uppercase tracking-[0.12em]", PROTOCOL_COLORS[protocol])}>
                       {t(`profile.protocol.${protocol}`)}
                     </p>
-                    <p className="text-[10px] font-semibold text-[var(--text-muted)]">{t('profile.noWeightTarget')}</p>
+                    <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t('profile.noWeightTarget')}</p>
                   </>
                 )}
               </div>
             </div>
-            <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest text-center">
+            <p className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-[0.12em] text-center">
               {(profile.goals?.dailySteps ?? 10000).toLocaleString()} {t('nav.quick.steps')} · {(profile.goals?.dailyWaterMl ?? 2500).toLocaleString()} ml
             </p>
             {/* Persönliche Wochenziele — gelten ohne und mit Plan. */}
@@ -876,7 +876,7 @@ export default function ProfilePage() {
       <FastingSettings />
 
       <div className="bg-[var(--surface)] p-4 rounded-xl border border-[var(--line)] space-y-4">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.changePassword.title')}</h3>
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.changePassword.title')}</h3>
         <input
           type="password"
           autoComplete="current-password"
@@ -902,7 +902,7 @@ export default function ProfilePage() {
           type="button"
           disabled={pwdBusy || !pwdCurrent || !pwdNew}
           onClick={() => void handleChangePassword()}
-          className="w-full min-h-[48px] rounded-xl bg-[var(--background)] border border-[var(--line)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:border-brand disabled:opacity-50 flex items-center justify-center"
+          className="w-full min-h-[48px] rounded-xl bg-[var(--background)] border border-[var(--line)] text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand disabled:opacity-50 flex items-center justify-center"
         >
           {pwdBusy ? <Loader2 className="animate-spin" size={18} /> : t('profile.changePassword.submit')}
         </button>
@@ -966,9 +966,9 @@ export default function ProfilePage() {
             <FileText size={18} className="text-brand" />
             <p className="text-sm text-[11px] font-semibolder">{t('profile.reportTitle')}</p>
           </div>
-          <p className="text-[10px] text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.reportHint')}</p>
+          <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.reportHint')}</p>
           <div className="space-y-2">
-            <label className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] tracking-widest">{t('profile.reportRange')}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] tracking-[0.12em]">{t('profile.reportRange')}</label>
             <select
               value={reportRange}
               onChange={e => setReportRange(e.target.value as ReportRangeKey)}
@@ -992,7 +992,7 @@ export default function ProfilePage() {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">{t('profile.reportCustomDate')}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">{t('profile.reportCustomDate')}</label>
             <input
               type="date"
               value={reportCustomDate}
@@ -1013,7 +1013,7 @@ export default function ProfilePage() {
               });
               if (!ok) setReportError(t('profile.report.popupBlocked'));
             }}
-            className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--line)] rounded-xl text-[10px] font-semibold uppercase tracking-[0.12em] hover:border-brand text-[var(--text-primary)]"
+            className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--line)] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand text-[var(--text-primary)]"
           >
             {t('profile.reportGenerate')}
           </button>
@@ -1036,7 +1036,7 @@ export default function ProfilePage() {
         <div className="space-y-6">
       {/* ── Konto ── */}
       <div className="space-y-6">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.account')}</h3>
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.account')}</h3>
         <div className="bg-[var(--surface)] rounded-xl border border-[var(--line)] overflow-hidden shadow-sm p-6 sm:p-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
@@ -1066,14 +1066,14 @@ export default function ProfilePage() {
       {/* ── Datenexport und Datenschutz (gehoeren zum Konto) ── */}
       {profile && (
         <div className="space-y-6">
-          <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.export.title')}</h3>
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.export.title')}</h3>
           <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-xl border border-[var(--line)] space-y-4">
-            <p className="text-[10px] text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.export.sub')}</p>
+            <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.export.sub')}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => downloadJsonExport(buildExportBundle(profile, workouts, nutritionEntries))}
-                className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--background)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:border-brand transition-all"
+                className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--background)] text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand transition-all"
               >
                 <Download size={16} className="text-brand" />
                 {t('profile.export.json')}
@@ -1081,7 +1081,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => downloadCsvExport(buildExportBundle(profile, workouts, nutritionEntries))}
-                className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--background)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:border-brand transition-all"
+                className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--background)] text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand transition-all"
               >
                 <Download size={16} className="text-brand" />
                 {t('profile.export.csv')}
@@ -1092,9 +1092,9 @@ export default function ProfilePage() {
       )}
 
       <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-xl border border-[var(--line)] space-y-3">
-        <h3 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.privacy.title')}</h3>
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.privacy.title')}</h3>
         <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.privacy.body')}</p>
-        <p className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest">{t('profile.privacy.exportHint')}</p>
+        <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em]">{t('profile.privacy.exportHint')}</p>
       </div>
         </div>
       )}
@@ -1119,13 +1119,13 @@ export default function ProfilePage() {
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-6 sm:p-10 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
                 <h3 className="text-[15px] font-semibold mb-2 text-center text-[var(--text-primary)]">{t('profile.biometricScan')}</h3>
                 {tdee && (
-                  <p className="text-[10px] font-semibold text-[var(--text-muted)] tracking-widest text-center mb-8">
+                  <p className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.12em] text-center mb-8">
                     {t('profile.caloriesRecalc')}
                   </p>
                 )}
                 <div className="space-y-6">
                   <div>
-                    <label className="text-[10px] font-semibold text-[var(--text-muted)] tracking-widest mb-2 block">
+                    <label className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
                       {t('profile.newMassEntry')}
                     </label>
                     <input
@@ -1147,7 +1147,7 @@ export default function ProfilePage() {
                         const p = deriveProtocol(newW, targetWeight);
                         const cal = calcProtocolCalories(newTDEE, p);
                         return (
-                          <div className="flex justify-between text-[9px] font-semibold uppercase tracking-[0.1em]">
+                          <div className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.1em]">
                             <span className="text-[var(--text-muted)]">{t(`profile.protocol.${p}`)}</span>
                             <span className={PROTOCOL_COLORS[p]}>{t('profile.kcalPerDay', { n: cal })}</span>
                           </div>
@@ -1160,7 +1160,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={handleAddWeight}
                   disabled={saving || !newWeight}
-                  className="w-full min-h-[44px] bg-accent text-[var(--on-accent)] py-5 rounded-2xl font-semibold tracking-widest text-xs shadow-xl shadow-black/20 disabled:opacity-50 touch-manipulation"
+                  className="w-full min-h-[44px] bg-accent text-[var(--on-accent)] py-5 rounded-2xl font-semibold tracking-[0.12em] text-xs shadow-xl shadow-black/20 disabled:opacity-50 touch-manipulation"
                 >
                   {saving ? t('profile.updatingScan') : t('profile.confirmEntry')}
                 </button>
@@ -1189,7 +1189,7 @@ export default function ProfilePage() {
               <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-6 sm:p-10 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {deleteAccountStep === 'confirm' ? (
                 <>
-                  <h3 className="text-[15px] font-semibold tabular-nums uppercase tracking-tighter mb-3 text-center">
+                  <h3 className="text-[15px] font-semibold tabular-nums uppercase tracking-tight mb-3 text-center">
                     {t('profile.deleteAccount.title')}
                   </h3>
                   <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed text-center mb-8">
@@ -1203,7 +1203,7 @@ export default function ProfilePage() {
                         setDeleteError(null);
                         setDeleteAccountStep('password');
                       }}
-                      className="w-full min-h-[44px] rounded-xl bg-red-600 text-white text-[10px] font-semibold uppercase tracking-[0.12em] touch-manipulation"
+                      className="w-full min-h-[44px] rounded-xl bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.12em] touch-manipulation"
                     >
                     {t('profile.deleteAccount.continue')}
                   </button>
@@ -1211,7 +1211,7 @@ export default function ProfilePage() {
                     type="button"
                     disabled={deleteBusy}
                     onClick={() => setDeleteAccountOpen(false)}
-                    className="w-full min-h-[44px] rounded-xl border border-[var(--line)] text-[10px] font-semibold text-[var(--text-muted)] touch-manipulation"
+                    className="w-full min-h-[44px] rounded-xl border border-[var(--line)] text-[11px] font-semibold text-[var(--text-muted)] touch-manipulation"
                   >
                       {t('profile.cancel')}
                     </button>
@@ -1219,7 +1219,7 @@ export default function ProfilePage() {
                 </>
               ) : (
                 <>
-                  <h3 className="text-[15px] font-semibold tabular-nums uppercase tracking-tighter mb-2 text-center">
+                  <h3 className="text-[15px] font-semibold tabular-nums uppercase tracking-tight mb-2 text-center">
                     {t('profile.deleteAccount.passwordTitle')}
                   </h3>
                   <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed text-center mb-4">
@@ -1237,7 +1237,7 @@ export default function ProfilePage() {
                     className="w-full min-h-[44px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-4 py-3 text-base font-bold text-[var(--text-primary)] mb-3"
                   />
                   {deleteError && (
-                    <p className="text-[10px] font-bold text-red-500 text-center mb-3">{deleteError}</p>
+                    <p className="text-[11px] font-bold text-red-500 text-center mb-3">{deleteError}</p>
                   )}
                   <div className="flex flex-col gap-2">
                     <button
@@ -1262,7 +1262,7 @@ export default function ProfilePage() {
                           setDeleteBusy(false);
                         }
                       }}
-                      className="w-full min-h-[44px] rounded-xl bg-red-600 text-white text-[10px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50 touch-manipulation"
+                      className="w-full min-h-[44px] rounded-xl bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50 touch-manipulation"
                     >
                     {deleteBusy ? t('profile.updating') : t('profile.deleteAccount.submit')}
                   </button>
@@ -1274,7 +1274,7 @@ export default function ProfilePage() {
                       setDeletePassword('');
                       setDeleteAccountStep('confirm');
                     }}
-                    className="w-full min-h-[44px] rounded-xl border border-[var(--line)] text-[10px] font-semibold text-[var(--text-muted)] touch-manipulation"
+                    className="w-full min-h-[44px] rounded-xl border border-[var(--line)] text-[11px] font-semibold text-[var(--text-muted)] touch-manipulation"
                   >
                       {t('profile.deleteAccount.back')}
                     </button>
@@ -1334,12 +1334,12 @@ export default function ProfilePage() {
                 <p className="text-[11px] text-[var(--text-muted)] mb-4 leading-relaxed">{t('profile.checkIn.hint')}</p>
                 <div className="space-y-3">
                   <div>
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">{t('profile.checkIn.photo')}</p>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">{t('profile.checkIn.photo')}</p>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => checkInGalleryRef.current?.click()}
-                        className="flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--background)] text-[var(--text-primary)] text-[11px] font-semibold tracking-widest hover:border-brand/50 touch-manipulation"
+                        className="flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--background)] text-[var(--text-primary)] text-[11px] font-semibold tracking-[0.12em] hover:border-brand/50 touch-manipulation"
                       >
                         <Image size={18} className="text-brand shrink-0" />
                         {t('profile.checkIn.gallery')}
@@ -1347,7 +1347,7 @@ export default function ProfilePage() {
                       <button
                         type="button"
                         onClick={() => checkInCameraRef.current?.click()}
-                        className="flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--background)] text-[var(--text-primary)] text-[11px] font-semibold tracking-widest hover:border-brand/50 touch-manipulation"
+                        className="flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--background)] text-[var(--text-primary)] text-[11px] font-semibold tracking-[0.12em] hover:border-brand/50 touch-manipulation"
                       >
                         <Camera size={18} className="text-brand shrink-0" />
                         {t('profile.checkIn.camera')}
@@ -1383,7 +1383,7 @@ export default function ProfilePage() {
                   <div className="grid grid-cols-2 gap-2">
                     {(['chest', 'waist', 'hips', 'arms', 'thighs'] as const).map(field => (
                       <div key={field}>
-                        <label className="text-[10px] uppercase text-[var(--text-muted)] font-bold block mb-1">
+                        <label className="text-[11px] uppercase text-[var(--text-muted)] font-bold block mb-1">
                           {t('profile.body.cm', { part: t(`profile.body.${field}`) })}
                         </label>
                         <input
@@ -1442,7 +1442,7 @@ export default function ProfilePage() {
                     });
                     closeCheckIn();
                   }}
-                  className="w-full min-h-[44px] ui-btn-brand rounded-xl text-[11px] font-semibold tracking-widest touch-manipulation"
+                  className="w-full min-h-[44px] ui-btn-brand rounded-xl text-[11px] font-semibold tracking-[0.12em] touch-manipulation"
                 >
                   {t('profile.checkIn.save')}
                 </button>

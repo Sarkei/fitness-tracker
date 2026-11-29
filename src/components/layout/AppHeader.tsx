@@ -11,19 +11,30 @@ import { applyTheme, getStoredTheme, persistTheme, resolveTheme, type ThemeMode 
  */
 type NavEntry = { to: string; labelKey: string; end?: boolean };
 
+/**
+ * Eine Liste für **beide** Breakpoints.
+ *
+ * Vorher hatte der Desktop sechs Pillen und gar kein Menü (der Knopf war per
+ * CSS ab 768 px ausgeblendet), das Handy dagegen sechs plus Einträge im
+ * Aufklappmenü. Die Ansichten /workouts, /nutrition und /social waren damit nur
+ * mobil erreichbar, /progress gar nicht. Jetzt gilt überall dieselbe Navigation.
+ */
 const PRIMARY: NavEntry[] = [
   { to: '/', labelKey: 'nav.today', end: true },
   { to: '/training', labelKey: 'nav.training' },
   { to: '/foods', labelKey: 'nav.nutrition.short' },
-  { to: '/coach', labelKey: 'nav.coach.short' },
-  /* Statistik vorerst ausgeblendet — der Verlauf (/verlauf) ersetzt sie. */
+  { to: '/progress', labelKey: 'nav.progress' },
   { to: '/health', labelKey: 'nav.wellness.short' },
+  { to: '/coach', labelKey: 'nav.coach.short' },
   { to: '/profile', labelKey: 'nav.profile' },
 ];
 
+/** Ausführliche Ansichten — Details, die nicht in die Hauptleiste gehören. */
 const SECONDARY: NavEntry[] = [
   { to: '/workouts', labelKey: 'nav.workouts' },
   { to: '/nutrition', labelKey: 'nav.nutrition' },
+  { to: '/verlauf', labelKey: 'nav.history' },
+  { to: '/coach?plans=1', labelKey: 'nav.coachPlans' },
   { to: '/social', labelKey: 'nav.social' },
 ];
 
@@ -49,7 +60,8 @@ const PILL_MATCH: Record<string, string[]> = {
 
 function isPillActive(item: NavEntry, pathname: string): boolean {
   if (item.to === '/') return pathname === '/';
-  const paths = PILL_MATCH[item.to] ?? [item.to];
+  const base = item.to.split('?')[0];
+  const paths = PILL_MATCH[base] ?? [base];
   return paths.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
@@ -150,7 +162,8 @@ export default function AppHeader() {
           })}
           <p className="app-mobile-nav__label">{t('nav.more')}</p>
           {SECONDARY.map((item) => {
-            const active = location.pathname === item.to;
+            /* Einträge mit Abfrage (`/coach?plans=1`) werden über den Pfad aktiv. */
+            const active = location.pathname === item.to.split('?')[0];
             return (
               <Link
                 key={item.to}

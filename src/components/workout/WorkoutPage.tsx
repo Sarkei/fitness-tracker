@@ -166,11 +166,11 @@ function AITemplateGeneratorModal({
       className={mobileSheetOverlayClass()}>
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        className="relative w-full max-w-lg bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-[2rem] shadow-2xl z-10 flex flex-col border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]">
+        className="relative w-full max-w-lg bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-2xl shadow-2xl z-10 flex flex-col border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]">
         <div className="p-5 pb-4 md:p-7 md:pb-4 border-b border-[var(--border-muted)] flex items-start justify-between flex-shrink-0 pt-[max(1rem,env(safe-area-inset-top))] gap-3">
           <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-widest text-brand">{t('work.aiGen.badge')}</p>
-            <h3 className="text-2xl font-black italic uppercase tracking-tighter text-[var(--text-primary)] mt-0.5">{t('work.aiGen.title')}</h3>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{t('work.aiGen.badge')}</p>
+            <h3 className="text-2xl font-semibold uppercase tracking-tight text-[var(--text-primary)] mt-0.5">{t('work.aiGen.title')}</h3>
           </div>
           <button type="button" onClick={onClose} className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]" aria-label={t('profile.cancel')}><XIcon size={18} /></button>
         </div>
@@ -178,11 +178,11 @@ function AITemplateGeneratorModal({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-5 md:p-7 space-y-6">
           {/* Type */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3 block">{t('work.aiGen.workoutType')}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.aiGen.workoutType')}</label>
             <div className="grid grid-cols-3 gap-2">
               {(['Strength', 'Cardio', 'Hybrid'] as const).map(wt => (
                 <button key={wt} type="button" onClick={() => setType(wt)}
-                  className={cn("min-h-[44px] py-3 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border touch-manipulation",
+                  className={cn("min-h-[44px] py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation",
                     type === wt ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]" : "bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand")}>
                   {workoutTypeUi(t, wt)}
                 </button>
@@ -192,11 +192,11 @@ function AITemplateGeneratorModal({
 
           {/* Duration */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3 block">{t('work.aiGen.duration')}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.aiGen.duration')}</label>
             <div className="flex gap-2 flex-wrap">
               {DURATION_OPTIONS.map(d => (
                 <button key={d} type="button" onClick={() => setDuration(d)}
-                  className={cn("min-h-[44px] px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border touch-manipulation",
+                  className={cn("min-h-[44px] px-4 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation",
                     duration === d ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]" : "bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand")}>
                   {d}m
                 </button>
@@ -206,11 +206,11 @@ function AITemplateGeneratorModal({
 
           {/* Equipment */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3 block">{t('work.aiGen.equipment')}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.aiGen.equipment')}</label>
             <div className="flex gap-2 flex-wrap">
               {EQUIPMENT_IDS.map(eq => (
                 <button key={eq} type="button" onClick={() => toggleEquip(eq)}
-                  className={cn("min-h-[40px] px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border touch-manipulation",
+                  className={cn("min-h-[40px] px-3 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation",
                     equipment.includes(eq) ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]" : "bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand")}>
                   {t('work.equip.' + eq)}
                 </button>
@@ -220,7 +220,7 @@ function AITemplateGeneratorModal({
 
           {/* Special requests */}
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2 block">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
               {t('work.aiGen.special')}
             </label>
             <textarea
@@ -238,7 +238,7 @@ function AITemplateGeneratorModal({
 
         <div className="p-5 pt-0 md:p-7 md:pt-0 flex-shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button type="button" onClick={handleGenerate} disabled={generating}
-            className="w-full min-h-[52px] ui-btn-brand rounded-xl py-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-brand/20 touch-manipulation">
+            className="w-full min-h-[52px] ui-btn-brand rounded-xl py-4 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-brand/20 touch-manipulation">
             {generating ? <Loader2 className="animate-spin" size={16} /> : <Wand2 size={16} />}
             {generating ? t('work.aiGen.generating') : t('work.aiGen.generate')}
           </button>
@@ -274,9 +274,9 @@ function DayAssignModal({
       className={mobileSheetOverlayClass()}>
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
       <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        className="relative w-full max-w-sm bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-[2rem] shadow-2xl z-10 border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]">
+        className="relative w-full max-w-sm bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-2xl shadow-2xl z-10 border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]">
         <div className="p-5 pb-4 md:p-7 md:pb-4 border-b border-[var(--border-muted)] flex justify-between items-center gap-3 shrink-0 pt-[max(1rem,env(safe-area-inset-top))]">
-          <h3 className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)] min-w-0">{heading}</h3>
+          <h3 className="text-lg font-semibold uppercase tracking-tight text-[var(--text-primary)] min-w-0">{heading}</h3>
           <button type="button" onClick={onClose} className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]" aria-label={t('profile.cancel')}><XIcon size={16} /></button>
         </div>
         <div className="p-4 space-y-2 flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -290,8 +290,8 @@ function DayAssignModal({
               <Moon size={18} />
             </div>
             <div>
-              <p className="text-sm font-black uppercase italic">{t('work.assign.restTitle')}</p>
-              <p className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('work.assign.restSub')}</p>
+              <p className="text-sm font-semibold uppercase">{t('work.assign.restTitle')}</p>
+              <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('work.assign.restSub')}</p>
             </div>
           </button>
 
@@ -305,14 +305,14 @@ function DayAssignModal({
               <RotateCcw size={18} />
             </div>
             <div>
-              <p className="text-sm font-black uppercase italic text-[var(--text-muted)]">{t('work.assign.clearTitle')}</p>
-              <p className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('work.assign.clearSub')}</p>
+              <p className="text-sm font-semibold uppercase text-[var(--text-muted)]">{t('work.assign.clearTitle')}</p>
+              <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('work.assign.clearSub')}</p>
             </div>
           </button>
 
           {workoutTemplates.length > 0 && (
             <div className="pt-2">
-              <p className="text-[8px] font-black uppercase tracking-widest text-[var(--text-muted)] px-1 mb-2">{t('work.assign.templates')}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1 mb-2">{t('work.assign.templates')}</p>
               {workoutTemplates.map(tpl => (
                 <button key={tpl.id}
                   type="button"
@@ -323,8 +323,8 @@ function DayAssignModal({
                     <Dumbbell size={16} />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-black uppercase italic truncate">{tpl.name}</p>
-                    <p className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest">
+                    <p className="text-sm font-semibold uppercase truncate">{tpl.name}</p>
+                    <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">
                       {t('work.assign.meta', { type: workoutTypeUi(t, tpl.type), n: tpl.exercises.length })}
                     </p>
                   </div>
@@ -334,7 +334,7 @@ function DayAssignModal({
           )}
 
           {workoutTemplates.length === 0 && (
-            <p className="text-center text-[10px] text-[var(--text-muted)] font-black uppercase py-4">{t('work.assign.noTemplates')}</p>
+            <p className="text-center text-[11px] text-[var(--text-muted)] font-semibold uppercase py-4">{t('work.assign.noTemplates')}</p>
           )}
         </div>
       </motion.div>
@@ -403,15 +403,15 @@ function SpontaneousWorkoutModal({
       <motion.div
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="relative w-full max-w-sm bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-[2rem] shadow-2xl z-10 border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
+        className="relative w-full max-w-sm bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-2xl shadow-2xl z-10 border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
       >
         <div className="p-5 pb-4 md:p-7 md:pb-4 border-b border-[var(--border-muted)] flex justify-between items-start flex-shrink-0 gap-3 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="min-w-0">
-            <p className="text-[9px] font-black uppercase tracking-widest text-brand">{t('work.spon.kicker')}</p>
-            <h3 className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)] mt-0.5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{t('work.spon.kicker')}</p>
+            <h3 className="text-lg font-semibold uppercase tracking-tight text-[var(--text-primary)] mt-0.5">
               {t('work.spon.title')}
             </h3>
-            <p className="text-[9px] text-[var(--text-muted)] font-bold uppercase tracking-widest mt-1">
+            <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em] mt-1">
               {dateShown}
             </p>
           </div>
@@ -427,7 +427,7 @@ function SpontaneousWorkoutModal({
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-5 md:p-7 space-y-5">
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2 block">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
               {t('work.spon.activity')}
             </label>
             <input
@@ -440,7 +440,7 @@ function SpontaneousWorkoutModal({
           </div>
 
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3 block">{t('work.spon.type')}</label>
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.spon.type')}</label>
             <div className="grid grid-cols-2 gap-2">
               {(['Cardio', 'Strength', 'Hybrid', 'Other'] as const).map((wt) => (
                 <button
@@ -448,7 +448,7 @@ function SpontaneousWorkoutModal({
                   type="button"
                   onClick={() => setType(wt)}
                   className={cn(
-                    'min-h-[44px] py-3 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border touch-manipulation',
+                    'min-h-[44px] py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation',
                     type === wt
                       ? 'border-2 border-brand bg-brand/15 text-[var(--text-primary)]'
                       : 'bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand',
@@ -461,7 +461,7 @@ function SpontaneousWorkoutModal({
           </div>
 
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-3 block">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">
               {t('work.spon.duration')}
             </label>
             <div className="flex gap-2 flex-wrap">
@@ -471,7 +471,7 @@ function SpontaneousWorkoutModal({
                   type="button"
                   onClick={() => setDuration(m)}
                   className={cn(
-                    'min-h-[44px] px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all border touch-manipulation',
+                    'min-h-[44px] px-4 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation',
                     duration === m
                       ? 'border-2 border-brand bg-brand/15 text-[var(--text-primary)]'
                       : 'bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand',
@@ -484,7 +484,7 @@ function SpontaneousWorkoutModal({
           </div>
 
           <div>
-            <label className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2 block">
+            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
               {t('work.spon.kcal')}
             </label>
             <input
@@ -505,7 +505,7 @@ function SpontaneousWorkoutModal({
             type="button"
             onClick={handleSubmit}
             disabled={saving}
-            className="w-full min-h-[52px] ui-btn-brand rounded-xl py-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-brand/20 touch-manipulation"
+            className="w-full min-h-[52px] ui-btn-brand rounded-xl py-4 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-brand/20 touch-manipulation"
           >
             {saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />}
             {saving ? t('work.spon.saving') : t('work.spon.save')}
@@ -513,7 +513,7 @@ function SpontaneousWorkoutModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-full min-h-[48px] py-3 text-[var(--text-muted)] font-black uppercase tracking-widest text-[10px] touch-manipulation"
+            className="w-full min-h-[48px] py-3 text-[var(--text-muted)] font-semibold uppercase tracking-[0.12em] text-[11px] touch-manipulation"
           >
             {t('work.spon.cancel')}
           </button>
@@ -1283,20 +1283,20 @@ export default function WorkoutPage() {
       >
         <div className="flex items-start gap-3 sm:gap-4 flex-shrink-0">
           <div className="text-center w-11 sm:w-12 flex-shrink-0">
-            <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {format(day.date, 'EEE', { locale: dfLoc })}
             </p>
-            <p className={cn('text-xl sm:text-2xl font-black italic leading-none', isToday && 'text-brand')}>
+            <p className={cn('text-xl sm:text-2xl font-semibold leading-none', isToday && 'text-brand')}>
               {format(day.date, 'dd')}
             </p>
           </div>
           {isToday && (
-            <span className="text-[8px] font-black uppercase tracking-widest ui-btn-brand px-2 py-0.5 rounded-full h-fit">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] ui-btn-brand px-2 py-0.5 rounded-full h-fit">
               {t('work.day.today')}
             </span>
           )}
           {isCatchUp && (
-            <span className="text-[8px] font-black uppercase tracking-widest border border-brand/40 text-brand px-2 py-0.5 rounded-full h-fit">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] border border-brand/40 text-brand px-2 py-0.5 rounded-full h-fit">
               {t('coach.day.catchUp')}
             </span>
           )}
@@ -1304,7 +1304,7 @@ export default function WorkoutPage() {
 
         <div className="flex-1 min-w-0 flex flex-col gap-2">
           {isRest ? (
-            <p className="text-sm font-black uppercase tracking-tight text-[var(--text-muted)] py-1">
+            <p className="text-sm font-semibold uppercase tracking-tight text-[var(--text-muted)] py-1">
               {t('work.day.rest')}
             </p>
           ) : chipSessions.length > 0 ? (
@@ -1360,7 +1360,7 @@ export default function WorkoutPage() {
             <button
               type="button"
               onClick={() => setAssigningDay({ name: day.name, date: day.date })}
-              className="text-left text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-brand py-2 border border-dashed border-[var(--border-muted)] rounded-xl px-3 py-3 w-full"
+              className="text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-brand py-2 border border-dashed border-[var(--border-muted)] rounded-xl px-3 py-3 w-full"
             >
               {t('work.day.assign')}
             </button>
@@ -1373,7 +1373,7 @@ export default function WorkoutPage() {
                 setDeepLinkToCoach({ planId: activePlanId, day: String(primary.day) });
                 setView('coach');
               }}
-              className="text-[9px] font-black uppercase tracking-widest text-brand hover:underline flex items-center gap-0.5 w-fit"
+              className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:underline flex items-center gap-0.5 w-fit"
             >
               {t('work.plan.viewCoach')} <ChevronRight size={11} />
             </button>
@@ -1387,7 +1387,7 @@ export default function WorkoutPage() {
               title={t('work.extra.tooltip')}
               onClick={() => setSpontaneousLogForDate(day.date)}
               className={cn(
-                'px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest flex items-center gap-1.5 transition-all min-h-[44px]',
+                'px-3 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center gap-1.5 transition-all min-h-[44px]',
                 'bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] hover:border-brand hover:bg-brand/5',
               )}
             >
@@ -1452,10 +1452,10 @@ export default function WorkoutPage() {
       <RecoverSessionDraftBanner />
       <header className="flex flex-col gap-4 w-full">
         <div className="min-w-0 w-full">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-black italic uppercase tracking-tighter">
+          <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold uppercase tracking-tight">
             {t('work.header.title')}
           </h2>
-          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[10px] tracking-[0.2em] mt-1">
+          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.2em] mt-1">
             {format(new Date(), 'PPPP', { locale: dfLoc })}
           </p>
         </div>
@@ -1466,7 +1466,7 @@ export default function WorkoutPage() {
           disabled={(!todayPlan.canStart && !todayShowResumeCta) || !!activeSession}
           onClick={startTodayWorkout}
           className={cn(
-            'w-full min-h-[52px] px-6 py-3.5 rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 touch-manipulation transition-all',
+            'w-full min-h-[52px] px-6 py-3.5 rounded-2xl font-semibold uppercase tracking-[0.12em] text-[11px] flex items-center justify-center gap-2 touch-manipulation transition-all',
             (todayPlan.canStart || todayShowResumeCta) && !activeSession
               ? todayShowResumeCta
                 ? 'border-2 border-brand bg-brand/10 text-brand hover:bg-brand/15 active:scale-[0.99]'
@@ -1487,7 +1487,7 @@ export default function WorkoutPage() {
           <button
             type="button"
             onClick={startRepeatLastWorkout}
-            className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-brand/30 bg-brand/5 text-brand flex items-center justify-center gap-2 text-[9px] font-black uppercase tracking-widest hover:bg-brand/10 transition-all touch-manipulation"
+            className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-brand/30 bg-brand/5 text-brand flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-brand/10 transition-all touch-manipulation"
           >
             <RotateCcw size={14} />
             {t('work.repeat.title')}
@@ -1533,21 +1533,21 @@ export default function WorkoutPage() {
               {isCoachPlan && (
                 <div className="flex items-center gap-2">
                   <Brain size={14} className="text-brand" />
-                  <p className="text-[9px] font-black uppercase tracking-widest text-brand">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
                     {t('work.plan.aiCoach', { plan: activePlanName?.replace(/_/g, ' ') ?? '—' })}
                   </p>
-                  <button type="button" onClick={() => setView('coach')} className="ml-1 text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-brand flex items-center gap-0.5">
+                  <button type="button" onClick={() => setView('coach')} className="ml-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-brand flex items-center gap-0.5">
                     {t('work.plan.viewCoach')} <ChevronRight size={11} />
                   </button>
                 </div>
               )}
               {!isCoachPlan && hasActivePlan && (
-                <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   {t('work.plan.manual', { name: activePlanName ?? '—' })}
                 </p>
               )}
               {!hasActivePlan && (
-                <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   {t('work.plan.freeSchedule')}
                 </p>
               )}
@@ -1563,7 +1563,7 @@ export default function WorkoutPage() {
                 onClick={() => aiCaps.enabled && setView('coach')}
                 disabled={aiCaps.loading || !aiCaps.enabled}
                 className={cn(
-                  'text-[9px] font-black uppercase tracking-widest text-brand hover:underline flex items-center gap-1',
+                  'text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:underline flex items-center gap-1',
                   (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:no-underline',
                 )}
               >
@@ -1616,7 +1616,7 @@ export default function WorkoutPage() {
                   <ChevronRight size={16} className="rotate-180" />
                 </button>
                 <div className="min-w-0 text-center">
-                  <p className="truncate text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                  <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                     {weekRelationLabel(shownMonday, new Date(), locale === 'de' ? 'de' : 'en')}
                   </p>
                   <p className="truncate text-xs font-bold text-[var(--text-primary)]">
@@ -1627,7 +1627,7 @@ export default function WorkoutPage() {
                   {weekOffset !== 0 && (
                     <button
                       type="button"
-                      className="h-9 rounded-xl px-2 text-[10px] font-black uppercase tracking-widest text-[var(--accent)]"
+                      className="h-9 rounded-xl px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]"
                       onClick={() => setWeekOffset(0)}
                     >
                       {t('work.week.today')}
@@ -1669,9 +1669,9 @@ export default function WorkoutPage() {
       {view === 'history' && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {workouts.length === 0 ? (
-            <div className="col-span-full py-24 text-center bg-[var(--card-bg)] rounded-[2.5rem] border border-dashed border-[var(--border-muted)]">
+            <div className="col-span-full py-24 text-center bg-[var(--card-bg)] rounded-2xl border border-dashed border-[var(--border-muted)]">
               <Dumbbell className="mx-auto text-[var(--text-muted)] opacity-30 mb-4" size={48} />
-              <p className="text-[var(--text-muted)] font-bold uppercase tracking-widest text-xs">{t('work.history.empty')}</p>
+              <p className="text-[var(--text-muted)] font-bold uppercase tracking-[0.12em] text-xs">{t('work.history.empty')}</p>
             </div>
           ) : (
             workouts.map((workout) => (
@@ -1693,7 +1693,7 @@ export default function WorkoutPage() {
                 <div>
                   <div className="flex justify-between items-start mb-6">
                     <div>
-                      <p className="text-[10px] uppercase font-black tracking-[0.2em] text-[var(--text-muted)] mb-1">
+                      <p className="text-[11px] uppercase font-semibold tracking-[0.2em] text-[var(--text-muted)] mb-1">
                         {workoutTypeUi(t, workout.type)} • {format(new Date(workout.date), 'd. MMM yyyy', { locale: dfLoc })}
                       </p>
                       <h4 className="text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">{workout.name}</h4>
@@ -1761,22 +1761,22 @@ export default function WorkoutPage() {
           <div className="space-y-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-lg font-black italic uppercase tracking-tighter">{t('work.tpl.plansTitle')}</h3>
-                <p className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest">{t('work.tpl.plansSub')}</p>
+                <h3 className="text-lg font-semibold uppercase tracking-tight">{t('work.tpl.plansTitle')}</h3>
+                <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em]">{t('work.tpl.plansSub')}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingTemplate({ name: '', type: 'Strength', exercises: [], userId: profile?.uid || '', templateMode: 'plan' })}
-                className="flex items-center justify-center gap-2 ui-btn-brand px-4 py-2.5 text-[10px] shrink-0">
+                className="flex items-center justify-center gap-2 ui-btn-brand px-4 py-2.5 text-[11px] shrink-0">
                 <Plus size={14} /> {t('work.tpl.newPlan')}
               </button>
             </div>
 
             {templates.filter(tpl => tpl.templateMode === 'plan').length === 0 ? (
-              <div className="bg-[var(--card-bg)] border-2 border-dashed border-[var(--border-muted)] rounded-[2rem] p-10 text-center">
+              <div className="bg-[var(--card-bg)] border-2 border-dashed border-[var(--border-muted)] rounded-2xl p-10 text-center">
                 <Calendar size={32} className="mx-auto text-[var(--text-muted)] opacity-30 mb-3" />
-                <p className="text-xs font-black uppercase text-[var(--text-muted)]">{t('work.tpl.noPlans')}</p>
-                <p className="text-[10px] text-[var(--text-muted)] mt-1">{t('work.tpl.noPlansHint')}</p>
+                <p className="text-xs font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.noPlans')}</p>
+                <p className="text-[11px] text-[var(--text-muted)] mt-1">{t('work.tpl.noPlansHint')}</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1795,14 +1795,14 @@ export default function WorkoutPage() {
                             {template.type === 'Strength' ? <Dumbbell size={18} /> : template.type === 'Cardio' ? <Zap size={18} /> : <Activity size={18} />}
                           </div>
                           <div>
-                            <h4 className="text-base font-black italic uppercase tracking-tight">{template.name}</h4>
-                            <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                            <h4 className="text-base font-semibold uppercase tracking-tight">{template.name}</h4>
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                               {t('work.tpl.perWeek', { n: trainingDays, type: workoutTypeUi(t, template.type) })}
                             </p>
                           </div>
                         </div>
                         {isActivePlan && (
-                          <span className="text-[8px] font-black uppercase tracking-widest bg-green-100 text-green-700 px-2 py-1 rounded-full">{t('work.tpl.activePill')}</span>
+                          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] bg-green-100 text-green-700 px-2 py-1 rounded-full">{t('work.tpl.activePill')}</span>
                         )}
                       </div>
 
@@ -1822,7 +1822,7 @@ export default function WorkoutPage() {
                               }));
                             await updateProfile({ workoutPlan: { name: template.name, schedule } } as any);
                           }}
-                          className={cn("flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-1.5 transition-all",
+                          className={cn("flex-1 py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-1.5 transition-all",
                             isActivePlan
                               ? "bg-green-50 text-green-700 border border-green-200"
                               : "ui-btn-brand hover:scale-105 shadow-lg shadow-brand/20")}>
@@ -1861,8 +1861,8 @@ export default function WorkoutPage() {
           <div className="space-y-4">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
-                <h3 className="text-lg font-black italic uppercase tracking-tighter">{t('work.tpl.workoutsTitle')}</h3>
-                <p className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest">{t('work.tpl.workoutsSub')}</p>
+                <h3 className="text-lg font-semibold uppercase tracking-tight">{t('work.tpl.workoutsTitle')}</h3>
+                <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em]">{t('work.tpl.workoutsSub')}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -1875,7 +1875,7 @@ export default function WorkoutPage() {
                   onClick={() => aiCaps.enabled && setShowAIGenerator(true)}
                   disabled={aiCaps.loading || !aiCaps.enabled}
                   className={cn(
-                    'flex items-center gap-2 ui-btn-brand px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:scale-105 transition-all shadow-lg shadow-brand/20',
+                    'flex items-center gap-2 ui-btn-brand px-4 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:scale-105 transition-all shadow-lg shadow-brand/20',
                     (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:scale-100',
                   )}
                 >
@@ -1884,31 +1884,31 @@ export default function WorkoutPage() {
                 <button
                   type="button"
                   onClick={() => setEditingTemplate({ name: '', type: 'Strength', exercises: [], userId: profile?.uid || '', templateMode: 'workout' })}
-                  className="flex items-center gap-2 bg-[var(--card-bg)] border border-[var(--border-muted)] text-[var(--text-primary)] px-4 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest hover:border-brand hover:text-brand transition-all">
+                  className="flex items-center gap-2 bg-[var(--card-bg)] border border-[var(--border-muted)] text-[var(--text-primary)] px-4 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand hover:text-brand transition-all">
                   <Plus size={14} /> {t('work.tpl.manual')}
                 </button>
               </div>
             </div>
 
             {singleWorkoutTemplates.length === 0 ? (
-              <div className="bg-[var(--card-bg)] border-2 border-dashed border-[var(--border-muted)] rounded-[2rem] p-8 text-center">
+              <div className="bg-[var(--card-bg)] border-2 border-dashed border-[var(--border-muted)] rounded-2xl p-8 text-center">
                 <Dumbbell size={28} className="mx-auto text-[var(--text-muted)] opacity-30 mb-2" />
-                <p className="text-xs font-black uppercase text-[var(--text-muted)]">{t('work.tpl.noWorkouts')}</p>
+                <p className="text-xs font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.noWorkouts')}</p>
               </div>
             ) : (
               <div className="space-y-8">
                 <div className="space-y-4">
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)] px-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] px-1">
                     {t('work.tpl.sectionStrength')}
                   </p>
                   {strengthWorkoutTemplates.length === 0 ? (
-                    <p className="text-xs font-black uppercase text-[var(--text-muted)] px-1">{t('work.tpl.noStrength')}</p>
+                    <p className="text-xs font-semibold uppercase text-[var(--text-muted)] px-1">{t('work.tpl.noStrength')}</p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                       {strengthWorkoutTemplates.map(template => (
                         <motion.div key={template.id}
                           initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                          className="bg-[var(--card-bg)] p-6 rounded-[2rem] border border-[var(--border-muted)] flex flex-col justify-between group hover:border-brand transition-all shadow-sm relative">
+                          className="bg-[var(--card-bg)] p-6 rounded-2xl border border-[var(--border-muted)] flex flex-col justify-between group hover:border-brand transition-all shadow-sm relative">
                           <button type="button" onClick={() => setEditingTemplate(template)}
                             className="absolute top-5 right-5 p-2 text-[var(--text-muted)] hover:text-brand transition-colors">
                             <Settings size={15} />
@@ -1919,10 +1919,10 @@ export default function WorkoutPage() {
                               template.type === 'Strength' ? "bg-blue-500" : template.type === 'Cardio' ? "bg-orange-500" : "bg-brand")}>
                               {template.type === 'Strength' ? <Dumbbell size={18} /> : template.type === 'Cardio' ? <Zap size={18} /> : <Activity size={18} />}
                             </div>
-                            <h4 className="text-base font-black italic uppercase tracking-tight mb-1">{template.name}</h4>
+                            <h4 className="text-base font-semibold uppercase tracking-tight mb-1">{template.name}</h4>
                             <div className="flex items-center gap-2">
-                              <span className="text-[8px] font-black uppercase tracking-widest text-brand bg-brand/10 px-2 py-1 rounded-md">{workoutTypeUi(t, template.type)}</span>
-                              <span className="text-[8px] font-black uppercase text-[var(--text-muted)]">{t('work.tpl.units', { n: template.exercises.length })}</span>
+                              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand bg-brand/10 px-2 py-1 rounded-md">{workoutTypeUi(t, template.type)}</span>
+                              <span className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.units', { n: template.exercises.length })}</span>
                             </div>
                           </div>
 
@@ -1940,7 +1940,7 @@ export default function WorkoutPage() {
                                   }),
                                 );
                               }}
-                              className="flex-1 py-3 ui-btn-brand rounded-xl text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] transition-all shadow-lg shadow-brand/20">
+                              className="flex-1 py-3 ui-btn-brand rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:scale-[1.02] transition-all shadow-lg shadow-brand/20">
                               {t('work.tpl.logNow')}
                             </button>
                             <button
@@ -1968,17 +1968,17 @@ export default function WorkoutPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)] px-1">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)] px-1">
                     {t('work.tpl.sectionCardio')}
                   </p>
                   {cardioWorkoutTemplates.length === 0 ? (
-                    <p className="text-xs font-black uppercase text-[var(--text-muted)] px-1">{t('work.tpl.noCardio')}</p>
+                    <p className="text-xs font-semibold uppercase text-[var(--text-muted)] px-1">{t('work.tpl.noCardio')}</p>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                       {cardioWorkoutTemplates.map(template => (
                         <motion.div key={template.id}
                           initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                          className="bg-[var(--card-bg)] p-6 rounded-[2rem] border border-[var(--border-muted)] flex flex-col justify-between group hover:border-brand transition-all shadow-sm relative">
+                          className="bg-[var(--card-bg)] p-6 rounded-2xl border border-[var(--border-muted)] flex flex-col justify-between group hover:border-brand transition-all shadow-sm relative">
                           <button type="button" onClick={() => setEditingTemplate(template)}
                             className="absolute top-5 right-5 p-2 text-[var(--text-muted)] hover:text-brand transition-colors">
                             <Settings size={15} />
@@ -1988,10 +1988,10 @@ export default function WorkoutPage() {
                             <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4 shadow-sm text-white bg-orange-500">
                               <Zap size={18} />
                             </div>
-                            <h4 className="text-base font-black italic uppercase tracking-tight mb-1">{template.name}</h4>
+                            <h4 className="text-base font-semibold uppercase tracking-tight mb-1">{template.name}</h4>
                             <div className="flex items-center gap-2">
-                              <span className="text-[8px] font-black uppercase tracking-widest text-brand bg-brand/10 px-2 py-1 rounded-md">{workoutTypeUi(t, template.type)}</span>
-                              <span className="text-[8px] font-black uppercase text-[var(--text-muted)]">{t('work.tpl.units', { n: template.exercises.length })}</span>
+                              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand bg-brand/10 px-2 py-1 rounded-md">{workoutTypeUi(t, template.type)}</span>
+                              <span className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.units', { n: template.exercises.length })}</span>
                             </div>
                           </div>
 
@@ -2009,7 +2009,7 @@ export default function WorkoutPage() {
                                   }),
                                 );
                               }}
-                              className="flex-1 py-3 ui-btn-brand rounded-xl text-[10px] font-black uppercase tracking-widest hover:scale-[1.02] transition-all shadow-lg shadow-brand/20">
+                              className="flex-1 py-3 ui-btn-brand rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:scale-[1.02] transition-all shadow-lg shadow-brand/20">
                               {t('work.tpl.logNow')}
                             </button>
                             <button
@@ -2113,7 +2113,7 @@ export default function WorkoutPage() {
             aria-modal="true"
             className="relative z-10 w-full max-w-md rounded-t-[1.75rem] lg:rounded-[1.75rem] border border-[var(--border-muted)] bg-[var(--card-bg)] p-6 sm:p-8 space-y-4"
           >
-            <h3 className="text-lg font-black italic uppercase tracking-tighter">
+            <h3 className="text-lg font-semibold uppercase tracking-tight">
               {t('work.draftConflict.title')}
             </h3>
             <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">
@@ -2122,7 +2122,7 @@ export default function WorkoutPage() {
             <div className="flex flex-col gap-2 pt-1">
               <button
                 type="button"
-                className="min-h-[48px] rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest"
+                className="min-h-[48px] rounded-xl ui-btn-brand text-[11px] font-semibold uppercase tracking-[0.12em]"
                 onClick={() => {
                   setDraftConflict(null);
                   const draft = loadSessionDraft();
@@ -2135,7 +2135,7 @@ export default function WorkoutPage() {
               </button>
               <button
                 type="button"
-                className="min-h-[48px] rounded-xl border-2 border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-300 text-[10px] font-black uppercase tracking-widest"
+                className="min-h-[48px] rounded-xl border-2 border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-300 text-[11px] font-semibold uppercase tracking-[0.12em]"
                 onClick={() => {
                   const next = draftConflict?.proceed;
                   clearSessionDraft();
@@ -2148,7 +2148,7 @@ export default function WorkoutPage() {
               </button>
               <button
                 type="button"
-                className="min-h-[44px] rounded-xl text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]"
+                className="min-h-[44px] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]"
                 onClick={() => setDraftConflict(null)}
               >
                 {t('profile.cancel')}

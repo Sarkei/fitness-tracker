@@ -101,7 +101,7 @@ function NutritionStatsTooltip({ active, payload, t, dfLocale }: NutritionStatsT
   const targetK = Math.round(Number(row.target ?? 0));
   return (
     <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-3 py-2.5 shadow-lg max-w-[220px]">
-      <p className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-1.5">{dateLabel}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-1.5">{dateLabel}</p>
       <p className="text-xs font-bold text-[var(--text-primary)]">
         {t('stats.chart.kcal')}: <span className="tabular-nums">{kcal}</span> kcal
       </p>
@@ -131,9 +131,9 @@ function Kpi({
         <Icon size={20} strokeWidth={2.25} />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[var(--text-muted)]">{label}</p>
-        <p className="text-xl sm:text-2xl font-black italic tracking-tighter text-[var(--text-primary)] mt-1">{value}</p>
-        {hint ? <p className="text-[10px] text-[var(--text-muted)] mt-1 font-medium leading-snug">{hint}</p> : null}
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--text-muted)]">{label}</p>
+        <p className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)] mt-1">{value}</p>
+        {hint ? <p className="text-[11px] text-[var(--text-muted)] mt-1 font-medium leading-snug">{hint}</p> : null}
       </div>
     </div>
   );
@@ -156,9 +156,9 @@ function SectionTitle({
 }) {
   const titleBlock = (
     <>
-      <h3 className="text-lg sm:text-xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{title}</h3>
+      <h3 className="text-lg sm:text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{title}</h3>
       {subtitle ? (
-        <p className="text-[9px] font-black uppercase tracking-[0.25em] text-[var(--text-muted)] mt-0.5 sm:mt-1">{subtitle}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--text-muted)] mt-0.5 sm:mt-1">{subtitle}</p>
       ) : null}
     </>
   );
@@ -192,7 +192,7 @@ type GoalType = 'lose' | 'maintain' | 'gain';
 function StatsGroupDivider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-3">
-      <span className="text-[10px] font-black uppercase tracking-[0.25em] text-[var(--text-muted)] whitespace-nowrap">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-[0.25em] text-[var(--text-muted)] whitespace-nowrap">{label}</span>
       <div className="h-px flex-1 bg-[var(--border-muted)]" />
     </div>
   );
@@ -430,7 +430,7 @@ export default function StatisticsPage() {
     <div className="flex flex-col gap-10 sm:gap-12 pb-4 lg:pb-16">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.35em] text-[var(--text-muted)]">{t('stats.subtitle.label')}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-[var(--text-muted)]">{t('stats.subtitle.label')}</p>
           <h1 className="mt-0.5 text-[26px] leading-tight text-[var(--text-primary)] sm:text-3xl" style={{ fontFamily: 'var(--font-serif)' }}>
             {t('stats.title')}
           </h1>
@@ -449,7 +449,7 @@ export default function StatisticsPage() {
               type="button"
               onClick={() => setRange(k)}
               className={cn(
-                'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all min-h-[44px]',
+                'flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all min-h-[44px]',
                 range === k ? 'ui-btn-brand shadow-md' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               )}
             >
@@ -470,9 +470,9 @@ export default function StatisticsPage() {
           <FileText size={20} className="text-brand" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[9px] font-black uppercase tracking-widest text-brand">{t('dash.userReport.title')}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{t('dash.userReport.title')}</p>
           <p className="text-sm font-medium text-[var(--text-muted)] mt-1 leading-relaxed">{t('stats.userReport.cta')}</p>
-          <span className="inline-block mt-2 text-[9px] font-black uppercase tracking-widest text-brand">
+          <span className="inline-block mt-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
             {t('stats.userReport.open')} →
           </span>
         </div>
@@ -518,7 +518,7 @@ export default function StatisticsPage() {
       {hasTraining && (
         <motion.section
           initial={false}
-          className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8"
+          className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8"
         >
           <SectionTitle
             title={t('stats.fatigue.title')}
@@ -536,7 +536,7 @@ export default function StatisticsPage() {
             <div className="flex items-center gap-4">
               <div
                 className={cn(
-                  'text-4xl font-black italic tabular-nums',
+                  'text-4xl font-semibold tabular-nums',
                   weeklyFatigue.score >= 75
                     ? 'text-red-500'
                     : weeklyFatigue.score >= 55
@@ -547,28 +547,28 @@ export default function StatisticsPage() {
                 {weeklyFatigue.score}
               </div>
               <div>
-                <p className="text-sm font-black uppercase tracking-widest text-[var(--text-primary)]">
+                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)]">
                   {t(weeklyFatigue.labelKey)}
                 </p>
-                <p className="text-[10px] text-[var(--text-muted)] mt-1 font-medium">{t('stats.fatigue.scoreHint')}</p>
+                <p className="text-[11px] text-[var(--text-muted)] mt-1 font-medium">{t('stats.fatigue.scoreHint')}</p>
               </div>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 flex-1">
               <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
-                <p className="text-[9px] font-black uppercase text-[var(--text-muted)]">{t('stats.fatigue.avgRpe')}</p>
-                <p className="text-lg font-black tabular-nums mt-1">{weeklyFatigue.avgRpe ?? '—'}</p>
+                <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('stats.fatigue.avgRpe')}</p>
+                <p className="text-lg font-semibold tabular-nums mt-1">{weeklyFatigue.avgRpe ?? '—'}</p>
               </div>
               <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
-                <p className="text-[9px] font-black uppercase text-[var(--text-muted)]">{t('stats.fatigue.volume')}</p>
-                <p className="text-lg font-black tabular-nums mt-1">{weeklyFatigue.volumeKg} kg</p>
+                <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('stats.fatigue.volume')}</p>
+                <p className="text-lg font-semibold tabular-nums mt-1">{weeklyFatigue.volumeKg} kg</p>
               </div>
               <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
-                <p className="text-[9px] font-black uppercase text-[var(--text-muted)]">{t('stats.fatigue.sessions')}</p>
-                <p className="text-lg font-black tabular-nums mt-1">{weeklyFatigue.sessions}</p>
+                <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('stats.fatigue.sessions')}</p>
+                <p className="text-lg font-semibold tabular-nums mt-1">{weeklyFatigue.sessions}</p>
               </div>
               <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3">
-                <p className="text-[9px] font-black uppercase text-[var(--text-muted)]">{t('stats.fatigue.sleep')}</p>
-                <p className="text-lg font-black tabular-nums mt-1">
+                <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('stats.fatigue.sleep')}</p>
+                <p className="text-lg font-semibold tabular-nums mt-1">
                   {weeklyFatigue.sleepAvgMin != null ? `${Math.round(weeklyFatigue.sleepAvgMin / 60)}h` : '—'}
                 </p>
               </div>
@@ -582,7 +582,7 @@ export default function StatisticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           <motion.section
             initial={false}
-            className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8"
+            className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8"
           >
             <SectionTitle
               title={t('stats.section.nutrition')}
@@ -630,7 +630,7 @@ export default function StatisticsPage() {
 
           <motion.section
             initial={false}
-            className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8"
+            className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8"
           >
             <SectionTitle
               title={t('stats.energy.title')}
@@ -693,8 +693,8 @@ export default function StatisticsPage() {
                   <Scale size={20} strokeWidth={2.25} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest mb-1">{t('stats.energy.trend')}</p>
-                  <p className={cn('text-sm font-black tabular-nums', kgTrendClass)}>
+                  <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1">{t('stats.energy.trend')}</p>
+                  <p className={cn('text-sm font-semibold tabular-nums', kgTrendClass)}>
                     {t('stats.energy.trendVal', {
                       n: `${energyWeek.projectedKgDelta >= 0 ? '+' : ''}${energyWeek.projectedKgDelta.toFixed(2)}`,
                     })}
@@ -706,14 +706,14 @@ export default function StatisticsPage() {
                   <Zap size={20} strokeWidth={2.25} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[9px] font-black uppercase text-[var(--text-muted)] tracking-widest mb-1">{t('stats.energy.avgNet')}</p>
-                  <p className={cn('text-sm font-black tabular-nums', kcalTrendClass)}>
+                  <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mb-1">{t('stats.energy.avgNet')}</p>
+                  <p className={cn('text-sm font-semibold tabular-nums', kcalTrendClass)}>
                     {t('stats.energy.avgNetVal', { n: Math.round(energyWeek.avgNet) })}
                   </p>
                 </div>
               </div>
             </div>
-            <p className="text-[9px] text-[var(--text-muted)] mt-3 leading-relaxed">
+            <p className="text-[11px] text-[var(--text-muted)] mt-3 leading-relaxed">
               {t('stats.energy.footnote')}
               {!energyReliable ? ` ${t('stats.energy.unreliableTrend')}` : ''}
             </p>
@@ -727,7 +727,7 @@ export default function StatisticsPage() {
         <StatsGroupDivider label={t('stats.group.training')} />
         <motion.section
           initial={false}
-          className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8"
+          className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8"
         >
           <SectionTitle
             title={t('stats.section.train')}
@@ -783,7 +783,7 @@ export default function StatisticsPage() {
         </motion.section>
 
         {cardioAgg.sessions > 0 && (
-          <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8">
+          <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8">
             <SectionTitle
               title={t('stats.cardio.title')}
               subtitle={t('stats.cardio.sub')}
@@ -814,7 +814,7 @@ export default function StatisticsPage() {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8">
+        <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8">
           <SectionTitle
             title={t('stats.section.weight')}
             subtitle={t('stats.section.weightSub')}
@@ -822,7 +822,7 @@ export default function StatisticsPage() {
             iconClass="bg-cyan-500/15 text-cyan-600"
             rightSlot={
               weightDelta != null ? (
-                <div className={cn('flex items-center gap-1 text-sm font-black shrink-0', trendColor)}>
+                <div className={cn('flex items-center gap-1 text-sm font-semibold shrink-0', trendColor)}>
                   <TrendIcon size={18} />
                   <span>
                     {weightDelta > 0 ? '+' : ''}
@@ -884,7 +884,7 @@ export default function StatisticsPage() {
           )}
         </section>
 
-        <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8">
+        <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8">
           <SectionTitle
             title={t('stats.section.muscle')}
             subtitle={t('stats.section.muscleSub')}
@@ -903,7 +903,7 @@ export default function StatisticsPage() {
             <ul className="space-y-3">
               {muscleBars.map(m => (
                 <li key={m.id}>
-                  <div className="flex justify-between text-[10px] font-black uppercase text-[var(--text-muted)] mb-1">
+                  <div className="flex justify-between text-[11px] font-semibold uppercase text-[var(--text-muted)] mb-1">
                     <span className="text-[var(--text-primary)]">{m.name}</span>
                     <span>{m.count > 999 ? `${(m.count / 1000).toFixed(1)}k` : m.count} kg×Wdh.</span>
                   </div>
@@ -921,7 +921,7 @@ export default function StatisticsPage() {
           )}
         </section>
 
-        <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8 flex flex-col">
+        <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8 flex flex-col">
           <SectionTitle
             title={t('stats.section.topVol')}
             subtitle={t('stats.section.topVolSub')}
@@ -952,7 +952,7 @@ export default function StatisticsPage() {
       </div>
 
       {e1rmTable.length > 0 && (
-        <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8 mt-8 sm:mt-10">
+        <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8 mt-8 sm:mt-10">
           <SectionTitle
             title={t('stats.e1rm.title')}
             subtitle={t('stats.e1rm.sub')}
@@ -973,7 +973,7 @@ export default function StatisticsPage() {
       )}
 
       {recentSessions.length > 0 && (
-        <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8 mt-8 sm:mt-10">
+        <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8 mt-8 sm:mt-10">
           <SectionTitle
             title={t('stats.history.title')}
             subtitle={t('stats.history.sub')}
@@ -994,7 +994,7 @@ export default function StatisticsPage() {
         </section>
       )}
 
-      <section className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] p-5 sm:p-8 mt-8 sm:mt-10">
+      <section className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] p-5 sm:p-8 mt-8 sm:mt-10">
         <SectionTitle
           title={t('stats.pr.title')}
           subtitle={t('stats.pr.sub')}
@@ -1013,7 +1013,7 @@ export default function StatisticsPage() {
           <div className="overflow-x-auto rounded-xl border border-[var(--border-muted)]">
             <table className="w-full text-left text-xs min-w-[340px]">
               <thead>
-                <tr className="bg-[var(--background)] text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                <tr className="bg-[var(--background)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
                   <th className="py-3 px-3">{t('stats.pr.col.exercise')}</th>
                   <th className="py-3 px-3">{t('stats.pr.col.maxkg')}</th>
                   <th className="py-3 px-3">{t('stats.pr.col.bestset')}</th>

@@ -105,6 +105,8 @@ export const MESSAGES: Record<string, { de: string; en: string }> = {
   'nav.today': { de: 'Heute', en: 'Today' },
   'nav.training': { de: 'Training', en: 'Training' },
   'nav.progress': { de: 'Fortschritt', en: 'Progress' },
+  'nav.history': { de: 'Verlauf', en: 'History' },
+  'nav.coachPlans': { de: 'Coach-Plan', en: 'Coach plan' },
   'nav.primary': { de: 'Hauptnavigation', en: 'Main navigation' },
   'nav.openMenu': { de: 'Menü öffnen', en: 'Open menu' },
   'nav.closeMenu': { de: 'Menü schließen', en: 'Close menu' },

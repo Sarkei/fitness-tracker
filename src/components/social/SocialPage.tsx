@@ -76,10 +76,10 @@ const CommentSection = ({ postId }: { postId: string }) => {
             </div>
             <div className="flex-1">
               <div className="bg-[var(--background)] p-3 rounded-2xl rounded-tl-none inline-block max-w-full">
-                <p className="text-[10px] font-black uppercase tracking-tight text-brand mb-0.5">{comment.userName}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-tight text-brand mb-0.5">{comment.userName}</p>
                 <p className="text-xs text-[var(--text-primary)]">{comment.content}</p>
               </div>
-              <p className="text-[10px] text-[var(--text-muted)] font-black uppercase mt-1">
+              <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase mt-1">
                 {formatSocialTimestamp(comment.createdAt, dfLoc, t('social.time.justNow'))}
               </p>
             </div>
@@ -217,7 +217,7 @@ function UserProfileSheet({
         initial={{ y: '100%' }}
         animate={{ y: 0 }}
         exit={{ y: '100%' }}
-        className="bg-[var(--card-bg)] w-full max-w-md lg:rounded-[3rem] relative z-10 border-t lg:border border-[var(--border-muted)] max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden rounded-t-[2rem] shadow-2xl"
+        className="bg-[var(--card-bg)] w-full max-w-md lg:rounded-2xl relative z-10 border-t lg:border border-[var(--border-muted)] max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden rounded-t-[2rem] shadow-2xl"
       >
         <button
           type="button"
@@ -229,7 +229,7 @@ function UserProfileSheet({
         </button>
         <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] px-8 pt-14 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-10 lg:pt-12 lg:pb-8">
           <div className="flex flex-col items-center gap-5">
-            <div className="w-28 h-28 bg-[var(--background)] rounded-[2rem] overflow-hidden border-2 border-[var(--border-muted)]">
+            <div className="w-28 h-28 bg-[var(--background)] rounded-2xl overflow-hidden border-2 border-[var(--border-muted)]">
             {data?.photoURL ? (
               <img src={data.photoURL} alt="" className="w-full h-full object-cover" />
             ) : (
@@ -239,13 +239,13 @@ function UserProfileSheet({
             )}
           </div>
           <div className="text-center">
-            <h2 className="text-2xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">
+            <h2 className="text-2xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">
               {data?.displayName || (loadError ? t('social.feed.error') : '…')}
             </h2>
             {loadError ? (
               <button
                 type="button"
-                className="mt-3 min-h-[44px] px-4 rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest"
+                className="mt-3 min-h-[44px] px-4 rounded-xl ui-btn-brand text-[11px] font-semibold uppercase tracking-[0.12em]"
                 onClick={() => {
                   setLoadError(false);
                   setData(null);
@@ -266,7 +266,7 @@ function UserProfileSheet({
               </button>
             ) : null}
             {social && (
-              <p className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest mt-2">
+              <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mt-2">
                 {t('social.profile.followers', { followers: social.followers, following: social.following })}
               </p>
             )}
@@ -283,7 +283,7 @@ function UserProfileSheet({
                 disabled={busy}
                 onClick={() => void toggleFollow()}
                 className={cn(
-                  'min-h-[52px] rounded-2xl font-black uppercase tracking-widest text-[11px] transition-all touch-manipulation',
+                  'min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[11px] transition-all touch-manipulation',
                   social.youFollow ? 'bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)]' : 'ui-btn-brand shadow-lg shadow-brand/20',
                 )}
               >
@@ -295,7 +295,7 @@ function UserProfileSheet({
                   if (data) onMessage(userId, data.displayName);
                   onClose();
                 }}
-                className="min-h-[52px] rounded-2xl font-black uppercase tracking-widest text-[11px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] hover:border-brand touch-manipulation"
+                className="min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[11px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] hover:border-brand touch-manipulation"
               >
                 {t('social.message')}
               </button>
@@ -307,7 +307,7 @@ function UserProfileSheet({
               type="button"
               disabled={busy}
               onClick={() => void toggleBlock()}
-              className="w-full min-h-[48px] rounded-2xl border border-red-200 text-red-600 text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2"
+              className="w-full min-h-[48px] rounded-2xl border border-red-200 text-red-600 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2"
             >
               <Ban size={14} />
               {youBlocked ? t('social.unblock') : t('social.block')}
@@ -317,7 +317,7 @@ function UserProfileSheet({
           <button
             type="button"
             onClick={onClose}
-            className="text-[11px] font-black uppercase tracking-widest text-[var(--text-muted)] py-3 min-h-[48px] touch-manipulation"
+            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] py-3 min-h-[48px] touch-manipulation"
           >
             {t('social.close')}
           </button>
@@ -387,15 +387,15 @@ function DirectThreadModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden border border-[var(--border-muted)] bg-[var(--card-bg)] lg:h-auto lg:max-h-[min(92dvh,720px)] lg:rounded-[2rem]"
+        className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden border border-[var(--border-muted)] bg-[var(--card-bg)] lg:h-auto lg:max-h-[min(92dvh,720px)] lg:rounded-2xl"
       >
         <header className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-muted)] bg-[var(--card-bg)] shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
           <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-[var(--background)] min-w-[44px] min-h-[44px]">
             <ChevronLeft size={22} />
           </button>
           <div>
-            <p className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest">{t('social.chat.header')}</p>
-            <p className="font-black italic uppercase text-[var(--text-primary)]">{partnerName}</p>
+            <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('social.chat.header')}</p>
+            <p className="font-semibold uppercase text-[var(--text-primary)]">{partnerName}</p>
           </div>
         </header>
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-4 space-y-3">
@@ -540,8 +540,8 @@ export default function SocialPage() {
     <div className="min-h-[70dvh] flex flex-col gap-6 pb-4">
       <header className="flex flex-col gap-4 order-1 md:order-none">
         <div className="order-2 md:order-1">
-          <h2 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{t('social.title')}</h2>
-          <p className="text-[var(--text-muted)] font-medium uppercase text-[10px] tracking-[0.25em] mt-1">{t('social.subtitle')}</p>
+          <h2 className="text-2xl sm:text-3xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('social.title')}</h2>
+          <p className="text-[var(--text-muted)] font-medium uppercase text-[11px] tracking-[0.25em] mt-1">{t('social.subtitle')}</p>
         </div>
         <div className="flex bg-[var(--card-bg)] p-1 rounded-2xl border border-[var(--border-muted)] w-full sm:w-auto shrink-0 order-1 md:order-2">
           {[
@@ -553,7 +553,7 @@ export default function SocialPage() {
               type="button"
               onClick={() => setActiveTab(tabItem.id)}
               className={cn(
-                'flex-1 sm:flex-none px-5 py-2.5 min-h-[44px] rounded-xl text-[10px] font-black uppercase tracking-widest transition-all',
+                'flex-1 sm:flex-none px-5 py-2.5 min-h-[44px] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                 activeTab === tabItem.id ? 'ui-btn-brand shadow-md' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
               )}
             >
@@ -575,7 +575,7 @@ export default function SocialPage() {
                 type="button"
                 onClick={() => setFeedScope(tab.id)}
                 className={cn(
-                  'flex-1 sm:flex-none px-4 py-2 min-h-[40px] rounded-lg text-[10px] font-black uppercase tracking-widest transition-all',
+                  'flex-1 sm:flex-none px-4 py-2 min-h-[40px] rounded-lg text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
                   feedScope === tab.id ? 'ui-mark-selected' : 'text-[var(--text-muted)]',
                 )}
               >
@@ -586,17 +586,17 @@ export default function SocialPage() {
           {loading && posts.length === 0 && (
             <div className="space-y-4">
               {[1, 2].map(i => (
-                <div key={i} className="h-40 rounded-[2rem] bg-[var(--card-bg)] border border-[var(--border-muted)] animate-pulse" />
+                <div key={i} className="h-40 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-muted)] animate-pulse" />
               ))}
             </div>
           )}
           {!loading && feedError && (
-            <div className="rounded-[2rem] border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900/50 p-8 text-center space-y-4">
+            <div className="rounded-2xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900/50 p-8 text-center space-y-4">
               <p className="text-sm font-bold text-red-700 dark:text-red-300">{t('social.feed.error')}</p>
               <button
                 type="button"
                 onClick={() => void refetch()}
-                className="min-h-[44px] px-6 rounded-xl ui-btn-brand text-[10px] font-black uppercase tracking-widest"
+                className="min-h-[44px] px-6 rounded-xl ui-btn-brand text-[11px] font-semibold uppercase tracking-[0.12em]"
               >
                 {t('social.feed.retry')}
               </button>
@@ -618,7 +618,7 @@ export default function SocialPage() {
           {posts.map(post => (
             <article
               key={post.id}
-              className="bg-[var(--card-bg)] p-5 sm:p-7 rounded-[2rem] border border-[var(--border-muted)] shadow-sm hover:border-[var(--text-muted)]/30 transition-colors"
+              className="bg-[var(--card-bg)] p-5 sm:p-7 rounded-2xl border border-[var(--border-muted)] shadow-sm hover:border-[var(--text-muted)]/30 transition-colors"
             >
               <div className="flex justify-between items-start gap-3 mb-4">
                 <button
@@ -630,8 +630,8 @@ export default function SocialPage() {
                     {post.userPhoto ? <img src={post.userPhoto} alt="" className="w-full h-full object-cover" /> : <User size={18} className="m-auto mt-2.5 text-[var(--text-muted)]" />}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-black italic uppercase tracking-tight text-[var(--text-primary)] text-sm">{post.userName}</h3>
-                    <p className="text-[10px] text-[var(--text-muted)] font-black uppercase tracking-widest">
+                    <h3 className="font-semibold uppercase tracking-tight text-[var(--text-primary)] text-sm">{post.userName}</h3>
+                    <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-[0.12em]">
                       {formatSocialTimestamp(post.createdAt, dfLoc, t('social.time.justNow'))}
                     </p>
                   </div>
@@ -678,7 +678,7 @@ export default function SocialPage() {
                   )}
                 >
                   <Heart size={22} fill={post.likes.includes(uid) ? 'currentColor' : 'none'} />
-                  <span className="text-[10px] font-black uppercase">{post.likes.length}</span>
+                  <span className="text-[11px] font-semibold uppercase">{post.likes.length}</span>
                 </button>
                 <button
                   type="button"
@@ -686,7 +686,7 @@ export default function SocialPage() {
                   className="flex items-center gap-2 text-[var(--text-muted)] hover:text-brand min-h-[44px]"
                 >
                   <MessageCircle size={22} />
-                  <span className="text-[10px] font-black uppercase">{t('social.comments')}</span>
+                  <span className="text-[11px] font-semibold uppercase">{t('social.comments')}</span>
                 </button>
               </div>
 
@@ -703,14 +703,14 @@ export default function SocialPage() {
       )}
 
       {activeTab === 'messages' && (
-        <div className="bg-[var(--card-bg)] rounded-[2rem] border border-[var(--border-muted)] divide-y divide-[var(--border-muted)] overflow-hidden">
+        <div className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] divide-y divide-[var(--border-muted)] overflow-hidden">
           {inboxLoading && (
             <div className="p-10 flex justify-center">
               <Loader2 className="animate-spin text-brand" size={32} />
             </div>
           )}
           {!inboxLoading && inbox.length === 0 && (
-            <p className="p-10 text-center text-[10px] font-black uppercase text-[var(--text-muted)]">{t('social.inbox.empty')}</p>
+            <p className="p-10 text-center text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('social.inbox.empty')}</p>
           )}
           {!inboxLoading &&
             inbox.map(row => (
@@ -724,7 +724,7 @@ export default function SocialPage() {
                   {row.photoURL ? <img src={row.photoURL} alt="" className="w-full h-full object-cover" /> : <User className="m-3 text-[var(--text-muted)]" size={22} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-black uppercase text-sm text-[var(--text-primary)] truncate">{row.displayName}</p>
+                  <p className="font-semibold uppercase text-sm text-[var(--text-primary)] truncate">{row.displayName}</p>
                   <p className="text-xs text-[var(--text-muted)] truncate">{row.lastMessage}</p>
                 </div>
               </button>
@@ -769,14 +769,14 @@ export default function SocialPage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="relative z-10 bg-[var(--card-bg)] w-full max-w-md rounded-[2rem] border border-[var(--border-muted)] p-8"
+            className="relative z-10 bg-[var(--card-bg)] w-full max-w-md rounded-2xl border border-[var(--border-muted)] p-8"
             onClick={e => e.stopPropagation()}
           >
-            <h3 className="text-lg font-black italic uppercase tracking-tighter mb-2">{t('social.report.title')}</h3>
+            <h3 className="text-lg font-semibold uppercase tracking-tight mb-2">{t('social.report.title')}</h3>
             <textarea value={reportReason} onChange={e => setReportReason(e.target.value)} rows={3} placeholder={t('social.report.placeholder')} className="w-full bg-[var(--background)] border border-[var(--border-muted)] rounded-xl p-4 text-sm font-medium mb-4" />
             <div className="flex gap-3 justify-end">
-              <button type="button" disabled={reportBusy} onClick={() => setReportPostId(null)} className="min-h-[44px] px-4 rounded-xl border border-[var(--border-muted)] text-[10px] font-black uppercase">{t('profile.cancel')}</button>
-              <button type="button" disabled={reportBusy} onClick={() => void submitReport()} className="min-h-[44px] px-4 rounded-xl ui-btn-brand text-[10px] font-black uppercase flex items-center justify-center gap-2">
+              <button type="button" disabled={reportBusy} onClick={() => setReportPostId(null)} className="min-h-[44px] px-4 rounded-xl border border-[var(--border-muted)] text-[11px] font-semibold uppercase">{t('profile.cancel')}</button>
+              <button type="button" disabled={reportBusy} onClick={() => void submitReport()} className="min-h-[44px] px-4 rounded-xl ui-btn-brand text-[11px] font-semibold uppercase flex items-center justify-center gap-2">
                 {reportBusy ? <Loader2 size={16} className="animate-spin" /> : null}
                 {reportBusy ? t('social.report.submitting') : t('social.report.submit')}
               </button>
@@ -796,16 +796,16 @@ export default function SocialPage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="relative z-10 bg-[var(--card-bg)] w-full max-w-md rounded-[2rem] border border-[var(--border-muted)] p-8"
+            className="relative z-10 bg-[var(--card-bg)] w-full max-w-md rounded-2xl border border-[var(--border-muted)] p-8"
           >
-            <h3 className="text-lg font-black italic uppercase tracking-tighter text-[var(--text-primary)] mb-2">{t('social.delete.title')}</h3>
+            <h3 className="text-lg font-semibold uppercase tracking-tight text-[var(--text-primary)] mb-2">{t('social.delete.title')}</h3>
             <p className="text-sm text-[var(--text-muted)] font-medium mb-6">{t('social.delete.body')}</p>
             <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
               <button
                 type="button"
                 disabled={deleteBusy}
                 onClick={() => setPostToDelete(null)}
-                className="min-h-[48px] px-6 rounded-xl font-black uppercase tracking-widest text-[10px] border border-[var(--border-muted)] text-[var(--text-primary)] hover:bg-[var(--background)] disabled:opacity-50"
+                className="min-h-[48px] px-6 rounded-xl font-semibold uppercase tracking-[0.12em] text-[11px] border border-[var(--border-muted)] text-[var(--text-primary)] hover:bg-[var(--background)] disabled:opacity-50"
               >
                 {t('social.delete.cancel')}
               </button>
@@ -813,7 +813,7 @@ export default function SocialPage() {
                 type="button"
                 disabled={deleteBusy}
                 onClick={() => void confirmDeletePost()}
-                className="min-h-[48px] px-6 rounded-xl font-black uppercase tracking-widest text-[10px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="min-h-[48px] px-6 rounded-xl font-semibold uppercase tracking-[0.12em] text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {deleteBusy ? <Loader2 size={18} className="animate-spin" /> : null}
                 {deleteBusy ? t('social.delete.working') : t('social.delete.confirm')}
@@ -834,11 +834,11 @@ export default function SocialPage() {
           <div
             role="dialog"
             aria-modal="true"
-            className="bg-[var(--card-bg)] w-full max-w-lg lg:rounded-[3rem] p-8 lg:p-10 relative z-10 border-t lg:border border-[var(--border-muted)] flex flex-col gap-6 rounded-t-[2rem]"
+            className="bg-[var(--card-bg)] w-full max-w-lg lg:rounded-2xl p-8 lg:p-10 relative z-10 border-t lg:border border-[var(--border-muted)] flex flex-col gap-6 rounded-t-[2rem]"
             style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
           >
             <div className="flex justify-between items-center">
-              <h3 className="text-xl font-black italic uppercase tracking-tighter text-[var(--text-primary)]">{t('social.post.new')}</h3>
+              <h3 className="text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('social.post.new')}</h3>
               <button type="button" onClick={() => setIsPosting(false)} className="p-2 hover:bg-[var(--background)] rounded-xl min-h-[44px] min-w-[44px]">
                 <X size={20} />
               </button>
@@ -864,7 +864,7 @@ export default function SocialPage() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-2 text-[var(--text-muted)] hover:text-brand text-[10px] font-black uppercase tracking-widest min-h-[44px]"
+                className="flex items-center gap-2 text-[var(--text-muted)] hover:text-brand text-[11px] font-semibold uppercase tracking-[0.12em] min-h-[44px]"
               >
                 <ImageIcon size={20} />
                 {t('social.post.image')}
@@ -875,7 +875,7 @@ export default function SocialPage() {
                 type="button"
                 onClick={() => void handleSubmitPost()}
                 disabled={!postContent.trim() || submitting}
-                className="ui-btn-brand px-8 py-3 rounded-xl font-black uppercase tracking-widest text-[10px] disabled:opacity-50 min-h-[48px]"
+                className="ui-btn-brand px-8 py-3 rounded-xl font-semibold uppercase tracking-[0.12em] text-[11px] disabled:opacity-50 min-h-[48px]"
               >
                 {submitting ? t('social.post.submitting') : t('social.post.submit')}
               </button>
