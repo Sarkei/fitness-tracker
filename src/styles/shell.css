@@ -200,9 +200,10 @@
 
 .app-actions { display: flex; align-items: center; justify-self: end; gap: 6px; flex: none; }
 
-/* Mobilmenü */
+/* Mobilmenü — auf allen Breiten, damit die ausführlichen Ansichten überall
+   erreichbar sind (vorher war der Knopf ab 768 px ausgeblendet, /workouts und
+   /nutrition waren dann nur noch über Direktadresse zu erreichen). */
 .app-mobile-toggle { display: grid; }
-@media (min-width: 768px) { .app-mobile-toggle { display: none; } }
 
 .app-mobile-nav {
   border-top: 1px solid var(--line);
@@ -210,6 +211,22 @@
   padding: 12px 20px;
   display: flex;
   flex-direction: column;
+}
+
+/* Auf dem Desktop als schmale Klappe rechts unter der Kopfzeile, nicht über
+   die volle Breite. */
+@media (min-width: 768px) {
+  .app-mobile-nav {
+    position: absolute;
+    right: max(20px, calc((100% - 1360px) / 2));
+    top: 100%;
+    min-width: 240px;
+    padding: 8px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--ds-shadow);
+    z-index: 50;
+  }
 }
 
 .app-mobile-nav a,
