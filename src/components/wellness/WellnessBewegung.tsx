@@ -8,22 +8,28 @@ import { Card, Sparkline } from '@/src/simple/ui';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet, KlickKachel } from './KennzahlSheet';
 import { Tagesdetail, TagesZeile } from './Tagesdetail';
-import { mittel, summe } from '@/src/lib/wellness';
+import { mittel, summe, zeitraumWert } from '@/src/lib/wellness';
 
 export default function WellnessBewegung() {
-  const { daten } = useWellness();
+  const { daten, zeitraum } = useWellness();
   const tage = daten.tage;
   /** Diagramme und Detail-Sheets: immer mind. 7 Tage, auch bei "Heute". */
   const trendTage = daten.trendTage ?? tage;
   const [detail, setDetail] = useState<'schritte' | 'etagen' | null>(null);
   const [tagOffen, setTagOffen] = useState<string | null>(null);
+  const nurHeute = zeitraum === 1;
 
   const schritte = tage.map((t) => t.steps ?? 0);
   const etagen = tage.map((t) => t.floors ?? 0);
   const hatSchritte = daten.verfuegbar.schritte;
 
   const heuteSchritte = [...tage].reverse().find((t) => t.steps != null)?.steps ?? null;
+  const heuteEtagen = [...tage].reverse().find((t) => t.floors != null)?.floors ?? null;
   const schnittSchritte = mittel(tage.map((t) => t.steps));
+  const schnittEtagen = mittel(tage.map((t) => t.floors));
+  /* 7/14/30/90 zeigen nur Durchschnitte, „Heute" den Tageswert. */
+  const schritteKachel = zeitraumWert(zeitraum, heuteSchritte, schnittSchritte);
+  const etagenKachel = zeitraumWert(zeitraum, heuteEtagen, schnittEtagen);
   const summeSchritte = summe(tage.map((t) => t.steps));
   const summeEtagen = summe(tage.map((t) => t.floors));
 
@@ -48,31 +54,36 @@ export default function WellnessBewegung() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KlickKachel
-          label="Letzter Tag"
-          value={heuteSchritte != null ? Math.round(heuteSchritte).toLocaleString('de-DE') : '—'}
-          hint="Schritte"
+          label={nurHeute ? 'Schritte heute' : 'Ø Schritte'}
+          value={schritteKachel != null ? Math.round(schritteKachel).toLocaleString('de-DE') : '—'}
+          hint={nurHeute ? 'heute' : 'pro Tag'}
           onClick={() => setDetail('schritte')}
         />
         <KlickKachel
-          label="Schnitt pro Tag"
-          value={schnittSchritte != null ? Math.round(schnittSchritte).toLocaleString('de-DE') : '—'}
-          hint="Schritte"
-          onClick={() => setDetail('schritte')}
-        />
-        <KlickKachel
-          label="Gesamt"
-          value={summeSchritte != null ? Math.round(summeSchritte).toLocaleString('de-DE') : '—'}
-          hint="im Zeitraum"
-          onClick={() => setDetail('schritte')}
-        />
-        <KlickKachel
-          label="Etagen"
-          value={summeEtagen != null ? Math.round(summeEtagen).toLocaleString('de-DE') : '—'}
-          hint="im Zeitraum"
+          label={nurHeute ? 'Etagen heute' : 'Ø Etagen'}
+          value={etagenKachel != null ? Math.round(etagenKachel).toLocaleString('de-DE') : '—'}
+          hint={nurHeute ? 'heute' : 'pro Tag'}
           onClick={() => setDetail('etagen')}
         />
+        {!nurHeute && (
+          <KlickKachel
+            label="Bester Tag"
+            value={besteTag?.steps != null ? Math.round(besteTag.steps).toLocaleString('de-DE') : '—'}
+            hint={besteTag ? `${besteTag.date.split('-').reverse().slice(0, 2).join('.')}.` : 'Schritte'}
+            onClick={() => setDetail('schritte')}
+          />
+        )}
+        {!nurHeute && (
+          <KlickKachel
+            label="Gesamt"
+            value={summeSchritte != null ? Math.round(summeSchritte).toLocaleString('de-DE') : '—'}
+            hint={`Schritte · ${summeEtagen != null ? Math.round(summeEtagen).toLocaleString('de-DE') : '—'} Etg.`}
+            onClick={() => setDetail('schritte')}
+          />
+        )}
       </div>
 
+      {!nurHeute && (
       <Card className="space-y-2 p-5">
         <div className="flex items-center gap-2">
           <Footprints className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
@@ -85,8 +96,9 @@ export default function WellnessBewegung() {
           </p>
         )}
       </Card>
+      )}
 
-      {daten.verfuegbar.etagen && (
+      {!nurHeute && daten.verfuegbar.etagen && (
         <Card className="space-y-2 p-5">
           <div className="flex items-center gap-2">
             <Mountain className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
@@ -119,6 +131,7 @@ export default function WellnessBewegung() {
         />
       )}
 
+      {!nurHeute && (
       <Card className="p-5">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
           Tageswerte
@@ -148,6 +161,7 @@ export default function WellnessBewegung() {
           </table>
         </div>
       </Card>
+      )}
     </div>
   );
 }

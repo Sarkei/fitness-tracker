@@ -42,8 +42,17 @@ export function FastingCard(): ReactElement | null {
 
   const status = useMemo(() => (plan ? fastingStatus(plan, now) : null), [plan, now]);
 
-  /* Fasten im Profil ausgeschaltet: die Box erscheint gar nicht. */
+  /*
+   * Box nur, wenn Fasten wirklich gewollt ist — Tims Vorgabe: „nur angezeigt
+   * werden, wenn man auch fasten will".
+   *
+   * Regel: ausgeschaltet (`fastingEnabled === false`) oder kein Plan → keine
+   * Box. Wer frueher schon einen Plan gespeichert hat, bei dem das Flag noch
+   * fehlt, behaelt seine Box — der Plan selbst ist die Willensbekundung.
+   * Neue Konten setzen das Flag im Onboarding ausdruecklich.
+   */
   if (goals?.fastingEnabled === false) return null;
+  if (!plan) return null;
 
   const titel = de ? 'Intervallfasten' : 'Intermittent fasting';
 

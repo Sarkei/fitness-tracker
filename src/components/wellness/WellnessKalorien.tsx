@@ -20,6 +20,8 @@ type Tag = {
   verbraucht: number;
   gegessen: number;
   bilanz: number;
+  /** Aktiv verbrannte Kalorien des Tages (Garmin), null wenn nicht geliefert. */
+  aktiv: number | null;
 };
 
 const alsZahl = (v: number | null | undefined) => (Number.isFinite(Number(v)) ? Math.round(Number(v)) : 0);
@@ -66,7 +68,13 @@ export default function WellnessKalorien() {
       tage.map((t) => {
         const verbraucht = alsZahl(t.totalCalories);
         const kcal = gegessen.get(String(t.date).slice(0, 10)) ?? 0;
-        return { datum: t.date, verbraucht, gegessen: kcal, bilanz: kcal - verbraucht };
+        return {
+          datum: t.date,
+          verbraucht,
+          gegessen: kcal,
+          bilanz: kcal - verbraucht,
+          aktiv: t.activeCalories != null ? alsZahl(t.activeCalories) : null,
+        };
       }),
     [tage, gegessen],
   );
@@ -76,6 +84,13 @@ export default function WellnessKalorien() {
   const schnittGegessen = mittel(mitDaten.filter((t) => t.gegessen > 0).map((t) => t.gegessen));
   /** Durchschnittliche Tagesbilanz — negativ heisst Defizit. */
   const schnittBilanz = mittel(mitDaten.filter((t) => t.gegessen > 0).map((t) => t.bilanz));
+
+  /*
+   * Aktiv verbrannt im Zeitraum: Durchschnitt je Tag statt des heutigen Werts.
+   * Vorher stand dort immer der Tageswert (mit(() => aktiveKcal)) — in einer
+   * 30-Tage-Ansicht schlicht falsch.
+   */
+  const schnittAktiv = mittel(mitDaten.map((t) => t.aktiv));
 
   const heute = reihe[reihe.length - 1];
   const aktiveKcal = alsZahl(tage[tage.length - 1]?.activeCalories);
@@ -142,9 +157,9 @@ export default function WellnessKalorien() {
         />
         <StatTile
           label="Aktiv verbrannt"
-          value={(nurHeute ? aktiveKcal : Math.round(mittel(mitDaten.map(() => aktiveKcal)) ?? aktiveKcal)).toLocaleString('de-DE')}
+          value={(nurHeute ? aktiveKcal : Math.round(schnittAktiv ?? 0)).toLocaleString('de-DE')}
           unit="kcal"
-          hint="durch Bewegung"
+          hint={nurHeute ? 'durch Bewegung' : 'Ø pro Tag'}
         />
       </div>
 

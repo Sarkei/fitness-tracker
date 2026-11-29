@@ -64,6 +64,15 @@ export default function OnboardingFlow() {
   const [themePick, setThemePick] = useState<ThemeMode>(() => getStoredTheme());
   const [navPick, setNavPick] = useState<NavigationFocus>('hybrid');
   const [formData, setFormData] = useState<FormData>(EMPTY_FORM);
+  /*
+   * Intervallfasten im Onboarding. Standard: aus — wer nicht fastet, soll im
+   * letzten Schritt nicht mit einem Plan begruesst werden. 16:8 mit Fastenstart
+   * 20:00 ist der gaengigste Einstieg und laesst sich hier direkt umstellen.
+   */
+  const [fastingOn, setFastingOn] = useState(false);
+  const [fastingFast, setFastingFast] = useState(16);
+  const [fastingEat, setFastingEat] = useState(8);
+  const [fastingStart, setFastingStart] = useState('20:00');
   const [coachWorkout, setCoachWorkout] = useState(false);
   const [coachNutrition, setCoachNutrition] = useState(false);
   const [completing, setCompleting] = useState(false);
@@ -169,6 +178,23 @@ export default function OnboardingFlow() {
           carbs: Math.round(carbsCount),
           fat: Math.round(fatCount),
         },
+        /*
+         * Fasten: Schalter und Plan wandern direkt ins Profil, damit die
+         * Fasten-Box auf der Startseite ab dem ersten Tag stimmt. Ohne Plan
+         * bleibt der Schalter aus — dann erscheint die Box gar nicht.
+         */
+        fastingEnabled: fastingOn,
+        ...(fastingOn
+          ? {
+              fasting: {
+                fastHours: fastingFast,
+                eatHours: fastingEat,
+                startTime: fastingStart,
+                label: `${fastingFast}:${fastingEat}`,
+              },
+              fastingSince: new Date().toISOString().slice(0, 10),
+            }
+          : {}),
       },
     } as Record<string, unknown>;
   };
@@ -428,10 +454,17 @@ export default function OnboardingFlow() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] text-[var(--text-primary)] flex items-center justify-center p-4 transition-colors duration-300">
-      <div className="max-w-xl w-full bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-[2.5rem] shadow-2xl p-8 md:p-12">
-        <div className="mb-12">
-          <div className="flex gap-2 mb-8">
+    /*
+      Mobile zuerst: `items-center` auf einem Container mit fester Hoehe schneidet
+      lange Schritte oben ab — der Fortschrittsbalken und die Ueberschrift waren
+      auf dem Handy nicht mehr erreichbar, weil die Karte oben aus dem Bild ragte
+      und der Ueberlauf nicht scrollbar war. Jetzt `items-start` plus `my-auto`:
+      kurze Schritte stehen mittig, lange scrollen normal.
+    */
+    <div className="flex min-h-[100dvh] items-start justify-center overflow-y-auto bg-[var(--background)] p-3 text-[var(--text-primary)] transition-colors duration-300 sm:items-center sm:p-4">
+      <div className="my-auto w-full max-w-xl rounded-[1.75rem] border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 shadow-2xl sm:rounded-[2.5rem] sm:p-8 md:p-12">
+        <div className="mb-6 sm:mb-12">
+          <div className="mb-5 flex gap-1.5 sm:mb-8 sm:gap-2">
             {progressSteps.map((s, i) => (
               <div
                 key={s}
@@ -442,15 +475,15 @@ export default function OnboardingFlow() {
               />
             ))}
           </div>
-          <h1 className="text-3xl font-black uppercase italic tracking-tighter mb-2 text-[var(--text-primary)]">
+          <h1 className="mb-2 text-[26px] font-black uppercase italic leading-tight tracking-tighter text-[var(--text-primary)] sm:text-3xl">
             {titles[stepId]}
           </h1>
           {subs[stepId] ? <p className="text-[var(--text-muted)] font-medium">{subs[stepId]}</p> : null}
         </div>
 
-        <div className="min-h-[300px]">
+        <div className="sm:min-h-[300px]">
           {stepId === 'prefs' && (
-            <div className="space-y-8">
+            <div className="space-y-6 sm:space-y-8">
               <div>
                 <p className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-3">
                   {t('onb.language')}
@@ -580,7 +613,7 @@ export default function OnboardingFlow() {
 
           {stepId === 'measurements' && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6">
                 <div>
                   <label className="text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)] mb-2 block">
                     {t('onb.height')}
@@ -659,7 +692,7 @@ export default function OnboardingFlow() {
                       type="button"
                       onClick={() => setFormData(prev => ({ ...prev, goalType: g.id }))}
                       className={cn(
-                        'p-6 rounded-2xl text-left flex flex-col gap-1',
+                        'flex flex-col gap-1 rounded-2xl p-4 text-left sm:p-6',
                         uiChoice(formData.goalType === g.id),
                       )}
                     >
@@ -675,6 +708,100 @@ export default function OnboardingFlow() {
                     </button>
                   ))}
                 </div>
+              </div>
+
+              {/*
+                Intervallfasten — Tims Vorgabe: „das fehlt mir auch noch im
+                Onboarding". Standard aus, damit niemand ungefragt eine
+                Fasten-Box auf der Startseite bekommt. Wer einschaltet, waehlt
+                direkt Verhaeltnis und Fastenstart; gespeichert wird beides
+                zusammen mit dem Profil (siehe buildProfilePayload).
+              */}
+              <div>
+                <label
+                  className={cn(
+                    'flex cursor-pointer items-center gap-3 rounded-2xl border-2 p-4 transition-all',
+                    fastingOn
+                      ? 'border-brand bg-brand/15'
+                      : 'border-[var(--border-muted)] bg-[var(--background)]',
+                  )}
+                >
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={fastingOn}
+                    onChange={e => setFastingOn(e.target.checked)}
+                  />
+                  <Moon size={18} className={fastingOn ? 'text-brand' : 'text-[var(--text-muted)]'} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] font-black uppercase tracking-widest">
+                      {t('onb.fasting.label')}
+                    </span>
+                    <span className="mt-0.5 block text-[10px] font-medium leading-snug text-[var(--text-muted)]">
+                      {t('onb.fasting.sub')}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      'relative h-6 w-11 shrink-0 rounded-full border transition',
+                      fastingOn ? 'border-brand bg-brand' : 'border-[var(--border-muted)] bg-[var(--surface-gray)]',
+                    )}
+                    aria-hidden
+                  >
+                    <span
+                      className="absolute top-0.5 h-4.5 w-4.5 rounded-full bg-white transition-all"
+                      style={{ left: fastingOn ? 22 : 3, width: 18, height: 18 }}
+                    />
+                  </span>
+                </label>
+
+                {fastingOn && (
+                  <div className="mt-3 space-y-3">
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                      {[
+                        [16, 8],
+                        [14, 10],
+                        [18, 6],
+                        [20, 4],
+                        [12, 12],
+                      ].map(([fast, eat]) => {
+                        const an = fastingFast === fast && fastingEat === eat;
+                        return (
+                          <button
+                            key={`${fast}:${eat}`}
+                            type="button"
+                            onClick={() => {
+                              setFastingFast(fast);
+                              setFastingEat(eat);
+                            }}
+                            className={cn(
+                              'rounded-xl border-2 px-2 py-2.5 text-[11px] font-black tabular-nums transition-colors',
+                              an ? 'border-brand bg-brand/15 text-[var(--text-primary)]' : 'border-[var(--border-muted)] text-[var(--text-muted)]',
+                            )}
+                          >
+                            {fast}:{eat}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="grid grid-cols-2 items-end gap-3">
+                      <div>
+                        <label className="mb-1.5 block text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">
+                          {t('onb.fasting.start')}
+                        </label>
+                        <input
+                          type="time"
+                          value={fastingStart}
+                          onChange={e => setFastingStart(e.target.value || '20:00')}
+                          className={cn(inputClass, 'py-3 text-base')}
+                        />
+                      </div>
+                      <p className="pb-3 text-[10.5px] leading-snug text-[var(--text-muted)]">
+                        {fastingFast} h {t('onb.fasting.fast')} · {fastingEat} h {t('onb.fasting.eat')}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -756,13 +883,13 @@ export default function OnboardingFlow() {
           </div>
         )}
 
-        <div className="flex justify-between items-center mt-12">
+        <div className="mt-8 flex items-center justify-between gap-2 sm:mt-12">
           {step > 0 ? (
             <button
               type="button"
               onClick={handleBack}
               disabled={completing || creatingPlan}
-              className="px-6 py-4 rounded-2xl font-bold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-2xl px-3 py-3.5 font-bold text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50 sm:px-6 sm:py-4"
             >
               <ArrowLeft size={20} />
               {t('onb.back')}
@@ -772,7 +899,7 @@ export default function OnboardingFlow() {
               type="button"
               onClick={handleCancelRegistration}
               disabled={completing || creatingPlan}
-              className="px-6 py-4 rounded-2xl font-bold text-[var(--text-muted)] hover:text-red-500 dark:hover:text-red-400 transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-2xl px-3 py-3.5 font-bold text-[var(--text-muted)] transition-colors hover:text-red-500 disabled:opacity-50 sm:px-6 sm:py-4 dark:hover:text-red-400"
               aria-label={t('onb.cancel')}
             >
               <X size={20} />
@@ -783,7 +910,10 @@ export default function OnboardingFlow() {
             type="button"
             onClick={handleNext}
             disabled={completing || !canProceed()}
-            className={cn(uiBtnPrimary, 'px-10 py-4 text-sm hover:translate-x-0.5 disabled:opacity-50')}
+            className={cn(
+              uiBtnPrimary,
+              'whitespace-nowrap px-5 py-3.5 text-[13px] hover:translate-x-0.5 disabled:opacity-50 sm:px-10 sm:py-4 sm:text-sm',
+            )}
           >
             {completing
               ? t('onb.completing')

@@ -8,7 +8,7 @@ import { Card, Sparkline } from '@/src/simple/ui';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet, KlickKachel } from './KennzahlSheet';
 import { Tagesdetail, TagesZeile } from './Tagesdetail';
-import { formLabel, letzter } from '@/src/lib/wellness';
+import { formLabel, letzter, mittel, zeitraumWert } from '@/src/lib/wellness';
 
 /** Farbe je Formzustand - gleiche Skala wie in der Übersicht. */
 function formFarbe(tone: string): string {
@@ -19,12 +19,13 @@ function formFarbe(tone: string): string {
 }
 
 export default function WellnessForm() {
-  const { daten } = useWellness();
+  const { daten, zeitraum } = useWellness();
   const tage = daten.tage;
   /** Diagramme und Detail-Sheets: immer mind. 7 Tage, auch bei "Heute". */
   const trendTage = daten.trendTage ?? tage;
   const [detail, setDetail] = useState<'form' | 'fitness' | 'ermuedung' | null>(null);
   const [tagOffen, setTagOffen] = useState<string | null>(null);
+  const nurHeute = zeitraum === 1;
 
   const ctl = tage.map((t) => t.ctl ?? 0);
   const atl = tage.map((t) => t.atl ?? 0);
@@ -33,19 +34,27 @@ export default function WellnessForm() {
   const ctlJetzt = letzter(tage, 'ctl');
   const atlJetzt = letzter(tage, 'atl');
   const tsbJetzt = letzter(tage, 'tsb');
-  const form = formLabel(tsbJetzt);
   const ramp = letzter(tage, 'rampRate');
+  /*
+   * Bei 7/14/30/90 nur Durchschnitte. CTL/ATL/TSB sind selbst gleitende Werte —
+   * das Mittel darueber ist die ehrliche Aussage fuer einen Zeitraum, der
+   * Tageswert gehoert in die „Heute"-Ansicht.
+   */
+  const ctlKachel = zeitraumWert(zeitraum, ctlJetzt, mittel(tage.map((t) => t.ctl)));
+  const atlKachel = zeitraumWert(zeitraum, atlJetzt, mittel(tage.map((t) => t.atl)));
+  const tsbKachel = zeitraumWert(zeitraum, tsbJetzt, mittel(tage.map((t) => t.tsb)));
+  const form = formLabel(tsbKachel);
 
   return (
     <div className="space-y-4">
       <WellnessToolbar />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KlickKachel label="Fitness (CTL)" value={ctlJetzt != null ? Math.round(ctlJetzt) : '—'} hint="langfristige Belastung" onClick={() => setDetail('fitness')} />
-        <KlickKachel label="Ermüdung (ATL)" value={atlJetzt != null ? Math.round(atlJetzt) : '—'} hint="kurzfristig" onClick={() => setDetail('ermuedung')} />
+        <KlickKachel label={nurHeute ? 'Fitness (CTL)' : 'Ø Fitness (CTL)'} value={ctlKachel != null ? Math.round(ctlKachel) : '—'} hint="langfristige Belastung" onClick={() => setDetail('fitness')} />
+        <KlickKachel label={nurHeute ? 'Ermüdung (ATL)' : 'Ø Ermüdung (ATL)'} value={atlKachel != null ? Math.round(atlKachel) : '—'} hint="kurzfristig" onClick={() => setDetail('ermuedung')} />
         <KlickKachel
-          label="Form (TSB)"
-          value={tsbJetzt != null ? Math.round(tsbJetzt) : '—'}
+          label={nurHeute ? 'Form (TSB)' : 'Ø Form (TSB)'}
+          value={tsbKachel != null ? Math.round(tsbKachel) : '—'}
           hint={form.text}
           onClick={() => setDetail('form')}
         />
@@ -57,6 +66,7 @@ export default function WellnessForm() {
         />
       </div>
 
+      {!nurHeute && (
       <Card className="space-y-2 p-5">
         <div className="flex items-center gap-2">
           <Activity className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
@@ -70,7 +80,9 @@ export default function WellnessForm() {
           Form = Fitness − Ermüdung. Über 5 heißt frisch, unter −30 heißt überlastet.
         </p>
       </Card>
+      )}
 
+      {!nurHeute && (
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="space-y-2 p-5">
           <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Fitness (CTL)</p>
@@ -81,6 +93,7 @@ export default function WellnessForm() {
           <Sparkline values={atl} height={70} minY={0} />
         </Card>
       </div>
+      )}
 
       {tagOffen && (() => {
         const t = tage.find((x) => x.date === tagOffen);
@@ -114,6 +127,7 @@ export default function WellnessForm() {
         />
       )}
 
+      {!nurHeute && (
       <Card className="p-5">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
           Tageswerte
@@ -141,6 +155,7 @@ export default function WellnessForm() {
           </table>
         </div>
       </Card>
+      )}
     </div>
   );
 }

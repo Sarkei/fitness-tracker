@@ -61,10 +61,15 @@ export default function WellnessSchlaf() {
   const naechte = tage.map((t) => t.sleepSecs);
   const reihe = naechte.map((s) => schlafStunden(s) ?? 0);
   const schnitt = mittel(reihe.filter((v) => v > 0));
-  const letzteNacht = [...reihe].reverse().find((v) => v > 0) ?? null;
+  /*
+   * Beide „Heute"-Werte kommen aus `trendTage` (mindestens sieben Tage), nicht
+   * aus dem gefilterten Zeitraum: frueh am Morgen hat der heutige Tag oft noch
+   * keinen Schlafwert, und mit `tage` waeren die Kacheln dann leer.
+   */
+  const letzteNachtSek = [...trendTage].reverse().find((t) => t.sleepSecs)?.sleepSecs ?? null;
   const scores = tage.map((t) => t.sleepScore).filter((s): s is number => s != null);
   const scoreSchnitt = mittel(scores);
-  const scoreHeute = [...tage].reverse().find((t) => t.sleepScore != null)?.sleepScore ?? null;
+  const scoreHeute = [...trendTage].reverse().find((t) => t.sleepScore != null)?.sleepScore ?? null;
 
   /*
    * Schlafphasen: Garmin teilt die Nacht in Tief-, REM-, Leichtschlaf und Wachzeit.
@@ -78,11 +83,25 @@ export default function WellnessSchlaf() {
     wach: t.awakeSecs != null ? t.awakeSecs / 60 : null,
   }));
   const letztePhasen = [...phasenReihe].reverse().find((p) => p.tief != null || p.rem != null) ?? null;
-  const hatPhasen = letztePhasen != null;
-  const phaseSchnitt = (feld: 'tief' | 'rem' | 'leicht') => {
+  const phaseSchnitt = (feld: 'tief' | 'rem' | 'leicht' | 'wach') => {
     const werte = phasenReihe.map((p) => p[feld]).filter((v): v is number => v != null && v > 0);
     return werte.length ? werte.reduce((a, b) => a + b, 0) / werte.length : null;
   };
+  /*
+   * Bei 7/14/30/90 Tagen zeigen die Phasen den Durchschnitt, nicht die letzte
+   * Nacht — sonst stuende ein Einzelwert mitten in einer Mehrtagesansicht.
+   */
+  const phasenAnzeige = nurHeute
+    ? letztePhasen
+    : (() => {
+        const tief = phaseSchnitt('tief');
+        const rem = phaseSchnitt('rem');
+        const leicht = phaseSchnitt('leicht');
+        const wach = phaseSchnitt('wach');
+        if (tief == null && rem == null && leicht == null) return null;
+        return { datum: '', tief, rem, leicht, wach };
+      })();
+  const hatPhasen = phasenAnzeige != null;
 
   const gut = reihe.filter((v) => v >= 7 && v > 0).length;
   const mittelWert = reihe.filter((v) => v >= 6 && v < 7).length;
@@ -113,30 +132,35 @@ export default function WellnessSchlaf() {
         Darunter die vier Phasen je zu einem Viertel — jede Zeile spannt den
         ganzen Bereich.
       */}
+      {/*
+        Tims Vorgabe: bei 7/14/30/90 ausschliesslich Durchschnitte, kein
+        Tageswert daneben. Bei „Heute" bleibt es der reine Tageswert.
+      */}
       <div className="grid grid-cols-2 gap-3">
         <KlickKachel
-          label="Letzte Nacht"
+          label={nurHeute ? 'Letzte Nacht' : 'Ø Schlafdauer'}
           value={
-            (() => {
-              const s = [...tage].reverse().find((t) => t.sleepSecs)?.sleepSecs;
-              return alsHHMM(s) ?? '—';
-            })()
+            nurHeute
+              ? (alsHHMM(letzteNachtSek) ?? '—')
+              : schnitt != null
+                ? (stundenAlsHHMM(schnitt) ?? '—')
+                : '—'
           }
           unit="h"
-          hint="geschlafen"
+          hint={nurHeute ? 'geschlafen' : `${naechte.filter((s) => s).length} Nächte`}
           onClick={() => setDetail('dauer')}
         />
         {!nurHeute && (
           <KlickKachel
-            label="Nächte im Schnitt"
-            value={schnitt != null ? (stundenAlsHHMM(schnitt) ?? '—') : '—'}
-            unit="h"
-            hint={`${naechte.filter((s) => s).length} Nächte`}
+            label="Zu kurz (unter 6 h)"
+            value={schlecht}
+            unit={`von ${reihe.filter((v) => v > 0).length}`}
+            hint="Nächte"
             onClick={() => setDetail('dauer')}
           />
         )}
         <KlickKachel
-          label={nurHeute ? 'Schlafscore' : 'Score im Schnitt'}
+          label={nurHeute ? 'Schlafscore' : 'Ø Schlafscore'}
           value={
             (nurHeute ? scoreHeute : scoreSchnitt) != null
               ? Math.round((nurHeute ? scoreHeute : scoreSchnitt) as number)
@@ -168,25 +192,25 @@ export default function WellnessSchlaf() {
           <div className="grid grid-cols-4 gap-2 sm:gap-3">
             <KlickKachel
               label="Tief"
-              value={letztePhasen?.tief != null ? (stundenAlsHHMM(letztePhasen.tief) ?? '—') : '—'}
+              value={phasenAnzeige?.tief != null ? (stundenAlsHHMM(phasenAnzeige.tief) ?? '—') : '—'}
               unit="h"
               onClick={() => setDetail('dauer')}
             />
             <KlickKachel
               label="REM"
-              value={letztePhasen?.rem != null ? (stundenAlsHHMM(letztePhasen.rem) ?? '—') : '—'}
+              value={phasenAnzeige?.rem != null ? (stundenAlsHHMM(phasenAnzeige.rem) ?? '—') : '—'}
               unit="h"
               onClick={() => setDetail('dauer')}
             />
             <KlickKachel
               label="Leicht"
-              value={letztePhasen?.leicht != null ? (stundenAlsHHMM(letztePhasen.leicht) ?? '—') : '—'}
+              value={phasenAnzeige?.leicht != null ? (stundenAlsHHMM(phasenAnzeige.leicht) ?? '—') : '—'}
               unit="h"
               onClick={() => setDetail('dauer')}
             />
             <KlickKachel
               label="Wach"
-              value={letztePhasen?.wach != null ? Math.round(letztePhasen.wach) : '—'}
+              value={phasenAnzeige?.wach != null ? Math.round(phasenAnzeige.wach) : '—'}
               unit="min"
               onClick={() => setDetail('dauer')}
             />
@@ -196,11 +220,11 @@ export default function WellnessSchlaf() {
             <div className="flex items-center gap-2">
               <Moon className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
               <p className="text-[12.5px] font-semibold text-[var(--foreground)]">
-                Schlafphasen der letzten Nacht
+                {nurHeute ? 'Schlafphasen der letzten Nacht' : 'Schlafphasen im Schnitt'}
               </p>
             </div>
             {(() => {
-              const p = letztePhasen;
+              const p = phasenAnzeige;
               if (!p) return null;
               const teile = [
                 { label: 'Tief', wert: p.tief ?? 0, farbe: '#1f6b4a' },
@@ -322,10 +346,15 @@ export default function WellnessSchlaf() {
       )}
 
       {tagOffen && (() => {
-        const t = tage.find((x) => x.date === tagOffen);
+        /*
+         * Nachschlagen in der 30-Tage-Historie, nicht in `tage`: bei „Heute"
+         * enthaelt `tage` nur einen Tag, der Klick auf eine der sieben Naechte
+         * lief sonst ins Leere.
+         */
+        const t = tabellenTage.find((x) => x.date === tagOffen);
         return t ? (
           <Tagesdetail
-            tag={t}
+            tag={t as typeof tage[number]}
             aktivitaeten={daten.aktivitaeten}
             fokus="schlaf"
             onClose={() => setTagOffen(null)}

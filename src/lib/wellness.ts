@@ -165,6 +165,22 @@ export function summe(werte: Array<number | null | undefined>): number | null {
   return echte.reduce((a, b) => a + b, 0);
 }
 
+/**
+ * Kachelwert je Zeitraum: bei „Heute" der Tageswert, sonst nur der Durchschnitt.
+ *
+ * Tims Vorgabe: 7/14/30/90 Tage zeigen ausschliesslich Durchschnitte — kein
+ * Tageswert daneben. Eine Stelle fuer die Regel, damit Schlaf, Bewegung,
+ * Herz & Koerper und Form nicht auseinanderlaufen.
+ */
+export function zeitraumWert(
+  zeitraum: number,
+  tageswert: number | null | undefined,
+  schnitt: number | null | undefined,
+): number | null {
+  const wert = zeitraum === 1 ? tageswert : schnitt;
+  return typeof wert === 'number' && Number.isFinite(wert) ? wert : null;
+}
+
 /** Letzter nicht-leerer Wert einer Spalte (Tage aufsteigend sortiert). */
 export function letzter<T extends keyof WellnessTag>(tage: WellnessTag[], feld: T): number | null {
   for (let i = tage.length - 1; i >= 0; i -= 1) {

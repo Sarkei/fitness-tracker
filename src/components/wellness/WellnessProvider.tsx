@@ -7,6 +7,7 @@
  */
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
 import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { api } from '@/src/lib/api';
 import { Card } from '@/src/simple/ui';
@@ -71,14 +72,27 @@ const ZEITRAEUME = [
 export function WellnessProvider({ children }: { children: ReactNode }) {
   const [daten, setDaten] = useState<WellnessDaten | null>(null);
   /*
-   * Standard "7 Tage", nicht "Heute": mit "Heute" enthielt `tage` genau einen
-   * Tag, jede Kurve hatte einen Punkt und blieb leer.
+   * Standard „Heute" — Tims Vorgabe: jeder Bereich im Health-Tab startet auf
+   * dem heutigen Tag. Der Verlauf bleibt ueber `trendTage` (immer mindestens
+   * sieben Tage) verfuegbar, die Diagramme sind deshalb auch hier nicht leer.
    */
-  const [zeitraum, setZeitraum] = useState(7);
+  const [zeitraum, setZeitraum] = useState(1);
   const [laedt, setLaedt] = useState(true);
   const [synct, setSynct] = useState(false);
   const [fortschritt, setFortschritt] = useState<{ schritt: number; gesamt: number } | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
+
+  /*
+   * Beim Wechsel der Unterseite wieder auf „Heute" springen.
+   *
+   * Der Provider bleibt beim Navigieren zwischen /health/schlaf und
+   * /health/bewegung gemountet — ohne diesen Reset haette ein gewaehlter
+   * 30-Tage-Filter auf die naechste Unterseite durchgeschlagen.
+   */
+  const { pathname } = useLocation();
+  useEffect(() => {
+    setZeitraum(1);
+  }, [pathname]);
 
   const laden = useCallback(async () => {
     setLaedt(true);

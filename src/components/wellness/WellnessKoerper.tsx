@@ -9,16 +9,17 @@ import { Card, Sparkline } from '@/src/simple/ui';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet, KlickKachel } from './KennzahlSheet';
 import { Tagesdetail, TagesZeile } from './Tagesdetail';
-import { letzter, mittel } from '@/src/lib/wellness';
+import { letzter, mittel, zeitraumWert } from '@/src/lib/wellness';
 
 export default function WellnessKoerper() {
-  const { daten } = useWellness();
+  const { daten, zeitraum } = useWellness();
   const tage = daten.tage;
   /*
    * Diagramme rechnen mit `trendTage` (immer >= 7 Tage), nicht mit `tage`.
    * Bei "Heute" enthaelt `tage` nur einen Tag — die Kurven waeren leer.
    */
   const trendTage = daten.trendTage ?? tage;
+  const nurHeute = zeitraum === 1;
 
   // Garmin-Werte, die Intervals nicht liefert.
   const spo2Reihe = tage.filter((t) => t.spo2 != null).map((t) => t.spo2 as number);
@@ -37,19 +38,32 @@ export default function WellnessKoerper() {
    */
   const hrv = trendTage.map((t) => t.hrv).filter((v): v is number => v != null);
   const puls = trendTage.map((t) => t.restingHr).filter((v): v is number => v != null);
-  const gewicht = trendTage.map((t) => t.weight ?? 0).filter((g) => g > 0);
+  const gewichtWerte = trendTage.map((t) => t.weight ?? 0).filter((g) => g > 0);
+  const gewichtSchnitt = gewichtWerte.length ? mittel(gewichtWerte) : null;
 
   const hrvSchnitt = mittel(tage.map((t) => t.hrv));
   const pulsSchnitt = mittel(tage.map((t) => t.restingHr));
   const hrvJetzt = letzter(tage, 'hrv');
   const pulsJetzt = letzter(tage, 'restingHr');
+  const gewichtJetzt = [...tage].reverse().find((t) => t.weight != null && t.weight > 0)?.weight ?? null;
 
-  // Trend: letzte 7 Tage gegen die 7 davor
-  const letzteWoche = tage.slice(-7);
-  const davor = tage.slice(-14, -7);
+  /*
+   * Kachelwert je Zeitraum: bei „Heute" der Tageswert, bei 7/14/30/90 nur der
+   * Durchschnitt — kein Tageswert daneben (Tims Vorgabe).
+   */
+  const hrvKachel = zeitraumWert(zeitraum, hrvJetzt, hrvSchnitt);
+  const pulsKachel = zeitraumWert(zeitraum, pulsJetzt, pulsSchnitt);
+  const spo2Kachel = zeitraumWert(zeitraum, spo2Jetzt, spo2Schnitt);
+  const gewichtKachel = zeitraumWert(zeitraum, gewichtJetzt, gewichtSchnitt);
+  const messtage = tage.filter(
+    (t) => t.hrv != null || t.restingHr != null || t.spo2 != null || (t.weight != null && t.weight > 0),
+  ).length;
+
+  // Trend: letzte 7 Tage gegen die 7 davor — aus dem Verlauf, nicht aus dem Filter.
   const hrvTrend = (() => {
-    const a = mittel(letzteWoche.map((t) => t.hrv));
-    const b = mittel(davor.map((t) => t.hrv));
+    const mitHrv = trendTage.filter((t) => t.hrv != null);
+    const a = mittel(mitHrv.slice(-7).map((t) => t.hrv));
+    const b = mittel(mitHrv.slice(-14, -7).map((t) => t.hrv));
     if (a == null || b == null) return null;
     return a - b;
   })();
@@ -60,39 +74,38 @@ export default function WellnessKoerper() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <KlickKachel
-          label="HRV"
-          value={hrvJetzt != null ? Math.round(hrvJetzt) : '—'}
+          label={nurHeute ? 'HRV' : 'Ø HRV'}
+          value={hrvKachel != null ? Math.round(hrvKachel) : '—'}
           unit="ms"
-          hint={hrvTrend != null ? `${hrvTrend >= 0 ? '+' : ''}${hrvTrend.toFixed(1)} zu Vorwoche` : 'kein Trend'}
+          hint={
+            !nurHeute
+              ? `${messtage} Tage`
+              : hrvTrend != null
+                ? `${hrvTrend >= 0 ? '+' : ''}${hrvTrend.toFixed(1)} zu Vorwoche`
+                : 'kein Trend'
+          }
           onClick={() => setDetail('hrv')}
         />
         <KlickKachel
-          label="HRV im Schnitt"
-          value={hrvSchnitt != null ? Math.round(hrvSchnitt) : '—'}
-          unit="ms"
-          hint="im Zeitraum"
-          onClick={() => setDetail('hrv')}
-        />
-        <KlickKachel
-          label="Ruhepuls"
-          value={pulsJetzt != null ? Math.round(pulsJetzt) : '—'}
+          label={nurHeute ? 'Ruhepuls' : 'Ø Ruhepuls'}
+          value={pulsKachel != null ? Math.round(pulsKachel) : '—'}
           unit="bpm"
-          hint={pulsSchnitt != null ? `Ø ${Math.round(pulsSchnitt)}` : 'keine Daten'}
+          hint={nurHeute ? (pulsSchnitt != null ? `Ø ${Math.round(pulsSchnitt)}` : 'keine Daten') : `${messtage} Tage`}
           onClick={() => setDetail('puls')}
         />
         <KlickKachel
-          label="Gewicht"
-          value={gewicht.length ? gewicht[gewicht.length - 1].toFixed(1) : '—'}
+          label={nurHeute ? 'Gewicht' : 'Ø Gewicht'}
+          value={gewichtKachel != null ? gewichtKachel.toFixed(1) : '—'}
           unit="kg"
-          hint={gewicht.length ? `${gewicht.length} Messungen` : 'keine Daten'}
+          hint={gewichtWerte.length ? `${gewichtWerte.length} Messungen` : 'keine Daten'}
           onClick={() => setDetail('gewicht')}
         />
         {spo2Jetzt != null && (
           <KlickKachel
-            label="Sauerstoff"
-            value={Math.round(spo2Jetzt)}
+            label={nurHeute ? 'Sauerstoff' : 'Ø Sauerstoff'}
+            value={spo2Kachel != null ? Math.round(spo2Kachel) : '—'}
             unit="%"
-            hint={spo2Schnitt != null ? `Ø ${Math.round(spo2Schnitt)}` : undefined}
+            hint={nurHeute && spo2Schnitt != null ? `Ø ${Math.round(spo2Schnitt)}` : undefined}
             onClick={() => setDetail('hrv')}
           />
         )}
@@ -114,6 +127,7 @@ export default function WellnessKoerper() {
         )}
       </div>
 
+      {!nurHeute && (
       <MapCard
         titel="HRV pro Tag"
         werte={hrv}
@@ -121,7 +135,9 @@ export default function WellnessKoerper() {
         einheit="ms"
         hinweis="Sinkt die HRV über mehrere Tage, ist das oft ein Zeichen für zu wenig Erholung."
       />
+      )}
 
+      {!nurHeute && (
       <MapCard
         titel="Ruhepuls pro Tag"
         werte={puls}
@@ -129,17 +145,19 @@ export default function WellnessKoerper() {
         einheit="bpm"
         hinweis="Ein steigender Ruhepuls bei gleicher Belastung spricht für Ermüdung oder beginnende Krankheit."
       />
+      )}
 
-      {gewicht.length > 1 && (
+      {!nurHeute && gewichtWerte.length > 1 && (
         <MapCard
           titel="Gewicht"
-          werte={gewicht}
-          schnitt={mittel(gewicht)}
+          werte={gewichtWerte}
+          schnitt={gewichtSchnitt}
           einheit="kg"
           hinweis="Nur Tage mit Wiegedaten — die Kurve springt deshalb zwischen den Messungen."
         />
       )}
 
+      {!nurHeute && (
       <Card className="p-5">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
           Tag für Tag
@@ -173,6 +191,7 @@ export default function WellnessKoerper() {
           </table>
         </div>
       </Card>
+      )}
 
       {tagOffen && (() => {
         const t = tage.find((x) => x.date === tagOffen);

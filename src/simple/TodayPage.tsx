@@ -238,6 +238,7 @@ export default function TodayPage() {
     dailyCalories?: number;
     macros?: { protein?: number; carbs?: number; fat?: number };
     fasting?: unknown;
+    fastingEnabled?: boolean;
     fastingSince?: string;
     type?: string;
   };
@@ -401,9 +402,14 @@ export default function TodayPage() {
 
   /** Serien und Bilanz */
   const fasten = useMemo(
-    () => (goals.fasting ? fastenSerie(goals.fastingSince, date) : { tage: 0, seit: null }),
-    [goals.fasting, goals.fastingSince, date],
+    () =>
+      goals.fasting && goals.fastingEnabled === true
+        ? fastenSerie(goals.fastingSince, date)
+        : { tage: 0, seit: null },
+    [goals.fasting, goals.fastingEnabled, goals.fastingSince, date],
   );
+  /** Fasten laeuft nur, wenn der Schalter im Profil an und ein Plan gesetzt ist. */
+  const fastenAktiv = Boolean(goals.fasting) && goals.fastingEnabled !== false;
   const serie = useMemo(() => trainingsSerie(workouts, planWochen, date), [workouts, planWochen, date]);
   const bilanz = useMemo(
     () => kcalBilanz(monatEntries, workouts, goalKcal, 14, date, koerpergewicht, aktivKcalHeute, garminBilanzMap),
@@ -447,37 +453,76 @@ export default function TodayPage() {
         const farbe = schlecht ? 'var(--warn, #e8b25f)' : hrvHoch ? 'var(--simple-accent)' : 'var(--text-muted)';
         return (
           <Card className="p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Tagesform</p>
-              <span className="text-[10px] font-semibold" style={{ color: farbe }}>von der Uhr</span>
-            </div>
-            <div className="mt-2 grid grid-cols-4 gap-2">
+            {/*
+              Die Tagesform fuehrt in den Health-Bereich: Schlaf, Score, HRV und
+              Puls stehen dort ausfuehrlich. Vorher war die Karte eine Sackgasse —
+              man sah die Zahlen und musste selbst dorthin navigieren.
+            */}
+            <button
+              type="button"
+              onClick={() => navigate('/health/schlaf')}
+              className="block w-full text-left"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">Tagesform</p>
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold" style={{ color: farbe }}>
+                  von der Uhr
+                  <ChevronRight className="h-3 w-3" />
+                </span>
+              </div>
+              <div className="mt-2 grid grid-cols-4 gap-2">
+                {[
+                  { label: 'Schlaf', wert: schlafText },
+                  { label: 'Score', wert: tagesform.schlafScore != null ? String(tagesform.schlafScore) : '—' },
+                  { label: 'HRV', wert: tagesform.hrv != null ? String(tagesform.hrv) : '—' },
+                  { label: 'Puls', wert: tagesform.ruhepuls != null ? String(tagesform.ruhepuls) : '—' },
+                ].map((k) => (
+                  <div key={k.label}>
+                    <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">{k.label}</p>
+                    <p className="text-[15px] font-bold leading-none tabular-nums">{k.wert}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] leading-snug" style={{ color: farbe }}>{urteil}</p>
+            </button>
+            {/* Zweiter Weg: die vier Werte einzeln — Schlaf zum Schlaf, Herz zum Herzen. */}
+            <div className="mt-2.5 grid grid-cols-4 gap-2 border-t border-[var(--border-muted)] pt-2">
               {[
-                { label: 'Schlaf', wert: schlafText },
-                { label: 'Score', wert: tagesform.schlafScore != null ? String(tagesform.schlafScore) : '—' },
-                { label: 'HRV', wert: tagesform.hrv != null ? String(tagesform.hrv) : '—' },
-                { label: 'Puls', wert: tagesform.ruhepuls != null ? String(tagesform.ruhepuls) : '—' },
-              ].map((k) => (
-                <div key={k.label}>
-                  <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">{k.label}</p>
-                  <p className="text-[15px] font-bold leading-none tabular-nums">{k.wert}</p>
-                </div>
+                { label: 'Schlaf', to: '/health/schlaf' },
+                { label: 'Score', to: '/health/schlaf' },
+                { label: 'HRV', to: '/health/koerper' },
+                { label: 'Puls', to: '/health/koerper' },
+              ].map((z) => (
+                <button
+                  key={z.label}
+                  type="button"
+                  onClick={() => navigate(z.to)}
+                  className="text-left text-[10px] font-semibold text-[var(--text-muted)] transition hover:text-[var(--simple-accent)]"
+                >
+                  {z.label} →
+                </button>
               ))}
             </div>
-            <p className="mt-2 text-[11px] leading-snug" style={{ color: farbe }}>{urteil}</p>
           </Card>
         );
       })()}
 
       {/* Serien auf einen Blick — nur die nackten Zahlen, ohne Erklärtext */}
-      <div className="grid grid-cols-2 gap-3">
-        <StatTile
-          label="Fasten-Serie"
-          value={fasten.tage}
-          unit={fasten.tage === 1 ? 'Tag' : 'Tage'}
-          tone={fasten.tage > 0 ? 'accent' : 'muted'}
-          icon={<Moon className="h-3.5 w-3.5" />}
-        />
+      <div className={fastenAktiv ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3'}>
+        {/*
+          Die Fasten-Serie erscheint nur, wenn Fasten im Profil aktiv ist —
+          sonst stand hier jeden Tag eine „0 Tage"-Kachel fuer etwas, das Tim
+          gar nicht verfolgt.
+        */}
+        {fastenAktiv && (
+          <StatTile
+            label="Fasten-Serie"
+            value={fasten.tage}
+            unit={fasten.tage === 1 ? 'Tag' : 'Tage'}
+            tone={fasten.tage > 0 ? 'accent' : 'muted'}
+            icon={<Moon className="h-3.5 w-3.5" />}
+          />
+        )}
         <StatTile
           label="Trainings-Serie"
           value={serie.aktuell}
