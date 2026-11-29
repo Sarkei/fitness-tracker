@@ -10583,6 +10583,20 @@ function berlinTeile(d: Date = new Date()): { stunde: number; minute: number; hh
         },
       }),
     );
+    /*
+     * Domain-Verifikation fuer die Android-App (TWA).
+     *
+     * Chrome fragt https://<host>/.well-known/assetlinks.json ab. Die Datei liegt
+     * in dist/, aber der SPA-Fallback unten haette sie mit index.html
+     * ueberschrieben — die App haette dann die Adressleiste gezeigt. Deshalb hier
+     * eine eigene Route VOR dem Catch-all, mit JSON-Typ und ohne Cache.
+     */
+    app.get("/.well-known/assetlinks.json", (_req, res) => {
+      res.type("application/json");
+      res.setHeader("Cache-Control", "no-cache, must-revalidate");
+      res.sendFile(path.join(distPath, ".well-known", "assetlinks.json"));
+    });
+
     app.get("*", (_req, res) => {
       // HTML nie cachen - sonst zeigt der Browser nach einem Deploy alte Bundles.
       res.setHeader("Cache-Control", "no-cache, must-revalidate");
