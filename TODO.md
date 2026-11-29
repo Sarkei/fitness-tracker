@@ -53,3 +53,15 @@ zusätzlich Service Worker abmelden und Caches löschen.
 ## Endstand
 0 Workouts, 0 Pläne, 31 Garmin-Tage, 40 Aktivitäten. Beide Container healthy,
 Git sauber und gepusht.
+
+## 29.11.2026 — Health-Navigation, Zeiträume, Fasten, Onboarding
+
+Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-2026-11-29.md`).
+
+- [x] Tagesform-Karte führt nach `/health/schlaf`, plus vier Kurzwege je Wert
+- [x] Health-Bereich startet auf „Heute"; Unterseiten-Wechsel setzt den Zeitraum zurück
+- [x] 7/14/30/90 zeigen nur Durchschnitte (`zeitraumWert`), inkl. Schlafphasen und
+      „Aktiv verbrannt" (war immer der Tageswert)
+- [x] Fasten-Box und Fasten-Serie nur bei aktivem Fasten (Plan vorhanden)
+- [x] Fasten im Onboarding (Schalter + Verhältnis + Startzeit), Standard aus
+- [x] Onboarding mobil: scrollbar, kein Überlauf bei 390×844 und 375×667
