@@ -145,14 +145,14 @@ Diagramme immer mit Hover und beschrifteter y-Achse; x-Achse nur, wenn sinnvoll
 (1 Punkt = 1 Tag braucht keine).
 
 Pakete:
-- [ ] 1. VerlaufsDiagramm: x-Achsen-Beschriftung (Wochentag/Datum), abschaltbar
-- [ ] 2. Gemeinsame Bausteine: TagesHero, WochenListe (7 Tage anklickbar), MonatsBlock
-- [ ] 3. WellnessProvider: Toolbar ohne Zeitraum-Knöpfe; 30 Tage laden
-- [ ] 4. Schlaf umbauen (mehr Diagramme: Dauer, Score, Phasen)
-- [ ] 5. Bewegung umbauen (Schritte, Etagen, Distanz)
-- [ ] 6. Herz & Körper umbauen (HRV, Puls, SpO2, Gewicht, VO2max)
-- [ ] 7. Tagesform umbauen (Body Battery, Stress, Readiness, Atmung)
-- [ ] 8. Prüfen 390x844 + 1280x577, Deploy, Commit
+- [x] 1. VerlaufsDiagramm: x-Achsen-Beschriftung (Wochentag/Datum), abschaltbar
+- [x] 2. Gemeinsame Bausteine: TagesHero, WochenListe (7 Tage anklickbar), MonatsBlock
+- [x] 3. WellnessProvider: Toolbar ohne Zeitraum-Knöpfe; 30 Tage laden
+- [x] 4. Schlaf umbauen (mehr Diagramme: Dauer, Score, Phasen)
+- [x] 5. Bewegung umbauen (Schritte, Etagen, Distanz)
+- [x] 6. Herz & Körper umbauen (HRV, Puls, SpO2, Gewicht, VO2max)
+- [x] 7. Tagesform umbauen (Body Battery, Stress, Readiness, Atmung)
+- [x] 8. Prüfen (390x844, alle vier Bereiche), Deploy, Commit f1860df3. Desktop 1280 noch offen 390x844 + 1280x577, Deploy, Commit
 
 Risiken: `zeitraumWert()` verliert seinen Zweck (prüfen statt löschen);
 Achsenlabels dürfen auf 390 px nicht überlappen (max. 4).
