@@ -61,6 +61,20 @@ export default function PhotoMealSheet({
   const [preview, setPreview] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<'pick' | 'working' | 'review'>('pick');
+
+  /*
+   * Ziel-Tag im Kopf anzeigen. Heute bleibt unbenannt („Erfassen" genügt),
+   * jeder andere Tag wird ausgeschrieben — sonst bucht man beim Blättern
+   * versehentlich in den falschen Tag.
+   */
+  const zielTagLabel = (() => {
+    const heute = new Date();
+    const heuteYmd = `${heute.getFullYear()}-${String(heute.getMonth() + 1).padStart(2, '0')}-${String(heute.getDate()).padStart(2, '0')}`;
+    if (!date || date === heuteYmd) return 'für heute';
+    const d = new Date(`${date}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return `für ${date}`;
+    return `für ${d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' })}`;
+  })();
   const [result, setResult] = useState<V3Result | null>(null);
   const [grams, setGrams] = useState<Record<string, number>>({});
   const [category, setCategory] = useState(initialCategory ?? 'lunch');
@@ -142,7 +156,17 @@ export default function PhotoMealSheet({
       >
 
         <div className="flex items-center justify-between border-b border-[var(--border-muted)] px-4 py-3">
-          <p className="text-sm font-semibold uppercase tracking-tight">Essen erfassen</p>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold uppercase tracking-tight">Essen erfassen</p>
+            {/*
+              Ziel-Tag deutlich machen: Man kann rückwirkend erfassen, und ohne
+              diese Zeile wäre beim Blättern auf einen vergangenen Tag nicht
+              erkennbar, wohin die Mahlzeit gebucht wird.
+            */}
+            <p className="mt-0.5 text-[11px] font-semibold text-[var(--simple-accent)]">
+              {zielTagLabel}
+            </p>
+          </div>
           <button className="rounded-full p-1.5 text-[var(--text-muted)]" onClick={onClose} aria-label="Schließen">
             <X className="h-4 w-4" />
           </button>

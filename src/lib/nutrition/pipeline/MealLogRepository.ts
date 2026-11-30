@@ -12,6 +12,22 @@ type ReviewedComponentInput = {
   pieceGrams?: number | null;
 };
 
+/**
+ * Gültiges Ziel-Datum (YYYY-MM-DD) oder heute in deutscher Zeit.
+ *
+ * Der Client schickt das Datum des in der App gewählten Tages — damit lässt
+ * sich rückwirkend erfassen. Ungültige Angaben fallen bewusst auf heute
+ * zurück, statt einen Insert mit Unsinn zu riskieren.
+ */
+function werteDatum(roh?: string): string {
+  const heute = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const kandidat = String(roh ?? '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(kandidat)) return heute;
+  /* Nicht in der Zukunft buchen — das wäre fast immer ein Fehler. */
+  if (kandidat > heute) return heute;
+  return kandidat;
+}
+
 function ingredientPortionFromReview(item: ReviewedComponentInput, foodName: string, grams: number) {
   if (item.displayUnit === 'piece' && item.pieceGrams && item.pieceGrams > 0) {
     return {
@@ -94,7 +110,15 @@ export class MealLogRepository {
         totals.protein,
         totals.carbs,
         totals.fat,
-        params.date || new Date().toISOString().split('T')[0],
+        /*
+         * Ziel-Datum: was der Client schickt, sonst heute in deutscher Zeit.
+         *
+         * Vorher stand hier `toISOString().split('T')[0]` — das ist UTC. Zwischen
+         * 00:00 und 01:00 bzw. 02:00 deutscher Zeit wäre eine Mahlzeit damit auf
+         * den Vortag gebucht worden. Außerdem wird ein übergebenes Datum jetzt
+         * geprüft, statt bei Unsinn still auf heute zu fallen.
+         */
+        werteDatum(params.date),
         JSON.stringify(
           rows.map((r) => {
             const reviewed = params.reviewedComponents.find((c) => c.component_id === r.componentId);
@@ -217,8 +241,7 @@ export class MealLogRepository {
       { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 },
     );
 
-    const dateVal =
-      params.date?.includes('T') ? params.date.split('T')[0] : params.date || new Date().toISOString().split('T')[0];
+    const dateVal = werteDatum(params.date);
 
     await this.pool.query(
       `UPDATE nutrition SET

@@ -7757,15 +7757,27 @@ ${JSON.stringify(userCtx, null, 2)}
   app.get("/api/integrations/garmin/heute", requireAuth, async (req: AuthRequest, res) => {
     try {
       const heute = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+      /*
+       * Optionales Datum: Die Ernährungsseite kann auf vergangene Tage blättern.
+       * Ohne diesen Parameter lieferte der Endpunkt immer den heutigen Tag —
+       * beim Blättern auf gestern stand dort deshalb der halbe Verbrauch von
+       * heute (z. B. Grundumsatz 836 statt 2.614 kcal) und das Budget rechnete
+       * mit dem falschen Wert.
+       */
+      const rohDatum = String(req.query.date ?? "").slice(0, 10);
+      const zielTag = /^\d{4}-\d{2}-\d{2}$/.test(rohDatum) ? rohDatum : heute;
+      const istHeute = zielTag === heute;
+
       const r = await pool.query(
-        `SELECT total_kcal, active_kcal, steps, EXTRACT(EPOCH FROM updated_at)::int AS stand
+        `SELECT date::text AS date, total_kcal, active_kcal, steps,
+                EXTRACT(EPOCH FROM updated_at)::int AS stand
            FROM garmin_days WHERE user_id = $1 AND date = $2 LIMIT 1`,
-        [req.userId!, heute],
+        [req.userId!, zielTag],
       );
       const g = await readGarminSettings(req.userId!);
 
       let zeile = r.rows[0] as
-        | { total_kcal?: number; active_kcal?: number; steps?: number; stand?: number }
+        | { date?: string; total_kcal?: number; active_kcal?: number; steps?: number; stand?: number }
         | undefined;
       let total = zeile?.total_kcal ?? null;
       let aktiv = zeile?.active_kcal ?? null;
@@ -7817,7 +7829,7 @@ ${JSON.stringify(userCtx, null, 2)}
       const antwortSenden = (nachgeholt: boolean) => {
         res.json({
           verbunden: Boolean(g.login?.tokens || g.apiKey),
-          datum: heute,
+          datum: zielTag,
           gesamt: total,
           aktiv,
           passiv: total != null && aktiv != null ? Math.max(0, total - aktiv) : null,
@@ -7840,7 +7852,11 @@ ${JSON.stringify(userCtx, null, 2)}
       const stand = zeile?.stand ? zeile.stand * 1000 : 0;
       const veraltet = !zeile || Date.now() - stand > 2 * 60_000;
 
-      if (veraltet && g.login?.tokens) {
+      /*
+       * Live nachholen nur für den laufenden Tag: Ein vergangener Tag wächst
+       * nicht mehr, und ein Abruf würde nur die Historie unnötig belasten.
+       */
+      if (veraltet && istHeute && g.login?.tokens) {
         /* Antwort zuerst raus — dann in Ruhe nachholen. */
         antwortSenden(false);
 
@@ -7860,7 +7876,7 @@ ${JSON.stringify(userCtx, null, 2)}
       /* Frisch genug: direkt antworten — Verlauf und Schnitt sind schon geladen. */
       res.json({
         verbunden: Boolean(g.login?.tokens || g.apiKey),
-        datum: heute,
+        datum: zielTag,
         verlauf,
         gesamt: total,
         aktiv,

@@ -136,13 +136,22 @@ export default function FoodPage() {
        * Grundumsatz; die Aktivkalorien kommen obendrauf. Ohne diesen Abruf sieht
        * man an einem Lauftag nicht, warum mehr Kalorien offen sind.
        */
+      /*
+       * Verbrauch der Uhr für den GEWÄHLTEN Tag holen — nicht für heute.
+       *
+       * Die Seite kann auf vergangene Tage blättern. Vorher kam immer der
+       * heutige Tag zurück: Beim Blick auf gestern stand dort der halbe
+       * Verbrauch von heute (Grundumsatz 836 statt 2.614 kcal) und das Budget
+       * rechnete mit dem falschen Wert.
+       */
       api<{
         verbunden?: boolean;
+        datum?: string;
         gesamt?: number | null;
         aktiv?: number | null;
         passiv?: number | null;
         schnitt?: { gesamt?: number | null };
-      }>('/api/integrations/garmin/heute')
+      }>(`/api/integrations/garmin/heute?date=${date}`)
         .then((r) => {
           const gesamt = r.gesamt ?? null;
           const aktiv = Number(r.aktiv ?? 0);
@@ -446,7 +455,8 @@ export default function FoodPage() {
           {/* Steigt der Verbrauch ueber den Tag, waechst das Budget mit. */}
           {verbrauch?.gesamt != null && (
             <p className="mt-2 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
-              Verbrauch heute {verbrauch.gesamt.toLocaleString('de-DE')} kcal
+              Verbrauch {isToday ? 'heute' : `am ${formatDay(date)}`}{' '}
+              {verbrauch.gesamt.toLocaleString('de-DE')} kcal
               {verbrauch.schnitt != null ? ` · Schnitt ${verbrauch.schnitt.toLocaleString('de-DE')} kcal` : ''}
               {' '}· Ziel {zielMarke.toLocaleString('de-DE')} kcal als Markierung
             </p>
