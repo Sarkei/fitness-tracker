@@ -14,7 +14,6 @@ export function syncAnalysisAndMatchesFromOff(
     const match = matches.find((m) => m.component_id === comp.id);
     const top = match?.candidates[(match.auto_selected_rank ?? 1) - 1] ?? match?.candidates[0];
     if (!top || top.data_source !== 'openfoodfacts') return comp;
-
     const fromServing = parsePieceGramsFromServingSize(top.serving_size);
     let next = { ...comp };
     const pieceG =

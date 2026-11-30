@@ -8000,27 +8000,55 @@ ${JSON.stringify(userCtx, null, 2)}
 
       let rows = await lade();
 
-      /* Fehlt der Schlaf beim jüngsten Tag, einmal live nachholen. */
-      const juengster = rows[rows.length - 1];
-      if (!juengster || juengster.sleep_secs == null) {
+      /*
+       * Fehlt die letzte Nacht, einmal live nachholen.
+       *
+       * Vorher stand hier `juengster.sleep_secs == null` — die Bedingung griff
+       * nur, wenn der NEUESTE Tag gar keinen Schlaf hatte. Morgens liegt aber
+       * oft noch eine Zeile von gestern in der Tabelle (die vom Abend davor,
+       * mit Schlaf). Dann war der neueste Tag „in Ordnung", es wurde nichts
+       * nachgezogen, und die Startseite zeigte keinen Schlaf — während
+       * /health/schlaf über den anderen Endpunkt längst die Nacht hatte.
+       *
+       * Jetzt: fehlt für heute oder gestern der Schlaf, nachziehen.
+       */
+      const heuteYmdStat = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+      const gesternYmdStat = new Date(Date.now() - 86_400_000).toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Berlin",
+      });
+      const schlafFehlt = (ymd: string) => {
+        const zeile = rows.find((r) => String(r.date).slice(0, 10) === ymd);
+        return !zeile || zeile.sleep_secs == null;
+      };
+      if (schlafFehlt(heuteYmdStat) || schlafFehlt(gesternYmdStat)) {
         const zuletzt = schlafNachziehZuletzt.get(req.userId!) ?? 0;
         if (Date.now() - zuletzt > 2 * 60_000) {
           schlafNachziehZuletzt.set(req.userId!, Date.now());
           try {
             const g = await readGarminSettings(req.userId!);
             if (g.login?.tokens) {
-              const heuteYmd = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
               /*
                * Höchstens acht Sekunden warten. Die Startseite soll nicht an
                * einer langsamen Garmin-Antwort hängen — lieber der gespeicherte
                * Stand als eine ewige Ladezeit.
+               *
+               * Beide Tage holen: den Schlaf von heute (Nacht auf heute) und
+               * von gestern (falls die Uhr ihn erst spät hochgeladen hat).
                */
+              const tokens = entschluesseln(g.login.tokens);
               const frisch = await Promise.race([
-                tagVoll(entschluesseln(g.login.tokens), heuteYmd, { leicht: true }),
+                Promise.all(
+                  [heuteYmdStat, gesternYmdStat].map((datum) =>
+                    tagVoll(tokens, datum, { leicht: true }).catch(() => null),
+                  ),
+                ),
                 new Promise<null>((fertig) => setTimeout(() => fertig(null), 8000)),
               ]);
-              if (frisch && frisch.sleepSecs != null) {
-                await speichereLoginTage(req.userId!, [frisch]);
+              const mitSchlaf = (frisch ?? []).filter(
+                (t): t is NonNullable<typeof t> => t != null && t.sleepSecs != null,
+              );
+              if (mitSchlaf.length) {
+                await speichereLoginTage(req.userId!, mitSchlaf);
                 rows = await lade();
               }
             }

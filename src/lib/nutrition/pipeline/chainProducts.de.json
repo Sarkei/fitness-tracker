@@ -1,0 +1,216 @@
+{
+  "_comment": "Offizielle Naehrwerte deutscher Kettenprodukte, je 100 g. Quelle: mcdonalds.com/de (Produktseiten), Stand 2026. Diese Tabelle greift VOR jeder Schaetzung: Open Food Facts fuehrt McDonald's-Produkte haeufig ohne kcal (Big Roesti: Eintrag vorhanden, Naehrwerte fehlen), USDA kennt deutsche Produkte gar nicht. Ohne diese Werte schaetzt die Pipeline — und lag beim Big Roesti bei 210 statt 304 kcal/100 g und 120 statt 280 g Portionsgroesse.",
+  "kette": "McDonald's",
+  "produkte": {
+    "big rösti": {
+      "name": "Big Rösti",
+      "portionGrams": 280,
+      "kcal_100g": 304,
+      "protein_100g": 12.5,
+      "carbs_100g": 21.4,
+      "fat_100g": 18.2,
+      "fiber_100g": 1.5,
+      "quelle": "mcdonalds.com/de — Big Rösti Original"
+    },
+    "big rösti original": {
+      "name": "Big Rösti Original",
+      "portionGrams": 280,
+      "kcal_100g": 304,
+      "protein_100g": 12.5,
+      "carbs_100g": 21.4,
+      "fat_100g": 18.2,
+      "fiber_100g": 1.5,
+      "quelle": "mcdonalds.com/de — Big Rösti Original"
+    },
+    "big rösti cranberry": {
+      "name": "Big Rösti Cranberry",
+      "portionGrams": 330,
+      "kcal_100g": 281,
+      "protein_100g": 12.0,
+      "carbs_100g": 22.0,
+      "fat_100g": 16.0,
+      "fiber_100g": 1.5,
+      "quelle": "McDonald's DE Nährwerttabelle"
+    },
+    "big rösti raclette": {
+      "name": "Big Rösti Raclette",
+      "portionGrams": 320,
+      "kcal_100g": 284,
+      "protein_100g": 14.0,
+      "carbs_100g": 18.0,
+      "fat_100g": 17.0,
+      "fiber_100g": 1.4,
+      "quelle": "McDonald's DE Nährwerttabelle"
+    },
+    "big rösti hüttengaudi": {
+      "name": "Big Rösti Hüttengaudi",
+      "portionGrams": 332,
+      "kcal_100g": 284,
+      "protein_100g": 12.0,
+      "carbs_100g": 21.0,
+      "fat_100g": 17.0,
+      "fiber_100g": 1.6,
+      "quelle": "McDonald's DE Nährwerttabelle"
+    },
+    "heiße pflaume zimt tasche": {
+      "name": "Heiße Pflaume Zimt Tasche",
+      "portionGrams": 83,
+      "kcal_100g": 316,
+      "protein_100g": 3.3,
+      "carbs_100g": 43,
+      "fat_100g": 14,
+      "fiber_100g": null,
+      "quelle": "mcdonalds.com/de — Heiße Pflaume Zimt Tasche"
+    },
+    "pflaume zimt tasche": {
+      "name": "Pflaume Zimt Tasche",
+      "portionGrams": 83,
+      "kcal_100g": 316,
+      "protein_100g": 3.3,
+      "carbs_100g": 43,
+      "fat_100g": 14,
+      "fiber_100g": null,
+      "quelle": "mcdonalds.com/de — Heiße Pflaume Zimt Tasche"
+    },
+    "cola zero": {
+      "name": "Coca-Cola Zero",
+      "portionGrams": 400,
+      "kcal_100g": 0.2,
+      "protein_100g": 0,
+      "carbs_100g": 0,
+      "fat_100g": 0,
+      "fiber_100g": 0,
+      "quelle": "Coca-Cola DE — Zero Sugar"
+    },
+    "coca cola zero": {
+      "name": "Coca-Cola Zero",
+      "portionGrams": 400,
+      "kcal_100g": 0.2,
+      "protein_100g": 0,
+      "carbs_100g": 0,
+      "fat_100g": 0,
+      "fiber_100g": 0,
+      "quelle": "Coca-Cola DE — Zero Sugar"
+    },
+    "pommes frites": {
+      "name": "Pommes frites",
+      "portionGrams": 114,
+      "kcal_100g": 289,
+      "protein_100g": 3.4,
+      "carbs_100g": 36,
+      "fat_100g": 14,
+      "fiber_100g": 3.5,
+      "quelle": "mcdonalds.com/de — Pommes frites mittel"
+    },
+    "pommes": {
+      "name": "Pommes frites",
+      "portionGrams": 114,
+      "kcal_100g": 289,
+      "protein_100g": 3.4,
+      "carbs_100g": 36,
+      "fat_100g": 14,
+      "fiber_100g": 3.5,
+      "quelle": "mcdonalds.com/de — Pommes frites mittel"
+    },
+    "big mac": {
+      "name": "Big Mac",
+      "portionGrams": 219,
+      "kcal_100g": 224,
+      "protein_100g": 12.8,
+      "carbs_100g": 20.5,
+      "fat_100g": 10.5,
+      "fiber_100g": 1.6,
+      "quelle": "mcdonalds.com/de — Big Mac"
+    },
+    "cheeseburger": {
+      "name": "Cheeseburger",
+      "portionGrams": 118,
+      "kcal_100g": 254,
+      "protein_100g": 13.6,
+      "carbs_100g": 26.3,
+      "fat_100g": 10.2,
+      "fiber_100g": 1.5,
+      "quelle": "mcdonalds.com/de — Cheeseburger"
+    },
+    "hamburger": {
+      "name": "Hamburger",
+      "portionGrams": 105,
+      "kcal_100g": 238,
+      "protein_100g": 12.4,
+      "carbs_100g": 28.6,
+      "fat_100g": 8.6,
+      "fiber_100g": 1.6,
+      "quelle": "mcdonalds.com/de — Hamburger"
+    },
+    "mcchicken": {
+      "name": "McChicken",
+      "portionGrams": 173,
+      "kcal_100g": 235,
+      "protein_100g": 11.6,
+      "carbs_100g": 22.5,
+      "fat_100g": 11.0,
+      "fiber_100g": 1.4,
+      "quelle": "mcdonalds.com/de — McChicken"
+    },
+    "chicken mcnuggets": {
+      "name": "Chicken McNuggets",
+      "portionGrams": 100,
+      "kcal_100g": 224,
+      "protein_100g": 14.0,
+      "carbs_100g": 13.0,
+      "fat_100g": 12.0,
+      "fiber_100g": 0.9,
+      "quelle": "mcdonalds.com/de — McNuggets"
+    },
+    "ketchup": {
+      "name": "Ketchup",
+      "portionGrams": 25,
+      "kcal_100g": 110,
+      "protein_100g": 1.2,
+      "carbs_100g": 25.0,
+      "fat_100g": 0.1,
+      "fiber_100g": 0.4,
+      "quelle": "mcdonalds.com/de — Ketchup Portion"
+    },
+    "currywurst": {
+      "name": "Currywurst",
+      "portionGrams": 150,
+      "kcal_100g": 220,
+      "protein_100g": 12.0,
+      "carbs_100g": 9.0,
+      "fat_100g": 15.0,
+      "fiber_100g": 0.8,
+      "quelle": "McDonald's DE — Currywurst (Wurst mit Sauce)"
+    },
+    "currywurst im brötchen": {
+      "name": "Currywurst im Brötchen",
+      "portionGrams": 210,
+      "kcal_100g": 235,
+      "protein_100g": 11.0,
+      "carbs_100g": 24.0,
+      "fat_100g": 10.5,
+      "fiber_100g": 1.2,
+      "quelle": "McDonald's DE — Currywurst im Brötchen"
+    },
+    "semmel": {
+      "name": "Semmel",
+      "portionGrams": 60,
+      "kcal_100g": 273,
+      "protein_100g": 8.5,
+      "carbs_100g": 54.0,
+      "fat_100g": 2.5,
+      "fiber_100g": 2.8,
+      "quelle": "Standard-Brötchen (offizielle Tabellenwerte)"
+    },
+    "brötchen": {
+      "name": "Brötchen",
+      "portionGrams": 60,
+      "kcal_100g": 273,
+      "protein_100g": 8.5,
+      "carbs_100g": 54.0,
+      "fat_100g": 2.5,
+      "fiber_100g": 2.8,
+      "quelle": "Standard-Brötchen (offizielle Tabellenwerte)"
+    }
+  }
+}

@@ -11,6 +11,7 @@ import { foodToPipelineCandidate } from './ensurePipelineGenericFood';
 import { resolveSynonyms } from './SynonymResolver';
 import { OpenFoodFactsClient } from './OpenFoodFactsClient';
 import { sucheUsda, type UsdaTreffer } from './usdaClient';
+import { sucheKettenprodukt } from './chainProducts';
 import { sucheChefkoch } from './chefkochClient';
 import { passesStrictOffNameMatch, scoreProduct, type OffSearchProduct } from './ProductScorer';
 
@@ -191,12 +192,60 @@ export class FoodDatabaseService {
      * Ohne diese Wahl wurde „Flammkuchen" in Teig und Belag zerlegt und die
      * Mengen geschätzt — obwohl ein geprüftes Rezept mit 2.020 kcal vorlag.
      */
+    /*
+     * Stufe 0: offizielle Ketten-Nährwerte aus der eigenen Tabelle.
+     *
+     * Diese Stufe steht bewusst VOR Open Food Facts und USDA:
+     *   - OFF führt McDonald's-Produkte teils ohne kcal (Big Rösti), dann wurde
+     *     geschätzt: 210 statt 304 kcal/100 g.
+     *   - USDA kennt nur die US-Karte; „Big Rösti" und „Pflaume Zimt Tasche"
+     *     gibt es dort nicht, es kamen „BIG MAC"-Treffer zurück.
+     *   - Die Portionsgröße stand für Burger bei pauschal 60 g, echt sind 280 g.
+     * Ergebnis vorher: 252 kcal für einen Big Rösti, echt 850.
+     */
+    const kettenProdukt = sucheKettenprodukt(component.name);
+    const kettenKandidat: CandidateWithScore | null = kettenProdukt
+      ? {
+          rank: 1,
+          score: 92,
+          source_step: 'chain_table' as const,
+          openfoodfacts_id: null,
+          product_name: kettenProdukt.name,
+          brand: "McDonald's",
+          kcal_100g: kettenProdukt.kcal_100g,
+          protein_100g: kettenProdukt.protein_100g,
+          carbs_100g: kettenProdukt.carbs_100g,
+          fat_100g: kettenProdukt.fat_100g,
+          fiber_100g: kettenProdukt.fiber_100g,
+          serving_size: kettenProdukt.portionGrams ? `${kettenProdukt.portionGrams} g` : null,
+          data_completeness: 'full' as const,
+          data_source: 'chain_menu_data' as const,
+          _score: 92,
+        }
+      : null;
+    if (kettenKandidat) executed.add('step0-chain-table');
+
     const quelle = String(component.quelle ?? '') || (options?.chainName ? 'chain' : '');
     let rezeptKandidat: CandidateWithScore | null = null;
-    if (quelle === 'recipe') {
+    /*
+     * Kettenprodukte gehören keiner Rezeptquelle: „Currywurst" in einem
+     * McDonald's-Menü ist der Burger der Kette, kein selbstgekochtes Gericht.
+     * Vorher gewann Chefkoch mit „Currywurstsoße wie von der Pommesbude"
+     * (45 kcal/100 g) und machte aus 150 g Currywurst 68 kcal.
+     */
+    if (quelle === 'recipe' && !kettenKandidat) {
       const rezepte = await sucheChefkoch(component.name, 3).catch(() => []);
       const bestes = rezepte[0];
-      if (bestes && bestes.kcalPortion > 0) {
+      /*
+       * Nur Rezepte mit echtem 100-g-Wert sind brauchbar.
+       *
+       * Chefkoch liefert kcal je Portion, aber nicht immer das Portionsgewicht.
+       * Die frühere Notlösung „Portion ≈ 400 g" (kcalPortion / 4) ergab für
+       * Flammkuchen 505 kcal/100 g — echter Flammkuchen liegt bei ~230. Ohne
+       * bekannte Portionsgröße lässt sich ein Rezeptwert nicht auf Gramm
+       * umrechnen, deshalb greift dann die nächste Stufe.
+       */
+      if (bestes && bestes.kcalPortion > 0 && bestes.kcal100 && bestes.kcal100 > 0) {
         /*
          * Chefkoch liefert beide Werte: je Portion (2.020 kcal für ein Blech
          * Flammkuchen) und je 100 g (219 kcal). Der Portionswert gilt für das
@@ -235,6 +284,7 @@ export class FoodDatabaseService {
       }
     }
 
+
     let sortedAll: CandidateWithScore[] = [];
 
     /* USDA-Treffer zu Kandidaten machen — echte Daten, eigene Quelle. */
@@ -256,8 +306,15 @@ export class FoodDatabaseService {
       _score: 70,
     }));
 
-    // Schritt 2: Rezept → OFF → USDA → Generic
-    if (rezeptKandidat) {
+    // Schritt 2: Kette → Rezept → OFF → USDA → Generic
+    if (kettenKandidat) {
+      /*
+       * Offizielle Ketten-Nährwerte schlagen alles andere: geprüfte Werte der
+       * Kette selbst, inklusive Portionsgröße. Geschätzte oder fremde Treffer
+       * dürfen sie nicht verdrängen.
+       */
+      sortedAll = [kettenKandidat];
+    } else if (rezeptKandidat) {
       /* Geprüfte Rezept-Nährwerte für ein ganzes Gericht: das beste Ergebnis. */
       sortedAll = [rezeptKandidat];
     } else if (hasStrictOff) {

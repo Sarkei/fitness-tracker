@@ -12,7 +12,7 @@ import type { PipelineResult } from './schemas';
  * ganz, Rezept-Nährwerte je Portion. Grund: Ein alter Cache-Treffer verhinderte,
  * dass die Verbesserungen überhaupt sichtbar wurden.
  */
-export const NUTRITION_PIPELINE_CACHE_VERSION = 'v4-quellen-2026-11-30';
+export const NUTRITION_PIPELINE_CACHE_VERSION = 'v8-kettenportion-2026-11-30';
 
 export function normalizeMealInputForCache(text: string): string {
   return text

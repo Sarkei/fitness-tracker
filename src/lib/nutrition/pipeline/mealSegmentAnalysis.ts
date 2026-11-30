@@ -4,6 +4,7 @@ import { lookupDefaultPortion } from '../defaultPortionLookup';
 import { enrichAnalysisWithPortionCatalog } from '../enrichPortionDefaults';
 import { ensurePieceGramsForReview, pieceContextFromAnalysis, resolvePieceGrams } from '../pieceUnitHelpers';
 import { normalizeMealInputForCache } from './pipelineInputCache';
+import { sucheKettenprodukt } from './chainProducts';
 import type { MealAnalysis, MealComponent } from './schemas';
 import { isCompositeComponentName } from './atomicMealAnalysis';
 import { genericSlugFromTableKey } from '../catalog/genericFoodRegistry';
@@ -144,6 +145,23 @@ function offSearchTermsForItem(name: string, chain?: string | null): string[] {
     terms.add('Semmel');
     terms.add('Brötchen');
   }
+  /*
+   * „Zero"/„ohne Zucker" ist eine eigene Produktart, kein Zusatz.
+   *
+   * Bisher wurde „Cola Zero" als „Cola" gesucht — Open Food Facts fand dann
+   * die zuckerhaltige Cola mit 42 kcal/100 g und die App zeigte für 330 ml
+   * Zero 139 kcal. Der Zusatz muss den Suchbegriff erhalten, und die
+   * zuckerfreie Variante kommt explizit dazu.
+   */
+  const zuckerfrei = /zero|ohne\s*zucker|zero\s*sugar|light|diet|sugarfree/i.test(key);
+  if (zuckerfrei && /cola/.test(key)) {
+    terms.add('Cola Zero');
+    terms.add('Coca-Cola Zero');
+    terms.add('Coca Cola Zero');
+  }
+  /* „Zero" aus dem Grundnamen entfernen, damit die Suche nicht am Zusatz klebt. */
+  const ohneZero = trimmed.replace(/\s*(zero|light|diet)\s*/gi, ' ').trim();
+  if (ohneZero && ohneZero.toLowerCase() !== key) terms.add(ohneZero);
   if (/br[oö]tchen/.test(key) && !/semmel/.test(key)) terms.add('Brötchen');
   if (/senf/.test(key)) {
     terms.add('Senf');
@@ -214,7 +232,17 @@ function gramsForSegmentItem(item: MealSegmentResult['items'][number]): {
     item.unit === 'stk'
       ? Math.max(1, Math.round(item.quantity * 60))
       : Math.max(1, Math.round(item.quantity * (/leberk[aä]se/i.test(item.name) ? 55 : 25)));
-  const pieceGrams = resolvePieceGrams(
+  /*
+   * Stückgewicht: erst die Ketten-Tabelle, dann die Portionstabelle.
+   *
+   * Vorher stand für jedes „stk" pauschal 60 g. Ein Big Rösti wiegt aber 280 g,
+   * eine Pflaume Zimt Tasche 83 g — mit 60 g kamen 120 g und damit 252 statt
+   * 850 kcal heraus. Kettenprodukte liefern ihre echte Portionsgröße.
+   */
+  const kettenPortion = sucheKettenprodukt(item.name)?.portionGrams ?? null;
+  const pieceGrams =
+    kettenPortion ??
+    resolvePieceGrams(
     pieceContextFromAnalysis(item.name, null, provisionalGrams, null),
   );
   const per =

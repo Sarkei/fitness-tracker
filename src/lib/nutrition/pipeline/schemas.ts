@@ -72,7 +72,7 @@ export const ProductCandidateSchema = z.object({
    * `usda` ist der Schritt, in dem USDA FoodData Central die Nährwerte liefert —
    * eigene Stufe, damit im Ergebnis nachvollziehbar bleibt, woher ein Wert kam.
    */
-  source_step: z.enum(['primary', 'secondary', 'synonym', 'category', 'generic', 'usda', 'recipe']),
+  source_step: z.enum(['primary', 'secondary', 'synonym', 'category', 'generic', 'usda', 'recipe', 'chain_table']),
   openfoodfacts_id: z.string().nullable().optional(),
   product_name: z.string(),
   brand: z.string().nullable().optional(),

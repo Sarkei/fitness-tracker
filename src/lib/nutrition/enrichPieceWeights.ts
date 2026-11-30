@@ -37,6 +37,15 @@ export function ensurePieceWeightsOnAnalysis(
     }
     const match = matches?.find((m) => m.component_id === comp.id);
     const top = match?.candidates[(match?.auto_selected_rank ?? 1) - 1] ?? match?.candidates[0];
+    /*
+     * Kettenprodukte tragen ihre Portionsgröße aus der offiziellen Tabelle.
+     * Sie darf hier NICHT aus serving_size oder Heuristik überschrieben werden:
+     * „Semmel 60 g" wurde sonst mit einer Stückzahl von 3 multipliziert und
+     * landete bei 180 g / 491 kcal statt 60 g / 164 kcal.
+     */
+    if (top?.data_source === 'chain_menu_data') {
+      return { ...comp, grams_per_piece: comp.grams_per_piece ?? comp.estimated_grams };
+    }
     const fromServing = parsePieceGramsFromServingSize(top?.serving_size);
     const ctx = pieceContextFromAnalysis(comp.name, top?.serving_size ?? null, comp.estimated_grams, comp);
     const pieceG = fromServing ?? ensurePieceGramsForReview(ctx);
