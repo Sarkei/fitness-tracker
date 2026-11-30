@@ -11,7 +11,7 @@ import { createPortal } from 'react-dom';
 import { X, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Sparkline } from '@/src/simple/ui';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
-import { regelnFuer, type KennzahlArt } from '@/src/lib/wellnessBewertung';
+import { regelnFuer, berechneBand, type KennzahlArt } from '@/src/lib/wellnessBewertung';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 
 export type KennzahlPunkt = { datum: string; wert: number | null };
@@ -110,6 +110,24 @@ export function KennzahlSheet({
   const mitWertPunkte = punkte.filter((p) => typeof p.wert === 'number' && Number.isFinite(p.wert));
   const reihe = mitWertPunkte.map((p) => p.wert as number);
 
+  /*
+   * Soll-Band bestimmen.
+   *
+   * Reihenfolge:
+   *  1. Ein von Garmin geliefertes Band (`def.sollBand`) hat Vorrang — das ist
+   *     die echte Basis der Uhr.
+   *  2. Ein fachlich belegtes Band (Schlaf 7–9 h, SpO2 ≥95 % …) aus den Regeln.
+   *  3. Sonst aus dem eigenen Verlauf berechnet (mittlere 60 % der letzten
+   *     28 Tage) — Tims Vorgabe „bei allen Daten", nicht nur beim HRV.
+   *
+   * `bandHerkunft` landet als Hinweis im Diagramm, damit klar bleibt, dass ein
+   * berechnetes Band keine Vorgabe von Garmin ist.
+   */
+  const fachBand = def.sollBand ?? (def.art ? regelnFuer(def.art, null).band ?? null : null);
+  const eigenes = fachBand ? null : berechneBand(punkte.map((p) => p.wert), 10);
+  const sollBand = fachBand ?? (eigenes ? { von: eigenes.von, bis: eigenes.bis } : null);
+  const bandHerkunft = fachBand ? null : eigenes ? `üblich ${eigenes.von}–${eigenes.bis} (${eigenes.tage} Tage)` : null;
+
   const inhalt = (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
@@ -180,7 +198,7 @@ export function KennzahlSheet({
                 {reihe.length >= 2 ? (
                   <VerlaufsDiagramm
                     punkte={punkte.map((p) => ({ datum: p.datum, wert: p.wert }))}
-                    sollBand={def.sollBand ?? (def.art ? regelnFuer(def.art, statistik.schnitt).band ?? null : null)}
+                    sollBand={sollBand}
                     bewerten={
                       def.art
                         ? (wert) => regelnFuer(def.art!, statistik.schnitt).bewerten(wert, statistik.schnitt)
@@ -196,6 +214,17 @@ export function KennzahlSheet({
                     {reihe.length === 1
                       ? `Nur ein Messwert im Zeitraum (${fmt(reihe[0])}${def.einheit ? ` ${def.einheit}` : ''}) — für einen Verlauf wähle oben einen längeren Zeitraum.`
                       : 'Keine Messwerte im Zeitraum.'}
+                  </p>
+                )}
+                {/*
+                  Herkunft des Bands benennen: Ein berechnetes Band (aus den
+                  eigenen 28 Tagen) ist keine Vorgabe von Garmin. Wer das nicht
+                  weiß, hält eine Abweichung für einen Verstoß gegen eine
+                  medizinische Norm.
+                */}
+                {bandHerkunft && (
+                  <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
+                    Grauer Bereich: {bandHerkunft} — berechnet aus deinem Verlauf, keine Vorgabe.
                   </p>
                 )}
               </div>

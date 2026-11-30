@@ -25,7 +25,47 @@ export type KennzahlArt =
   | 'spo2'
   | 'atemfrequenz'
   | 'schritte'
-  | 'vo2max';
+  | 'vo2max'
+  | 'gewicht'
+  | 'etagen';
+
+/**
+ * Berechnetes Soll-Band aus dem eigenen Verlauf.
+ *
+ * Tims Vorgabe: „nicht nur beim HRV, sondern bei allen Daten." Garmin blende
+ * einen Bereich ein, in dem der Wert normalerweise liegt — genau das macht
+ * diese Funktion, aber nachvollziehbar: Mittelwert ± Streuung der letzten
+ * 28 Tage.
+ *
+ * **Warum nicht die Standardabweichung?** Sie wird von einzelnen Ausreißern
+ * (ein Wanderurlaub, ein Krankheitstag) stark verzerrt. Bei einer Handvoll
+ * Werten pro Halbmonat ist das der Normalfall. Deshalb Perzentile: die mittleren
+ * 60 % der Tage bilden das Band. Das ist robuster und verständlicher — „in
+ * diesem Bereich lagen 60 % deiner Tage".
+ *
+ * Es wird nur ein Band geliefert, wenn genug Vergleichstage da sind. Bei drei
+ * Messwerten wäre jedes „Band" Zufall.
+ */
+export function berechneBand(
+  werte: Array<number | null | undefined>,
+  mindestTage = 10,
+): { von: number; bis: number; tage: number } | null {
+  const echte = werte
+    .filter((v): v is number => typeof v === 'number' && Number.isFinite(v))
+    .sort((a, b) => a - b);
+  if (echte.length < mindestTage) return null;
+
+  const unten = echte[Math.floor(echte.length * 0.2)];
+  const oben = echte[Math.floor(echte.length * 0.8)];
+  /* Ein Band, das auf einen Punkt zusammenfällt, sagt nichts. */
+  if (!(oben > unten)) return null;
+
+  return {
+    von: Math.round(unten * 10) / 10,
+    bis: Math.round(oben * 10) / 10,
+    tage: echte.length,
+  };
+}
 
 type Regel = {
   /** Soll-Band (hellgrauer Streifen). Belegt, wo möglich. */

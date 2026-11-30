@@ -109,20 +109,28 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
      * einen Wechsel in einen anderen Bereich wieder hinein — der Remount lud
      * neu. Ein zweiter Versuch loest das ohne Zutun.
      */
-    const tageApi = Math.max(7, zeitraum);
+    /*
+     * Immer mindestens 28 Tage laden, nicht nur den gewählten Zeitraum.
+     *
+     * Das Soll-Band je Kennzahl wird aus dem eigenen Verlauf berechnet (siehe
+     * `wellnessBewertung.ts`). Mit nur 7 Tagen wäre die Streuung zu klein und
+     * das Band zu eng — jeder gute oder schlechte Tag fiele sofort heraus.
+     * 28 Tage entsprechen dem Fenster, das auch Garmin für seine Basis nutzt.
+     */
+    const tageApi = Math.max(28, zeitraum);
     let letzterFehler: unknown = null;
 
     for (let versuch = 1; versuch <= 3; versuch++) {
       try {
         const res = await api<WellnessDaten>(`/api/integrations/intervals/wellness?days=${tageApi}`);
         /*
-         * `trendTage` immer mindestens 7 Tage tief halten — auch bei "Heute".
-         * Sonst hat jede Kurve nur einen Punkt und das Detail-Sheet zeigt einen
-         * "Verlauf", der keiner ist.
+         * `trendTage` immer mindestens 28 Tage tief halten — auch bei "Heute".
+         * Sonst hat jede Kurve nur einen Punkt, und für das berechnete Soll-Band
+         * fehlt die Vergleichsmenge.
          */
         setDaten({
           ...res,
-          trendTage: res.tage.slice(-Math.max(7, res.tage.length)),
+          trendTage: res.tage.slice(-Math.max(28, res.tage.length)),
           tage: zeitraum === 1 ? res.tage.slice(-1) : res.tage,
         });
         setFehler(null);

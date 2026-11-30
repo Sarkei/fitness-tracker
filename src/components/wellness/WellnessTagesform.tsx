@@ -16,7 +16,7 @@ import { Activity, BatteryCharging, Brain, Wind } from 'lucide-react';
 import { Card, SectionTitle } from '@/src/simple/ui';
 import { useWellness } from './WellnessProvider';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
-import { regelnFuer } from '@/src/lib/wellnessBewertung';
+import { regelnFuer, berechneBand } from '@/src/lib/wellnessBewertung';
 import { mittel } from '@/src/lib/wellness';
 
 /** Readiness-Stufe in Worte fassen (Garmin liefert Schlüssel wie MODERATE). */
@@ -124,7 +124,11 @@ export default function WellnessTagesform() {
             onOeffnen={() => setDetail(detail === 'battery' ? null : 'battery')}
             reihe={batteryReihe}
             bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
-            sollBand={regelnFuer('bodyBattery', null).band ?? null}
+            sollBand={
+              /* Garmin liefert für Body Battery kein Band — aus dem Verlauf ableiten. */
+              regelnFuer('bodyBattery', null).band ??
+              (() => { const b = berechneBand(batteryReihe, 10); return b ? { von: b.von, bis: b.bis } : null; })()
+            }
             grenzen={{ von: 0, bis: 100 }}
           />
         )}
