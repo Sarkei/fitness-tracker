@@ -123,6 +123,7 @@ export default function WellnessTagesform() {
             aktiv={detail === 'battery'}
             onOeffnen={() => setDetail(detail === 'battery' ? null : 'battery')}
             reihe={batteryReihe}
+            tage={reiheTage}
             bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
             sollBand={
               /* Garmin liefert für Body Battery kein Band — aus dem Verlauf ableiten. */
@@ -144,6 +145,7 @@ export default function WellnessTagesform() {
             aktiv={detail === 'stress'}
             onOeffnen={() => setDetail(detail === 'stress' ? null : 'stress')}
             reihe={stressReihe}
+            tage={reiheTage}
             bewerten={(w) => regelnFuer('stress', null).bewerten(w, null)}
             sollBand={regelnFuer('stress', null).band ?? null}
             grenzen={{ von: 0, bis: 100 }}
@@ -161,6 +163,7 @@ export default function WellnessTagesform() {
             aktiv={detail === 'readiness'}
             onOeffnen={() => setDetail(detail === 'readiness' ? null : 'readiness')}
             reihe={readinessReihe}
+            tage={reiheTage}
             /* Für Readiness gibt es keine belegten Grenzen — nur neutral einfärben. */
             bewerten={undefined}
             sollBand={null}
@@ -179,6 +182,7 @@ export default function WellnessTagesform() {
             aktiv={detail === 'atmung'}
             onOeffnen={() => setDetail(detail === 'atmung' ? null : 'atmung')}
             reihe={atmungReihe}
+            tage={reiheTage}
             bewerten={(w) => regelnFuer('atemfrequenz', null).bewerten(w, null)}
             sollBand={regelnFuer('atemfrequenz', null).band ?? null}
             grenzen={{ von: 8, bis: 24 }}
@@ -276,6 +280,7 @@ function Karte({
   aktiv,
   onOeffnen,
   reihe,
+  tage,
   bewerten,
   sollBand,
   grenzen,
@@ -289,6 +294,8 @@ function Karte({
   aktiv: boolean;
   onOeffnen: () => void;
   reihe: Array<number | null>;
+  /** Datum je Wert — für den Tooltip beim Überfahren. */
+  tage: Array<{ date: string }>;
   bewerten?: (wert: number) => 'gut' | 'mittel' | 'schlecht';
   sollBand: { von: number; bis: number } | null;
   /** Feste Achsengrenzen (0–100 bei Punktwerten, sonst Datenbereich). */
@@ -310,22 +317,23 @@ function Karte({
         </p>
       </button>
 
-      <div className="pointer-events-none">
-        {/*
-          Mini-Verlauf: dieselben farbigen Punkte wie im großen Diagramm, aber
-          ohne Achsen und ohne Tooltip — auf 54 px wäre beides unlesbar. Die
-          Punkte zeigen auf einen Blick die Tendenz und die Farben die Lage.
-        */}
+      {/*
+        Mini-Verlauf mit Achse und Hover.
+        Tims Vorgabe: auch in den Karten soll man drüberfahren können und
+        ungefähr sehen, wie hoch die Werte liegen. Vorher war der Bereich
+        `pointer-events-none` und ohne Achse.
+      */}
+      <div>
         <VerlaufsDiagramm
-          punkte={reihe.map((w, i) => ({ datum: `${i}`, wert: w }))}
+          punkte={reihe.map((w, i) => ({ datum: String(tage[i]?.date ?? i), wert: w }))}
           sollBand={sollBand}
           bewerten={bewerten ? (w) => bewerten(w) : undefined}
           formatieren={(v) => String(Math.round(v))}
-          hoehe={54}
+          /* Höher als vorher, damit Achse und Tooltip-Zeile Platz haben. */
+          hoehe={72}
           einheit={einheit}
           titel={titel}
           grenzen={grenzen}
-          kompakt
         />
       </div>
 

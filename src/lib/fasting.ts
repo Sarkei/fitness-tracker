@@ -17,6 +17,17 @@ export type FastingPlan = {
   startTime: string;
   /** Anzeigename, z. B. "16:8" */
   label?: string;
+  /**
+   * Manuelles Umschalten der Phase.
+   *
+   * Tims Wunsch: In der Fastenzeit vorzeitig das Essen einleiten, in der
+   * Essenszeit vorzeitig das Fasten starten — und danach läuft der Plan ab
+   * dieser Uhrzeit weiter, statt auf die planmäßige Zeit zu warten.
+   *
+   * `phase` sagt, welche Phase ab `seit` gilt. Fehlt das Feld, gilt der
+   * Zeitplan unverändert (und ohne manuelles Eingreifen läuft er endlos weiter).
+   */
+  umschaltung?: { phase: FastingPhase; seit: string } | null;
 };
 
 export type FastingPhase = 'fasting' | 'eating';
@@ -90,6 +101,31 @@ export function fastingStatus(plan: FastingPlan, now: Date = new Date()): Fastin
   const fastMinutes = Math.round(Number(plan.fastHours) * 60);
   const eatMinutes = Math.round(Number(plan.eatHours) * 60);
   const start = parseClock(plan.startTime) ?? 20 * 60;
+
+  /*
+   * Manuelle Umschaltung: Sie gilt, bis die Phase planmäßig zu Ende wäre.
+   * Danach übernimmt wieder der normale Zeitplan — so läuft der Rhythmus
+   * endlos weiter, ohne dass etwas nachgestellt werden muss.
+   */
+  const um = plan.umschaltung;
+  if (um?.seit) {
+    const seit = new Date(um.seit);
+    if (!Number.isNaN(seit.getTime()) && seit <= now) {
+      const dauerMin = um.phase === 'fasting' ? fastMinutes : eatMinutes;
+      const ende = new Date(seit.getTime() + dauerMin * 60000);
+      if (now < ende) {
+        const remaining = (ende.getTime() - now.getTime()) / 60000;
+        return {
+          phase: um.phase,
+          remainingMinutes: Math.max(0, remaining),
+          progress: Math.min(1, Math.max(0, 1 - remaining / dauerMin)),
+          phaseStart: seit,
+          phaseEnd: ende,
+          phaseMinutes: dauerMin,
+        };
+      }
+    }
+  }
 
   const nowMinutes = minutesOfDay(now);
   const fastStart =

@@ -7909,6 +7909,58 @@ ${JSON.stringify(userCtx, null, 2)}
    */
   const schlafNachziehZuletzt = new Map<number, number>();
 
+  /**
+   * Gewichtsverlauf aus der Datenbank.
+   *
+   * Warum ein eigener Endpunkt: `uebernehmeGarminGewicht` schreibt nur den
+   * JÜNGSTEN Garmin-Wert ins Profil (`LIMIT 1`). Die Fortschrittsseite liest
+   * ausschließlich das Profil — deshalb stand dort „Noch kein Verlauf", obwohl
+   * in `garmin_days` sechs Wiegungen liegen.
+   *
+   * Hier kommt die vollständige Reihe: Garmin-Messungen plus manuell im Profil
+   * eingetragene Werte, pro Tag zusammengeführt (der Profilwert gewinnt, wenn
+   * beide am selben Tag existieren — dort hat Tim bewusst eingetragen).
+   */
+  app.get("/api/weight/history", requireAuth, async (req: AuthRequest, res) => {
+    try {
+      const tage = Math.min(730, Math.max(7, Number(req.query.days) || 180));
+      const [garmin, profil] = await Promise.all([
+        pool.query(
+          `SELECT date::text AS date, weight_kg
+             FROM garmin_days
+            WHERE user_id = $1 AND weight_kg IS NOT NULL AND weight_kg > 20 AND weight_kg < 400
+              AND date >= CURRENT_DATE - ($2 || ' days')::interval
+            ORDER BY date ASC`,
+          [req.userId, tage],
+        ),
+        pool.query("SELECT weight_history FROM users WHERE id = $1", [req.userId]),
+      ]);
+
+      const proTag = new Map<string, { date: string; value: number; quelle: string }>();
+      for (const r of garmin.rows) {
+        const datum = String(r.date).slice(0, 10);
+        proTag.set(datum, { date: datum, value: Math.round(Number(r.weight_kg) * 10) / 10, quelle: 'garmin' });
+      }
+      const verlauf = Array.isArray(profil.rows[0]?.weight_history)
+        ? (profil.rows[0].weight_history as Array<{ date?: string; value?: number }>)
+        : [];
+      for (const v of verlauf) {
+        const datum = String(v?.date ?? '').slice(0, 10);
+        const wert = Number(v?.value);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !Number.isFinite(wert) || wert <= 0) continue;
+        /* Profil-Eintrag überschreibt Garmin am selben Tag — bewusste Eingabe. */
+        proTag.set(datum, { date: datum, value: Math.round(wert * 10) / 10, quelle: 'profil' });
+      }
+
+      res.json({
+        punkte: [...proTag.values()].sort((a, b) => a.date.localeCompare(b.date)),
+        zeitraum: tage,
+      });
+    } catch (err: unknown) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Gewicht konnte nicht geladen werden.' });
+    }
+  });
+
   app.get("/api/integrations/garmin/stats", requireAuth, async (req: AuthRequest, res) => {
     try {
       const tage = Math.min(365, Math.max(7, Number(req.query.days) || 30));

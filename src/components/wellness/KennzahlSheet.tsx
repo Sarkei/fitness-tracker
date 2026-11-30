@@ -208,6 +208,18 @@ export function KennzahlSheet({
                     hoehe={130}
                     einheit={def.einheit}
                     titel={def.titel}
+                    /*
+                     * Beim Gewicht die Punkte durchverbinden: Zwischen zwei
+                     * Wiegungen hat sich etwas getan, es wurde nur nicht
+                     * gemessen. Bei allen anderen Kennzahlen heißt „kein Wert"
+                     * dagegen „keine Messung" — dort bleibt die Linie offen.
+                     */
+                    verbinden={def.key === 'gewicht'}
+                    gleitendesBand={
+                      def.art && regelnFuer(def.art, null).gleitend
+                        ? { fenster: regelnFuer(def.art, null).gleitend! }
+                        : null
+                    }
                   />
                 ) : (
                   <p className="py-6 text-center text-[11.5px] leading-relaxed text-[var(--text-muted)]">
@@ -238,7 +250,15 @@ export function KennzahlSheet({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-muted)]">
-                    {[...punkte].reverse().map((p) => (
+                    {/*
+                      Nur Tage mit echtem Messwert.
+
+                      Tims Vorgabe: „in der Verlaufsliste darunter nur die Tage
+                      anzeigen, wo auch Daten vorhanden sind". Vorher standen
+                      alle Tage des Zeitraums drin, die meisten mit „—" — bei
+                      Gewicht (wenige Wiegungen) war die Liste fast leer.
+                    */}
+                    {[...punkte].reverse().filter((p) => p.wert != null).map((p) => (
                       <tr
                         key={p.datum}
                         onClick={onTag ? () => onTag(p.datum) : undefined}

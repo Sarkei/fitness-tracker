@@ -581,3 +581,27 @@ body {
     padding-block: 6px;
   }
 }
+
+/* ===================================================================
+   Scrollbars ausblenden (Tims Vorgabe: „bei allen Listen").
+
+   Scrollen bleibt möglich — nur der Balken verschwindet. Zwei Wege, damit es
+   in allen Browsern greift: die Standard-Eigenschaft für Firefox und die
+   WebKit-Pseudoelemente für Chrome, Edge und Safari.
+   =================================================================== */
+.scrollbar-versteckt,
+.overflow-y-auto,
+.overflow-x-auto,
+.overflow-auto {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-versteckt::-webkit-scrollbar,
+.overflow-y-auto::-webkit-scrollbar,
+.overflow-x-auto::-webkit-scrollbar,
+.overflow-auto::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}

@@ -68,9 +68,9 @@ const UNTERSEITEN = [
   { pfad: '/health/bewegung', label: 'Bewegung', icon: Footprints },
   { pfad: '/health/koerper', label: 'Herz & Körper', icon: Heart },
   { pfad: '/health/tagesform', label: 'Tagesform', icon: BatteryCharging },
-  { pfad: '/health/form', label: 'Form', icon: BarChart3 },
-  { pfad: '/health/aktivitaeten', label: 'Aktivitäten', icon: Activity },
-  { pfad: '/health/kalorien', label: 'Kalorien', icon: Flame },
+
+
+
 ];
 
 export default function WellnessPage() {
@@ -121,9 +121,15 @@ export default function WellnessPage() {
           <Route path="bewegung" element={<WellnessBewegung />} />
           <Route path="koerper" element={<WellnessKoerper />} />
           <Route path="tagesform" element={<WellnessTagesform />} />
-          <Route path="form" element={<WellnessForm />} />
-          <Route path="aktivitaeten" element={<WellnessAktivitaeten />} />
-          <Route path="kalorien" element={<WellnessKalorien />} />
+          {/*
+            Form, Aktivitäten und Kalorien sind aus der Leiste raus (Tims
+            Vorgabe: Schlaf, Bewegung, Herz & Körper, Tagesform genügen).
+            Die Routen bleiben als Weiterleitung bestehen, damit alte Links
+            und Lesezeichen nicht ins Leere laufen.
+          */}
+          <Route path="form" element={<Navigate to="/health" replace />} />
+          <Route path="aktivitaeten" element={<Navigate to="/health" replace />} />
+          <Route path="kalorien" element={<Navigate to="/health" replace />} />
           <Route path="*" element={<Navigate to="/health" replace />} />
         </Routes>
       </WellnessProvider>

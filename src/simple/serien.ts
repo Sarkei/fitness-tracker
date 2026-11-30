@@ -150,8 +150,21 @@ export function trainingsSerie(
 export function fastenSerie(
   fastingSince: string | null | undefined,
   heute: Ymd = new Date().toISOString().slice(0, 10),
+  /*
+   * Rückfall, wenn kein Startdatum gespeichert ist.
+   *
+   * `fastingSince` wird nur beim Onboarding und beim Umlegen des Schalters im
+   * Profil geschrieben — wer das Fasten über die Karte aktiviert, bekam nie ein
+   * Datum und die Serie stand dauerhaft auf 0. Jetzt zählt die Serie ab dem
+   * frühesten bekannten Anhaltspunkt: gespeichertes Datum, sonst der Beginn der
+   * aktuellen Fastenphase (minus einem Tag, damit Tag 1 mitgezählt wird).
+   */
+  ersatzStart?: string | null,
 ): { tage: number; seit: Ymd | null } {
-  const seit = String(fastingSince ?? '').slice(0, 10);
+  const gespeichert = String(fastingSince ?? '').slice(0, 10);
+  const seit = /^\d{4}-\d{2}-\d{2}$/.test(gespeichert)
+    ? gespeichert
+    : String(ersatzStart ?? '').slice(0, 10);
   /*
    * Fehlt das Startdatum, ist die Serie unbekannt — nicht null.
    *

@@ -22,6 +22,7 @@ import {
   Sparkline,
   StatTile,
 } from './ui';
+import { api } from '../lib/api';
 import { fetchMonth, fetchWorkouts, formatDay, type FoodEntry, type WorkoutEntry } from './simpleApi';
 import { aufSyncFertig } from '../lib/syncStatus';
 import { TrainingTagesdetail, TagesZeileKlick } from '../components/training/TrainingTagesdetail';
@@ -82,12 +83,27 @@ export default function ProgressPage() {
   const [entries, setEntries] = useState<FoodEntry[]>([]);
   const [laedt, setLaedt] = useState(true);
   const [fehler, setFehler] = useState<string | null>(null);
+  /** Gewicht aus Garmin + Profil — eigener Abruf, siehe /api/weight/history. */
+  const [gewichtReihe, setGewichtReihe] = useState<Array<{ date: string; value: number }>>([]);
 
   const load = useCallback(async () => {
     setLaedt(true);
     try {
-      const [w, f] = await Promise.all([fetchWorkouts(), fetchMonth()]);
+      const [w, f, gw] = await Promise.all([
+        fetchWorkouts(),
+        fetchMonth(),
+        /*
+         * Gewicht aus dem eigenen Endpunkt statt nur aus dem Profil.
+         *
+         * Das Profil enthält nur den jüngsten Garmin-Wert — deshalb stand hier
+         * „Noch kein Verlauf", obwohl sechs Wiegungen in der Datenbank lagen.
+         */
+        api<{ punkte: Array<{ date: string; value: number }> }>('/api/weight/history?days=180')
+          .then((r) => (Array.isArray(r.punkte) ? r.punkte : []))
+          .catch(() => []),
+      ]);
       setWorkouts(w);
+      setGewichtReihe(gw);
       setEntries(f);
       setFehler(null);
     } catch (e) {
@@ -110,9 +126,11 @@ export default function ProgressPage() {
   const proteinZiel = Number(goals.macros?.protein) || 180;
   const zielGewicht = Number(goals.targetWeight) || 0;
 
-  // Gewicht
-  const historie = (profile as { weightHistory?: unknown } | null)?.weightHistory;
-  const punkte = gewichtsverlauf(historie, 90);
+  // Gewicht: Datenbank-Reihe (Garmin + Profil), nicht nur das Profil
+  const punkte = gewichtsverlauf(
+    gewichtReihe.map((g) => ({ date: g.date, weight: g.value })),
+    90,
+  );
   const trend = gewichtsTrend(punkte);
   const glatt = geglaettet(punkte, 7);
   const hatGewicht = punkte.length >= 1;

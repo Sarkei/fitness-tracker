@@ -74,6 +74,14 @@ type Regel = {
   /** Soll-Band (hellgrauer Streifen). Belegt, wo möglich. */
   band?: { von: number; bis: number };
   /**
+   * Gleitendes Band mit diesem Fenster (Tage links und rechts).
+   *
+   * Beim HRV wie in Garmin Connect: Der graue Bereich folgt dem Verlauf, statt
+   * über den ganzen Zeitraum starr zu bleiben. Bei steigender HRV wandert er
+   * mit — man sieht, ob man sich im eigenen Rahmen bewegt.
+   */
+  gleitend?: number;
+  /**
    * Bewertung eines Werts.
    * `band` ist das oben genannte Band, damit die Funktion es nicht doppelt kennt.
    */
@@ -95,6 +103,8 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
   switch (art) {
     case 'hrv':
       return {
+        /* ±7 Tage: das entspricht Garmins gleitender HRV-Basis. */
+        gleitend: 7,
         band:
           durchschnitt != null
             ? { von: Math.round(durchschnitt * 0.9), bis: Math.round(durchschnitt * 1.1) }

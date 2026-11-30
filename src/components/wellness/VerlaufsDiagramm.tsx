@@ -48,6 +48,25 @@ export type VerlaufsDiagrammProps = {
    * Punktzahl von 100 keinen Sinn ergibt.
    */
   grenzen?: { von: number; bis: number };
+  /**
+   * Gleitendes Soll-Band (wie in Garmin Connect beim HRV).
+   *
+   * Statt eines festen Streifens über den ganzen Zeitraum wird für jeden Tag
+   * das Band aus den umliegenden Tagen berechnet. Steigt der Wert über Wochen,
+   * wandert der graue Bereich mit — so sieht man, ob man sich im eigenen
+   * Rahmen bewegt, nicht ob man eine feste Norm erfüllt.
+   *
+   * `fenster` ist die Anzahl Tage links und rechts, die einbezogen werden.
+   */
+  gleitendesBand?: { fenster: number } | null;
+  /**
+   * Alle Punkte mit einer Linie verbinden, auch über Tage ohne Messwert.
+   *
+   * Für Gewicht sinnvoll: Zwischen zwei Wiegungen hat sich das Gewicht
+   * verändert, nur wurde es nicht gemessen. Die Linie zeigt den Verlauf,
+   * die Liste darunter nennt weiterhin nur die echten Messtage.
+   */
+  verbinden?: boolean;
   /** Achsenbeschriftung und Tooltip-Zeile ausblenden (für Mini-Diagramme). */
   kompakt?: boolean;
 };
@@ -75,6 +94,8 @@ export default function VerlaufsDiagramm({
   titel,
   grenzen,
   kompakt,
+  gleitendesBand,
+  verbinden,
 }: VerlaufsDiagrammProps) {
   const [aktiv, setAktiv] = useState<number | null>(null);
   const flaecheRef = useRef<HTMLDivElement | null>(null);
@@ -121,14 +142,53 @@ export default function VerlaufsDiagramm({
     let offen = false;
     punkte.forEach((p, i) => {
       if (p.wert == null) {
-        offen = false;
+        /*
+         * Lücke: Ohne `verbinden` wird die Linie unterbrochen (richtig für
+         * Schlaf, HRV, Schritte — dort heißt „kein Wert" auch „keine
+         * Messung"). Mit `verbinden` läuft die Linie weiter, sobald wieder ein
+         * Wert kommt (richtig für Gewicht: dazwischen hat sich etwas getan,
+         * es wurde nur nicht gewogen).
+         */
+        if (!verbinden) offen = false;
         return;
       }
       d += `${offen ? 'L' : 'M'}${x(i).toFixed(2)},${y(p.wert).toFixed(2)} `;
       offen = true;
     });
     return d.trim();
-  }, [punkte, min, max, hoehe]);
+  }, [punkte, min, max, hoehe, verbinden]);
+
+  /**
+   * Gleitendes Band: für jeden Tag das 20./80.-Perzentil der Nachbartage.
+   *
+   * Ergibt eine Fläche, die dem Verlauf folgt — bei steigender HRV wandert
+   * auch der graue Bereich nach oben. Intervalle ohne genug Nachbarwerte
+   * bleiben lückenhaft; das ist gewollt, denn am Rand gibt es keine Basis.
+   */
+  const gleitBandPfad = useMemo(() => {
+    if (!gleitendesBand) return null;
+    const k = Math.max(2, gleitendesBand.fenster);
+    const oben: Array<{ x: number; y: number }> = [];
+    const unten: Array<{ x: number; y: number }> = [];
+    punkte.forEach((p, i) => {
+      const nachbarn: number[] = [];
+      for (let j = Math.max(0, i - k); j <= Math.min(punkte.length - 1, i + k); j++) {
+        const w = punkte[j]?.wert;
+        if (typeof w === 'number') nachbarn.push(w);
+      }
+      /* Ohne mindestens vier Vergleichswerte ist das Band Zufall. */
+      if (nachbarn.length < 4) return;
+      nachbarn.sort((a, b) => a - b);
+      const untenWert = nachbarn[Math.floor(nachbarn.length * 0.2)];
+      const obenWert = nachbarn[Math.floor(nachbarn.length * 0.8)];
+      oben.push({ x: x(i), y: y(obenWert) });
+      unten.push({ x: x(i), y: y(untenWert) });
+    });
+    if (oben.length < 2) return null;
+    const hin = oben.map((pt, i) => `${i === 0 ? 'M' : 'L'}${pt.x.toFixed(2)},${pt.y.toFixed(2)}`).join(' ');
+    const zurueck = [...unten].reverse().map((pt) => `L${pt.x.toFixed(2)},${pt.y.toFixed(2)}`).join(' ');
+    return `${hin} ${zurueck} Z`;
+  }, [punkte, gleitendesBand, min, max, hoehe]);
 
   const aktiverPunkt = aktiv != null ? punkte[aktiv] : null;
   const bandOben = sollBand ? y(sollBand.bis) : null;
@@ -174,8 +234,13 @@ export default function VerlaufsDiagramm({
             role="img"
             aria-label={titel ? `Verlauf ${titel}` : 'Verlauf'}
           >
-            {/* Soll-Band: hellgrauer Streifen, wie in der Garmin-App */}
-            {bandOben != null && bandUnten != null && (
+            {/*
+              Soll-Band, wie in der Garmin-App.
+              Entweder gleitend (folgt dem Verlauf) oder als fester Streifen.
+            */}
+            {gleitBandPfad ? (
+              <path d={gleitBandPfad} fill="var(--line)" opacity={0.55} />
+            ) : bandOben != null && bandUnten != null ? (
               <rect
                 x={0}
                 y={Math.min(bandOben, bandUnten)}
@@ -184,7 +249,7 @@ export default function VerlaufsDiagramm({
                 fill="var(--line)"
                 opacity={0.55}
               />
-            )}
+            ) : null}
 
             {/* Grundlinien */}
             {[0, 0.5, 1].map((t) => (
