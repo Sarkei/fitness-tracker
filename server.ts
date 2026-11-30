@@ -7107,6 +7107,45 @@ ${JSON.stringify(userCtx, null, 2)}
   };
 
   /**
+   * Rohantwort von Garmin in das Format der Tabelle übersetzen.
+   *
+   * `aktivitaeten()` aus garminLogin liefert Garmins eigene Feldnamen
+   * (`activityId`, `startTimeLocal`, `duration`). `speichereGarminAktivitaeten`
+   * erwartet die internen (`date`, `durationSecs`). Wer die Rohliste direkt
+   * übergibt, bekommt `date = undefined` — der Insert scheitert am
+   * NOT-NULL-Feld und die Aktivität fehlt, obwohl sie abgerufen wurde.
+   *
+   * Genau das war der Fall beim Aktualisieren-Knopf und beim ersten Verbinden:
+   * Nur der 30-Minuten-Takt übersetzte von Hand, deshalb kamen neue Einheiten
+   * verzögert oder gar nicht an. Diese eine Funktion macht es für alle Wege.
+   */
+  const mappeGarminAktivitaeten = (
+    roh: Array<Record<string, unknown>>,
+  ): GarminAktivitaet[] =>
+    roh
+      .map((a): GarminAktivitaet | null => {
+        const id = Number(a.activityId ?? 0);
+        const date = String(a.startTimeLocal ?? a.startTimeGMT ?? "").slice(0, 10);
+        /* Ohne ID und Datum ist der Datensatz nicht speicherbar — lieber auslassen. */
+        if (!id || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+        const t = (a.activityType as { typeKey?: string } | undefined)?.typeKey;
+        return {
+          activityId: id,
+          date,
+          name: String(a.activityName ?? a.name ?? "Aktivität"),
+          type: String(t ?? a.activityType ?? "other"),
+          distanceM: Number(a.distance ?? 0) || undefined,
+          durationSecs: Number(a.duration ?? a.movingDuration ?? 0) || undefined,
+          movingSecs: Number(a.movingDuration ?? 0) || undefined,
+          avgHr: Number(a.averageHR ?? 0) || undefined,
+          maxHr: Number(a.maxHR ?? 0) || undefined,
+          calories: Number(a.calories ?? 0) || undefined,
+          elevationM: Number(a.elevationGain ?? 0) || undefined,
+        };
+      })
+      .filter((a): a is GarminAktivitaet => a != null);
+
+  /**
    * Aktivitaeten dauerhaft ablegen.
    *
    * Trainings, die Tim mit der Uhr aufzeichnet, kommen NICHT ueber die
@@ -8690,9 +8729,17 @@ ${JSON.stringify(userCtx, null, 2)}
           const anzahlAktivitaeten = await (async () => {
             try {
               const ak = await garminAktivitaetenLogin(tokens, 40);
-              await speichereGarminAktivitaeten(req.userId!, ak as never).catch(() => {});
-              return ak.length;
-            } catch {
+              /*
+               * Rohantwort übersetzen — sonst fehlt `date` und der Insert
+               * scheitert stumm (genau daran kamen neue Einheiten hier nie an).
+               */
+              const gemappt = mappeGarminAktivitaeten(ak);
+              await speichereGarminAktivitaeten(req.userId!, gemappt).catch((e) => {
+                console.warn("[garmin-refresh] Aktivitäten speichern:", e);
+              });
+              return gemappt.length;
+            } catch (e) {
+              console.warn("[garmin-refresh] Aktivitäten abrufen:", e);
               return 0;
             }
           })();
@@ -9275,19 +9322,7 @@ ${JSON.stringify(userCtx, null, 2)}
               if (liste.length) {
                 await speichereGarminAktivitaeten(
                   userId,
-                  liste.map((a) => ({
-                    activityId: Number(a.activityId ?? 0),
-                    date: String(a.startTimeLocal ?? a.startTimeGMT ?? '').slice(0, 10),
-                    name: String(a.activityName ?? a.name ?? 'Aktivität'),
-                    type: String((a.activityType as { typeKey?: string } | undefined)?.typeKey ?? 'other'),
-                    distanceM: Number(a.distance ?? 0) || undefined,
-                    durationSecs: Number(a.duration ?? a.movingDuration ?? 0) || undefined,
-                    movingSecs: Number(a.movingDuration ?? 0) || undefined,
-                    avgHr: Number(a.averageHR ?? 0) || undefined,
-                    maxHr: Number(a.maxHR ?? 0) || undefined,
-                    calories: Number(a.calories ?? 0) || undefined,
-                    elevationM: Number(a.elevationGain ?? 0) || undefined,
-                  })),
+                  mappeGarminAktivitaeten(liste),
                 ).catch((e) => {
                   console.warn('[garmin-login] Aktivitaeten speichern:', e);
                 });

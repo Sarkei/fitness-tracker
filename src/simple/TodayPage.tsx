@@ -33,6 +33,7 @@ import {
   type WorkoutEntry,
 } from './simpleApi';
 import { toYmd } from './analytics';
+import { tempoAngabe } from '../lib/tempo';
 
 /**
  * Eintrag aus dem Wochenplan (`/api/trainings/plan`), so wie ihn die Startseite
@@ -818,13 +819,17 @@ function TrainingHeuteKarte({
     if (minuten != null && minuten > 0) zeilen.push({ label: 'Dauer', wert: `${Math.round(minuten)} min` });
     if (puls != null) zeilen.push({ label: 'Ø Puls', wert: `${Math.round(puls)} bpm` });
     if (kcal != null) zeilen.push({ label: 'Kalorien', wert: `${Math.round(kcal)} kcal` });
-    if (distanz != null && distanz > 0 && minuten != null && minuten > 0) {
-      const pace = (minuten * 60) / distanz;
-      zeilen.push({
-        label: 'Ø Pace',
-        wert: `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')} min/km`,
-      });
-    }
+    /*
+     * Tempo passend zur Sportart: Pace beim Laufen, km/h beim Radfahren,
+     * min/100 m beim Schwimmen. Eine virtuelle Radtour mit „min/km" ist
+     * rechnerisch richtig, aber unbrauchbar.
+     */
+    const tempo = tempoAngabe(
+      String(istGarmin ? trainingToday!.type ?? '' : quelleUhr?.type ?? ''),
+      distanz,
+      minuten,
+    );
+    if (tempo) zeilen.push({ label: tempo.label, wert: tempo.wert });
     return zeilen;
   })();
 

@@ -31,6 +31,7 @@ import {
 import WorkoutSheet from './WorkoutSheet';
 import { TrainingTagesdetail } from '../components/training/TrainingTagesdetail';
 import { aufSyncFertig } from '../lib/syncStatus';
+import { tempoAngabe } from '../lib/tempo';
 import {
   DAY_LABELS,
   dayKeyOf,
@@ -709,13 +710,13 @@ export default function TrainingPage() {
             if (pulsOe != null) zeilen.push({ label: 'Ø Puls', wert: `${Math.round(pulsOe)} bpm` });
             if (pulsMax != null) zeilen.push({ label: 'Max', wert: `${Math.round(pulsMax)} bpm` });
             if (kcal != null) zeilen.push({ label: 'Kalorien', wert: `${Math.round(kcal)} kcal` });
-            if (distanz != null && distanz > 0 && minuten != null && minuten > 0) {
-              const pace = (minuten * 60) / distanz;
-              zeilen.push({
-                label: 'Ø Pace',
-                wert: `${Math.floor(pace / 60)}:${String(Math.round(pace % 60)).padStart(2, '0')} min/km`,
-              });
-            }
+            /* Tempo passend zur Sportart — Pace nur bei Lauf-/Geh-Einheiten. */
+            const tempo = tempoAngabe(
+              String(istGarmin ? trainingAmTag?.type ?? '' : e?.type ?? ''),
+              distanz,
+              minuten,
+            );
+            if (tempo) zeilen.push({ label: tempo.label, wert: tempo.wert });
             if (!zeilen.length) return null;
 
             /* Uhr-Einheiten öffnen ihre Detailseite mit Zonen und Diagrammen. */
