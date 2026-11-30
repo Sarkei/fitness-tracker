@@ -116,3 +116,21 @@ Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-20
 - [x] Aktivitäten: eigener 10-Minuten-Takt statt nur im 30-Minuten-Vollauf.
 - [x] Verifiziert: Eintrag gelöscht → Pull → Verlauf 2→3, Health 41→42 (207,5 km),
       ohne Neuladen.
+
+## 30.11.2026 (5) — Essen erkennen mit echten Daten, Popups sperren Hintergrund
+
+- [x] Popup-Sperre: `useMobileOverlaySheet` in 7 Sheets (PhotoMeal, Barcode, Session,
+      Workout, Rezept, Kennzahl, Tagesdetail). `lockMobileOverlayScroll` existierte,
+      rief nur niemand auf.
+- [x] OFF-Suche war kaputt: Parameter `size` → 422, jeder Suchlauf scheiterte, Pipeline
+      schätzte immer. Jetzt `page_size`.
+- [x] Prompt: Kettenprodukte und Rezepte bleiben EIN Item; KI gibt Quelle an
+      (chain/recipe/product/raw).
+- [x] Neu: USDA FoodData Central (amtlich, kennt Kettenprodukte) und Chefkoch
+      (Rezept-Nährwerte je Portion + je 100 g). Reihenfolge Rezept → OFF → USDA → generisch.
+- [x] Fehler dabei: Portionswert als 100-g-Wert gebucht (2.020 kcal/75 g Flammkuchen),
+      und Ergebnis-Cache 90 Tage alt → Cache-Version auf v4 erhöht.
+- [ ] OFFEN: USDA ohne eigenen Key nur 30 Anfragen/Stunde (DEMO_KEY) → im Alltag
+      schnell 429. Braucht kostenlosen Schlüssel von fdc.nal.usda.gov in .env als
+      USDA_API_KEY. Bis dahin fällt USDA oft aus (Semmel, Cola Zero, Pflaume-Tasche
+      landen in der Schätzung).
