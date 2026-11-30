@@ -92,7 +92,6 @@ export default function FoodPage() {
   const { profile } = useAuth();
   const [date, setDate] = useState(todayYmd());
   /** Tagesleiste: darin wird der gewählte Tag automatisch in den Blick gescrollt. */
-  const tageLeiste = useRef<HTMLDivElement | null>(null);
   const [entries, setEntries] = useState<FoodEntry[]>([]);
   const [monat, setMonat] = useState<FoodEntry[]>([]);
   /**
@@ -107,6 +106,10 @@ export default function FoodPage() {
     schnitt: number | null;
   } | null>(null);
   const [trainingDay, setTrainingDay] = useState(false);
+  /** 30-Tage-Verbrauch je Tag (Grundumsatz + Aktivität) für die Wochenbilanz. */
+  const [wochenVerbrauch, setWochenVerbrauch] = useState<
+    Array<{ date: string; total: number; aktiv?: number | null; passiv?: number | null }>
+  >([]);
   const [sheetFor, setSheetFor] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   /** Eintrag, dessen Löschung bestätigt werden soll. */
@@ -179,6 +182,12 @@ export default function FoodPage() {
             passiv: r.passiv != null ? Math.round(r.passiv) : null,
             schnitt: r.schnitt?.gesamt != null ? Math.round(r.schnitt.gesamt) : null,
           });
+          /*
+           * Der Verlauf kommt bei jedem Aufruf mit (30 Tage mit Grundumsatz und
+           * Aktivität). Die Wochenbilanz braucht ihn — ohne diese Zeile hätte
+           * sie einen zweiten Request pro Tag ausgelöst.
+           */
+          if (Array.isArray(r.verlauf) && r.verlauf.length > 0) setWochenVerbrauch(r.verlauf);
         })
         .catch(() => {});
 
@@ -322,16 +331,6 @@ export default function FoodPage() {
     }
     return karte;
   }, [gerichte, date]);
-
-  // Gewählten Tag in den sichtbaren Bereich holen — auch wenn er weit hinten liegt.
-  useEffect(() => {
-    const leiste = tageLeiste.current;
-    if (!leiste) return;
-    const aktiv = leiste.querySelector<HTMLElement>('[data-aktiv="1"]');
-    if (aktiv) {
-      aktiv.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-    }
-  }, [date]);
 
   // Auswertungen über 30 Tage
   const map = useMemo(() => kcalByDay(monat), [monat]);
@@ -520,81 +519,180 @@ export default function FoodPage() {
           )}
         </Card>
 
-        {/* Woche */}
+        {/* Wochenbilanz: letzte 7 Tage als Liste mit den vier Größen */}
         <Card className="flex min-w-0 flex-col p-5">
           <SectionTitle action={<GhostButton onClick={() => setDate(todayYmd())}>Heute</GhostButton>}>
-            Woche
+            Wochenbilanz
           </SectionTitle>
           {/*
-           * 30 Tage waagerecht scrollbar. Vorher waren es nur 7 Tage ab dem
-           * gewählten Datum — sobald man einen älteren Tag öffnete, verschwand
-           * die Möglichkeit zurückzugehen und man hing am „Heute"-Button.
-           */}
-          <div
-            ref={tageLeiste}
-            className="scrollbar-hide flex flex-1 items-stretch gap-1 overflow-x-auto pb-1"
-          >
-            {Array.from({ length: 30 }, (_, i) => shiftYmd(todayYmd(), -(29 - i))).map((ymd) => {
-              const active = ymd === date;
-              const kcal = map.get(ymd) ?? 0;
-              /*
-               * Bezugsgröße ist das TAGESBUDGET der Seite (`goalKcal`), nicht
-               * das Profilziel.
-               *
-               * Vorher stand hier `goals.dailyCalories` (1.936). Tims echtes
-               * Budget ist aber Grundumsatz + Aktivität von der Uhr (4.208) —
-               * mit 2.591 gegessenen Kalorien war der Balken dadurch voll,
-               * obwohl noch 1.617 kcal offen waren. Dasselbe Budget gilt im
-               * Ring darüber, sonst widersprechen sich die beiden Anzeigen.
-               */
-              const anteil = Math.min(1, kcal / Math.max(1, goalKcal));
-              const istHeute = ymd === todayYmd();
-              return (
-                <button
-                  key={ymd}
-                  data-aktiv={active ? '1' : undefined}
-                  onClick={() => setDate(ymd)}
-                  className={`flex min-h-[104px] w-12 shrink-0 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition ${
-                    active ? 'bg-[var(--simple-accent-soft)]' : 'hover:bg-[var(--border-muted)]/40'
-                  }`}
-                  title={`${ymd}${kcal > 0 ? ` · ${Math.round(kcal)} von ${Math.round(goalKcal)} kcal` : ' · nichts erfasst'}`}
-                >
-                  <span
-                    className={`text-[10px] ${
-                      active
-                        ? 'font-semibold text-[var(--simple-accent)]'
-                        : istHeute
-                          ? 'font-semibold text-[var(--foreground)]'
-                          : 'text-[var(--text-muted)]'
-                    }`}
-                  >
-                    {dayLabelShort(ymd)}
-                  </span>
-                  {/* Datum als dd.mm direkt über dem Balken */}
-                  <span
-                    className={`text-[9px] leading-none tabular-nums ${
-                      active
-                        ? 'text-[var(--simple-accent)]'
-                        : 'text-[var(--text-muted)] opacity-80'
-                    }`}
-                  >
-                    {ymd.slice(8, 10)}.{ymd.slice(5, 7)}.
-                  </span>
-                  {/* Balken füllt die restliche Kartenhöhe */}
-                  <div className="flex w-full flex-1 items-end overflow-hidden rounded-md bg-[var(--border-muted)]">
-                    <div
-                      className="w-full rounded-md transition-[height] duration-500"
-                      style={{
-                        height: `${Math.max(kcal > 0 ? 6 : 0, anteil * 100)}%`,
-                        background: 'var(--simple-accent)',
-                        opacity: active ? 1 : 0.55,
-                      }}
-                    />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+            Tims Vorgabe: statt der Balken eine Liste der letzten sieben Tage mit
+            Datum, farblich getrennt nach Grundumsatz, Aktivität, Gesamt und
+            Konsumiert. Die Zahlen kommen aus `wochenVerbrauch` (30-Tage-Verlauf
+            des Garmin-Endpoints) und `map` (erfasste Mahlzeiten je Tag).
+          */}
+          {(() => {
+            const tage = Array.from({ length: 7 }, (_, i) => shiftYmd(todayYmd(), -(6 - i)));
+            const zeilen = tage.map((ymd) => {
+              const v = wochenVerbrauch.find((x) => String(x.date).slice(0, 10) === ymd);
+              const grund = v?.passiv != null ? Math.round(Number(v.passiv)) : null;
+              const aktiv = v?.aktiv != null ? Math.round(Number(v.aktiv)) : null;
+              const gesamt = v?.total != null ? Math.round(Number(v.total)) : null;
+              const konsum = Math.round(map.get(ymd) ?? 0);
+              const bilanz = gesamt != null && konsum > 0 ? gesamt - konsum : null;
+              return { ymd, grund, aktiv, gesamt, konsum, bilanz };
+            });
+            /*
+             * Durchschnitte nur über Tage MIT Einträgen.
+             *
+             * Über alle sieben Tage gerechnet kam „Ø Gegessen 999" heraus,
+             * obwohl an fünf Tagen getrackt wurde — die zwei leeren Tage zogen
+             * den Schnitt künstlich nach unten.
+             */
+            const mitEintrag = zeilen.filter((z) => z.konsum > 0);
+            const nEintrag = Math.max(1, mitEintrag.length);
+            const summe = {
+              grund: zeilen.reduce((a, z) => a + (z.grund ?? 0), 0),
+              aktiv: zeilen.reduce((a, z) => a + (z.aktiv ?? 0), 0),
+              gesamt: zeilen.reduce((a, z) => a + (z.gesamt ?? 0), 0),
+              konsum: zeilen.reduce((a, z) => a + z.konsum, 0),
+              konsumSchnitt: mitEintrag.reduce((a, z) => a + z.konsum, 0),
+            };
+            /*
+             * Wochenbilanz nur über abgeschlossene Tage mit Einträgen.
+             *
+             * Der laufende Tag hat noch nicht seinen vollen Verbrauch — ihn
+             * mitzuzählen ergab „15.290 kcal unter dem Verbrauch", obwohl das
+             * an zwei leeren Tagen und am laufenden Tag lag.
+             */
+            const heute0 = todayYmd();
+            const bilanzTage = zeilen.filter((z) => z.konsum > 0 && z.ymd !== heute0 && z.bilanz != null);
+            const bilanzSumme = bilanzTage.reduce((a, z) => a + (z.bilanz ?? 0), 0);
+            const zahl = (v: number | null) =>
+              v == null ? '—' : Math.round(v).toLocaleString('de-DE');
+
+            return (
+              <div className="mt-1 space-y-2">
+                {/* Legende: welche Farbe steht für welche Größe */}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px]">
+                  {[
+                    { label: 'Grundumsatz', farbe: 'var(--text-muted)' },
+                    { label: 'Aktivität', farbe: 'var(--simple-accent)' },
+                    { label: 'Gesamt', farbe: 'var(--foreground)' },
+                    { label: 'Konsumiert', farbe: 'var(--simple-clay)' },
+                  ].map((l) => (
+                    <span key={l.label} className="inline-flex items-center gap-1">
+                      <span
+                        className="inline-block h-2 w-2 rounded-full"
+                        style={{ background: l.farbe }}
+                      />
+                      <span className="text-[var(--text-muted)]">{l.label}</span>
+                    </span>
+                  ))}
+                </div>
+
+                <div className="overflow-hidden rounded-xl border border-[var(--border-muted)]">
+                  <table className="w-full text-[11.5px]">
+                    <thead>
+                      <tr className="border-b border-[var(--border-muted)] text-[9px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                        <th className="px-2 py-1.5 text-left font-semibold">Tag</th>
+                        <th className="px-1 py-1.5 text-right font-semibold" title="Grundumsatz">Grund</th>
+                        <th className="px-1 py-1.5 text-right font-semibold" title="Aktivität">Aktiv</th>
+                        <th className="px-1 py-1.5 text-right font-semibold" title="Gesamtverbrauch">Gesamt</th>
+                        <th className="px-2 py-1.5 text-right font-semibold" title="Konsumiert">Gegessen</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-muted)]">
+                      {zeilen.map((z) => {
+                        const aktiv0 = z.ymd === date;
+                        const ueberZiel = z.bilanz != null && z.bilanz < 0;
+                        return (
+                          <tr
+                            key={z.ymd}
+                            onClick={() => setDate(z.ymd)}
+                            className={`cursor-pointer transition hover:bg-[var(--border-muted)]/40 ${
+                              aktiv0 ? 'bg-[var(--simple-accent-soft)]' : ''
+                            }`}
+                            title={
+                              z.bilanz != null
+                                ? `${z.ymd}: ${zahl(z.bilanz)} kcal ${z.bilanz >= 0 ? 'offen' : 'über dem Verbrauch'}`
+                                : z.ymd
+                            }
+                          >
+                            <td className="px-2 py-1.5">
+                              <span className={aktiv0 ? 'font-semibold text-[var(--simple-accent)]' : ''}>
+                                {dayLabelShort(z.ymd)}
+                              </span>
+                              <span className="ml-1 text-[9.5px] tabular-nums text-[var(--text-muted)]">
+                                {z.ymd.slice(8, 10)}.{z.ymd.slice(5, 7)}.
+                              </span>
+                            </td>
+                            <td className="px-1 py-1.5 text-right tabular-nums text-[var(--text-muted)]">
+                              {zahl(z.grund)}
+                            </td>
+                            <td
+                              className="px-1 py-1.5 text-right tabular-nums font-medium"
+                              style={{ color: 'var(--simple-accent)' }}
+                            >
+                              {z.aktiv != null ? `+${zahl(z.aktiv)}` : '—'}
+                            </td>
+                            <td className="px-1 py-1.5 text-right tabular-nums font-semibold">
+                              {zahl(z.gesamt)}
+                            </td>
+                            <td
+                              className="px-2 py-1.5 text-right tabular-nums font-semibold"
+                              style={{ color: z.konsum > 0 ? 'var(--simple-clay)' : 'var(--text-muted)' }}
+                            >
+                              {z.konsum > 0 ? zahl(z.konsum) : '—'}
+                              {ueberZiel && (
+                                <span className="ml-0.5 text-[9px] text-[var(--simple-clay)]">!</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr className="border-t-2 border-[var(--border-muted)] text-[11px] font-semibold">
+                        <td className="px-2 py-1.5">Ø Woche</td>
+                        <td className="px-1 py-1.5 text-right tabular-nums text-[var(--text-muted)]">
+                          {zahl(summe.grund / 7)}
+                        </td>
+                        <td
+                          className="px-1 py-1.5 text-right tabular-nums"
+                          style={{ color: 'var(--simple-accent)' }}
+                        >
+                          +{zahl(summe.aktiv / 7)}
+                        </td>
+                        <td className="px-1 py-1.5 text-right tabular-nums">{zahl(summe.gesamt / 7)}</td>
+                        <td className="px-2 py-1.5 text-right tabular-nums">
+                          {summe.konsumSchnitt > 0 ? zahl(summe.konsumSchnitt / nEintrag) : '—'}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+                  {bilanzTage.length === 0 ? (
+                    <>Noch kein abgeschlossener Tag mit Einträgen in dieser Woche.</>
+                  ) : bilanzSumme >= 0 ? (
+                    <>
+                      An {bilanzTage.length} {bilanzTage.length === 1 ? 'Tag' : 'Tagen'} mit Einträgen{' '}
+                      <strong className="text-[var(--foreground)]">{zahl(bilanzSumme)} kcal</strong> unter dem
+                      Verbrauch.
+                    </>
+                  ) : (
+                    <>
+                      An {bilanzTage.length} {bilanzTage.length === 1 ? 'Tag' : 'Tagen'} mit Einträgen{' '}
+                      <strong style={{ color: 'var(--simple-clay)' }}>{zahl(-bilanzSumme)} kcal</strong> über dem
+                      Verbrauch.
+                    </>
+                  )}{' '}
+                  Zeile antippen öffnet den Tag.
+                </p>
+              </div>
+            );
+          })()}
         </Card>
       </div>
 

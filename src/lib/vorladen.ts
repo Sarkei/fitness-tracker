@@ -43,6 +43,16 @@ export type VorratGarminHeute = {
   aktiv?: number | null;
   passiv?: number | null;
   schnitt?: { gesamt?: number | null };
+  /**
+   * 30-Tage-Verlauf mit Grundumsatz und Aktivität je Tag. Kommt bei jedem
+   * Aufruf mit — deshalb holt die Wochenbilanz ihre Werte ohne eigenen Request.
+   */
+  verlauf?: Array<{
+    date: string;
+    total: number;
+    aktiv?: number | null;
+    passiv?: number | null;
+  }>;
 };
 
 import { hole } from './datenVorrat';
