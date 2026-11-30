@@ -1772,14 +1772,20 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
         </motion.div>
       )}
 
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-6">
-          <div className={cn("w-16 h-16 rounded-[1.5rem] flex items-center justify-center text-white", meta.color)}>
-            <Icon size={28} />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-4">
+          <div className={cn("flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white", meta.color)}>
+            <Icon size={24} />
           </div>
-          <div>
-            <h2 className="text-3xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{meta.label}</h2>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mt-1">
+          <div className="min-w-0">
+            {/* Serif-Titel wie auf allen anderen Seiten — vorher Großbuchstaben in Sans. */}
+            <h2
+              className="text-[26px] leading-tight text-[var(--text-primary)] sm:text-3xl"
+              style={{ fontFamily: 'var(--font-serif)' }}
+            >
+              {meta.label}
+            </h2>
+            <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
               {t('coach.plan.weekContext', { n: plan.current_week })} · {plan.plan_mode === 'event' ? plan.event_name : t('coach.plan.ongoing')}
             </p>
           </div>
@@ -1966,16 +1972,17 @@ function PlanDetail({ planId, onBack, initialExpandedDay }: { planId: string; on
           </motion.div>
       </MobileOverlayRoot>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-[var(--background)] p-1 rounded-2xl">
+      {/* Tabs — Reiterleiste im Designsystem-Stil statt eigener Knopfzeile */}
+      <div className="reiter" role="tablist" aria-label={t('coach.header.ai')}>
         {(['schedule', 'reports', 'history'] as const).map(tab => (
           <button
             key={tab}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
             data-testid={tab === 'reports' ? 'coach-tab-reports' : tab === 'schedule' ? 'coach-tab-schedule' : 'coach-tab-history'}
             onClick={() => setActiveTab(tab)}
-            className={cn("flex-1 py-2.5 text-[11px] font-semibold uppercase tracking-[0.12em] rounded-xl transition-all",
-              activeTab === tab ? "bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm" : "text-[var(--text-muted)]")}>
+            className={`reiter__knopf${activeTab === tab ? ' is-active' : ''}`}>
             {t(`coach.tab.${tab}` as 'coach.tab.schedule')}
           </button>
         ))}
@@ -2328,6 +2335,12 @@ export default function CoachPage({
                 : t('coach.ai.disabled')}
           </p>
         </div>
+        {/*
+          Nur zeigen, wenn schon ein Plan existiert. In der leeren Ansicht steht
+          dieselbe Aktion in der Karte darunter — zweimal derselbe Knopf war
+          verwirrend („Plan anlegen" vs. „Neuer Plan" ohne etwas zu ersetzen).
+        */}
+        {plans.length > 0 && (
         <button
           type="button"
           title={
@@ -2338,12 +2351,17 @@ export default function CoachPage({
           disabled={aiCaps.loading || !aiCaps.enabled}
           onClick={() => aiCaps.enabled && setShowOnboarding(true)}
           className={cn(
-            'flex items-center justify-center gap-2 bg-accent text-[var(--on-accent)] px-5 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-black/10 shrink-0',
-            (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:bg-[var(--accent)]',
+            'flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors',
+            (!aiCaps.enabled || aiCaps.loading) && 'cursor-not-allowed opacity-40',
           )}
+          style={{
+            background: 'var(--accent-soft)',
+            boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent)',
+          }}
         >
           <Plus size={14} /> {t('coach.newPlan')}
         </button>
+        )}
       </div>
       )}
 
@@ -2387,51 +2405,72 @@ export default function CoachPage({
         </div>
       )}
 
-      {/* Empty state */}
+      {/* Empty state — ruhige Karte im Designsystem statt Großbuchstaben-Block */}
       {!loading && plans.length === 0 && pendingPlans.length === 0 && !creating && (
-        <div className="text-center py-16 space-y-6">
-          <div className="w-20 h-20 bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-[1.5rem] flex items-center justify-center mx-auto">
-            <TypeIcon size={32} className="text-[var(--text-muted)]" />
+        <div className="space-y-6 py-8 text-center">
+          <div className="mx-auto max-w-md space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-8">
+            <div
+              className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent-ink)' }}
+            >
+              <TypeIcon size={28} />
+            </div>
+            <div>
+              <h3
+                className="text-[22px] leading-tight text-[var(--ink)]"
+                style={{ fontFamily: 'var(--font-serif)' }}
+              >
+                {t('coach.empty.noActive', { label: typeLabel })}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+                {planType === 'workout'
+                  ? t('coach.empty.workout')
+                  : t('coach.empty.nutrition')}
+              </p>
+            </div>
+            <button
+              type="button"
+              title={
+                !aiCaps.loading && !aiCaps.enabled
+                  ? t('work.ai.notConfigured')
+                  : undefined
+              }
+              disabled={aiCaps.loading || !aiCaps.enabled}
+              onClick={() => aiCaps.enabled && setShowOnboarding(true)}
+              className={cn(
+                'inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-[var(--accent-ink)]',
+                (!aiCaps.enabled || aiCaps.loading) && 'cursor-not-allowed opacity-40',
+              )}
+              style={{
+                background: 'var(--accent-soft)',
+                boxShadow: 'inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent)',
+              }}
+            >
+              <Plus size={15} /> {t('coach.empty.create', { label: typeLabel })}
+            </button>
           </div>
-          <div>
-            <h3 className="text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('coach.empty.noActive', { label: typeLabel })}</h3>
-            <p className="text-sm text-[var(--text-muted)] mt-2 font-medium max-w-xs mx-auto">
-              {planType === 'workout'
-                ? t('coach.empty.workout')
-                : t('coach.empty.nutrition')}
-            </p>
-          </div>
-          <button
-            type="button"
-            title={
-              !aiCaps.loading && !aiCaps.enabled
-                ? t('work.ai.notConfigured')
-                : undefined
-            }
-            disabled={aiCaps.loading || !aiCaps.enabled}
-            onClick={() => aiCaps.enabled && setShowOnboarding(true)}
-            className={cn(
-              'inline-flex items-center gap-2 bg-accent text-[var(--on-accent)] px-7 py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-black/10',
-              (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:bg-[var(--accent)]',
-            )}
-          >
-            <Plus size={14} /> {t('coach.empty.create', { label: typeLabel })}
-          </button>
 
-          {/* How it works mini */}
-          <div className="bg-[var(--card-bg)] border border-[var(--border-muted)] rounded-2xl p-6 space-y-4 text-left mt-8">
-            <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{t('coach.how.title')}</h4>
+          {/* Ablauf — Abstände und Typografie wie im übrigen App-Gerüst */}
+          <div className="mx-auto max-w-md space-y-4 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-6 text-left">
+            <h4 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+              {t('coach.how.title')}
+            </h4>
             {[
               { step: '01', titleKey: 'coach.how.1t', descKey: 'coach.how.1d' },
               { step: '02', titleKey: 'coach.how.2t', descKey: 'coach.how.2d' },
               { step: '03', titleKey: 'coach.how.3t', descKey: 'coach.how.3d' },
               { step: '04', titleKey: 'coach.how.4t', descKey: 'coach.how.4d' },
             ].map(item => (
-              <div key={item.step} className="flex gap-4">
-                <span className="text-[11px] font-semibold text-brand flex-shrink-0">{item.step}</span>
-                <div>
-                  <p className="font-semibold uppercase tracking-tight text-xs text-[var(--text-primary)]">{t(item.titleKey)}</p>
-                  <p className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">{t(item.descKey)}</p>
+              <div key={item.step} className="flex gap-3">
+                <span
+                  className="shrink-0 text-[11px] font-semibold tabular-nums"
+                  style={{ color: 'var(--accent)' }}
+                >
+                  {item.step}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-[var(--ink)]">{t(item.titleKey)}</p>
+                  <p className="mt-0.5 text-[12px] leading-relaxed text-[var(--muted)]">{t(item.descKey)}</p>
                 </div>
               </div>
             ))}

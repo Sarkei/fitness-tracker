@@ -694,3 +694,79 @@ html:not(.dark) .coach-bubble-me {
   display: flex;
   align-items: center;
 }
+
+/* --- Reiterleiste (Unterseiten einer Ansicht) -------------------------- */
+/*
+ * Eine Zeile statt Kachelraster: aktiver Reiter als gefüllte Pille, dieselbe
+ * Sprache wie die Navigation in der Kopfzeile. Auf schmalen Geräten scrollt sie
+ * waagerecht, damit „Mahlzeit-Vorlagen" die Zeile nicht umbrechen lässt.
+ */
+.reiter {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.reiter::-webkit-scrollbar { display: none; }
+
+.reiter__knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  transition: color 140ms ease, background-color 140ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.reiter__knopf:hover { color: var(--ink); }
+.reiter__knopf:active { color: var(--ink); }
+
+.reiter__knopf:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.reiter__knopf.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+@media (max-width: 639px) {
+  /*
+   * Auf dem Handy ohne Symbole: mit vier deutschen Reitern plus Icon passt die
+   * Zeile nicht. Symbole raus, Text darf zweizeilig umbrechen — sonst wird
+   * „Mahlzeit-Vorlagen" abgeschnitten.
+   */
+  .reiter { align-items: stretch; }
+  .reiter__knopf {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 5px;
+    font-size: 11.5px;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+  .reiter__knopf svg { display: none; }
+}

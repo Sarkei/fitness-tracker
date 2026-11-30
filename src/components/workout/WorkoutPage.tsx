@@ -77,7 +77,8 @@ import { formatCoachSessionType } from '@/src/lib/coachScheduleDisplay';
 import { estimateWorkoutCalories } from '@/src/lib/workoutAnalytics';
 import { buildWorkoutShareText } from '@/src/lib/workoutShare';
 import { buildRepeatSessionFromWorkout, getLastCompletedWorkout } from '@/src/lib/repeatLastWorkout';
-import PageTabGrid from '@/src/components/layout/PageTabGrid';
+import Reiterleiste from '@/src/components/layout/Reiterleiste';
+import { PageHeader } from '@/src/simple/ui';
 import {
   buildCoachSessionSourceKey,
   buildTemplateSourceKey,
@@ -1450,52 +1451,53 @@ export default function WorkoutPage() {
       </AnimatePresence>
       <div className="flex flex-col gap-6 md:gap-8">
       <RecoverSessionDraftBanner />
-      <header className="flex flex-col gap-4 w-full">
-        <div className="min-w-0 w-full">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold uppercase tracking-tight">
-            {t('work.header.title')}
-          </h2>
-          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.12em] mt-1">
-            {format(new Date(), 'PPPP', { locale: dfLoc })}
-          </p>
-        </div>
+      {/*
+        Seitenkopf nach dem Designsystem (Serif-Titel, Badge, ein Satz) statt der
+        alten Großbuchstaben-Zeile. Die Starteinheit steht darunter als Aktion.
+      */}
+      <PageHeader
+        eyebrow={format(new Date(), 'PPPP', { locale: dfLoc })}
+        title={t('work.header.title')}
+        hint={t('work.header.hint')}
+        action={
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            {!(todayHasResumeDraft && barOwnsResume) ? (
+              <button
+                type="button"
+                disabled={(!todayPlan.canStart && !todayShowResumeCta) || !!activeSession}
+                onClick={startTodayWorkout}
+                className={cn(
+                  'min-h-[44px] px-5 py-2.5 rounded-full font-semibold text-sm flex items-center justify-center gap-2 touch-manipulation transition-all',
+                  (todayPlan.canStart || todayShowResumeCta) && !activeSession
+                    ? 'ui-btn-brand'
+                    : 'border border-[var(--border-muted)] text-[var(--text-muted)] cursor-not-allowed opacity-70',
+                )}
+              >
+                {todayShowResumeCta ? <RotateCcw size={15} /> : <PlayCircle size={15} />}
+                {todayShowResumeCta
+                  ? t('work.today.resume')
+                  : todayPlan.canStart
+                    ? t('work.today.start')
+                    : t('work.today.rest')}
+              </button>
+            ) : null}
 
-        {!(todayHasResumeDraft && barOwnsResume) ? (
-        <button
-          type="button"
-          disabled={(!todayPlan.canStart && !todayShowResumeCta) || !!activeSession}
-          onClick={startTodayWorkout}
-          className={cn(
-            'w-full min-h-[52px] px-6 py-3.5 rounded-2xl font-semibold uppercase tracking-[0.12em] text-[11px] flex items-center justify-center gap-2 touch-manipulation transition-all',
-            (todayPlan.canStart || todayShowResumeCta) && !activeSession
-              ? todayShowResumeCta
-                ? 'border-2 border-brand bg-brand/10 text-brand hover:bg-brand/15 active:scale-[0.99]'
-                : 'ui-btn-brand !shadow-none hover:scale-[1.01] active:scale-[0.99]'
-              : 'bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-muted)] cursor-not-allowed opacity-80',
-          )}
-        >
-          {todayShowResumeCta ? <RotateCcw size={16} /> : <PlayCircle size={16} />}
-          {todayShowResumeCta
-            ? t('work.today.resume')
-            : todayPlan.canStart
-              ? t('work.today.start')
-              : t('work.today.rest')}
-        </button>
-        ) : null}
+            {lastCompletedWorkout && !activeSession && (
+              <button
+                type="button"
+                onClick={startRepeatLastWorkout}
+                className="min-h-[44px] px-5 py-2.5 rounded-full border border-[var(--line)] text-sm font-semibold flex items-center justify-center gap-2 transition-colors hover:border-[var(--accent)]"
+              >
+                <RotateCcw size={14} />
+                {t('work.repeat.title')}
+              </button>
+            )}
+          </div>
+        }
+      />
 
-        {lastCompletedWorkout && !activeSession && (
-          <button
-            type="button"
-            onClick={startRepeatLastWorkout}
-            className="w-full min-h-[44px] px-4 py-2 rounded-xl border border-brand/30 bg-brand/5 text-brand flex items-center justify-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-brand/10 transition-all touch-manipulation"
-          >
-            <RotateCcw size={14} />
-            {t('work.repeat.title')}
-          </button>
-        )}
-      </header>
-
-      <PageTabGrid
+      <Reiterleiste
+        label={t('work.header.title')}
         tabs={[
           { id: 'thisweek', label: t('work.tab.thisWeek'), icon: Dumbbell },
           { id: 'history', label: t('work.tab.history'), icon: Activity },

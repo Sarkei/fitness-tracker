@@ -758,6 +758,11 @@ export const MESSAGES: Record<string, { de: string; en: string }> = {
   'nut.unit.portions': { de: 'Port.', en: 'serv.' },
   'nut.titleHeader': { de: 'Ernährung', en: 'Nutrition' },
   'nut.subtitle': { de: 'Makros & Mahlzeiten', en: 'Macros & meals' },
+  /* Seitenkopf der Ernährung-Unterseite (ein Satz unter dem Titel) */
+  'nut.header.hint': {
+    de: 'Mahlzeiten erfassen, Makros im Blick behalten, Vorlagen wiederverwenden.',
+    en: 'Log meals, keep macros in view, reuse templates.',
+  },
   'nut.aiDisabled': {
     de: 'KI ist nicht konfiguriert (kein gültiger API-Key).',
     en: 'AI is not configured (no valid API key).',
@@ -1509,6 +1514,11 @@ export const MESSAGES: Record<string, { de: string; en: string }> = {
     de: 'Dein Trainingsüberblick.',
     en: 'Your training tactical overview.',
   },
+  /* Seitenkopf der Workout-Unterseite (Designsystem: ein Satz unter dem Titel) */
+  'work.header.hint': {
+    de: 'Woche planen, Einheiten starten, Vorlagen pflegen.',
+    en: 'Plan the week, start sessions, manage templates.',
+  },
   'work.today.start': { de: 'Heutiges Workout starten', en: "Start today's workout" },
   'work.today.rest': { de: 'Heute ist Ruhetag', en: 'Rest day today' },
   'work.tab.thisWeek': { de: 'Diese Woche', en: 'This Week' },
@@ -2203,9 +2213,14 @@ export const MESSAGES: Record<string, { de: string; en: string }> = {
     en: 'Goals, level, and schedule in a few steps.',
   },
   'coach.how.2t': { de: 'Personalisierte Woche 1', en: 'Personalised week 1' },
+  /*
+   * Keine festen Provider-Namen mehr: welches Modell läuft, steht in der Kopfzeile
+   * (aus /api/ai/status). Vorher stand hier dauerhaft „Mistral, sonst Gemini" —
+   * falsch, sobald DeepSeek aktiv ist.
+   */
   'coach.how.2d': {
-    de: 'Backend nutzt Mistral (falls konfiguriert), sonst Gemini — detaillierte erste Woche.',
-    en: 'Backend uses Mistral when configured, else Gemini — a detailed first week.',
+    de: 'Der aktive KI-Anbieter erzeugt eine detaillierte erste Woche — passend zu Zielen, Level und Zeitfenster.',
+    en: 'The active AI provider generates a detailed first week — matched to goals, level and time frame.',
   },
   'coach.how.3t': { de: 'Progressives Planning', en: 'Progressive planning' },
   'coach.how.3d': {

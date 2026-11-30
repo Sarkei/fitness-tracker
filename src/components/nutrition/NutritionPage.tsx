@@ -37,7 +37,8 @@ import {
   resetMobileChromeAfterOverlay,
 } from '@/src/lib/mobileViewport';
 import { syncRemoveV3MealIngredient } from '@/src/lib/nutrition/pipeline/mealEditSync';
-import PageTabGrid from '@/src/components/layout/PageTabGrid';
+import Reiterleiste from '@/src/components/layout/Reiterleiste';
+import { PageHeader } from '@/src/simple/ui';
 import { getMealTypeForCurrentTime } from '@/src/lib/mealTime';
 
 const CATEGORIES_BASE: { id: MealCategory; messageKey: string; icon: typeof Coffee; color: string }[] = [
@@ -462,14 +463,15 @@ export default function NutritionPage() {
 
   return (
     <div className="space-y-8 pb-6">
-      <header className="flex flex-col gap-3 sm:gap-4 sm:flex-row justify-between items-stretch sm:items-center">
-        <div className="min-w-0 w-full sm:w-auto">
-          <h2 className="text-xl sm:text-2xl md:text-3xl font-semibold uppercase tracking-tight">{t('nut.titleHeader')}</h2>
-          <p className="text-[var(--text-muted)] font-medium tracking-tight uppercase text-[11px] tracking-[0.12em] mt-1">
-            {selectedDateLabel}
-          </p>
-        </div>
-      </header>
+      {/*
+        Seitenkopf nach dem Designsystem — Serif-Titel, Tagesbadge, ein Satz.
+        Vorher stand hier eine Großbuchstaben-Zeile ohne Einordnung.
+      */}
+      <PageHeader
+        eyebrow={selectedDateLabel}
+        title={t('nut.titleHeader')}
+        hint={t('nut.header.hint')}
+      />
 
       {view === 'daily' && favoriteTemplates.length > 0 && (
         <div className="space-y-2">
@@ -494,7 +496,8 @@ export default function NutritionPage() {
         </div>
       )}
 
-      <PageTabGrid
+      <Reiterleiste
+        label={t('nut.titleHeader')}
         tabs={[
           { id: 'daily', label: t('nut.tab.tactical'), icon: Target },
           { id: 'history', label: t('nut.tab.mission'), icon: History },
@@ -509,7 +512,6 @@ export default function NutritionPage() {
         ]}
         activeId={view}
         onChange={id => setView(id as typeof view)}
-        layoutId="activeTabNut"
       />
 
       {view === 'daily' && (
