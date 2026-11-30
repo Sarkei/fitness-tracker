@@ -417,16 +417,25 @@ export default function FoodPage() {
         {/* Tagesring */}
         <Card className="flex min-w-0 flex-col p-5 lg:col-span-2">
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
                 {ueber ? 'Über dem Ziel' : 'Noch übrig'}
               </p>
               <p
-                className="text-3xl font-semibold leading-tight tabular-nums"
+                className="text-[22px] font-semibold leading-none tabular-nums"
                 style={{ color: ueber ? '#f87171' : undefined }}
               >
-                {Math.abs(remaining)}
-                <span className="ml-1 text-sm font-normal text-[var(--text-muted)]">kcal</span>
+                {Math.abs(remaining).toLocaleString('de-DE')}
+                <span className="ml-1 text-[11px] font-normal text-[var(--text-muted)]">kcal</span>
+              </p>
+              {/*
+                Kurze Einordnung direkt unter der Zahl. Der Kopf war vorher
+                eine Zeile hoch, darunter blieb Leerraum bis zum Ring.
+              */}
+              <p className="mt-1 text-[10.5px] leading-snug text-[var(--text-muted)]">
+                {sum.kcal > 0
+                  ? `${Math.round((sum.kcal / Math.max(1, goalKcal)) * 100)} % des Budgets gegessen`
+                  : `Budget ${goalKcal.toLocaleString('de-DE')} kcal`}
               </p>
             </div>
             <span
@@ -441,16 +450,16 @@ export default function FoodPage() {
             </span>
           </div>
 
-          <div className="mt-2 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
+          <div className="mt-3 flex flex-1 flex-col items-center justify-center gap-5 sm:flex-row sm:items-center">
             {/* Solange das Budget noch lädt, kein Ring mit Fallback-Zahl. */}
             {budgetBereit ? (
-              <Ring value={sum.kcal} max={goalKcal} label="gegessen" unit="kcal" size={132} />
+              <Ring value={sum.kcal} max={goalKcal} label="gegessen" unit="kcal" size={148} />
             ) : (
-              <div className="flex h-[132px] w-[132px] items-center justify-center">
+              <div className="flex h-[148px] w-[148px] items-center justify-center">
                 <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" />
               </div>
             )}
-            <div className="w-full flex-1 space-y-3">
+            <div className="w-full flex-1 space-y-3.5">
               <MacroBar label="Protein" value={sum.protein} max={goalProtein} />
               <MacroBar label="Kohlenhydrate" value={sum.carbs} max={goalCarbs} />
               <MacroBar label="Fett" value={sum.fat} max={goalFat} />
@@ -531,7 +540,11 @@ export default function FoodPage() {
             des Garmin-Endpoints) und `map` (erfasste Mahlzeiten je Tag).
           */}
           {(() => {
-            const tage = Array.from({ length: 7 }, (_, i) => shiftYmd(todayYmd(), -(6 - i)));
+            /*
+             * Neuester Tag oben: Tim liest die Liste vom heutigen Tag aus nach
+             * unten. Vorher stand der älteste oben, der heutige am Ende.
+             */
+            const tage = Array.from({ length: 7 }, (_, i) => shiftYmd(todayYmd(), -i));
             const zeilen = tage.map((ymd) => {
               const v = wochenVerbrauch.find((x) => String(x.date).slice(0, 10) === ymd);
               const grund = v?.passiv != null ? Math.round(Number(v.passiv)) : null;
@@ -651,45 +664,55 @@ export default function FoodPage() {
                         );
                       })}
                     </tbody>
-                    <tfoot>
-                      <tr className="border-t-2 border-[var(--border-muted)] text-[11px] font-semibold">
-                        <td className="px-2 py-1.5">Ø Woche</td>
-                        <td className="px-1 py-1.5 text-right tabular-nums text-[var(--text-muted)]">
-                          {zahl(summe.grund / 7)}
-                        </td>
-                        <td
-                          className="px-1 py-1.5 text-right tabular-nums"
-                          style={{ color: 'var(--simple-accent)' }}
-                        >
-                          +{zahl(summe.aktiv / 7)}
-                        </td>
-                        <td className="px-1 py-1.5 text-right tabular-nums">{zahl(summe.gesamt / 7)}</td>
-                        <td className="px-2 py-1.5 text-right tabular-nums">
-                          {summe.konsumSchnitt > 0 ? zahl(summe.konsumSchnitt / nEintrag) : '—'}
-                        </td>
-                      </tr>
-                    </tfoot>
+
                   </table>
                 </div>
 
-                <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-                  {bilanzTage.length === 0 ? (
-                    <>Noch kein abgeschlossener Tag mit Einträgen in dieser Woche.</>
-                  ) : bilanzSumme >= 0 ? (
-                    <>
-                      An {bilanzTage.length} {bilanzTage.length === 1 ? 'Tag' : 'Tagen'} mit Einträgen{' '}
-                      <strong className="text-[var(--foreground)]">{zahl(bilanzSumme)} kcal</strong> unter dem
-                      Verbrauch.
-                    </>
-                  ) : (
-                    <>
-                      An {bilanzTage.length} {bilanzTage.length === 1 ? 'Tag' : 'Tagen'} mit Einträgen{' '}
-                      <strong style={{ color: 'var(--simple-clay)' }}>{zahl(-bilanzSumme)} kcal</strong> über dem
-                      Verbrauch.
-                    </>
-                  )}{' '}
-                  Zeile antippen öffnet den Tag.
-                </p>
+                {/*
+                  Durchschnitt abgesetzt von der Tabelle: eigene Karte mit
+                  Abstand und Akzentkante. Vorher stand er als Fusszeile direkt
+                  in der Tabelle und war von den Tageszeilen kaum zu trennen.
+                */}
+                <div
+                  className="mt-3 rounded-xl border border-[var(--border-muted)] px-3 py-2.5"
+                  style={{
+                    borderLeftWidth: 3,
+                    borderLeftColor: 'var(--simple-accent)',
+                    background: 'var(--simple-accent-soft)',
+                  }}
+                >
+                  <div className="flex items-baseline justify-between">
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                      Ø pro Tag
+                    </p>
+                    <p className="text-[9.5px] text-[var(--text-muted)]">
+                      {mitEintrag.length} {mitEintrag.length === 1 ? 'Tag' : 'Tage'} mit Einträgen
+                    </p>
+                  </div>
+                  <div className="mt-1.5 grid grid-cols-4 gap-1 text-[11.5px]">
+                    <div>
+                      <p className="text-[9px] uppercase tracking-[0.06em] text-[var(--text-muted)]">Grund</p>
+                      <p className="tabular-nums text-[var(--text-muted)]">{zahl(summe.grund / 7)}</p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] uppercase tracking-[0.06em] text-[var(--text-muted)]">Aktiv</p>
+                      <p className="tabular-nums font-medium" style={{ color: 'var(--simple-accent)' }}>
+                        +{zahl(summe.aktiv / 7)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] uppercase tracking-[0.06em] text-[var(--text-muted)]">Gesamt</p>
+                      <p className="tabular-nums font-semibold">{zahl(summe.gesamt / 7)}</p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] uppercase tracking-[0.06em] text-[var(--text-muted)]">Gegessen</p>
+                      <p className="tabular-nums font-semibold" style={{ color: 'var(--simple-clay)' }}>
+                        {summe.konsumSchnitt > 0 ? zahl(summe.konsumSchnitt / nEintrag) : '—'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
               </div>
             );
           })()}
