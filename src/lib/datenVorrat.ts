@@ -128,6 +128,17 @@ export function vorratVerwerfen(key: keyof typeof schluessel): void {
   melde(k);
 }
 
+/** Verwirft alle Einträge, deren Schlüssel mit `praefix` beginnt. */
+export function vorratVerwerfenPraefix(praefix: string): void {
+  for (const [k, e] of speicher.entries()) {
+    if (!k.startsWith(praefix)) continue;
+    e.wert = null;
+    e.stand = 0;
+    e.laeuft = null;
+    melde(k);
+  }
+}
+
 /** Verwirft alles — nach einem Garmin-Sync oder einer Änderung an mehreren Stellen. */
 export function vorratAllesVerwerfen(): void {
   for (const k of Object.values(schluessel)) {

@@ -34,6 +34,7 @@ import {
 } from './ui';
 import PhotoMealSheet from './PhotoMealSheet';
 import MealEditRow from './EditRows';
+import MealDetailSheet from './MealDetailSheet';
 import MealplannerRezeptSheet from './MealplannerRezeptSheet';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { BarcodeSheet } from './BarcodeSheet';
@@ -119,9 +120,23 @@ export default function FoodPage() {
   const [schnellBusy, setSchnellBusy] = useState<string | null>(null);
   /** Offene Rezeptkarte aus dem Mealplanner (Klick auf die Vorlage). */
   const [rezeptOffen, setRezeptOffen] = useState<{ gericht: MealplanerGericht; kategorie: string } | null>(null);
+  /**
+   * Bestandteile des angeklickten Eintrags. Der Klick auf einen Eintrag öffnet
+   * dieses Popup — vorher landete man in der Zeilenbearbeitung und sah die
+   * einzelnen Posten gar nicht.
+   */
+  const [detailOffen, setDetailOffen] = useState<{ id: string; name: string } | null>(null);
 
   const load = useCallback(async () => {
     setLaedt(true);
+    /*
+     * Beim Datumswechsel den alten Verbrauch wegräumen.
+     *
+     * Sonst stand beim Blättern auf einen vergangenen Tag erst der Verbrauch
+     * des vorher gezeigten Tages im Ring — und weil die Seite mit dem alten
+     * Wert weiterrechnete, sah es aus, als gälten die heutigen Kalorien.
+     */
+    setVerbrauch(null);
     try {
       /*
        * Alle drei Abrufe laufen über den Datenvorrat: Beim App-Start schon
@@ -522,7 +537,17 @@ export default function FoodPage() {
             {Array.from({ length: 30 }, (_, i) => shiftYmd(todayYmd(), -(29 - i))).map((ymd) => {
               const active = ymd === date;
               const kcal = map.get(ymd) ?? 0;
-              const anteil = Math.min(1, kcal / Math.max(1, Number(goals.dailyCalories) || 2400));
+              /*
+               * Bezugsgröße ist das TAGESBUDGET der Seite (`goalKcal`), nicht
+               * das Profilziel.
+               *
+               * Vorher stand hier `goals.dailyCalories` (1.936). Tims echtes
+               * Budget ist aber Grundumsatz + Aktivität von der Uhr (4.208) —
+               * mit 2.591 gegessenen Kalorien war der Balken dadurch voll,
+               * obwohl noch 1.617 kcal offen waren. Dasselbe Budget gilt im
+               * Ring darüber, sonst widersprechen sich die beiden Anzeigen.
+               */
+              const anteil = Math.min(1, kcal / Math.max(1, goalKcal));
               const istHeute = ymd === todayYmd();
               return (
                 <button
@@ -532,7 +557,7 @@ export default function FoodPage() {
                   className={`flex min-h-[104px] w-12 shrink-0 flex-col items-center gap-1 rounded-lg px-1 py-1.5 transition ${
                     active ? 'bg-[var(--simple-accent-soft)]' : 'hover:bg-[var(--border-muted)]/40'
                   }`}
-                  title={`${ymd}${kcal > 0 ? ` · ${Math.round(kcal)} kcal` : ' · nichts erfasst'}`}
+                  title={`${ymd}${kcal > 0 ? ` · ${Math.round(kcal)} von ${Math.round(goalKcal)} kcal` : ' · nichts erfasst'}`}
                 >
                   <span
                     className={`text-[10px] ${
@@ -680,7 +705,8 @@ export default function FoodPage() {
                           if (ausPlan) {
                             setRezeptOffen({ gericht: ausPlan, kategorie: meal.id });
                           } else {
-                            setEditId(entry.id);
+                            /* Bestandteile zeigen: Mengen anpassen, Teile entfernen. */
+                            setDetailOffen({ id: entry.id, name: entry.meal });
                           }
                         }}
                         aria-label={`${entry.meal} öffnen`}
@@ -806,6 +832,18 @@ export default function FoodPage() {
             const ziel = sheetFor;
             setSheetFor(null);
             setScanFor(ziel);
+          }}
+        />
+      )}
+
+      {detailOffen && (
+        <MealDetailSheet
+          nutritionId={detailOffen.id}
+          mealName={detailOffen.name}
+          onClose={() => setDetailOffen(null)}
+          onSaved={() => {
+            vorratWeg('monat');
+            void load();
           }}
         />
       )}

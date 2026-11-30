@@ -70,10 +70,17 @@ export const vorratGarminStats = (): Promise<VorratGarminStats> =>
     60_000,
   );
 
-/** Verbrauch eines Tages (Grundumsatz + Aktivität) für das Kalorienbudget. */
+/**
+ * Verbrauch eines Tages (Grundumsatz + Aktivität) für das Kalorienbudget.
+ *
+ * Der Schlüssel MUSS das Datum enthalten. Vorher stand hier `garminHeute` für
+ * jeden Tag — beim Blättern auf einen vergangenen Tag kam der Verbrauch von
+ * heute zurück, und zwar aus dem Cache ohne erneuten Abruf. Genau das zeigte
+ * bei alten Tagen die heutigen Kalorien.
+ */
 export const vorratGarminHeute = (datum: string): Promise<VorratGarminHeute> =>
   hole<VorratGarminHeute>(
-    `garminHeute`,
+    `garminHeute:${datum}`,
     () => api<VorratGarminHeute>(`/api/integrations/garmin/heute?date=${datum}`),
     45_000,
   );

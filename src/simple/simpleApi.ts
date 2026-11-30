@@ -1,4 +1,5 @@
 import { api } from '../lib/api';
+import { vorratVerwerfen, vorratVerwerfenPraefix } from '@/src/lib/datenVorrat';
 
 export type Macro = { kcal: number; protein: number; carbs: number; fat: number };
 
@@ -224,6 +225,22 @@ export async function saveWorkout(input: {
   });
 }
 
+
+/**
+ * Nach jedem Schreibvorgang auf Mahlzeiten: Vorrat verwerfen.
+ *
+ * Ohne das blieb der Monatsvorrat vom App-Start stehen — ein Eintrag für einen
+ * vergangenen Tag wurde gespeichert, aber die Seite zeigte weiter die alte
+ * Liste. Wird bei addFoodEntry, updateFood, deleteFood und saveAnalyzedMeal
+ * aufgerufen.
+ */
+function ernaehrungGeaendert(): void {
+  vorratVerwerfen('monat');
+  /* Verbrauch je Tag kann sich durch neue Einträge nicht ändern, das Budget
+   * schon — die Seiten rechnen es aus dem Vorrat neu. */
+  vorratVerwerfen('plan');
+}
+
 export async function deleteWorkout(id: string): Promise<void> {
   await api(`/api/workouts/${id}`, { method: 'DELETE' });
 }
@@ -248,6 +265,7 @@ export async function addFoodEntry(entry: {
     method: 'POST',
     body: JSON.stringify({ ...entry, inputType: 'manual' }),
   });
+  ernaehrungGeaendert();
 }
 
 /** Gerichte aus dem verbundenen Mealplanner (für die Schnellerfassung). */
@@ -307,6 +325,7 @@ export async function fetchMealplannerRezept(
 
 export async function deleteFood(id: string): Promise<void> {
   await api(`/api/nutrition/${id}`, { method: 'DELETE' });
+  ernaehrungGeaendert();
 }
 
 export async function updateFood(
@@ -314,6 +333,7 @@ export async function updateFood(
   patch: Partial<Pick<FoodEntry, 'meal' | 'category' | 'calories' | 'protein' | 'carbs' | 'fat'>>,
 ): Promise<void> {
   await api(`/api/nutrition/${id}`, { method: 'PATCH', body: JSON.stringify(patch) });
+  ernaehrungGeaendert();
 }
 
 /* ---------- Foto-Erkennung ---------- */
@@ -386,4 +406,42 @@ export async function saveAnalyzedMeal(input: {
     category: input.category,
     }),
   });
+  ernaehrungGeaendert();
+}
+
+/* ---------- Bestandteile einer Mahlzeit ---------- */
+
+export type MealComponent = {
+  id: string;
+  component_id?: string | null;
+  food_name: string;
+  product_name?: string | null;
+  brand?: string | null;
+  grams: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g?: number | null;
+  data_source: string;
+  confidence_score?: number;
+  user_modified?: boolean;
+};
+
+export async function fetchMealComponents(nutritionId: string): Promise<MealComponent[]> {
+  const r = await api<{ components?: MealComponent[] }>(`/api/nutrition/${nutritionId}/components`);
+  return Array.isArray(r.components) ? r.components : [];
+}
+
+/** Mengen ändern und/oder Bestandteile entfernen; Gesamtwerte rechnet der Server neu. */
+export async function updateMealComponents(
+  nutritionId: string,
+  aenderung: { components?: Array<{ id: string; grams: number }>; entfernt?: string[] },
+): Promise<{ geloescht?: boolean; gesamt?: { kcal: number; protein: number; carbs: number; fat: number }; bestandteile?: number }> {
+  const r = await api<{ geloescht?: boolean; gesamt?: { kcal: number; protein: number; carbs: number; fat: number }; bestandteile?: number }>(
+    `/api/nutrition/${nutritionId}/components`,
+    { method: 'PATCH', body: JSON.stringify(aenderung) },
+  );
+  ernaehrungGeaendert();
+  return r;
 }

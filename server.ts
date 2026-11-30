@@ -3174,7 +3174,7 @@ function uebersetzeDeutschenNamen(name: string): string | null {
     }
     const rows = await pool.query(
       `SELECT
-         component_id, food_name, openfoodfacts_id, product_name, brand, grams, kcal,
+         id, component_id, food_name, openfoodfacts_id, product_name, brand, grams, kcal,
          protein_g, carbs_g, fat_g, fiber_g, data_source, confidence_score, user_modified, created_at
        FROM nutrition_log_components
        WHERE nutrition_id=$1
@@ -3253,6 +3253,127 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       }
     }
     res.json({ id: nutritionId });
+  });
+
+  /**
+   * Bestandteile einer Mahlzeit ändern: Mengen anpassen, Teile entfernen.
+   *
+   * Tims Vorgabe: Klick auf einen Eintrag öffnet die Bestandteile, dort lassen
+   * sich Mengen ändern und einzelne Positionen löschen. Die Nährwerte werden
+   * immer aus den Bestandteilen neu gerechnet — sonst zeigt die Liste weiter
+   * die Summe von vor der Änderung.
+   */
+  app.patch("/api/nutrition/:id/components", requireAuth, async (req: AuthRequest, res) => {
+    const nutritionId = String(req.params.id || "").trim();
+    if (!nutritionId) {
+      res.status(400).json({ error: "invalid-id" });
+      return;
+    }
+    const own = await pool.query("SELECT id FROM nutrition WHERE id=$1 AND user_id=$2", [
+      nutritionId,
+      req.userId,
+    ]);
+    if (own.rowCount === 0) {
+      res.status(404).json({ error: "not-found" });
+      return;
+    }
+
+    const aenderungen = Array.isArray(req.body?.components) ? req.body.components : [];
+    const entfernt: string[] = Array.isArray(req.body?.entfernt) ? req.body.entfernt.map(String) : [];
+
+    for (const id of entfernt) {
+      await pool.query(
+        "DELETE FROM nutrition_log_components WHERE nutrition_id=$1 AND id=$2",
+        [nutritionId, id],
+      );
+    }
+
+    /*
+     * Mengenänderung skaliert linear.
+     *
+     * Die gespeicherten Werte gelten für `grams`. Bei einer neuen Menge wird
+     * jede Nährwertangabe mit demselben Faktor verrechnet — so bleibt das
+     * Verhältnis von kcal zu Makros erhalten.
+     */
+    for (const c of aenderungen) {
+      if (!c?.id) continue;
+      const neu = Number(c.grams);
+      if (!Number.isFinite(neu) || neu <= 0) continue;
+      const row = await pool.query(
+        "SELECT grams, kcal, protein_g, carbs_g, fat_g, fiber_g FROM nutrition_log_components WHERE id=$1 AND nutrition_id=$2",
+        [String(c.id), nutritionId],
+      );
+      if (row.rowCount === 0) continue;
+      const alt = row.rows[0];
+      const altGrams = Number(alt.grams) || 0;
+      if (altGrams <= 0) continue;
+      const f = neu / altGrams;
+      const runde = (v: unknown, stellen = 1) => {
+        const n = Number(v);
+        if (!Number.isFinite(n)) return 0;
+        const p = Math.pow(10, stellen);
+        return Math.round(n * f * p) / p;
+      };
+      await pool.query(
+        `UPDATE nutrition_log_components
+            SET grams=$1, kcal=$2, protein_g=$3, carbs_g=$4, fat_g=$5, fiber_g=$6, user_modified=true
+          WHERE id=$7 AND nutrition_id=$8`,
+        [
+          Math.round(neu * 10) / 10,
+          runde(alt.kcal, 0),
+          runde(alt.protein_g),
+          runde(alt.carbs_g),
+          runde(alt.fat_g),
+          alt.fiber_g != null ? runde(alt.fiber_g) : null,
+          String(c.id),
+          nutritionId,
+        ],
+      );
+    }
+
+    /* Gesamtwerte der Mahlzeit aus den verbliebenen Bestandteilen neu setzen. */
+    const summe = await pool.query(
+      `SELECT COALESCE(SUM(kcal),0) AS kcal, COALESCE(SUM(protein_g),0) AS protein,
+              COALESCE(SUM(carbs_g),0) AS carbs, COALESCE(SUM(fat_g),0) AS fat,
+              COALESCE(SUM(fiber_g),0) AS fiber, COALESCE(SUM(grams),0) AS grams, COUNT(*) AS anzahl
+         FROM nutrition_log_components WHERE nutrition_id=$1`,
+      [nutritionId],
+    );
+    const s = summe.rows[0] ?? {};
+    const rest = Number(s.anzahl) || 0;
+
+    if (rest === 0) {
+      /* Alle Bestandteile entfernt: den Eintrag selbst löschen. */
+      await pool.query("DELETE FROM nutrition WHERE id=$1 AND user_id=$2", [nutritionId, req.userId]);
+      res.json({ ok: true, geloescht: true });
+      return;
+    }
+
+    await pool.query(
+      `UPDATE nutrition SET calories=$1, protein=$2, carbs=$3, fat=$4, total_fiber=$5, user_reviewed=true
+        WHERE id=$6 AND user_id=$7`,
+      [
+        Math.round(Number(s.kcal) || 0),
+        Math.round((Number(s.protein) || 0) * 10) / 10,
+        Math.round((Number(s.carbs) || 0) * 10) / 10,
+        Math.round((Number(s.fat) || 0) * 10) / 10,
+        Math.round((Number(s.fiber) || 0) * 10) / 10,
+        nutritionId,
+        req.userId,
+      ],
+    );
+
+    res.json({
+      ok: true,
+      gesamt: {
+        kcal: Math.round(Number(s.kcal) || 0),
+        protein: Math.round((Number(s.protein) || 0) * 10) / 10,
+        carbs: Math.round((Number(s.carbs) || 0) * 10) / 10,
+        fat: Math.round((Number(s.fat) || 0) * 10) / 10,
+        grams: Math.round(Number(s.grams) || 0),
+      },
+      bestandteile: rest,
+    });
   });
 
   app.patch("/api/nutrition/:id", requireAuth, async (req: AuthRequest, res) => {
