@@ -249,6 +249,9 @@ export default function AppHeader() {
                 to={to}
                 className={`app-tabbar__item${active ? ' is-active' : ''}`}
                 aria-current={active ? 'page' : undefined}
+                /* Auch beim Tippen auf den schon aktiven Tab schließen — sonst
+                   bliebe das Panel über der Leiste stehen. */
+                onClick={() => setOpen(false)}
               >
                 {Icon ? <Icon size={20} strokeWidth={1.9} /> : null}
                 <span>{t(labelKey)}</span>
