@@ -31,6 +31,8 @@ import {
 import WorkoutSheet from './WorkoutSheet';
 import { TrainingTagesdetail } from '../components/training/TrainingTagesdetail';
 import { aufSyncFertig } from '../lib/syncStatus';
+import { vorratPlan, vorratWorkouts } from '@/src/lib/vorladen';
+import { hole } from '@/src/lib/datenVorrat';
 import { tempoAngabe } from '../lib/tempo';
 import {
   DAY_LABELS,
@@ -183,7 +185,7 @@ export default function TrainingPage() {
     setError(null);
     setLaedt(true);
     try {
-      const [plan, list] = await Promise.all([fetchActivePlan().catch(() => null), fetchWorkouts().catch(() => [])]);
+      const [plan, list] = await Promise.all([vorratPlan(), vorratWorkouts()]);
       // Ohne Plan ausdrücklich leeren: sonst bleibt die zuletzt geladene Woche stehen,
       // auch wenn der Plan inzwischen gelöscht wurde.
       setWeek(plan?.week ?? null);
@@ -200,8 +202,9 @@ export default function TrainingPage() {
       void (async () => {
         try {
           const [coach, wp] = await Promise.all([
-            api<Array<{ id: string; type?: string; status?: string; name?: string | null; current_week?: number }>>(
-              '/api/coach/plans',
+            hole<Array<{ id: string; type?: string; status?: string; name?: string | null; current_week?: number }>>(
+              'coach:plan',
+              () => api<Array<{ id: string; type?: string; status?: string; name?: string | null; current_week?: number }>>('/api/coach/plans'),
             ).catch(() => []),
             api<{ eintraege?: Array<{ name?: string | null }> }>(
               `/api/trainings/plan?von=${shiftYmdLocal(today, -28)}&bis=${shiftYmdLocal(today, 28)}`,

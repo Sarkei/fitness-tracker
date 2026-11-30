@@ -47,6 +47,7 @@ type PlanHeuteZeile = {
   inhalt?: { uebungen?: unknown[] };
 };
 import { aufSyncFertig } from '../lib/syncStatus';
+import { vorratGarminStats, vorratMonat, vorratPlan, vorratWorkouts } from '@/src/lib/vorladen';
 import BilanzChart from './BilanzChart';
 import {
   fastenSerie,
@@ -220,9 +221,9 @@ export default function TodayPage() {
   const load = useCallback(async () => {
     setLaedt(true);
     const [month, list, plan] = await Promise.all([
-      fetchMonth().catch(() => []),
-      fetchWorkouts().catch(() => []),
-      fetchActivePlan().catch(() => null),
+      vorratMonat().catch(() => []),
+      vorratWorkouts().catch(() => []),
+      vorratPlan().catch(() => null),
     ]);
     setMonatEntries(month);
     setEntries(month.filter((e) => toYmd(e.date) === date));
@@ -371,16 +372,8 @@ export default function TodayPage() {
    */
   const holeTagesform = useCallback(async () => {
     try {
-      const r = await api<{
-        reihe?: Array<{
-          date: string;
-          schlafStunden?: number | null;
-          schlafScore?: number | null;
-          hrv?: number | null;
-          ruhepuls?: number | null;
-          bodyBatteryMax?: number | null;
-        }>;
-      }>('/api/integrations/garmin/stats');
+      /* Aus dem Vorrat: beim App-Start schon geladen, hier sofort da. */
+      const r = await vorratGarminStats();
       const reihe = (r.reihe ?? []).filter((x) => x.date && x.date.slice(0, 10) <= date);
       const heute = reihe[reihe.length - 1];
       if (!heute) return;

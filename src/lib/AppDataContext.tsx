@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from './api';
+import { hole } from './datenVorrat';
 import { useAuth } from './AuthContext';
 import type { Nutrition, MealTemplate, Workout, WorkoutTemplate } from '../types';
 import {
@@ -142,7 +143,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     try {
       const [w, t] = await withTimeout(
         Promise.all([
-          api<Workout[]>('/api/workouts'),
+          hole<Workout[]>('workouts', () => api<Workout[]>('/api/workouts')),
           api<WorkoutTemplate[]>('/api/workout-templates'),
         ]),
         BOOTSTRAP_FETCH_TIMEOUT_MS,
@@ -168,7 +169,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     try {
       const [n, t] = await withTimeout(
         Promise.all([
-          api<Nutrition[]>('/api/nutrition'),
+          hole<Nutrition[]>('ernaehrung:monat', () => api<Nutrition[]>('/api/nutrition')),
           api<MealTemplate[]>('/api/meal-templates'),
         ]),
         BOOTSTRAP_FETCH_TIMEOUT_MS,
@@ -218,7 +219,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     let plans: CoachPlanSummary[] = [];
     try {
       plans = await withTimeout(
-        api<CoachPlanSummary[]>('/api/coach/plans'),
+        hole<CoachPlanSummary[]>('coach:plan', () => api<CoachPlanSummary[]>('/api/coach/plans')),
         BOOTSTRAP_FETCH_TIMEOUT_MS,
         'coach plans bootstrap',
       );

@@ -25,6 +25,7 @@ import {
 import { api } from '../lib/api';
 import { fetchMonth, fetchWorkouts, formatDay, type FoodEntry, type WorkoutEntry } from './simpleApi';
 import { aufSyncFertig } from '../lib/syncStatus';
+import { vorratMonat as vorratMonatP, vorratWorkouts as vorratWorkoutsP } from '@/src/lib/vorladen';
 import { TrainingTagesdetail, TagesZeileKlick } from '../components/training/TrainingTagesdetail';
 import {
   bestleistungen,
@@ -90,8 +91,8 @@ export default function ProgressPage() {
     setLaedt(true);
     try {
       const [w, f, gw] = await Promise.all([
-        fetchWorkouts(),
-        fetchMonth(),
+        vorratWorkoutsP(),
+        vorratMonatP(),
         /*
          * Gewicht aus dem eigenen Endpunkt statt nur aus dem Profil.
          *

@@ -17,6 +17,7 @@ import { Card, EmptyState, PageHeader } from './ui';
 import { dauerMinuten, fetchWorkouts, formatDay, type WorkoutEntry } from './simpleApi';
 import { toYmd } from './analytics';
 import { aufSyncFertig } from '../lib/syncStatus';
+import { vorratWorkouts } from '@/src/lib/vorladen';
 
 /** Monatsname für die Gruppenüberschrift. */
 function monatLabel(ymd: string): string {
@@ -44,7 +45,7 @@ export default function VerlaufPage() {
    */
   const laden = useCallback(async () => {
     try {
-      const liste = await fetchWorkouts();
+      const liste = await vorratWorkouts();
       setWorkouts(liste);
       setFehler(null);
     } catch (e) {

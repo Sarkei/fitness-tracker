@@ -5,6 +5,7 @@ import { useAuth } from './lib/AuthContext';
 import Shell from './components/layout/Shell';
 import OnboardingFlow from './components/onboarding/OnboardingFlow';
 import { prefetchMainRoutes } from './lib/prefetchRoutes';
+import { vorladenStarten } from './lib/vorladen';
 import { needsDataMigration } from './lib/dataMigration';
 import DataMigrationOverlay from './components/system/DataMigrationOverlay';
 import RouteErrorBoundary from './components/ui/RouteErrorBoundary';
@@ -45,6 +46,12 @@ const AppContent = () => {
   useEffect(() => {
     if (user && profile?.onboarded) {
       prefetchMainRoutes();
+      /*
+       * Daten parallel zum Chunk-Laden holen. Vorher lud jede Seite ihre Werte
+       * selbst beim ersten Öffnen — sichtbar als „2.000 kcal", das kurz darauf
+       * auf „1.900 kcal" sprang.
+       */
+      vorladenStarten();
     }
   }, [user, profile?.onboarded]);
 

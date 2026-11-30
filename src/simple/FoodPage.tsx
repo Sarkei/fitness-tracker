@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api';
+import { vorratMonat, vorratPlan, vorratGerichte, vorratGarminHeute } from '@/src/lib/vorladen';
+import { vorratVerwerfen as vorratWeg } from '@/src/lib/datenVorrat';
 import {
   Camera,
   ChevronLeft,
@@ -121,11 +123,15 @@ export default function FoodPage() {
   const load = useCallback(async () => {
     setLaedt(true);
     try {
-      // Ein Aufruf fuer 30 Tage statt 30 einzelne
+      /*
+       * Alle drei Abrufe laufen über den Datenvorrat: Beim App-Start schon
+       * geladen, kommt hier sofort ein Wert zurück — kein Zwischenstand mit
+       * Fallback-Zahlen mehr (das war das „2.000 → 1.900 kcal").
+       */
       const [month, plan, mp] = await Promise.all([
-        fetchMonth(),
-        fetchActivePlan().catch(() => null),
-        fetchMealplannerGerichte(),
+        vorratMonat(),
+        vorratPlan(),
+        vorratGerichte(),
       ]);
       setMonat(month);
       setEntries(month.filter((e) => toYmd(e.date) === date));
@@ -144,14 +150,7 @@ export default function FoodPage() {
        * Verbrauch von heute (Grundumsatz 836 statt 2.614 kcal) und das Budget
        * rechnete mit dem falschen Wert.
        */
-      api<{
-        verbunden?: boolean;
-        datum?: string;
-        gesamt?: number | null;
-        aktiv?: number | null;
-        passiv?: number | null;
-        schnitt?: { gesamt?: number | null };
-      }>(`/api/integrations/garmin/heute?date=${date}`)
+      vorratGarminHeute(date)
         .then((r) => {
           const gesamt = r.gesamt ?? null;
           const aktiv = Number(r.aktiv ?? 0);
@@ -181,6 +180,16 @@ export default function FoodPage() {
 
   useEffect(() => {
     void load();
+    /*
+     * Nach einem Garmin-Sync sind Verbrauch und Tageswerte neu — den Vorrat
+     * verwerfen, sonst zeigen andere Seiten weiter den alten Stand.
+     */
+    const ab = aufSyncFertig(() => {
+      vorratWeg('garminHeute');
+      vorratWeg('garminStats');
+      void load();
+    });
+    return ab;
   }, [load]);
 
   const sum = totals(entries);
@@ -236,6 +245,14 @@ export default function FoodPage() {
    * aus den Einheiten.
    */
   const garminGesamt = verbrauch?.gesamt ?? null;
+  /*
+   * Ist das Budget belastbar?
+   *
+   * Vorher rechnete die Seite sofort mit `basisKcal` (Fallback 2400), bis der
+   * Garmin-Abruf zurückkam — sichtbar als Zahl, die kurz nach dem Öffnen sprang.
+   * Solange geladen wird, zeigen wir lieber „—“ als eine falsche Zahl.
+   */
+  const budgetBereit = verbrauch !== null || !laedt;
   const goalKcal =
     garminGesamt != null && garminGesamt > 0
       ? Math.round(garminGesamt)
@@ -411,7 +428,14 @@ export default function FoodPage() {
           </div>
 
           <div className="mt-2 flex flex-col items-center gap-6 sm:flex-row sm:items-start">
-            <Ring value={sum.kcal} max={goalKcal} label="gegessen" unit="kcal" size={132} />
+            {/* Solange das Budget noch lädt, kein Ring mit Fallback-Zahl. */}
+            {budgetBereit ? (
+              <Ring value={sum.kcal} max={goalKcal} label="gegessen" unit="kcal" size={132} />
+            ) : (
+              <div className="flex h-[132px] w-[132px] items-center justify-center">
+                <Loader2 className="h-6 w-6 animate-spin text-[var(--text-muted)]" />
+              </div>
+            )}
             <div className="w-full flex-1 space-y-3">
               <MacroBar label="Protein" value={sum.protein} max={goalProtein} />
               <MacroBar label="Kohlenhydrate" value={sum.carbs} max={goalCarbs} />
@@ -638,6 +662,7 @@ export default function FoodPage() {
                         entry={entry}
                         onSaved={() => {
                           setEditId(null);
+                          vorratWeg('monat');
                           void load();
                         }}
                         onCancel={() => setEditId(null)}
@@ -761,7 +786,10 @@ export default function FoodPage() {
           kategorie={rezeptOffen.kategorie}
           datum={date}
           onClose={() => setRezeptOffen(null)}
-          onSaved={() => void load()}
+          onSaved={() => {
+            vorratWeg('monat');
+            void load();
+          }}
         />
       )}
 
@@ -770,7 +798,10 @@ export default function FoodPage() {
           date={date}
           initialCategory={sheetFor}
           onClose={() => setSheetFor(null)}
-          onSaved={() => void load()}
+          onSaved={() => {
+            vorratWeg('monat');
+            void load();
+          }}
           onScan={() => {
             const ziel = sheetFor;
             setSheetFor(null);
