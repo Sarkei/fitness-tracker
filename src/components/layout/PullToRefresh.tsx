@@ -56,7 +56,6 @@ export default function PullToRefresh({ children, onAktualisiert }: Props) {
     try {
       await syncStarten(7);
       onAktualisiert?.();
-      window.dispatchEvent(new CustomEvent('fitness:aktualisiert'));
     } catch {
       /* Fehler zeigt die Statusleiste; die Seite behält ihren Stand. */
     } finally {

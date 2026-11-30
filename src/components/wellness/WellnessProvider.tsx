@@ -10,6 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useLocation } from 'react-router-dom';
 import { AlertCircle, Loader2, RefreshCw } from 'lucide-react';
 import { api } from '@/src/lib/api';
+import { aufSyncFertig } from '@/src/lib/syncStatus';
 import { Card } from '@/src/simple/ui';
 import type { WellnessAktivitaet, WellnessTag } from '@/src/lib/wellness';
 
@@ -150,6 +151,16 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void laden();
+    /*
+     * Nach einem Abgleich neu laden — auch aus der Ferne ausgelöst.
+     *
+     * Der Health-Bereich hatte gar keine Anbindung an den Sync-Status: Wer im
+     * Profil oder per Herunterziehen abglich und danach Health öffnete, sah je
+     * nach Zeitpunkt noch die alten Werte. Jetzt zieht er nach jedem
+     * abgeschlossenen Abgleich nach.
+     */
+    const abSync = aufSyncFertig(() => void laden());
+    return abSync;
   }, [laden]);
 
   /**

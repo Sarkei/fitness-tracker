@@ -44,11 +44,36 @@ let status: SyncStatus = LEER;
 let timer: number | null = null;
 const hoerer = new Set<Hoerer>();
 
+/**
+ * Meldet einen abgeschlossenen Abgleich zusätzlich als Fenster-Ereignis.
+ *
+ * Warum zusätzlich zu `aufSyncFertig`: Dieses Ereignis wurde schon vorher von
+ * `PullToRefresh` gefeuert, aber niemand hörte darauf — Seiten ohne React-
+ * Anbindung (Verlauf, Health) luden nach einem Abgleich deshalb nicht neu und
+ * zeigten weiter den alten Stand. Jetzt geht es aus der einen Stelle raus, an
+ * der der Übergang „läuft → fertig" sicher erkannt wird.
+ */
+function meldeFertig(): void {
+  if (typeof window === 'undefined') return;
+  /*
+   * Doppelte Ereignisse dämpfen: `hole()` und `syncStarten` können denselben
+   * Abschluss beide bemerken. Ohne diese Sperre lüde jede Seite zweimal neu —
+   * bei Health heißt das zwei volle Abrufe hintereinander.
+   */
+  const jetzt = Date.now();
+  if (jetzt - letzteFertigMeldung < 1500) return;
+  letzteFertigMeldung = jetzt;
+  window.dispatchEvent(new CustomEvent('fitness:aktualisiert'));
+}
+
+let letzteFertigMeldung = 0;
+
 function melde(): void {
   for (const h of hoerer) h(status);
 }
 
 async function hole(): Promise<SyncStatus> {
+  const warLaeuft = status.laeuft;
   try {
     const r = await api<SyncStatus>('/api/integrations/sync-status');
     status = {
@@ -64,6 +89,12 @@ async function hole(): Promise<SyncStatus> {
     /* Aussetzer: letzten Stand behalten, nicht auf leer zurückfallen. */
   }
   melde();
+  /*
+   * Übergang „läuft → fertig" ist der einzige verlässliche Moment, in dem die
+   * Seiten neue Daten holen sollen. Hier zentral feuern, statt in jeder Seite
+   * einen eigenen Listener zu pflegen — Verlauf und Health hatten gar keinen.
+   */
+  if (warLaeuft && !status.laeuft) meldeFertig();
   return status;
 }
 
@@ -109,16 +140,36 @@ export async function syncStarten(days = 7): Promise<SyncStatus> {
   melde();
   starteTakt();
 
+  let fehler: string | null = null;
   try {
     await api('/api/integrations/refresh', {
       method: 'POST',
       body: JSON.stringify({ days }),
     });
-  } finally {
-    /* Direkt nachfragen — der Lauf kann sehr schnell fertig sein. */
-    await hole();
-    if (status.laeuft) starteTakt();
-    else stoppeTakt();
+  } catch (e) {
+    fehler = e instanceof Error ? e.message : 'Abgleich fehlgeschlagen.';
+  }
+
+  /*
+   * Direkt nachfragen — der Lauf kann sehr schnell fertig sein.
+   *
+   * `hole()` feuert das Ereignis „fertig" selbst, wenn es den Übergang
+   * mitbekommt. Endet der Server zwischen zwei Abfragen oder schlägt der
+   * Aufruf fehl, sieht `hole()` nie ein „läuft" — dann melden wir es hier.
+   */
+  const warLaeuft = status.laeuft;
+  await hole();
+  if (status.laeuft) {
+    starteTakt();
+  } else {
+    stoppeTakt();
+    if (warLaeuft && !fehler) meldeFertig();
+  }
+  if (fehler) {
+    status = { ...status, laeuft: false, fehler };
+    melde();
+    /* Auch bei einem Fehler neu laden: die Daten von vorher können frischer sein. */
+    meldeFertig();
   }
   return status;
 }

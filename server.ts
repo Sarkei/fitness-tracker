@@ -6500,6 +6500,14 @@ ${JSON.stringify(userCtx, null, 2)}
     lastAutoSyncAt?: string;
     /** Zeitpunkt des letzten VOLLEN Abgleichs (Historie, Schlaf, Aktivitaeten). */
     lastVollSyncAt?: string;
+    /**
+     * Zeitpunkt des letzten Aktivitaeten-Abrufs.
+     *
+     * Eigenes Feld, weil Aktivitaeten kuerzer takten als der volle Lauf: Wer
+     * eine Einheit aufzeichnet, soll sie nach Minuten sehen, nicht nach einer
+     * halben Stunde.
+     */
+    lastAktivitaetSyncAt?: string;
     /** Zugang ueber Garmin-Login (inoffiziell, kein Tageslimit). */
     login?: {
       email?: string;
@@ -8748,6 +8756,12 @@ ${JSON.stringify(userCtx, null, 2)}
             ...g,
             lastAutoSyncAt: new Date().toISOString(),
             lastVollSyncAt: new Date().toISOString(),
+            /*
+             * Auch den Aktivitaets-Zeitstempel setzen: Dieser Lauf hat sie
+             * gerade geholt. Ohne das würde der Hintergrund-Takt direkt danach
+             * noch einmal fragen.
+             */
+            lastAktivitaetSyncAt: new Date().toISOString(),
             lastError: undefined,
           });
 
@@ -9227,6 +9241,14 @@ ${JSON.stringify(userCtx, null, 2)}
   const GARMIN_LEICHT_MS = 5 * 60_000;
   const GARMIN_VOLL_MS = 30 * 60_000;
   /**
+   * Aktivitaeten: eigener, kuerzerer Takt.
+   *
+   * Ein einzelner zusaetzlicher Aufruf je Lauf. Damit taucht eine frisch
+   * hochgeladene Einheit nach spaetestens zehn Minuten auf, statt bis zum
+   * naechsten vollen Lauf zu warten.
+   */
+  const GARMIN_AKTIVITAET_MS = 10 * 60_000;
+  /**
    * Garmin-Abgleich.
    *
    * Reihenfolge:
@@ -9260,11 +9282,24 @@ ${JSON.stringify(userCtx, null, 2)}
         if (g.login?.tokens) {
           const letzterLeicht = Date.parse(g.lastAutoSyncAt ?? '');
           const letzterVoll = Date.parse(g.lastVollSyncAt ?? '');
+          const letzterAktivitaet = Date.parse(g.lastAktivitaetSyncAt ?? '');
           const leichtFaellig =
             !Number.isFinite(letzterLeicht) || Date.now() - letzterLeicht > GARMIN_LEICHT_MS;
           const vollFaellig =
             !Number.isFinite(letzterVoll) || Date.now() - letzterVoll > GARMIN_VOLL_MS;
-          if (!leichtFaellig && !vollFaellig) continue;
+          /*
+           * Aktivitäten haben einen eigenen, kürzeren Takt.
+           *
+           * Vorher hingen sie am vollen Lauf (30 Min). Wer eine Einheit
+           * aufzeichnet und die App öffnet, wartete also bis zu eine halbe
+           * Stunde, bis sie auftauchte — obwohl ein einziger zusätzlicher
+           * Garmin-Aufruf reicht. Der Login-Zugang hat kein Tageslimit wie die
+           * Personal API, 10 Minuten sind deshalb vertretbar.
+           */
+          const aktivitaetFaellig =
+            !Number.isFinite(letzterAktivitaet) ||
+            Date.now() - letzterAktivitaet > GARMIN_AKTIVITAET_MS;
+          if (!leichtFaellig && !vollFaellig && !aktivitaetFaellig) continue;
 
           try {
             const tokens = entschluesseln(g.login.tokens);
@@ -9316,8 +9351,9 @@ ${JSON.stringify(userCtx, null, 2)}
               ...(vollFaellig ? { lastVollSyncAt: new Date().toISOString() } : {}),
             });
 
-            /* Aktivitaeten im vollen Lauf nachziehen. */
-            if (vollFaellig) {
+            /* Aktivitaeten: eigener Takt, unabhaengig vom vollen Lauf. */
+            let aktivitaetenGeholt = false;
+            if (vollFaellig || aktivitaetFaellig) {
               const liste = await garminAktivitaetenLogin(tokens, 40).catch(() => []);
               if (liste.length) {
                 await speichereGarminAktivitaeten(
@@ -9326,7 +9362,15 @@ ${JSON.stringify(userCtx, null, 2)}
                 ).catch((e) => {
                   console.warn('[garmin-login] Aktivitaeten speichern:', e);
                 });
+                aktivitaetenGeholt = true;
               }
+            }
+            /* Zeitstempel setzen — sonst fragt der Takt bei jedem Lauf erneut. */
+            if (aktivitaetenGeholt || (vollFaellig && !aktivitaetFaellig)) {
+              await writeGarminSettings(userId, {
+                ...(await readGarminSettings(userId)),
+                lastAktivitaetSyncAt: new Date().toISOString(),
+              }).catch(() => {});
             }
 
             continue; // Login hat geliefert — Personal API nicht mehr nötig.

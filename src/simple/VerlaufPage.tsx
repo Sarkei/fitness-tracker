@@ -10,12 +10,13 @@
  *  - selbst erfasste Einheit → /training (Tagesdetail mit Übungen und Sätzen)
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Dumbbell, Loader2, Search } from 'lucide-react';
 import { Card, EmptyState, PageHeader } from './ui';
 import { dauerMinuten, fetchWorkouts, formatDay, type WorkoutEntry } from './simpleApi';
 import { toYmd } from './analytics';
+import { aufSyncFertig } from '../lib/syncStatus';
 
 /** Monatsname für die Gruppenüberschrift. */
 function monatLabel(ymd: string): string {
@@ -33,23 +34,30 @@ export default function VerlaufPage() {
   /** 'alle' | 'uhr' | 'eigene' — Filter nach Herkunft. */
   const [filter, setFilter] = useState<'alle' | 'uhr' | 'eigene'>('alle');
 
-  useEffect(() => {
-    let ab = false;
-    setLaedt(true);
-    fetchWorkouts()
-      .then((liste) => {
-        if (!ab) setWorkouts(liste);
-      })
-      .catch((e) => {
-        if (!ab) setFehler(e instanceof Error ? e.message : 'Verlauf konnte nicht geladen werden.');
-      })
-      .finally(() => {
-        if (!ab) setLaedt(false);
-      });
-    return () => {
-      ab = true;
-    };
+  /**
+   * Daten holen.
+   *
+   * Als eigene Funktion, weil sie an zwei Stellen gebraucht wird: beim Öffnen
+   * und nach einem Abgleich. Vorher lud die Seite nur einmal beim Mount —
+   * Herunterziehen holte zwar neue Daten in die Datenbank, diese Liste blieb
+   * aber auf dem alten Stand stehen. Genau deshalb wirkte der Sync folgenlos.
+   */
+  const laden = useCallback(async () => {
+    try {
+      const liste = await fetchWorkouts();
+      setWorkouts(liste);
+      setFehler(null);
+    } catch (e) {
+      setFehler(e instanceof Error ? e.message : 'Verlauf konnte nicht geladen werden.');
+    }
   }, []);
+
+  useEffect(() => {
+    void laden().finally(() => setLaedt(false));
+    /* Nach einem Abgleich (Pull oder Knopf) neu holen. */
+    const abSync = aufSyncFertig(() => void laden());
+    return abSync;
+  }, [laden]);
 
   /** Gefiltert und nach Datum absteigend — neueste zuerst. */
   const gefiltert = useMemo(() => {
