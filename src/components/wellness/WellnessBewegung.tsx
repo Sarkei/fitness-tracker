@@ -117,7 +117,7 @@ export default function WellnessBewegung() {
 
       {detail === 'schritte' && (
         <KennzahlSheet
-          def={{ key: 'schritte', titel: 'Schritte', format: (v) => Math.round(v).toLocaleString('de-DE'), hoeherBesser: true,
+          def={{ key: 'schritte', titel: 'Schritte', format: (v) => Math.round(v).toLocaleString('de-DE'), hoeherBesser: true, art: 'schritte',
             hinweis: 'Alltagsbewegung pro Tag.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
           onClose={() => setDetail(null)}

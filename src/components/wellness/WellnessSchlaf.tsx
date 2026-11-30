@@ -364,7 +364,7 @@ export default function WellnessSchlaf() {
 
       {detail === 'dauer' && (
         <KennzahlSheet
-          def={{ key: 'dauer', titel: 'Schlafdauer', einheit: 'h', format: (v) => v.toFixed(1), hoeherBesser: true,
+          def={{ key: 'dauer', titel: 'Schlafdauer', einheit: 'h', format: (v) => v.toFixed(1), hoeherBesser: true, art: 'schlafStunden',
             hinweis: 'Nacht für Nacht. Unter 7 Stunden gilt als zu kurz.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: schlafStunden(t.sleepSecs) }))}
           onClose={() => setDetail(null)}
@@ -372,7 +372,7 @@ export default function WellnessSchlaf() {
       )}
       {detail === 'score' && (
         <KennzahlSheet
-          def={{ key: 'score', titel: 'Schlafscore', format: (v) => String(Math.round(v)), hoeherBesser: true,
+          def={{ key: 'score', titel: 'Schlafscore', format: (v) => String(Math.round(v)), hoeherBesser: true, art: 'schlafScore',
             hinweis: 'Qualität der Nacht: 80+ sehr gut, unter 40 schlecht.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.sleepScore ?? null }))}
           onClose={() => setDetail(null)}

@@ -163,22 +163,22 @@ export default function WellnessUebersicht() {
   // Jede Kachel ist anklickbar und oeffnet den Verlauf dazu.
   const kennzahlen: Record<string, Kennzahl> = {
     schlaf: {
-      def: { key: 'schlaf', titel: 'Schlafdauer', einheit: 'h', format: (v) => v.toFixed(1), hoeherBesser: true,
+      def: { key: 'schlaf', titel: 'Schlafdauer', einheit: 'h', format: (v) => v.toFixed(1), hoeherBesser: true, art: 'schlafStunden',
         hinweis: 'Nacht für Nacht. Unter 7 Stunden gilt als zu kurz.' },
       punkte: trendTage.map((t) => ({ datum: t.date, wert: schlafStunden(t.sleepSecs) })),
     },
     schritte: {
-      def: { key: 'schritte', titel: 'Schritte', format: (v) => Math.round(v).toLocaleString('de-DE'), hoeherBesser: true,
+      def: { key: 'schritte', titel: 'Schritte', format: (v) => Math.round(v).toLocaleString('de-DE'), hoeherBesser: true, art: 'schritte',
         hinweis: 'Alltagsbewegung pro Tag.' },
       punkte: trendTage.map((t) => ({ datum: t.date, wert: t.steps ?? null })),
     },
     hrv: {
-      def: { key: 'hrv', titel: 'HRV', einheit: 'ms', hoeherBesser: true,
+      def: { key: 'hrv', titel: 'HRV', einheit: 'ms', hoeherBesser: true, art: 'hrv',
         hinweis: 'Herzfrequenzvariabilität. Sinkt sie über Tage, fehlt Erholung.' },
       punkte: trendTage.map((t) => ({ datum: t.date, wert: t.hrv ?? null })),
     },
     puls: {
-      def: { key: 'puls', titel: 'Ruhepuls', einheit: 'bpm', hoeherBesser: false,
+      def: { key: 'puls', titel: 'Ruhepuls', einheit: 'bpm', hoeherBesser: false, art: 'ruhepuls',
         hinweis: 'Steigt er bei gleicher Belastung, ist das ein Ermüdungszeichen.' },
       punkte: trendTage.map((t) => ({ datum: t.date, wert: t.restingHr ?? null })),
     },

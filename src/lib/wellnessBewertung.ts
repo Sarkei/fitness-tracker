@@ -1,0 +1,160 @@
+/**
+ * Bewertung von Gesundheitswerten für die Verlaufsdiagramme.
+ *
+ * Ziel (Tims Vorgabe): Auf einen Blick sehen, wie gut ein Wert ist — über Farbe
+ * und ein Soll-Band, wie in der Garmin-App. Wer die Zahlen nicht deuten kann,
+ * sieht trotzdem sofort: im Rahmen oder nicht.
+ *
+ * Grundsätze:
+ *  - **Kein Erfinden.** Wo es fachlich keine belegte Grenze gibt, wird nichts
+ *    eingefärbt. Lieber neutral als falsch bewertet.
+ *  - **Richtung beachten.** Hoher Ruhepuls ist ungünstig, hohe HRV günstig,
+ *    Schlafdauer hat einen Zielbereich (zu viel ist auch nicht besser).
+ *  - Schwellen sind bewusst großzügig: Die Farbe soll auffallen, nicht jede
+ *    normale Schwankung rot machen.
+ */
+import type { Bewertung } from '@/src/components/wellness/VerlaufsDiagramm';
+
+export type KennzahlArt =
+  | 'hrv'
+  | 'ruhepuls'
+  | 'schlafStunden'
+  | 'schlafScore'
+  | 'bodyBattery'
+  | 'stress'
+  | 'spo2'
+  | 'atemfrequenz'
+  | 'schritte'
+  | 'vo2max';
+
+type Regel = {
+  /** Soll-Band (hellgrauer Streifen). Belegt, wo möglich. */
+  band?: { von: number; bis: number };
+  /**
+   * Bewertung eines Werts.
+   * `band` ist das oben genannte Band, damit die Funktion es nicht doppelt kennt.
+   */
+  bewerten: (wert: number, durchschnitt: number | null) => Bewertung;
+};
+
+/**
+ * Regeln je Kennzahl.
+ *
+ * Die Soll-Bänder folgen den in der App bereits verwendeten Größen:
+ *  - HRV: Garmins eigene Basis („27–37 ms") kommt aus `/api/integrations/garmin/stats`;
+ *    wenn sie fehlt, dient der 7-Tage-Schnitt als Mitte.
+ *  - Ruhepuls: kein festes Band — bewertet wird gegen den eigenen Schnitt.
+ *    Eine generelle Grenze („unter 60 ist gut") wäre bei 62er-Schnitt falsch.
+ *  - Schlaf: 7–9 h ist der übliche empfohlene Bereich.
+ *  - SpO₂: unter 95 % ist auffällig.
+ */
+export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel {
+  switch (art) {
+    case 'hrv':
+      return {
+        band:
+          durchschnitt != null
+            ? { von: Math.round(durchschnitt * 0.9), bis: Math.round(durchschnitt * 1.1) }
+            : undefined,
+        bewerten: (wert, schnitt) => {
+          if (schnitt == null || schnitt <= 0) return 'mittel';
+          if (wert >= schnitt * 0.95) return 'gut';
+          if (wert >= schnitt * 0.85) return 'mittel';
+          return 'schlecht';
+        },
+      };
+
+    case 'ruhepuls':
+      return {
+        bewerten: (wert, schnitt) => {
+          /*
+           * Ohne eigenen Schnitt keine Bewertung: Ein Anfänger mit 70 bpm ist
+           * nicht „schlecht", ein trainierter mit 55 aber auch nicht automatisch
+           * gesund. Erst der Vergleich mit sich selbst sagt etwas aus.
+           */
+          if (schnitt == null || schnitt <= 0) return 'mittel';
+          if (wert <= schnitt * 1.02) return 'gut';
+          if (wert <= schnitt * 1.08) return 'mittel';
+          return 'schlecht';
+        },
+      };
+
+    case 'schlafStunden':
+      return {
+        band: { von: 7, bis: 9 },
+        bewerten: (wert) => {
+          if (wert >= 7 && wert <= 9) return 'gut';
+          if (wert >= 6 && wert <= 10) return 'mittel';
+          return 'schlecht';
+        },
+      };
+
+    case 'schlafScore':
+      return {
+        band: { von: 70, bis: 100 },
+        bewerten: (wert) => (wert >= 80 ? 'gut' : wert >= 60 ? 'mittel' : 'schlecht'),
+      };
+
+    case 'bodyBattery':
+      return {
+        band: { von: 50, bis: 100 },
+        bewerten: (wert) => (wert >= 60 ? 'gut' : wert >= 30 ? 'mittel' : 'schlecht'),
+      };
+
+    case 'stress':
+      return {
+        band: { von: 0, bis: 25 },
+        bewerten: (wert) => (wert <= 25 ? 'gut' : wert <= 50 ? 'mittel' : 'schlecht'),
+      };
+
+    case 'spo2':
+      return {
+        band: { von: 95, bis: 100 },
+        bewerten: (wert) => (wert >= 95 ? 'gut' : wert >= 92 ? 'mittel' : 'schlecht'),
+      };
+
+    case 'atemfrequenz':
+      /* 12–20 Atemzüge/min gelten im Schlaf als normal. */
+      return {
+        band: { von: 12, bis: 20 },
+        bewerten: (wert) =>
+          wert >= 12 && wert <= 20 ? 'gut' : wert >= 10 && wert <= 22 ? 'mittel' : 'schlecht',
+      };
+
+    case 'schritte':
+      /*
+       * Kein Soll-Band: 10.000 ist eine Marketingzahl, keine medizinische Grenze.
+       * Bewertet wird gegen den eigenen Schnitt, damit die Farbe etwas über den
+       * Tag aussagt statt über eine erfundene Vorgabe.
+       */
+      return {
+        bewerten: (wert, schnitt) => {
+          if (schnitt == null || schnitt <= 0) return 'mittel';
+          if (wert >= schnitt * 1.1) return 'gut';
+          if (wert >= schnitt * 0.7) return 'mittel';
+          return 'schlecht';
+        },
+      };
+
+    case 'vo2max':
+      return {
+        bewerten: (wert, schnitt) => {
+          if (schnitt == null || schnitt <= 0) return 'mittel';
+          return wert >= schnitt ? 'gut' : wert >= schnitt * 0.95 ? 'mittel' : 'schlecht';
+        },
+      };
+
+    default:
+      return { bewerten: () => 'mittel' };
+  }
+}
+
+/**
+ * Durchschnitt der vorhandenen Werte — für die Bewertung „gegen sich selbst".
+ * Lücken (null) zählen nicht mit.
+ */
+export function mittelwert(werte: Array<number | null | undefined>): number | null {
+  const echte = werte.filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
+  if (!echte.length) return null;
+  return echte.reduce((a, b) => a + b, 0) / echte.length;
+}

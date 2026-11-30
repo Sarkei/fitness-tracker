@@ -202,7 +202,7 @@ export default function WellnessKoerper() {
 
       {detail === 'hrv' && (
         <KennzahlSheet
-          def={{ key: 'hrv', titel: 'HRV', einheit: 'ms', hoeherBesser: true,
+          def={{ key: 'hrv', titel: 'HRV', einheit: 'ms', hoeherBesser: true, art: 'hrv',
             hinweis: 'Herzfrequenzvariabilität. Sinkt sie über Tage, fehlt Erholung.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.hrv ?? null }))}
           onClose={() => setDetail(null)}
@@ -210,7 +210,7 @@ export default function WellnessKoerper() {
       )}
       {detail === 'puls' && (
         <KennzahlSheet
-          def={{ key: 'puls', titel: 'Ruhepuls', einheit: 'bpm', hoeherBesser: false,
+          def={{ key: 'puls', titel: 'Ruhepuls', einheit: 'bpm', hoeherBesser: false, art: 'ruhepuls',
             hinweis: 'Steigt er bei gleicher Belastung, ist das ein Ermüdungszeichen.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.restingHr ?? null }))}
           onClose={() => setDetail(null)}

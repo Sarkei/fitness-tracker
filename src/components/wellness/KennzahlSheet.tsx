@@ -10,6 +10,8 @@ import { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Sparkline } from '@/src/simple/ui';
+import VerlaufsDiagramm from './VerlaufsDiagramm';
+import { regelnFuer, type KennzahlArt } from '@/src/lib/wellnessBewertung';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 
 export type KennzahlPunkt = { datum: string; wert: number | null };
@@ -23,6 +25,13 @@ export type KennzahlDef = {
   /** Höher ist besser? Für die Trendfarbe. */
   hoeherBesser?: boolean;
   hinweis?: string;
+  /**
+   * Art der Kennzahl — steuert Soll-Band und Punktfarbe im Diagramm
+   * (siehe `src/lib/wellnessBewertung.ts`).
+   */
+  art?: KennzahlArt;
+  /** Festes Soll-Band, wenn Garmin eines liefert (z. B. HRV-Basis). */
+  sollBand?: { von: number; bis: number } | null;
 };
 
 function datumKurz(ymd: string): string {
@@ -169,13 +178,19 @@ export function KennzahlSheet({
                   Verlauf
                 </p>
                 {reihe.length >= 2 ? (
-                  <>
-                    <Sparkline values={reihe} height={110} einheit={def.einheit} />
-                    <div className="mt-1 flex justify-between text-[9.5px] text-[var(--text-muted)]">
-                      <span>{datumKurz(mitWertPunkte[0].datum)}</span>
-                      <span>{datumKurz(mitWertPunkte[mitWertPunkte.length - 1].datum)}</span>
-                    </div>
-                  </>
+                  <VerlaufsDiagramm
+                    punkte={punkte.map((p) => ({ datum: p.datum, wert: p.wert }))}
+                    sollBand={def.sollBand ?? (def.art ? regelnFuer(def.art, statistik.schnitt).band ?? null : null)}
+                    bewerten={
+                      def.art
+                        ? (wert) => regelnFuer(def.art!, statistik.schnitt).bewerten(wert, statistik.schnitt)
+                        : undefined
+                    }
+                    formatieren={fmt}
+                    hoehe={130}
+                    einheit={def.einheit}
+                    titel={def.titel}
+                  />
                 ) : (
                   <p className="py-6 text-center text-[11.5px] leading-relaxed text-[var(--text-muted)]">
                     {reihe.length === 1
