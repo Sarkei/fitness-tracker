@@ -55,6 +55,13 @@ import {
   zielTypAusProfil,
 } from './serien';
 
+/** „29. Nov." — kurze Tagesangabe für Hinweise an der Tagesform-Karte. */
+function formatDayKurz(ymd: string): string {
+  const d = new Date(`${ymd}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return ymd;
+  return d.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
+}
+
 /**
  * Startseite „Heute" — Tagesfokus statt zweitem Dashboard.
  *
@@ -345,45 +352,83 @@ export default function TodayPage() {
   const [tagesform, setTagesform] = useState<null | {
     schlafStunden: number | null;
     schlafScore: number | null;
+    /** Datum der Nacht, aus der der Schlafwert stammt (kann gestern sein). */
+    schlafDatum: string | null;
     hrv: number | null;
     ruhepuls: number | null;
     bodyBattery: number | null;
     hrvSchnitt: number | null;
   }>(null);
 
-  useEffect(() => {
-    let ab = false;
-    api<{
-      reihe?: Array<{
-        date: string;
-        schlafStunden?: number | null;
-        schlafScore?: number | null;
-        hrv?: number | null;
-        ruhepuls?: number | null;
-        bodyBatteryMax?: number | null;
-      }>;
-    }>('/api/integrations/garmin/stats')
-      .then((r) => {
-        if (ab) return;
-        const reihe = (r.reihe ?? []).filter((x) => x.date && x.date.slice(0, 10) <= date);
-        const heute = reihe[reihe.length - 1];
-        if (!heute) return;
-        const hrvWerte = reihe
-          .slice(-8, -1)
-          .map((x) => x.hrv)
-          .filter((x): x is number => typeof x === 'number' && x > 0);
-        setTagesform({
-          schlafStunden: heute.schlafStunden ?? null,
-          schlafScore: heute.schlafScore ?? null,
-          hrv: heute.hrv ?? null,
-          ruhepuls: heute.ruhepuls ?? null,
-          bodyBattery: heute.bodyBatteryMax ?? null,
-          hrvSchnitt: hrvWerte.length ? Math.round(hrvWerte.reduce((a, b) => a + b, 0) / hrvWerte.length) : null,
-        });
-      })
-      .catch(() => { if (!ab) setTagesform(null); });
-    return () => { ab = true; };
+  /**
+   * Tagesform holen.
+   *
+   * Als eigene Funktion, weil sie an drei Stellen gebraucht wird: beim Öffnen,
+   * nach einem Abgleich und wenn die App aus dem Hintergrund zurückkommt.
+   * Vorher lief sie nur EINMAL beim Öffnen — deshalb blieb die Karte morgens
+   * leer, obwohl der Abgleich die Werte kurz danach geschrieben hatte.
+   */
+  const holeTagesform = useCallback(async () => {
+    try {
+      const r = await api<{
+        reihe?: Array<{
+          date: string;
+          schlafStunden?: number | null;
+          schlafScore?: number | null;
+          hrv?: number | null;
+          ruhepuls?: number | null;
+          bodyBatteryMax?: number | null;
+        }>;
+      }>('/api/integrations/garmin/stats');
+      const reihe = (r.reihe ?? []).filter((x) => x.date && x.date.slice(0, 10) <= date);
+      const heute = reihe[reihe.length - 1];
+      if (!heute) return;
+      /*
+       * Schlaf gehört zur Nacht, HRV und Ruhepuls zum Tag. Fehlt der Schlaf im
+       * jüngsten Tag (die Uhr hat ihn noch nicht hochgeladen), gilt die letzte
+       * Nacht mit Wert — dieselbe Regel wie im Health-Bereich. Ohne das stand
+       * hier „—", während /health/schlaf längst eine Dauer zeigte.
+       */
+      const schlafZeile = [...reihe].reverse().find((x) => x.schlafStunden != null) ?? null;
+      const hrvWerte = reihe
+        .slice(-8, -1)
+        .map((x) => x.hrv)
+        .filter((x): x is number => typeof x === 'number' && x > 0);
+      setTagesform({
+        schlafStunden: schlafZeile?.schlafStunden ?? null,
+        schlafScore: schlafZeile?.schlafScore ?? heute.schlafScore ?? null,
+        schlafDatum: schlafZeile?.date ? schlafZeile.date.slice(0, 10) : null,
+        hrv: heute.hrv ?? null,
+        ruhepuls: heute.ruhepuls ?? null,
+        bodyBattery: heute.bodyBatteryMax ?? null,
+        hrvSchnitt: hrvWerte.length ? Math.round(hrvWerte.reduce((a, b) => a + b, 0) / hrvWerte.length) : null,
+      });
+    } catch {
+      /* Aussetzer: der letzte Stand bleibt stehen. */
+    }
   }, [date]);
+
+  useEffect(() => {
+    void holeTagesform();
+    /* Alle 5 Minuten nachziehen — im Takt des Hintergrund-Abgleichs. */
+    const timer = window.setInterval(() => void holeTagesform(), 5 * 60_000);
+    /*
+     * Zurück aus dem Hintergrund: morgens öffnet man die App, der Abgleich
+     * läuft im Hintergrund weiter — ohne diesen Griff bliebe die Karte auf dem
+     * Stand von vor dem Öffnen.
+     */
+    const beiSichtbar = () => {
+      if (document.visibilityState === 'visible') void holeTagesform();
+    };
+    document.addEventListener('visibilitychange', beiSichtbar);
+    /* Nach einem Abgleich (Pull oder Profil-Knopf) sofort neu holen. */
+    const abSync = aufSyncFertig(() => void holeTagesform());
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', beiSichtbar);
+      abSync();
+    };
+  }, [holeTagesform]);
 
   const [planWocheHeute, setPlanWocheHeute] = useState<PlanHeuteZeile[]>([]);
 
@@ -484,6 +529,16 @@ export default function TodayPage() {
                 ))}
               </div>
               <p className="mt-2 text-[11px] leading-snug" style={{ color: farbe }}>{urteil}</p>
+              {/*
+                Stammt der Schlaf nicht von heute, steht das dabei. Sonst sähe man
+                eine Dauer, die scheinbar zu heute gehört, obwohl sie von der
+                letzten Nacht ist.
+              */}
+              {tagesform.schlafDatum && tagesform.schlafDatum !== date && (
+                <p className="mt-1 text-[10px] leading-snug text-[var(--text-muted)]">
+                  Schlaf von {formatDayKurz(tagesform.schlafDatum)} — heute hat die Uhr noch nichts hochgeladen.
+                </p>
+              )}
             </button>
             {/* Zweiter Weg: die vier Werte einzeln — Schlaf zum Schlaf, Herz zum Herzen. */}
             <div className="mt-2.5 grid grid-cols-4 gap-2 border-t border-[var(--border-muted)] pt-2">

@@ -7833,16 +7833,63 @@ ${JSON.stringify(userCtx, null, 2)}
     }
   });
 
+  /**
+   * Schlaf der letzten Nacht nachziehen — wenn er für den jüngsten Tag fehlt.
+   *
+   * Tims Beobachtung: morgens in die App, Abgleich gelaufen, die Tagesform-Karte
+   * zeigt „—" für Schlaf; erst der Umweg über Health und zurück bringt den Wert.
+   * Ursache: Der 5-Minuten-Takt schreibt den Tag, bevor Garmin den Schlaf der
+   * Nacht hat — der leere Stand bleibt dann stehen, bis der nächste volle Lauf
+   * kommt (30 Minuten). Hier wird der Schlaf einmal direkt nachgeholt, sobald
+   * jemand die Startseite öffnet. Gedrosselt auf zwei Minuten je Nutzer, damit
+   * nicht jeder Seitenaufruf eine Garmin-Anfrage kostet.
+   */
+  const schlafNachziehZuletzt = new Map<number, number>();
+
   app.get("/api/integrations/garmin/stats", requireAuth, async (req: AuthRequest, res) => {
     try {
       const tage = Math.min(365, Math.max(7, Number(req.query.days) || 30));
-      const r = await pool.query(
-        `SELECT * FROM garmin_days
-          WHERE user_id = $1 AND date >= CURRENT_DATE - ($2 || ' days')::interval
-          ORDER BY date ASC`,
-        [req.userId, tage],
-      );
-      const rows = r.rows as Array<Record<string, unknown>>;
+      const lade = async () =>
+        (
+          await pool.query(
+            `SELECT * FROM garmin_days
+              WHERE user_id = $1 AND date >= CURRENT_DATE - ($2 || ' days')::interval
+              ORDER BY date ASC`,
+            [req.userId, tage],
+          )
+        ).rows as Array<Record<string, unknown>>;
+
+      let rows = await lade();
+
+      /* Fehlt der Schlaf beim jüngsten Tag, einmal live nachholen. */
+      const juengster = rows[rows.length - 1];
+      if (!juengster || juengster.sleep_secs == null) {
+        const zuletzt = schlafNachziehZuletzt.get(req.userId!) ?? 0;
+        if (Date.now() - zuletzt > 2 * 60_000) {
+          schlafNachziehZuletzt.set(req.userId!, Date.now());
+          try {
+            const g = await readGarminSettings(req.userId!);
+            if (g.login?.tokens) {
+              const heuteYmd = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+              /*
+               * Höchstens acht Sekunden warten. Die Startseite soll nicht an
+               * einer langsamen Garmin-Antwort hängen — lieber der gespeicherte
+               * Stand als eine ewige Ladezeit.
+               */
+              const frisch = await Promise.race([
+                tagVoll(entschluesseln(g.login.tokens), heuteYmd, { leicht: true }),
+                new Promise<null>((fertig) => setTimeout(() => fertig(null), 8000)),
+              ]);
+              if (frisch && frisch.sleepSecs != null) {
+                await speichereLoginTage(req.userId!, [frisch]);
+                rows = await lade();
+              }
+            }
+          } catch {
+            /* Uhr nicht erreichbar — die gespeicherten Tage bleiben gültig. */
+          }
+        }
+      }
 
       /** Durchschnitt über die vorhandenen Werte einer Spalte. */
       const mittel = (feld: string): number | null => {
