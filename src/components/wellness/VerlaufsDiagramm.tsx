@@ -40,6 +40,16 @@ export type VerlaufsDiagrammProps = {
   einheit?: string;
   /** Beschriftung unter dem Tooltip, z. B. „Schlaf". */
   titel?: string;
+  /**
+   * Feste Achsengrenzen (z. B. 0–100 für Body Battery).
+   *
+   * Ohne sie rechnet das Diagramm aus den vorhandenen Werten — bei Werten
+   * zwischen 44 und 74 entstand so eine Achse „41 bis 109", die bei einer
+   * Punktzahl von 100 keinen Sinn ergibt.
+   */
+  grenzen?: { von: number; bis: number };
+  /** Achsenbeschriftung und Tooltip-Zeile ausblenden (für Mini-Diagramme). */
+  kompakt?: boolean;
 };
 
 const FARBEN: Record<Bewertung, string> = {
@@ -63,6 +73,8 @@ export default function VerlaufsDiagramm({
   hoehe = 132,
   einheit,
   titel,
+  grenzen,
+  kompakt,
 }: VerlaufsDiagrammProps) {
   const [aktiv, setAktiv] = useState<number | null>(null);
   const flaecheRef = useRef<HTMLDivElement | null>(null);
@@ -74,6 +86,7 @@ export default function VerlaufsDiagramm({
 
   /* Achsengrenzen: Daten plus Soll-Band, damit das Band nie abgeschnitten wird. */
   const { min, max } = useMemo(() => {
+    if (grenzen) return { min: grenzen.von, max: grenzen.bis };
     const kandidaten = [...werte];
     if (sollBand) kandidaten.push(sollBand.von, sollBand.bis);
     if (!kandidaten.length) return { min: 0, max: 1 };
@@ -82,7 +95,7 @@ export default function VerlaufsDiagramm({
     const spanne = rohMax - rohMin || Math.max(1, rohMax * 0.1);
     const polster = spanne * 0.18;
     return { min: rohMin - polster, max: rohMax + polster };
-  }, [werte, sollBand]);
+  }, [werte, sollBand, grenzen]);
 
   const w = 100;
   const h = hoehe;
@@ -135,9 +148,9 @@ export default function VerlaufsDiagramm({
   return (
     <div className="select-none">
       <div className="flex items-stretch gap-2">
-        {/* Wertachse */}
+        {/* Wertachse (bei kompakt ausgeblendet) */}
         <div
-          className="flex flex-col justify-between text-[10px] tabular-nums text-[var(--muted)]"
+          className={`flex flex-col justify-between text-[10px] tabular-nums text-[var(--muted)] ${kompakt ? 'hidden' : ''}`}
           style={{ height: hoehe }}
         >
           <span>{zeigeWert(max)}</span>
@@ -244,7 +257,7 @@ export default function VerlaufsDiagramm({
       </div>
 
       {/* Tooltip-Zeile unter dem Diagramm — verdeckt nie die Kurve */}
-      <div className="mt-1.5 flex h-5 items-center justify-between text-[11px] tabular-nums">
+      <div className={`mt-1.5 flex h-5 items-center justify-between text-[11px] tabular-nums ${kompakt ? 'hidden' : ''}`}>
         {aktiverPunkt ? (
           <>
             <span className="text-[var(--muted)]">{tagLabel(aktiverPunkt.datum)}</span>

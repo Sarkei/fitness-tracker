@@ -11,7 +11,7 @@
  */
 
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, BarChart3, ChevronLeft, Flame, Footprints, Heart, LayoutGrid, Moon } from 'lucide-react';
+import { Activity, BarChart3, BatteryCharging, ChevronLeft, Flame, Footprints, Heart, LayoutGrid, Moon } from 'lucide-react';
 import { PageHeader } from '@/src/simple/ui';
 import { WellnessProvider } from './WellnessProvider';
 import WellnessUebersicht from './WellnessUebersicht';
@@ -21,6 +21,7 @@ import WellnessKoerper from './WellnessKoerper';
 import WellnessForm from './WellnessForm';
 import WellnessAktivitaeten from './WellnessAktivitaeten';
 import WellnessKalorien from './WellnessKalorien';
+import WellnessTagesform from './WellnessTagesform';
 
 /**
  * Titel und Beschreibung je Bereich. Die Kopfzeile zeigt, was man gerade
@@ -51,6 +52,10 @@ const BEREICHE: Record<string, { titel: string; text: string }> = {
     titel: 'Aktivitäten',
     text: 'Aufgezeichnete Einheiten von der Uhr, mit Puls, Tempo und Höhenprofil.',
   },
+  '/health/tagesform': {
+    titel: 'Tagesform',
+    text: 'Body Battery, Stress, Trainingsbereitschaft und Atmung — die Werte, die du sonst nur in Garmin Connect siehst.',
+  },
   '/health/kalorien': {
     titel: 'Kalorien',
     text: 'Verbrauch von Garmin und Gegessenes aus deinen Mahlzeiten — Tag für Tag.',
@@ -62,6 +67,7 @@ const UNTERSEITEN = [
   { pfad: '/health/schlaf', label: 'Schlaf', icon: Moon },
   { pfad: '/health/bewegung', label: 'Bewegung', icon: Footprints },
   { pfad: '/health/koerper', label: 'Herz & Körper', icon: Heart },
+  { pfad: '/health/tagesform', label: 'Tagesform', icon: BatteryCharging },
   { pfad: '/health/form', label: 'Form', icon: BarChart3 },
   { pfad: '/health/aktivitaeten', label: 'Aktivitäten', icon: Activity },
   { pfad: '/health/kalorien', label: 'Kalorien', icon: Flame },
@@ -114,6 +120,7 @@ export default function WellnessPage() {
           <Route path="schlaf" element={<WellnessSchlaf />} />
           <Route path="bewegung" element={<WellnessBewegung />} />
           <Route path="koerper" element={<WellnessKoerper />} />
+          <Route path="tagesform" element={<WellnessTagesform />} />
           <Route path="form" element={<WellnessForm />} />
           <Route path="aktivitaeten" element={<WellnessAktivitaeten />} />
           <Route path="kalorien" element={<WellnessKalorien />} />

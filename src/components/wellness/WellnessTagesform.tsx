@@ -1,0 +1,331 @@
+/**
+ * Health: Tagesform — Body Battery, Stress, Readiness und Atmung.
+ *
+ * Warum eine eigene Seite: Diese vier Werte stehen in Garmin Connect
+ * nebeneinander, in dieser App tauchten sie bisher NIRGENDS auf — weder auf
+ * einer Unterseite noch in einem Diagramm. Tims Ziel ist, dass niemand mehr zum
+ * Ansehen in Garmin Connect muss; dafür müssen genau diese Werte sichtbar sein.
+ *
+ * Alle Zahlen kommen aus `/api/integrations/intervals/wellness` (Tabelle
+ * `garmin_days`), also aus echten Uhr-Daten. Es wird nichts geschätzt: Fehlt ein
+ * Wert, steht dort ein Strich.
+ */
+
+import { useState } from 'react';
+import { Activity, BatteryCharging, Brain, Wind } from 'lucide-react';
+import { Card, SectionTitle } from '@/src/simple/ui';
+import { useWellness } from './WellnessProvider';
+import VerlaufsDiagramm from './VerlaufsDiagramm';
+import { regelnFuer } from '@/src/lib/wellnessBewertung';
+import { mittel } from '@/src/lib/wellness';
+
+/** Readiness-Stufe in Worte fassen (Garmin liefert Schlüssel wie MODERATE). */
+function readinessText(level: string | null | undefined): string {
+  const l = String(level ?? '').toUpperCase();
+  if (l.includes('PRIME') || l.includes('HIGH')) return 'Bereit für Belastung';
+  if (l.includes('MODERATE')) return 'Normale Belastung möglich';
+  if (l.includes('LOW')) return 'Erholung hat Vorrang';
+  if (l.includes('POOR')) return 'Körper braucht Ruhe';
+  return '—';
+}
+
+export default function WellnessTagesform() {
+  const { daten, zeitraum } = useWellness();
+  const tage = daten.tage;
+  const trendTage = daten.trendTage ?? tage;
+
+  const [detail, setDetail] = useState<'battery' | 'stress' | 'readiness' | 'atmung' | null>(null);
+
+  /* Letzte vorhandene Werte (auch wenn heute noch nichts hochgeladen ist). */
+  const letzter = [...trendTage].reverse();
+  const batteryJetzt = letzter.find((t) => t.bodyBatteryMax != null)?.bodyBatteryMax ?? null;
+  const batteryMin = letzter.find((t) => t.bodyBatteryMin != null)?.bodyBatteryMin ?? null;
+  const stressJetzt = letzter.find((t) => t.stress != null)?.stress ?? null;
+  const stressMax = letzter.find((t) => t.stressMax != null)?.stressMax ?? null;
+  const readinessJetzt = letzter.find((t) => t.readiness != null)?.readiness ?? null;
+  const readinessStufe = letzter.find((t) => t.readinessLevel)?.readinessLevel ?? null;
+  const atmungJetzt = letzter.find((t) => t.respiration != null)?.respiration ?? null;
+
+  /*
+   * Für Diagramme immer die Trendreihe (mindestens 7 Tage), nie den Filter.
+   *
+   * Bei „Heute" enthält `daten.tage` nur einen Tag — das Diagramm zeigte dann
+   * genau einen Punkt und sah kaputt aus. Der Filter bestimmt die Kennzahlen,
+   * der Verlauf kommt aus `trendTage`.
+   */
+  const reiheTage = trendTage.length >= 2 ? trendTage : tage;
+  const batteryReihe = reiheTage.map((t) => t.bodyBatteryMax ?? null);
+  const stressReihe = reiheTage.map((t) => t.stress ?? null);
+  const readinessReihe = reiheTage.map((t) => t.readiness ?? null);
+  const atmungReihe = reiheTage.map((t) => t.respiration ?? null);
+
+  const oBattery = mittel(batteryReihe.filter((v): v is number => v != null));
+  const oStress = mittel(stressReihe.filter((v): v is number => v != null));
+  const oReadiness = mittel(readinessReihe.filter((v): v is number => v != null));
+  const oAtmung = mittel(atmungReihe.filter((v): v is number => v != null));
+
+  const hat = (reihe: Array<number | null>) => reihe.some((v) => v != null);
+  const nichts = !hat(batteryReihe) && !hat(stressReihe) && !hat(readinessReihe) && !hat(atmungReihe);
+
+  if (nichts) {
+    return (
+      <Card className="p-5">
+        <p className="text-sm text-[var(--text-muted)]">
+          Für diesen Zeitraum liegen keine Tagesform-Werte vor. Body Battery, Stress, Readiness und
+          Atemfrequenz kommen aus der Garmin-App — verbinde sie unter „Daten & Sync“.
+        </p>
+      </Card>
+    );
+  }
+
+  /* Diagramm-Daten für das gewählte Detail. */
+  const detailKonfig = {
+    battery: {
+      titel: 'Body Battery',
+      einheit: 'von 100',
+      reihe: batteryReihe,
+      art: 'bodyBattery' as const,
+    },
+    stress: {
+      titel: 'Stress',
+      einheit: 'von 100',
+      reihe: stressReihe,
+      art: 'stress' as const,
+    },
+    readiness: {
+      titel: 'Trainingsbereitschaft',
+      einheit: 'von 100',
+      reihe: readinessReihe,
+      art: null,
+    },
+    atmung: {
+      titel: 'Atemfrequenz',
+      einheit: 'Atemzüge/min',
+      reihe: atmungReihe,
+      art: 'atemfrequenz' as const,
+    },
+  } as const;
+
+  const gewaehlt = detail ? detailKonfig[detail] : null;
+
+  return (
+    <div className="space-y-4">
+      {/* Vier Kennzahlen mit Verlauf — wie im Garmin-Bereich „Health Stats" */}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {hat(batteryReihe) && (
+          <Karte
+            icon={<BatteryCharging className="h-3.5 w-3.5" />}
+            titel="Body Battery"
+            wert={batteryJetzt != null ? String(Math.round(batteryJetzt)) : '—'}
+            einheit="von 100"
+            zusatz={batteryMin != null ? `Tief ${Math.round(batteryMin)}` : undefined}
+            hinweis="Energiereserve über den Tag. Fällt sie tief, war der Tag fordernd."
+            aktiv={detail === 'battery'}
+            onOeffnen={() => setDetail(detail === 'battery' ? null : 'battery')}
+            reihe={batteryReihe}
+            bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
+            sollBand={regelnFuer('bodyBattery', null).band ?? null}
+            grenzen={{ von: 0, bis: 100 }}
+          />
+        )}
+
+        {hat(stressReihe) && (
+          <Karte
+            icon={<Brain className="h-3.5 w-3.5" />}
+            titel="Stress"
+            wert={stressJetzt != null ? String(Math.round(stressJetzt)) : '—'}
+            einheit="von 100"
+            zusatz={stressMax != null ? `Hoch ${Math.round(stressMax)}` : undefined}
+            hinweis="Tagesdurchschnitt. Unter 25 gilt als entspannt, über 50 als belastet."
+            aktiv={detail === 'stress'}
+            onOeffnen={() => setDetail(detail === 'stress' ? null : 'stress')}
+            reihe={stressReihe}
+            bewerten={(w) => regelnFuer('stress', null).bewerten(w, null)}
+            sollBand={regelnFuer('stress', null).band ?? null}
+            grenzen={{ von: 0, bis: 100 }}
+          />
+        )}
+
+        {hat(readinessReihe) && (
+          <Karte
+            icon={<Activity className="h-3.5 w-3.5" />}
+            titel="Trainingsbereitschaft"
+            wert={readinessJetzt != null ? String(Math.round(readinessJetzt)) : '—'}
+            einheit="von 100"
+            zusatz={readinessText(readinessStufe)}
+            hinweis="Garmins Einschätzung, wie belastbar du heute bist."
+            aktiv={detail === 'readiness'}
+            onOeffnen={() => setDetail(detail === 'readiness' ? null : 'readiness')}
+            reihe={readinessReihe}
+            /* Für Readiness gibt es keine belegten Grenzen — nur neutral einfärben. */
+            bewerten={undefined}
+            sollBand={null}
+            grenzen={{ von: 0, bis: 100 }}
+          />
+        )}
+
+        {hat(atmungReihe) && (
+          <Karte
+            icon={<Wind className="h-3.5 w-3.5" />}
+            titel="Atemfrequenz"
+            wert={atmungJetzt != null ? String(Math.round(atmungJetzt * 10) / 10) : '—'}
+            einheit="Atemzüge/min"
+            zusatz={oAtmung != null ? `Ø ${Math.round(oAtmung * 10) / 10}` : undefined}
+            hinweis="Nachtatmung. 12–20 Atemzüge pro Minute gelten als normal."
+            aktiv={detail === 'atmung'}
+            onOeffnen={() => setDetail(detail === 'atmung' ? null : 'atmung')}
+            reihe={atmungReihe}
+            bewerten={(w) => regelnFuer('atemfrequenz', null).bewerten(w, null)}
+            sollBand={regelnFuer('atemfrequenz', null).band ?? null}
+            grenzen={{ von: 8, bis: 24 }}
+          />
+        )}
+      </div>
+
+      {/* Großes Diagramm für die gewählte Kennzahl */}
+      {gewaehlt && (
+        <Card className="space-y-2 p-5">
+          <SectionTitle
+            action={
+              <button
+                type="button"
+                onClick={() => setDetail(null)}
+                className="text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--simple-accent)]"
+              >
+                Schließen
+              </button>
+            }
+          >
+            {gewaehlt.titel} · Verlauf
+          </SectionTitle>
+          <VerlaufsDiagramm
+            punkte={gewaehlt.reihe.map((wert, i) => ({
+              datum: String(reiheTage[i]?.date ?? i),
+              wert,
+            }))}
+            /*
+             * Feste Achse je Kennzahl: Body Battery, Stress und Readiness sind
+             * Punktzahlen von 0 bis 100, Atmung liegt bei 8–24. Ohne das rechnet
+             * das Diagramm aus den Tageswerten und zeigt dann Achsen wie „-4",
+             * was bei Stress keinen Sinn ergibt.
+             */
+            grenzen={
+              gewaehlt.art === 'atemfrequenz' ? { von: 8, bis: 24 } : { von: 0, bis: 100 }
+            }
+            sollBand={gewaehlt.art ? regelnFuer(gewaehlt.art, null).band ?? null : null}
+            bewerten={
+              gewaehlt.art
+                ? (wert) => regelnFuer(gewaehlt.art!, null).bewerten(wert, null)
+                : undefined
+            }
+            formatieren={(v) => String(Math.round(v))}
+            hoehe={150}
+            einheit={gewaehlt.einheit}
+            titel={gewaehlt.titel}
+          />
+          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+            Antippen oder mit dem Finger über das Diagramm fahren zeigt Datum und Wert. Der graue
+            Streifen ist der empfohlene Bereich.
+          </p>
+        </Card>
+      )}
+
+      {/* Tagesübersicht der Zeitraumwerte */}
+      <Card className="p-5">
+        <SectionTitle>Durchschnitt im Zeitraum</SectionTitle>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            { label: 'Body Battery', wert: oBattery != null ? Math.round(oBattery) : '—', einheit: 'max' },
+            { label: 'Stress', wert: oStress != null ? Math.round(oStress) : '—', einheit: 'Ø' },
+            { label: 'Readiness', wert: oReadiness != null ? Math.round(oReadiness) : '—', einheit: 'Ø' },
+            { label: 'Atmung', wert: oAtmung != null ? Math.round(oAtmung * 10) / 10 : '—', einheit: '/min' },
+          ].map((k) => (
+            <div key={k.label} className="rounded-xl bg-[var(--surface-2)] px-3 py-2">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+                {k.label}
+              </p>
+              <p className="text-[15px] font-semibold tabular-nums text-[var(--ink)]">
+                {k.wert}
+                <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">{k.einheit}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+/**
+ * Kennzahlen-Karte mit Mini-Verlauf im Garmin-Stil.
+ *
+ * Antippen öffnet den großen Verlauf darunter — dieselbe Bedienung wie in der
+ * Garmin-App, wo man auf eine Kachel tippt und den Detailverlauf bekommt.
+ */
+function Karte({
+  icon,
+  titel,
+  wert,
+  einheit,
+  zusatz,
+  hinweis,
+  aktiv,
+  onOeffnen,
+  reihe,
+  bewerten,
+  sollBand,
+  grenzen,
+}: {
+  icon: React.ReactNode;
+  titel: string;
+  wert: string;
+  einheit: string;
+  zusatz?: string;
+  hinweis: string;
+  aktiv: boolean;
+  onOeffnen: () => void;
+  reihe: Array<number | null>;
+  bewerten?: (wert: number) => 'gut' | 'mittel' | 'schlecht';
+  sollBand: { von: number; bis: number } | null;
+  /** Feste Achsengrenzen (0–100 bei Punktwerten, sonst Datenbereich). */
+  grenzen?: { von: number; bis: number };
+}) {
+  return (
+    <Card className={`space-y-2 p-4 transition ${aktiv ? 'ring-1 ring-[var(--simple-accent)]' : ''}`}>
+      <button type="button" onClick={onOeffnen} className="w-full text-left">
+        <div className="flex items-center gap-2">
+          <span className="text-[var(--simple-accent)]">{icon}</span>
+          <p className="text-[12px] font-semibold text-[var(--ink)]">{titel}</p>
+          {zusatz && (
+            <span className="ml-auto text-[10.5px] tabular-nums text-[var(--text-muted)]">{zusatz}</span>
+          )}
+        </div>
+        <p className="mt-1 text-[26px] font-semibold leading-none tabular-nums text-[var(--ink)]">
+          {wert}
+          <span className="ml-1.5 text-[11px] font-normal text-[var(--text-muted)]">{einheit}</span>
+        </p>
+      </button>
+
+      <div className="pointer-events-none">
+        {/*
+          Mini-Verlauf: dieselben farbigen Punkte wie im großen Diagramm, aber
+          ohne Achsen und ohne Tooltip — auf 54 px wäre beides unlesbar. Die
+          Punkte zeigen auf einen Blick die Tendenz und die Farben die Lage.
+        */}
+        <VerlaufsDiagramm
+          punkte={reihe.map((w, i) => ({ datum: `${i}`, wert: w }))}
+          sollBand={sollBand}
+          bewerten={bewerten ? (w) => bewerten(w) : undefined}
+          formatieren={(v) => String(Math.round(v))}
+          hoehe={54}
+          einheit={einheit}
+          titel={titel}
+          grenzen={grenzen}
+          kompakt
+        />
+      </div>
+
+      <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">{hinweis}</p>
+    </Card>
+  );
+}
