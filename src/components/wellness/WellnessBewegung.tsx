@@ -1,190 +1,236 @@
 /**
- * Wellness: Bewegung. Nur Alltagsbewegung: Schritte und Etagen.
+ * Health: Bewegung.
+ *
+ * Aufbau wie im Schlaf-Bereich: heute groß, dann 7 Tage (Diagramm + Liste),
+ * dann 30 Tage. Kein Zeitraum-Filter.
  */
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Footprints, Mountain } from 'lucide-react';
 import { Card } from '@/src/simple/ui';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
-import { berechneBand, regelnFuer } from '@/src/lib/wellnessBewertung';
+import { regelnFuer } from '@/src/lib/wellnessBewertung';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
-import { KennzahlSheet, KlickKachel } from './KennzahlSheet';
-import { Tagesdetail, TagesZeile } from './Tagesdetail';
-import { mittel, summe, zeitraumWert } from '@/src/lib/wellness';
+import { KennzahlSheet } from './KennzahlSheet';
+import { Tagesdetail } from './Tagesdetail';
+import { Abschnitt, TagesHero, WochenListe } from './HealthBausteine';
+import { mittel, summe } from '@/src/lib/wellness';
+
+const zahl = (v: number) => Math.round(v).toLocaleString('de-DE');
 
 export default function WellnessBewegung() {
-  const { daten, zeitraum } = useWellness();
-  const tage = daten.tage;
-  /** Diagramme und Detail-Sheets: immer mind. 7 Tage, auch bei "Heute". */
-  const trendTage = daten.trendTage ?? tage;
+  const { daten } = useWellness();
+  const tage = daten.trendTage ?? daten.tage;
   const [detail, setDetail] = useState<'schritte' | 'etagen' | null>(null);
   const [tagOffen, setTagOffen] = useState<string | null>(null);
-  const nurHeute = zeitraum === 1;
 
-  const schritte = tage.map((t) => t.steps ?? 0);
-  const etagen = tage.map((t) => t.floors ?? 0);
-  const hatSchritte = daten.verfuegbar.schritte;
+  const letzte7 = useMemo(() => tage.slice(-7), [tage]);
+  const heute = useMemo(() => [...tage].reverse().find((t) => t.steps != null) ?? null, [tage]);
 
-  const heuteSchritte = [...tage].reverse().find((t) => t.steps != null)?.steps ?? null;
-  const heuteEtagen = [...tage].reverse().find((t) => t.floors != null)?.floors ?? null;
   const schnittSchritte = mittel(tage.map((t) => t.steps));
   const schnittEtagen = mittel(tage.map((t) => t.floors));
-  /* 7/14/30/90 zeigen nur Durchschnitte, „Heute" den Tageswert. */
-  const schritteKachel = zeitraumWert(zeitraum, heuteSchritte, schnittSchritte);
-  const etagenKachel = zeitraumWert(zeitraum, heuteEtagen, schnittEtagen);
   const summeSchritte = summe(tage.map((t) => t.steps));
   const summeEtagen = summe(tage.map((t) => t.floors));
 
-  const besteTag = [...tage]
-    .filter((t) => t.steps != null)
-    .sort((a, b) => (b.steps ?? 0) - (a.steps ?? 0))[0];
+  const besteTag = useMemo(
+    () =>
+      [...tage].filter((t) => t.steps != null).sort((a, b) => (b.steps ?? 0) - (a.steps ?? 0))[0] ??
+      null,
+    [tage],
+  );
 
-  if (!hatSchritte) {
+  if (!daten.verfuegbar.schritte && !heute) {
     return (
       <div className="space-y-4">
         <WellnessToolbar />
         <Card className="p-5">
-          <p className="text-sm text-[var(--text-muted)]">Für diesen Zeitraum liegen keine Schrittdaten vor.</p>
+          <p className="text-sm text-[var(--muted)]">
+            Für diesen Zeitraum liegen keine Schrittdaten vor. Die Uhr muss Schritte
+            aufgezeichnet und hochgeladen haben.
+          </p>
         </Card>
       </div>
     );
   }
 
+  const schritteHeute = heute?.steps != null ? Number(heute.steps) : null;
+  const imZiel =
+    schnittSchritte != null && schritteHeute != null ? schritteHeute >= schnittSchritte : null;
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <WellnessToolbar />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KlickKachel
-          label={nurHeute ? 'Schritte heute' : 'Ø Schritte'}
-          value={schritteKachel != null ? Math.round(schritteKachel).toLocaleString('de-DE') : '—'}
-          hint={nurHeute ? 'heute' : 'pro Tag'}
-          onClick={() => setDetail('schritte')}
-        />
-        <KlickKachel
-          label={nurHeute ? 'Etagen heute' : 'Ø Etagen'}
-          value={etagenKachel != null ? Math.round(etagenKachel).toLocaleString('de-DE') : '—'}
-          hint={nurHeute ? 'heute' : 'pro Tag'}
-          onClick={() => setDetail('etagen')}
-        />
-        {!nurHeute && (
-          <KlickKachel
-            label="Bester Tag"
-            value={besteTag?.steps != null ? Math.round(besteTag.steps).toLocaleString('de-DE') : '—'}
-            hint={besteTag ? `${besteTag.date.split('-').reverse().slice(0, 2).join('.')}.` : 'Schritte'}
-            onClick={() => setDetail('schritte')}
-          />
-        )}
-        {!nurHeute && (
-          <KlickKachel
-            label="Gesamt"
-            value={summeSchritte != null ? Math.round(summeSchritte).toLocaleString('de-DE') : '—'}
-            hint={`Schritte · ${summeEtagen != null ? Math.round(summeEtagen).toLocaleString('de-DE') : '—'} Etg.`}
-            onClick={() => setDetail('schritte')}
-          />
-        )}
-      </div>
+      {/* 1 — Heute */}
+      <TagesHero
+        titel="Schritte"
+        icon={<Footprints className="h-3.5 w-3.5" />}
+        wert={schritteHeute != null ? zahl(schritteHeute) : '—'}
+        zusatz={
+          schnittSchritte != null
+            ? `${imZiel ? 'Über' : 'Unter'} deinem Schnitt von ${zahl(schnittSchritte)}`
+            : 'Noch keine Daten für heute'
+        }
+        farbe={imZiel === false ? 'var(--warn)' : 'var(--accent)'}
+      />
 
-      {/*
-        Verlaufs-Karten wie im Tagesform-Bereich: Soll-Band, farbige Punkte,
-        Achse und Hover. Vorher stand hier nur eine nackte Linie ohne Skala,
-        und bei „Heute" war die Seite bis auf zwei Kacheln leer — das war der
-        „lieblos"-Eindruck.
-      */}
-      <Card className="space-y-3 p-5">
-        <div className="flex items-baseline justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Footprints className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
-            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Schritte</p>
-          </div>
-          <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
-            {besteTag?.steps != null
-              ? `bester Tag ${Math.round(besteTag.steps).toLocaleString('de-DE')}`
-              : ''}
-          </span>
-        </div>
-        <VerlaufsDiagramm
-          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
-          sollBand={berechneBand(trendTage.map((t) => t.steps), 10) ?? null}
-          bewerten={(w) => regelnFuer('schritte', mittel(trendTage.map((t) => t.steps))).bewerten(w, mittel(trendTage.map((t) => t.steps)))}
-          formatieren={(v) => Math.round(v).toLocaleString('de-DE')}
-          gleitendesBand={{ fenster: regelnFuer('schritte', null).gleitend ?? 5 }}
-          hoehe={130}
-          titel="Schritte"
-        />
-      </Card>
-
-      {daten.verfuegbar.etagen && (
-        <Card className="space-y-3 p-5">
-          <div className="flex items-center gap-2">
-            <Mountain className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
-            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Etagen</p>
-          </div>
+      {/* 2 — Letzte 7 Tage */}
+      <Abschnitt titel="Letzte 7 Tage" hinweis="Tag antippen für Details">
+        <Card className="space-y-2 p-4">
           <VerlaufsDiagramm
-            punkte={trendTage.map((t) => ({ datum: t.date, wert: t.floors ?? null }))}
-            sollBand={berechneBand(trendTage.map((t) => t.floors), 10) ?? null}
-            formatieren={(v) => String(Math.round(v))}
-            gleitendesBand={{ fenster: 7 }}
-            hoehe={110}
-            titel="Etagen"
+            punkte={letzte7.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
+            sollBand={null}
+            gleitendesBand={{ fenster: regelnFuer('schritte', null).gleitend ?? 5 }}
+            bewerten={(w) =>
+              regelnFuer('schritte', mittel(letzte7.map((t) => t.steps))).bewerten(
+                w,
+                mittel(letzte7.map((t) => t.steps)),
+              )
+            }
+            formatieren={(v) => zahl(v)}
+            hoehe={120}
+            titel="Schritte"
           />
         </Card>
-      )}
+        <WochenListe
+          zeilen={[...letzte7].reverse().map((t) => ({ datum: t.date }))}
+          spalten={[
+            {
+              titel: 'Schritte',
+              wert: (d) => {
+                const s = letzte7.find((x) => x.date === d)?.steps;
+                return s != null ? zahl(Number(s)) : '—';
+              },
+            },
+            {
+              titel: 'Etagen',
+              wert: (d) => {
+                const f = letzte7.find((x) => x.date === d)?.floors;
+                return f != null ? String(Math.round(Number(f))) : '—';
+              },
+            },
+          ]}
+          onTag={setTagOffen}
+        />
+      </Abschnitt>
 
-      {tagOffen && (() => {
-        const t = tage.find((x) => x.date === tagOffen);
-        return t ? (
-          <Tagesdetail tag={t} aktivitaeten={daten.aktivitaeten} fokus="bewegung" onClose={() => setTagOffen(null)} />
-        ) : null;
-      })()}
+      {/* 3 — Letzte 30 Tage */}
+      <Abschnitt
+        titel="Letzte 30 Tage"
+        hinweis={summeSchritte ? `${zahl(summeSchritte)} Schritte` : undefined}
+      >
+        <Card className="space-y-2 p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-[12px] font-semibold text-[var(--ink)]">Schritte</p>
+            <button
+              type="button"
+              onClick={() => setDetail('schritte')}
+              className="text-[11px] font-semibold text-[var(--accent)]"
+            >
+              Details
+            </button>
+          </div>
+          <VerlaufsDiagramm
+            punkte={tage.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
+            sollBand={null}
+            gleitendesBand={{ fenster: regelnFuer('schritte', null).gleitend ?? 5 }}
+            bewerten={(w) => regelnFuer('schritte', schnittSchritte).bewerten(w, schnittSchritte)}
+            formatieren={(v) => zahl(v)}
+            hoehe={130}
+            titel="Schritte"
+          />
+        </Card>
+
+        {daten.verfuegbar.etagen && (
+          <Card className="space-y-2 p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Mountain className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                <p className="text-[12px] font-semibold text-[var(--ink)]">Etagen</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDetail('etagen')}
+                className="text-[11px] font-semibold text-[var(--accent)]"
+              >
+                Details
+              </button>
+            </div>
+            <VerlaufsDiagramm
+              punkte={tage.map((t) => ({ datum: t.date, wert: t.floors ?? null }))}
+              sollBand={null}
+              gleitendesBand={{ fenster: 7 }}
+              formatieren={(v) => String(Math.round(v))}
+              hoehe={100}
+              titel="Etagen"
+            />
+          </Card>
+        )}
+
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            { label: 'Ø Schritte', wert: schnittSchritte != null ? zahl(schnittSchritte) : '—' },
+            { label: 'Ø Etagen', wert: schnittEtagen != null ? zahl(schnittEtagen) : '—' },
+            { label: 'Bester Tag', wert: besteTag?.steps != null ? zahl(Number(besteTag.steps)) : '—' },
+            {
+              label: 'Ø Distanz',
+              wert: schnittSchritte != null ? `${((schnittSchritte * 0.75) / 1000).toFixed(1)} km` : '—',
+            },
+          ].map((k) => (
+            <Card key={k.label} className="p-3">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
+                {k.label}
+              </p>
+              <p className="mt-0.5 text-[16px] font-semibold tabular-nums text-[var(--ink)]">{k.wert}</p>
+            </Card>
+          ))}
+        </div>
+
+        {summeEtagen > 0 && (
+          <p className="text-[11.5px] leading-relaxed text-[var(--muted)]">
+            Insgesamt {zahl(summeSchritte)} Schritte und {zahl(summeEtagen)} Etagen im Zeitraum.
+          </p>
+        )}
+      </Abschnitt>
 
       {detail === 'schritte' && (
         <KennzahlSheet
-          def={{ key: 'schritte', titel: 'Schritte', format: (v) => Math.round(v).toLocaleString('de-DE'), hoeherBesser: true, art: 'schritte',
-            hinweis: 'Alltagsbewegung pro Tag.' }}
-          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
+          def={{
+            key: 'schritte',
+            titel: 'Schritte',
+            format: (v) => zahl(v),
+            hoeherBesser: true,
+            art: 'schritte',
+            hinweis: 'Alltagsbewegung pro Tag.',
+          }}
+          punkte={tage.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
           onClose={() => setDetail(null)}
         />
       )}
       {detail === 'etagen' && (
         <KennzahlSheet
-          def={{ key: 'etagen', titel: 'Etagen', hoeherBesser: true, hinweis: 'Erstiegene Etagen pro Tag.' }}
-          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.floors ?? null }))}
+          def={{
+            key: 'etagen',
+            titel: 'Etagen',
+            hoeherBesser: true,
+            art: 'etagen',
+            hinweis: 'Erstiegene Etagen pro Tag.',
+          }}
+          punkte={tage.map((t) => ({ datum: t.date, wert: t.floors ?? null }))}
           onClose={() => setDetail(null)}
         />
       )}
-
-      {!nurHeute && (
-      <Card className="p-5">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-          Tageswerte
-        </p>
-        <div className="max-h-80 overflow-y-auto">
-          <table className="w-full text-[12px]">
-            <thead className="sticky top-0 bg-[var(--card-bg)] text-[10px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
-              <tr>
-                <th className="py-1.5 text-left font-semibold">Datum</th>
-                <th className="py-1.5 text-right font-semibold">Schritte</th>
-                <th className="py-1.5 text-right font-semibold">Etagen</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-muted)]">
-              {[...tage].reverse().map((t) => (
-                <TagesZeile key={t.date} onClick={() => setTagOffen(t.date)}>
-                  <td className="py-1.5 text-[var(--text-muted)]">{t.date}</td>
-                  <td className="py-1.5 text-right tabular-nums">
-                    {t.steps != null ? Math.round(t.steps).toLocaleString('de-DE') : '—'}
-                  </td>
-                  <td className="py-1.5 text-right tabular-nums">
-                    {t.floors != null ? Math.round(t.floors) : '—'}
-                  </td>
-                </TagesZeile>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-      )}
+      {tagOffen && (() => {
+        const t = tage.find((x) => x.date === tagOffen);
+        return t ? (
+          <Tagesdetail
+            tag={t}
+            aktivitaeten={daten.aktivitaeten}
+            fokus="bewegung"
+            onClose={() => setTagOffen(null)}
+          />
+        ) : null;
+      })()}
     </div>
   );
 }

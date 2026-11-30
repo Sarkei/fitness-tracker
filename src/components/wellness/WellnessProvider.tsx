@@ -381,26 +381,12 @@ export function WellnessAktualisieren() {
  * Die Übersicht nutzt nur `WellnessAktualisieren`, weil sie die Tageslage zeigt.
  */
 export function WellnessToolbar() {
-  const { zeitraum, setZeitraum, laedt, daten, syncJetzt, synct, fortschritt } = useWellness();
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div className="flex gap-1.5">
-        {ZEITRAEUME.map((z) => (
-          <button
-            key={z.tage}
-            type="button"
-            onClick={() => setZeitraum(z.tage)}
-            className={`rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition ${
-              zeitraum === z.tage
-                ? 'border-[var(--simple-accent)] bg-[var(--simple-accent)] text-white'
-                : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-[var(--simple-accent)]'
-            }`}
-          >
-            {z.label}
-          </button>
-        ))}
-      </div>
-      <WellnessAktualisieren />
-    </div>
-  );
+  /*
+   * Nur noch Aktualisieren, keine Zeitraum-Knöpfe.
+   *
+   * Tims Vorgabe: Die Filterleiste (Heute/7/14/30/90) verschwindet. Jeder
+   * Bereich zeigt selbst Heute, die letzten 7 Tage und die letzten 30 Tage —
+   * was man sehen will, hängt nicht mehr von einem Schalter ab.
+   */
+  return <WellnessAktualisieren />;
 }

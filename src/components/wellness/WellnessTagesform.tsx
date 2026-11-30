@@ -14,7 +14,9 @@
 import { useState } from 'react';
 import { Activity, BatteryCharging, Brain, Wind } from 'lucide-react';
 import { Card, SectionTitle } from '@/src/simple/ui';
-import { useWellness } from './WellnessProvider';
+import { useWellness, WellnessToolbar } from './WellnessProvider';
+import { Abschnitt, TagesHero, WochenListe } from './HealthBausteine';
+import { Tagesdetail } from './Tagesdetail';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
 import { regelnFuer, berechneBand } from '@/src/lib/wellnessBewertung';
 import { mittel } from '@/src/lib/wellness';
@@ -35,6 +37,7 @@ export default function WellnessTagesform() {
   const trendTage = daten.trendTage ?? tage;
 
   const [detail, setDetail] = useState<'battery' | 'stress' | 'readiness' | 'atmung' | null>(null);
+  const [tagOffen, setTagOffen] = useState<string | null>(null);
 
   /* Letzte vorhandene Werte (auch wenn heute noch nichts hochgeladen ist). */
   const letzter = [...trendTage].reverse();
@@ -54,6 +57,8 @@ export default function WellnessTagesform() {
    * der Verlauf kommt aus `trendTage`.
    */
   const reiheTage = trendTage.length >= 2 ? trendTage : tage;
+  /** Letzte 7 Tage für den Wochenblock. */
+  const letzte7 = reiheTage.slice(-7);
   const batteryReihe = reiheTage.map((t) => t.bodyBatteryMax ?? null);
   const stressReihe = reiheTage.map((t) => t.stress ?? null);
   const readinessReihe = reiheTage.map((t) => t.readiness ?? null);
@@ -109,8 +114,25 @@ export default function WellnessTagesform() {
   const gewaehlt = detail ? detailKonfig[detail] : null;
 
   return (
-    <div className="space-y-4">
-      {/* Vier Kennzahlen mit Verlauf — wie im Garmin-Bereich „Health Stats" */}
+    <div className="space-y-6">
+      <WellnessToolbar />
+
+      {/* 1 — Heute: Body Battery als wichtigster Wert */}
+      <TagesHero
+        titel="Body Battery"
+        icon={<BatteryCharging className="h-3.5 w-3.5" />}
+        wert={batteryJetzt != null ? String(Math.round(batteryJetzt)) : '—'}
+        einheit="von 100"
+        zusatz={
+          stressJetzt != null
+            ? `Stress ${Math.round(stressJetzt)}${batteryMin != null ? ` · Tief ${Math.round(batteryMin)}` : ''}`
+            : 'Noch keine Werte für heute'
+        }
+        farbe={batteryJetzt != null && batteryJetzt < 30 ? 'var(--warn)' : 'var(--accent)'}
+      />
+
+      {/* 2 — Letzte 7 Tage: die vier Karten mit Verlauf */}
+      <Abschnitt titel="Letzte 7 Tage" hinweis="Tag antippen für Details">
       <div className="grid gap-3 sm:grid-cols-2">
         {hat(batteryReihe) && (
           <Karte
@@ -122,8 +144,8 @@ export default function WellnessTagesform() {
             hinweis="Energiereserve über den Tag. Fällt sie tief, war der Tag fordernd."
             aktiv={detail === 'battery'}
             onOeffnen={() => setDetail(detail === 'battery' ? null : 'battery')}
-            reihe={batteryReihe}
-            tage={reiheTage}
+            reihe={batteryReihe.slice(-7)}
+            tage={letzte7}
             bewertungArt="bodyBattery"
             bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
             sollBand={
@@ -145,8 +167,8 @@ export default function WellnessTagesform() {
             hinweis="Tagesdurchschnitt. Unter 25 gilt als entspannt, über 50 als belastet."
             aktiv={detail === 'stress'}
             onOeffnen={() => setDetail(detail === 'stress' ? null : 'stress')}
-            reihe={stressReihe}
-            tage={reiheTage}
+            reihe={stressReihe.slice(-7)}
+            tage={letzte7}
             bewertungArt="stress"
             bewerten={(w) => regelnFuer('stress', null).bewerten(w, null)}
             sollBand={regelnFuer('stress', null).band ?? null}
@@ -164,8 +186,8 @@ export default function WellnessTagesform() {
             hinweis="Garmins Einschätzung, wie belastbar du heute bist."
             aktiv={detail === 'readiness'}
             onOeffnen={() => setDetail(detail === 'readiness' ? null : 'readiness')}
-            reihe={readinessReihe}
-            tage={reiheTage}
+            reihe={readinessReihe.slice(-7)}
+            tage={letzte7}
             /* Für Readiness gibt es keine belegten Grenzen — nur neutral einfärben. */
             bewerten={undefined}
             sollBand={null}
@@ -183,8 +205,8 @@ export default function WellnessTagesform() {
             hinweis="Nachtatmung. 12–20 Atemzüge pro Minute gelten als normal."
             aktiv={detail === 'atmung'}
             onOeffnen={() => setDetail(detail === 'atmung' ? null : 'atmung')}
-            reihe={atmungReihe}
-            tage={reiheTage}
+            reihe={atmungReihe.slice(-7)}
+            tage={letzte7}
             bewertungArt="atemfrequenz"
             bewerten={(w) => regelnFuer('atemfrequenz', null).bewerten(w, null)}
             sollBand={regelnFuer('atemfrequenz', null).band ?? null}
@@ -192,6 +214,79 @@ export default function WellnessTagesform() {
           />
         )}
       </div>
+
+        {/* 7 Tage als Liste — jede Zeile öffnet das Tagesdetail */}
+        <WochenListe
+          zeilen={[...letzte7].reverse().map((t) => ({ datum: t.date }))}
+          spalten={[
+            {
+              titel: 'Battery',
+              wert: (d) => {
+                const v = letzte7.find((x) => x.date === d)?.bodyBatteryMax;
+                return v != null ? String(Math.round(Number(v))) : '—';
+              },
+            },
+            {
+              titel: 'Stress',
+              wert: (d) => {
+                const v = letzte7.find((x) => x.date === d)?.stress;
+                return v != null ? String(Math.round(Number(v))) : '—';
+              },
+            },
+            {
+              titel: 'Bereit',
+              wert: (d) => {
+                const v = letzte7.find((x) => x.date === d)?.readiness;
+                return v != null ? String(Math.round(Number(v))) : '—';
+              },
+            },
+          ]}
+          onTag={setTagOffen}
+        />
+      </Abschnitt>
+
+      {/* 3 — Letzte 30 Tage */}
+      <Abschnitt titel="Letzte 30 Tage">
+        <Card className="space-y-2 p-4">
+          <p className="text-[12px] font-semibold text-[var(--ink)]">Body Battery</p>
+          <VerlaufsDiagramm
+            punkte={reiheTage.map((t) => ({ datum: t.date, wert: t.bodyBatteryMax ?? null }))}
+            grenzen={{ von: 0, bis: 100 }}
+            gleitendesBand={{ fenster: regelnFuer('bodyBattery', null).gleitend ?? 7 }}
+            bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
+            formatieren={(v) => String(Math.round(v))}
+            hoehe={120}
+            titel="Body Battery"
+          />
+        </Card>
+        <Card className="space-y-2 p-4">
+          <p className="text-[12px] font-semibold text-[var(--ink)]">Stress</p>
+          <VerlaufsDiagramm
+            punkte={reiheTage.map((t) => ({ datum: t.date, wert: t.stress ?? null }))}
+            grenzen={{ von: 0, bis: 100 }}
+            gleitendesBand={{ fenster: regelnFuer('stress', null).gleitend ?? 5 }}
+            bewerten={(w) => regelnFuer('stress', null).bewerten(w, null)}
+            formatieren={(v) => String(Math.round(v))}
+            hoehe={100}
+            titel="Stress"
+          />
+        </Card>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {[
+            { label: 'Ø Battery', wert: oBattery != null ? String(Math.round(oBattery)) : '—' },
+            { label: 'Ø Stress', wert: oStress != null ? String(Math.round(oStress)) : '—' },
+            { label: 'Ø Bereit', wert: oReadiness != null ? String(Math.round(oReadiness)) : '—' },
+            { label: 'Ø Atmung', wert: oAtmung != null ? String(Math.round(oAtmung * 10) / 10) : '—' },
+          ].map((k) => (
+            <Card key={k.label} className="p-3">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
+                {k.label}
+              </p>
+              <p className="mt-0.5 text-[16px] font-semibold tabular-nums text-[var(--ink)]">{k.wert}</p>
+            </Card>
+          ))}
+        </div>
+      </Abschnitt>
 
       {/* Großes Diagramm für die gewählte Kennzahl */}
       {gewaehlt && (
@@ -266,6 +361,18 @@ export default function WellnessTagesform() {
           ))}
         </div>
       </Card>
+
+      {tagOffen && (() => {
+        const t = reiheTage.find((x) => x.date === tagOffen);
+        return t ? (
+          <Tagesdetail
+            tag={t}
+            aktivitaeten={daten.aktivitaeten}
+            fokus="alle"
+            onClose={() => setTagOffen(null)}
+          />
+        ) : null;
+      })()}
     </div>
   );
 }

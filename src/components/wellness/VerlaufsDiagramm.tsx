@@ -69,6 +69,16 @@ export type VerlaufsDiagrammProps = {
   verbinden?: boolean;
   /** Achsenbeschriftung und Tooltip-Zeile ausblenden (für Mini-Diagramme). */
   kompakt?: boolean;
+  /**
+   * Beschriftung der x-Achse anzeigen.
+   *
+   * Sinnvoll bei 7 oder 30 Tagen: Ein Punkt ist ein Tag, also gehört ein Datum
+   * darunter. Bei einem einzelnen Wert (nur heute) wäre eine Achse sinnlos —
+   * dort `false` setzen. Standard: an, sobald mindestens drei Punkte da sind.
+   */
+  xAchse?: boolean;
+  /** Farbe der Linie (Standard: Akzentfarbe). Für Phasen-Vergleiche. */
+  farbe?: string;
 };
 
 const FARBEN: Record<Bewertung, string> = {
@@ -96,6 +106,8 @@ export default function VerlaufsDiagramm({
   kompakt,
   gleitendesBand,
   verbinden,
+  xAchse,
+  farbe,
 }: VerlaufsDiagrammProps) {
   const [aktiv, setAktiv] = useState<number | null>(null);
   const flaecheRef = useRef<HTMLDivElement | null>(null);
@@ -190,6 +202,31 @@ export default function VerlaufsDiagramm({
     return `${hin} ${zurueck} Z`;
   }, [punkte, gleitendesBand, min, max, hoehe]);
 
+  /*
+   * x-Achsen-Beschriftung: höchstens vier Labels, sonst überlappen sie auf
+   * 390 px. Bei wenigen Tagen bekommt jeder Tag sein Label.
+   */
+  const zeigeXAchse = xAchse ?? punkte.length >= 3;
+  const xLabels = useMemo(() => {
+    if (!zeigeXAchse || punkte.length === 0) return [] as Array<{ i: number; text: string }>;
+    const maxLabels = punkte.length <= 7 ? punkte.length : 4;
+    const schritt = Math.max(1, Math.floor((punkte.length - 1) / Math.max(1, maxLabels - 1)));
+    const indizes: number[] = [];
+    for (let i = 0; i < punkte.length; i += schritt) indizes.push(i);
+    /* Letzten Punkt immer mitnehmen, damit der Zeitraum klar endet. */
+    if (indizes[indizes.length - 1] !== punkte.length - 1) indizes.push(punkte.length - 1);
+    return indizes.slice(-5).map((i) => {
+      const d = new Date(`${punkte[i].datum.slice(0, 10)}T12:00:00`);
+      if (Number.isNaN(d.getTime())) return { i, text: punkte[i].datum.slice(5) };
+      /* Kurz: Wochentag bei wenigen Tagen, sonst Tag.Monat. */
+      const text =
+        punkte.length <= 7
+          ? d.toLocaleDateString('de-DE', { weekday: 'short' })
+          : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
+      return { i, text: text.replace('.', '') };
+    });
+  }, [punkte, zeigeXAchse]);
+
   const aktiverPunkt = aktiv != null ? punkte[aktiv] : null;
   const bandOben = sollBand ? y(sollBand.bis) : null;
   const bandUnten = sollBand ? y(sollBand.von) : null;
@@ -269,7 +306,7 @@ export default function VerlaufsDiagramm({
             <path
               d={pfad}
               fill="none"
-              stroke="var(--ink)"
+              stroke={farbe ?? 'var(--ink)'}
               strokeWidth={1.6}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -320,6 +357,25 @@ export default function VerlaufsDiagramm({
           </div>
         </div>
       </div>
+
+      {/*
+        x-Achse: ein Label je Punkt (bei wenigen Tagen) oder vier Stützpunkte.
+        Bei einem einzelnen Wert entfällt sie ganz — ein Punkt ist ein Tag, das
+        erschließt sich.
+      */}
+      {zeigeXAchse && xLabels.length > 0 && !kompakt && (
+        <div className="relative mt-1 h-3.5" aria-hidden>
+          {xLabels.map(({ i, text }) => (
+            <span
+              key={`x-${i}`}
+              className="absolute -translate-x-1/2 text-[9.5px] tabular-nums text-[var(--muted)]"
+              style={{ left: `${(x(i) / w) * 100}%` }}
+            >
+              {text}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Tooltip-Zeile unter dem Diagramm — verdeckt nie die Kurve */}
       <div className={`mt-1.5 flex h-5 items-center justify-between text-[11px] tabular-nums ${kompakt ? 'hidden' : ''}`}>

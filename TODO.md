@@ -134,3 +134,25 @@ Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-20
       schnell 429. Braucht kostenlosen Schlüssel von fdc.nal.usda.gov in .env als
       USDA_API_KEY. Bis dahin fällt USDA oft aus (Semmel, Cola Zero, Pflaume-Tasche
       landen in der Schätzung).
+
+## 30.11.2026 (6) — Health-Bereiche neu aufbauen
+
+Ziel (Tim): Zeitraum-Filter (Heute/7/14/30/90) bei allen vier Bereichen raus.
+Stattdessen je Bereich: **Heute groß im Vordergrund**, darunter **letzte 7 Tage**
+als Diagramme UND Liste, jeder Tag anklickbar (wie beim Schlaf), darunter
+**letzte 30 Tage** mit Verlauf und Durchschnitten.
+Diagramme immer mit Hover und beschrifteter y-Achse; x-Achse nur, wenn sinnvoll
+(1 Punkt = 1 Tag braucht keine).
+
+Pakete:
+- [ ] 1. VerlaufsDiagramm: x-Achsen-Beschriftung (Wochentag/Datum), abschaltbar
+- [ ] 2. Gemeinsame Bausteine: TagesHero, WochenListe (7 Tage anklickbar), MonatsBlock
+- [ ] 3. WellnessProvider: Toolbar ohne Zeitraum-Knöpfe; 30 Tage laden
+- [ ] 4. Schlaf umbauen (mehr Diagramme: Dauer, Score, Phasen)
+- [ ] 5. Bewegung umbauen (Schritte, Etagen, Distanz)
+- [ ] 6. Herz & Körper umbauen (HRV, Puls, SpO2, Gewicht, VO2max)
+- [ ] 7. Tagesform umbauen (Body Battery, Stress, Readiness, Atmung)
+- [ ] 8. Prüfen 390x844 + 1280x577, Deploy, Commit
+
+Risiken: `zeitraumWert()` verliert seinen Zweck (prüfen statt löschen);
+Achsenlabels dürfen auf 390 px nicht überlappen (max. 4).
