@@ -10,6 +10,8 @@ import { getGenericFallback } from './GenericFallbackTable';
 import { foodToPipelineCandidate } from './ensurePipelineGenericFood';
 import { resolveSynonyms } from './SynonymResolver';
 import { OpenFoodFactsClient } from './OpenFoodFactsClient';
+import { sucheUsda, type UsdaTreffer } from './usdaClient';
+import { sucheChefkoch } from './chefkochClient';
 import { passesStrictOffNameMatch, scoreProduct, type OffSearchProduct } from './ProductScorer';
 
 type MatchOptions = {
@@ -143,6 +145,7 @@ export class FoodDatabaseService {
 
     const deduped = this.dedupeCandidates(candidates);
     const offAll = deduped.filter((c) => c.data_source === 'openfoodfacts');
+
     const strictOffAll = offAll.filter((c) => {
       const term = String(c.match_term || component.name).trim() || component.name;
       return passesStrictOffNameMatch(
@@ -157,16 +160,123 @@ export class FoodDatabaseService {
       .sort((a, b) => b._score - a._score);
     const hasStrictOff = usableStrictOff.length > 0;
 
+    /*
+     * USDA, wenn Open Food Facts keinen BRAUCHBAREN Treffer hat.
+     *
+     * Wichtig: nicht `offAll.length === 0` prüfen. OFF liefert oft lockere
+     * Treffer, die die strenge Namensprüfung nicht bestehen — dann stand hier
+     * „es gibt Kandidaten" und USDA wurde übersprungen, obwohl es echte Werte
+     * gehabt hätte. Genau daran wurde „Cola Zero" mit 42 kcal/100 g aus der
+     * zuckerhaltigen Cola berechnet.
+     *
+     * Reihenfolge bleibt: OFF zuerst (besser für deutsche Supermarkt-Produkte
+     * und Barcodes), USDA als zweite echte Quelle für Kettenprodukte.
+     */
+    const usdaTreffer: UsdaTreffer[] = hasStrictOff
+      ? []
+      : await sucheUsda(
+          options?.chainName
+            ? `${String(options.chainName).replace(/['’]s$/, '')} ${component.name}`
+            : component.name,
+          5,
+        );
+
+    /*
+     * Quellenwahl. Reihenfolge richtet sich nach dem, was die KI erkannt hat:
+     *
+     *   recipe → Chefkoch (geprüfte Rezept-Nährwerte je Portion)
+     *   chain  → USDA  (amtliche Ketten-Nährwerte)
+     *   sonst  → OFF   (Supermarkt-Produkte, Barcodes)
+     *
+     * Ohne diese Wahl wurde „Flammkuchen" in Teig und Belag zerlegt und die
+     * Mengen geschätzt — obwohl ein geprüftes Rezept mit 2.020 kcal vorlag.
+     */
+    const quelle = String(component.quelle ?? '') || (options?.chainName ? 'chain' : '');
+    let rezeptKandidat: CandidateWithScore | null = null;
+    if (quelle === 'recipe') {
+      const rezepte = await sucheChefkoch(component.name, 3).catch(() => []);
+      const bestes = rezepte[0];
+      if (bestes && bestes.kcalPortion > 0) {
+        /*
+         * Chefkoch liefert beide Werte: je Portion (2.020 kcal für ein Blech
+         * Flammkuchen) und je 100 g (219 kcal). Der Portionswert gilt für das
+         * GANZE Gericht — ihn direkt zu übernehmen ergab 2.020 kcal für ein
+         * 75-g-Stück. Den 100-g-Wert gibt es direkt von Chefkoch, damit rechnet
+         * die Pipeline dann die tatsächliche Portion.
+         */
+        const kcal100 =
+          bestes.kcal100 && bestes.kcal100 > 0
+            ? Math.round(bestes.kcal100)
+            : Math.round(bestes.kcalPortion / 4); /* grobe Notlösung: Portion ≈ 400 g */
+        /*
+         * Faktor vom 100-g-Wert auf die tatsächliche Portion. Chefkoch echnet
+         * die Makros je Portion; über den 100-g-Wert sind sie unabhängig von
+         * der Portionsgröße.
+         */
+        const faktor = kcal100 / Math.max(1, bestes.kcalPortion);
+        rezeptKandidat = {
+          rank: 1,
+          score: 78,
+          source_step: 'recipe' as const,
+          openfoodfacts_id: null,
+          product_name: capitalizeFoodDisplayName(bestes.titel),
+          brand: 'Chefkoch',
+          kcal_100g: kcal100,
+          protein_100g: Math.round(bestes.proteinPortion * faktor * 10) / 10,
+          carbs_100g: Math.round(bestes.carbsPortion * faktor * 10) / 10,
+          fat_100g: Math.round(bestes.fettPortion * faktor * 10) / 10,
+          fiber_100g: null,
+          serving_size: `${bestes.kcalPortion} kcal/Portion`,
+          data_completeness: bestes.nahrwertStatus === 'complete' ? ('full' as const) : ('partial' as const),
+          data_source: 'recipe_data' as const,
+          _score: 78,
+        };
+        executed.add('step1-recipe');
+      }
+    }
+
     let sortedAll: CandidateWithScore[] = [];
 
-    // Schritt 2: OFF — nur strenge Treffer zählen als Gewinner
-    if (hasStrictOff) {
+    /* USDA-Treffer zu Kandidaten machen — echte Daten, eigene Quelle. */
+    const usdaKandidaten: CandidateWithScore[] = usdaTreffer.map((t) => ({
+      rank: 1,
+      score: 70,
+      source_step: 'usda' as const,
+      openfoodfacts_id: null,
+      product_name: capitalizeFoodDisplayName(t.name),
+      brand: t.brand,
+      kcal_100g: t.kcal100,
+      protein_100g: t.protein100,
+      carbs_100g: t.carbs100,
+      fat_100g: t.fat100,
+      fiber_100g: t.fiber100,
+      serving_size: t.portionGrams ? `${t.portionGrams} g` : null,
+      data_completeness: 'full' as const,
+      data_source: 'chain_menu_data' as const,
+      _score: 70,
+    }));
+
+    // Schritt 2: Rezept → OFF → USDA → Generic
+    if (rezeptKandidat) {
+      /* Geprüfte Rezept-Nährwerte für ein ganzes Gericht: das beste Ergebnis. */
+      sortedAll = [rezeptKandidat];
+    } else if (hasStrictOff) {
       sortedAll = [...usableStrictOff];
       executed.add('step2-off-strict');
       if (ALLOW_GENERIC_WITH_OFF) {
         const genericAlt = await this.resolveGenericCatalogCandidate(component, executed);
         if (genericAlt) sortedAll.push(genericAlt);
       }
+    } else if (usdaKandidaten.length > 0) {
+      /*
+       * Schritt 2b: USDA hat echte Nährwerte gefunden.
+       *
+       * Diese Stufe gibt es, weil Kettenprodukte bei OFF oft ohne Nährwerte
+       * stehen. Vorher landete so ein Fall in der geschätzten Tabelle —
+       * obwohl die amtlichen Werte verfügbar waren.
+       */
+      sortedAll = [...usdaKandidaten];
+      executed.add('step2b-usda');
     } else {
       executed.add('step2-off-none');
       // Schritt 3: Generic-Katalog (+ zuvor KI-persistierte App-Einträge)

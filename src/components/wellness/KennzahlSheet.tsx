@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { X, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Sparkline } from '@/src/simple/ui';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 
 export type KennzahlPunkt = { datum: string; wert: number | null };
 
@@ -47,6 +48,8 @@ export function KennzahlSheet({
   /** Wenn gesetzt, ist jeder Tag anklickbar und oeffnet die Tagesansicht. */
   onTag?: (datum: string) => void;
 }): React.ReactElement {
+  /* Hintergrund sperren, solange das Sheet offen ist. */
+  useMobileOverlaySheet(true);
   const { werte, mitWert } = useMemo(() => {
     const w = punkte.map((p) => p.wert).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
     return { werte: w, mitWert: punkte.filter((p) => typeof p.wert === 'number') };

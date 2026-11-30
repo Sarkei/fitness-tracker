@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Camera, Check, Loader2, ScanBarcode, X } from 'lucide-react';
 import { PrimaryButton } from './ui';
 import { analyzeFood, fileToDataUrl, saveAnalyzedMeal, type V3Result } from './simpleApi';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { useTastaturOffen } from './useTastaturOffen';
 
 /**
@@ -59,6 +60,14 @@ export default function PhotoMealSheet({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  /*
+   * Hintergrund sperren, solange das Sheet offen ist.
+   *
+   * Ohne diesen Aufruf ließ sich die Seite hinter dem Popup weiter scrollen —
+   * Tims Rückmeldung: „wenn ich ein Popup aufmache, soll der Hintergrund
+   * gesperrt sein". Der Hook setzt `overflow: hidden` auf body und html.
+   */
+  useMobileOverlaySheet(true);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<'pick' | 'working' | 'review'>('pick');
 

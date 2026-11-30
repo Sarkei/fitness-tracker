@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, ChevronUp, Minus, Plus, Timer, X } from 'lucide-react';
 import { PrimaryButton } from './ui';
@@ -37,6 +38,8 @@ export default function WorkoutSheet({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  /* Hintergrund sperren, solange das Sheet offen ist. */
+  useMobileOverlaySheet(true);
   const [exercises, setExercises] = useState<Exercise[]>(() =>
     (day?.exercises ?? []).map(toExercise).length
       ? (day?.exercises ?? []).map(toExercise)

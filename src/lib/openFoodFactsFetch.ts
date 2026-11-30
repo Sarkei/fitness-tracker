@@ -108,9 +108,18 @@ async function searchViaSearchALicious(
   pageSize: number,
 ): Promise<{ foods: Food[]; rawHits: number }> {
   const q = normalizeOffSearchQuery(query);
+  /*
+   * `page_size`, nicht `size`.
+   *
+   * Die Suche von Open Food Facts hat den Parameter umbenannt. Mit `size`
+   * antwortete sie mit HTTP 422 (`extra_forbidden: "size"`) — das wurde als
+   * Suchfehler behandelt, und die ganze Pipeline fiel auf geschätzte
+   * Grammzahlen zurück, weil sie nie ein echtes Produkt zu sehen bekam.
+   * Daran lag, dass „Big Rösti" als „Big mac style 100 g" erschien.
+   */
   const params = new URLSearchParams({
     q,
-    size: String(Math.min(50, Math.max(1, pageSize))),
+    page_size: String(Math.min(50, Math.max(1, pageSize))),
   });
   const url = `https://search.openfoodfacts.org/search?${params.toString()}`;
   const r = await fetch(url, { headers: offHeaders(), signal: offFetchSignal() });

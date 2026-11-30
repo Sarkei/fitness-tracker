@@ -9,6 +9,7 @@
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { formLabel, schlafBewertung, schlafStunden, type WellnessAktivitaet, type WellnessTag } from '@/src/lib/wellness';
 
 /** Zeile mit Bezeichnung links und Wert rechts. Nur zeigen, wenn ein Wert da ist. */
@@ -58,6 +59,8 @@ export function Tagesdetail({
   fokus?: TagesdetailFokus;
   onClose: () => void;
 }): React.ReactElement {
+  /* Hintergrund sperren, solange das Sheet offen ist. */
+  useMobileOverlaySheet(true);
   const schlaf = schlafStunden(tag.sleepSecs);
   const form = formLabel(tag.tsb);
   const tagAktivitaeten = aktivitaeten.filter((a) => String(a.start_date_local ?? '').slice(0, 10) === tag.date);

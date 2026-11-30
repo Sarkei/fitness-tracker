@@ -6,6 +6,7 @@
  * standardmäßig eine Portion, alle Nährwerte rechnen sich anteilig mit.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { Loader2, Minus, Plus, X } from 'lucide-react';
 import {
   addFoodEntry,
@@ -44,6 +45,8 @@ function schrittText(schritt: { text?: string } | string): string {
 }
 
 export default function MealplannerRezeptSheet({ gericht, kategorie, datum, onClose, onSaved }: Props) {
+  /* Hintergrund sperren, solange das Sheet offen ist. */
+  useMobileOverlaySheet(true);
   const [rezept, setRezept] = useState<MealplannerRezept | null>(null);
   const [laedt, setLaedt] = useState(true);
   /*

@@ -21,6 +21,17 @@ export const MealSegmentResultSchema = z.object({
         quantity: z.number().positive(),
         unit: z.enum(['stk', 'scheibe', 'g', 'ml']),
         note: z.string().nullable().optional(),
+        /*
+         * Kette/Marke, zu der das Produkt gehört (z. B. „McDonald's").
+         * Wird an die Suche angehängt, damit „Big Rösti" als McDonald's-Produkt
+         * gefunden wird — und nicht als irgendein Rösti.
+         */
+        chain: z.string().nullable().optional(),
+        /*
+         * Von der KI gewählte Datenquelle. Fehlt sie (ältere Antworten, Foto),
+         * leitet die Pipeline sie aus Name und Kette ab.
+         */
+        source: z.enum(['chain', 'recipe', 'product', 'raw']).nullable().optional(),
       }),
     )
     .min(1),
@@ -32,14 +43,41 @@ const SEGMENT_PROMPT = `Du segmentierst eine Mahlzeit in einzelne Lebensmittel f
 
 Antworte NUR mit validem JSON (kein Markdown).
 
-Regeln:
+MARKEN- UND KETTENPRODUKTE ZUERST (wichtig):
+- Ist ein Produkt einer Kette oder Marke erkennbar (McDonald's, Burger King, Starbucks,
+  Subway, Nordsee, Vapiano, Block House, Dr. Oetker, Coca-Cola, Red Bull …) ODER ist es
+  ein benanntes Fertigprodukt („Big Mac", „Big Rösti", „McChicken", „Pommes", „Cola Zero",
+  „Pflaume Zimt Tasche")? Dann bleibt es EIN Item mit seinem echten Produktnamen.
+- Solche Produkte NICHT in Zutaten zerlegen. „Big Rösti Menü" wird zu „Big Rösti" +
+  „Pommes frites" + „Cola Zero" — nicht zu Kartoffeln, Ei und Öl.
+  Grund: Für Kettenprodukte gibt es offizielle Nährwerte; Zerlegen erfindet Werte.
+- Kettenname gehört in das Feld „chain" (z. B. „McDonald's"), nicht in den Produktnamen:
+  name = "Big Rösti", chain = "McDonald's".
+- Bei Menüs die enthaltenen Teile einzeln nennen (Hauptprodukt, Beilage, Getränk),
+  jeweils mit ihrer echten Portionsgröße.
+
+QUELLE PRO ITEM ANGEBEN (Feld „source"):
+- "chain"  → Ketten-/Markenprodukt mit offiziellen Nährwerten (McDonald's, Starbucks …)
+- "recipe" → klassisches Gericht, für das es Rezepte gibt (Flammkuchen, Lasagne,
+             Currywurst, Gulasch, Pfannkuchen, Chili con Carne, Kartoffelsalat …)
+- "product"→ einzelnes verpacktes Lebensmittel (Joghurt, Schokoriegel, Limonade)
+- "raw"    → einzelne Zutat (Mehl, Ei, Hähnchenbrust, Tomate, Reis)
+
+Rezepte NICHT in Zutaten zerlegen:
+- Ein Gericht wie „Flammkuchen" oder „Lasagne" bleibt EIN Item mit source "recipe" und
+  seiner echten Portionsmenge. Zutaten erst nennen, wenn der Nutzer sie selbst aufzählt
+  („Lasagne mit extra Käse" → Lasagne als recipe, Käse als raw).
+- Grund: Für Gerichte gibt es geprüfte Rezept-Nährwerte. Zerlegen in Teig/Belag/Sauce
+  erfindet Mengen und summiert falsch.
+
+SONST (normale Mahlzeit):
 - Nur einzelne Lebensmittel — maximal atomar segmentieren (jedes Item = ein Basis-Lebensmittel).
 - Keine zusammengesetzten Gerichtnamen (verboten: Leberkässemmel, Cheeseburger, Döner als ein Item).
-- Keine Marken, keine Zusatzbeschreibungen im Namen (nur: Leberkäse, Semmel, Senf — nicht „Backofen-Leberkäse Billa“).
+- Keine Zusatzbeschreibungen im Namen (nur: Leberkäse, Semmel, Senf — nicht „Backofen-Leberkäse Billa").
 - Bei Leberkässemmel: "Leberkäse" (nicht Fleischkäse) — warme Scheibe ca. 55 g, nicht 25 g Aufschnitt.
 - quantity = Stückzahl bei stk/scheibe, bei g/ml = Gramm bzw. Milliliter.
 - Gleicher Eingabetext → gleiche items (stabile Namen: Semmel bleibt Semmel).
-- Jeder name beginnt mit einem Großbuchstaben (z. B. „Paprika“, nicht „paprika“).
+- Jeder name beginnt mit einem Großbuchstaben (z. B. „Paprika", nicht „paprika").
 - Kein Küchengerät als Lebensmittel (verboten: Ofenblech, Backblech, Pfanne, Backpapier).
 - Keine pauschalen 100 g für alles — realistische Portionen (Gemüse am Blech oft 80–200 g pro Sorte oder 1 stk).
 - Keine Kalorien, keine Marken erfinden.
@@ -67,7 +105,7 @@ Beispiel: "Ofenblech mit Kartoffeln, Paprika, Hähnchen"
   → zusätzlich z. B. {"name":"Olivenöl","quantity":12,"unit":"g","note":"für Ofenblech"}
 
 JSON-Schema:
-{"meal_name":string,"items":[{"name":string,"quantity":number,"unit":"stk"|"scheibe"|"g"|"ml","note":string|null}]}`;
+{"meal_name":string,"items":[{"name":string,"quantity":number,"unit":"stk"|"scheibe"|"g"|"ml","note":string|null,"chain":string|null,"source":"chain"|"recipe"|"product"|"raw"}]}`;
 
 function extractJson(raw: string): unknown {
   const text = raw.trim();
@@ -77,10 +115,26 @@ function extractJson(raw: string): unknown {
   return JSON.parse(text.slice(start, end + 1));
 }
 
-function offSearchTermsForItem(name: string): string[] {
+function offSearchTermsForItem(name: string, chain?: string | null): string[] {
   const trimmed = name.trim();
   const key = trimmed.toLowerCase();
   const terms = new Set<string>([trimmed]);
+
+  /*
+   * Kettenprodukt: mit und ohne Kettennamen suchen.
+   *
+   * Open Food Facts führt McDonald's-Produkte als Marke, nicht im Produktnamen.
+   * „Big Rösti" allein findet nichts Brauchbares; „McDonald's Big Rösti" liefert
+   * den offiziellen Eintrag. Beide Varianten kommen in die Suche, damit
+   * Produkte ohne Markeneintrag trotzdem gefunden werden.
+   */
+  const kette = String(chain ?? '').trim();
+  if (kette) {
+    const kurz = kette.replace(/['’]s$/, '').trim();
+    terms.add(`${kette} ${trimmed}`);
+    if (kurz && kurz.toLowerCase() !== kette.toLowerCase()) terms.add(`${kurz} ${trimmed}`);
+  }
+
   if (/leberk[aä]se/.test(key) && !/fleischk[aä]se/.test(key)) {
     terms.add('Leberkäse');
     terms.add('Leberkaese');
@@ -198,8 +252,13 @@ export function mealAnalysisFromSegments(
         gram_reasoning: `Segmentierung: ${qtyLabel}${item.note ? ` (${item.note})` : ''}`,
         is_cooked: true,
         cooking_method: null,
+        /*
+         * Von der KI gewählte Quelle mitgeben — FoodDatabaseService entscheidet
+         * daran, ob Chefkoch (Rezept), USDA (Kette) oder OFF gefragt wird.
+         */
+        quelle: item.source ?? (item.chain ? 'chain' : null),
         search_strategy: {
-          primary: offSearchTermsForItem(item.name),
+          primary: offSearchTermsForItem(item.name, item.chain),
           secondary: [],
           generic_fallback: [item.name.trim()],
           off_database_fallback: slugOffFallback(item.name) || 'white_bread_generic',

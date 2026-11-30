@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { createPortal } from 'react-dom';
 import { Check, Plus, Trash2, X } from 'lucide-react';
 import { PrimaryButton } from './ui';
@@ -33,6 +34,8 @@ export default function SessionSheet({
     return fromPlan.length ? fromPlan : [{ name: '', sets: 3, reps: 10, weight: 0 }];
   }, [day]);
 
+  /* Hintergrund sperren, solange das Sheet offen ist. */
+  useMobileOverlaySheet(true);
   const [name, setName] = useState(title);
   const [rows, setRows] = useState<SaveExercise[]>(initial);
   const [vorschlagFuer, setVorschlagFuer] = useState<number | null>(null);

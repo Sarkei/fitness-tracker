@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { createPortal } from 'react-dom';
 import { Camera, Loader2, ScanBarcode, X } from 'lucide-react';
 import { api } from '../lib/api';
@@ -43,6 +44,8 @@ export function BarcodeSheet({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  /* Hintergrund sperren, solange das Sheet offen ist. */
+  useMobileOverlaySheet(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [status, setStatus] = useState<'starting' | 'scanning' | 'found' | 'error'>('starting');

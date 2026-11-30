@@ -34,6 +34,11 @@ export const MealComponentSchema = z.object({
   is_cooked: z.boolean(),
   cooking_method: z.string().nullable().optional(),
   visual_confidence: z.enum(['high', 'medium', 'low']).optional(),
+  /**
+   * Von der KI erkannte Art des Lebensmittels — steuert, welche Datenquelle
+   * gefragt wird: 'chain' (USDA), 'recipe' (Chefkoch), 'product'/'raw' (OFF).
+   */
+  quelle: z.enum(['chain', 'recipe', 'product', 'raw']).nullable().optional(),
   search_strategy: SearchStrategySchema,
 });
 
@@ -63,7 +68,11 @@ export const MealAnalysisSchema = z.object({
 export const ProductCandidateSchema = z.object({
   rank: z.number().int().min(1).max(3),
   score: z.number(),
-  source_step: z.enum(['primary', 'secondary', 'synonym', 'category', 'generic']),
+  /*
+   * `usda` ist der Schritt, in dem USDA FoodData Central die Nährwerte liefert —
+   * eigene Stufe, damit im Ergebnis nachvollziehbar bleibt, woher ein Wert kam.
+   */
+  source_step: z.enum(['primary', 'secondary', 'synonym', 'category', 'generic', 'usda', 'recipe']),
   openfoodfacts_id: z.string().nullable().optional(),
   product_name: z.string(),
   brand: z.string().nullable().optional(),
@@ -78,7 +87,7 @@ export const ProductCandidateSchema = z.object({
   fiber_100g: z.number().nullable().optional(),
   serving_size: z.string().nullable().optional(),
   data_completeness: z.enum(['full', 'partial']),
-  data_source: z.enum(['openfoodfacts', 'estimated_fallback', 'chain_menu_data']),
+  data_source: z.enum(['openfoodfacts', 'estimated_fallback', 'chain_menu_data', 'recipe_data']),
 });
 
 export const ComponentMatchSchema = z.object({
@@ -97,7 +106,7 @@ export const ComponentNutritionSchema = z.object({
   component_id: z.string(),
   component_name: z.string(),
   grams: z.number().positive(),
-  data_source: z.enum(['openfoodfacts', 'estimated_fallback', 'chain_menu_data']),
+  data_source: z.enum(['openfoodfacts', 'estimated_fallback', 'chain_menu_data', 'recipe_data']),
   confidence_score: z.number().min(0).max(100),
   kcal: z.number(),
   protein: z.number(),
