@@ -28,7 +28,7 @@ export default function WellnessKoerper() {
   const vo2Jetzt = [...tage].reverse().find((t) => t.vo2max != null)?.vo2max ?? null;
   const alterJetzt = [...tage].reverse().find((t) => t.fitnessAge != null)?.fitnessAge ?? null;
   const hrvStatus = [...tage].reverse().find((t) => t.hrvStatus)?.hrvStatus ?? null;
-  const [detail, setDetail] = useState<'hrv' | 'puls' | 'gewicht' | null>(null);
+  const [detail, setDetail] = useState<'hrv' | 'puls' | 'gewicht' | 'spo2' | 'vo2max' | null>(null);
   const [tagOffen, setTagOffen] = useState<string | null>(null);
 
   /*
@@ -106,7 +106,8 @@ export default function WellnessKoerper() {
             value={spo2Kachel != null ? Math.round(spo2Kachel) : '—'}
             unit="%"
             hint={nurHeute && spo2Schnitt != null ? `Ø ${Math.round(spo2Schnitt)}` : undefined}
-            onClick={() => setDetail('hrv')}
+            /* Eigener Verlauf — vorher landete die Kachel beim HRV-Diagramm. */
+            onClick={() => setDetail('spo2')}
           />
         )}
         {vo2Jetzt != null && (
@@ -114,7 +115,7 @@ export default function WellnessKoerper() {
             label="VO₂max"
             value={Math.round(vo2Jetzt)}
             hint={alterJetzt != null ? `Alter ${Math.round(alterJetzt)}` : undefined}
-            onClick={() => setDetail('puls')}
+            onClick={() => setDetail('vo2max')}
           />
         )}
         {hrvStatus && (
@@ -221,6 +222,24 @@ export default function WellnessKoerper() {
           def={{ key: 'gewicht', titel: 'Gewicht', einheit: 'kg', format: (v) => v.toFixed(1),
             hinweis: 'Nur an Tagen mit Wiegedaten.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.weight ?? null }))}
+          onClose={() => setDetail(null)}
+        />
+      )}
+      {detail === 'spo2' && (
+        <KennzahlSheet
+          def={{ key: 'spo2', titel: 'Blutsauerstoff', einheit: '%', format: (v) => String(Math.round(v)),
+            hoeherBesser: true, art: 'spo2',
+            hinweis: 'Nachtwert der Uhr. Unter 95 % ist auffällig.' }}
+          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.spo2 ?? null }))}
+          onClose={() => setDetail(null)}
+        />
+      )}
+      {detail === 'vo2max' && (
+        <KennzahlSheet
+          def={{ key: 'vo2max', titel: 'VO₂max', einheit: 'ml/kg/min',
+            format: (v) => v.toFixed(1), hoeherBesser: true, art: 'vo2max',
+            hinweis: 'Maximale Sauerstoffaufnahme — ein Maß für die Ausdauerleistung.' }}
+          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.vo2max ?? null }))}
           onClose={() => setDetail(null)}
         />
       )}

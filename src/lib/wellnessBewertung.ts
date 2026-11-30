@@ -27,7 +27,10 @@ export type KennzahlArt =
   | 'schritte'
   | 'vo2max'
   | 'gewicht'
-  | 'etagen';
+  | 'etagen'
+  | 'form'
+  | 'fitness'
+  | 'ermuedung';
 
 /**
  * Berechnetes Soll-Band aus dem eigenen Verlauf.
@@ -181,6 +184,37 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
         bewerten: (wert, schnitt) => {
           if (schnitt == null || schnitt <= 0) return 'mittel';
           return wert >= schnitt ? 'gut' : wert >= schnitt * 0.95 ? 'mittel' : 'schlecht';
+        },
+      };
+
+    /*
+     * Trainingsbelastung (TSB/CTL/ATL): kein fachliches Band — die sinnvollen
+     * Bereiche hängen von Umfang und Ziel ab. Bewertet wird gegen den eigenen
+     * Verlauf, das Band kommt aus `berechneBand`.
+     */
+    case 'form':
+      return {
+        bewerten: (wert) => {
+          /* TSB: über +5 frisch, -10 bis +5 normal, unter -30 überlastet. */
+          if (wert > 5) return 'gut';
+          if (wert >= -20) return 'mittel';
+          return 'schlecht';
+        },
+      };
+
+    case 'fitness':
+    case 'ermuedung':
+      return {
+        bewerten: (wert, schnitt) => {
+          /*
+           * Beide sind reine Belastungsgrößen ohne „gut/schlecht": Hohe Fitness
+           * ist kein Ziel an sich, hohe Ermüdung nicht automatisch schlecht.
+           * Deshalb nur gegen den eigenen Schnitt — ohne Vergleich neutral.
+           */
+          if (schnitt == null || schnitt <= 0) return 'mittel';
+          const abweichung = (wert - schnitt) / schnitt;
+          if (Math.abs(abweichung) <= 0.1) return 'gut';
+          return Math.abs(abweichung) <= 0.25 ? 'mittel' : 'schlecht';
         },
       };
 

@@ -104,7 +104,7 @@ export default function WellnessForm() {
 
       {detail === 'form' && (
         <KennzahlSheet
-          def={{ key: 'form', titel: 'Trainingsform (TSB)', format: (v) => String(Math.round(v)), hoeherBesser: true,
+          def={{ key: 'form', titel: 'Trainingsform (TSB)', format: (v) => String(Math.round(v)), hoeherBesser: true, art: 'form',
             hinweis: 'Fitness minus Ermüdung. Über 5 heißt frisch, unter -30 überlastet.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.tsb ?? null }))}
           onClose={() => setDetail(null)}
@@ -112,7 +112,7 @@ export default function WellnessForm() {
       )}
       {detail === 'fitness' && (
         <KennzahlSheet
-          def={{ key: 'fitness', titel: 'Fitness (CTL)', format: (v) => String(Math.round(v)), hoeherBesser: true,
+          def={{ key: 'fitness', titel: 'Fitness (CTL)', format: (v) => String(Math.round(v)), hoeherBesser: true, art: 'fitness',
             hinweis: 'Langfristige Trainingsbelastung. Steigt langsam, fällt langsam.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.ctl ?? null }))}
           onClose={() => setDetail(null)}
@@ -120,7 +120,7 @@ export default function WellnessForm() {
       )}
       {detail === 'ermuedung' && (
         <KennzahlSheet
-          def={{ key: 'ermuedung', titel: 'Ermüdung (ATL)', format: (v) => String(Math.round(v)), hoeherBesser: false,
+          def={{ key: 'ermuedung', titel: 'Ermüdung (ATL)', format: (v) => String(Math.round(v)), hoeherBesser: false, art: 'ermuedung',
             hinweis: 'Kurzfristige Belastung. Steigt nach harten Einheiten schnell, fällt schnell.' }}
           punkte={trendTage.map((t) => ({ datum: t.date, wert: t.atl ?? null }))}
           onClose={() => setDetail(null)}
