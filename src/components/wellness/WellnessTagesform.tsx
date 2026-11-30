@@ -124,6 +124,7 @@ export default function WellnessTagesform() {
             onOeffnen={() => setDetail(detail === 'battery' ? null : 'battery')}
             reihe={batteryReihe}
             tage={reiheTage}
+            bewertungArt="bodyBattery"
             bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
             sollBand={
               /* Garmin liefert für Body Battery kein Band — aus dem Verlauf ableiten. */
@@ -146,6 +147,7 @@ export default function WellnessTagesform() {
             onOeffnen={() => setDetail(detail === 'stress' ? null : 'stress')}
             reihe={stressReihe}
             tage={reiheTage}
+            bewertungArt="stress"
             bewerten={(w) => regelnFuer('stress', null).bewerten(w, null)}
             sollBand={regelnFuer('stress', null).band ?? null}
             grenzen={{ von: 0, bis: 100 }}
@@ -183,6 +185,7 @@ export default function WellnessTagesform() {
             onOeffnen={() => setDetail(detail === 'atmung' ? null : 'atmung')}
             reihe={atmungReihe}
             tage={reiheTage}
+            bewertungArt="atemfrequenz"
             bewerten={(w) => regelnFuer('atemfrequenz', null).bewerten(w, null)}
             sollBand={regelnFuer('atemfrequenz', null).band ?? null}
             grenzen={{ von: 8, bis: 24 }}
@@ -221,6 +224,9 @@ export default function WellnessTagesform() {
               gewaehlt.art === 'atemfrequenz' ? { von: 8, bis: 24 } : { von: 0, bis: 100 }
             }
             sollBand={gewaehlt.art ? regelnFuer(gewaehlt.art, null).band ?? null : null}
+            gleitendesBand={
+              gewaehlt.art ? { fenster: regelnFuer(gewaehlt.art, null).gleitend ?? 7 } : null
+            }
             bewerten={
               gewaehlt.art
                 ? (wert) => regelnFuer(gewaehlt.art!, null).bewerten(wert, null)
@@ -281,6 +287,7 @@ function Karte({
   onOeffnen,
   reihe,
   tage,
+  bewertungArt,
   bewerten,
   sollBand,
   grenzen,
@@ -296,6 +303,8 @@ function Karte({
   reihe: Array<number | null>;
   /** Datum je Wert — für den Tooltip beim Überfahren. */
   tage: Array<{ date: string }>;
+  /** Kennzahl-Art — steuert Fensterbreite und Farbe des gleitenden Bands. */
+  bewertungArt?: 'bodyBattery' | 'stress' | 'atemfrequenz';
   bewerten?: (wert: number) => 'gut' | 'mittel' | 'schlecht';
   sollBand: { von: number; bis: number } | null;
   /** Feste Achsengrenzen (0–100 bei Punktwerten, sonst Datenbereich). */
@@ -334,6 +343,8 @@ function Karte({
           einheit={einheit}
           titel={titel}
           grenzen={grenzen}
+          /* Auch in den Karten das gleitende Band (Tims Vorgabe: überall). */
+          gleitendesBand={bewertungArt ? { fenster: regelnFuer(bewertungArt, null).gleitend ?? 7 } : null}
         />
       </div>
 

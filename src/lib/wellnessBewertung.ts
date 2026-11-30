@@ -119,6 +119,8 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
 
     case 'ruhepuls':
       return {
+        /* Träge Größe: mehr Tage, damit das Band nicht jedem Messfehler folgt. */
+        gleitend: 10,
         bewerten: (wert, schnitt) => {
           /*
            * Ohne eigenen Schnitt keine Bewertung: Ein Anfänger mit 70 bpm ist
@@ -134,6 +136,8 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
 
     case 'schlafStunden':
       return {
+        /* Die Nacht schwankt; ±7 Tage glättet Wochenenden und Nachtschichten. */
+        gleitend: 7,
         band: { von: 7, bis: 9 },
         bewerten: (wert) => {
           if (wert >= 7 && wert <= 9) return 'gut';
@@ -144,24 +148,29 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
 
     case 'schlafScore':
       return {
+        gleitend: 7,
         band: { von: 70, bis: 100 },
         bewerten: (wert) => (wert >= 80 ? 'gut' : wert >= 60 ? 'mittel' : 'schlecht'),
       };
 
     case 'bodyBattery':
       return {
+        gleitend: 7,
         band: { von: 50, bis: 100 },
         bewerten: (wert) => (wert >= 60 ? 'gut' : wert >= 30 ? 'mittel' : 'schlecht'),
       };
 
     case 'stress':
       return {
+        /* Sehr tagesabhängig — kürzeres Fenster, damit das Band mitgeht. */
+        gleitend: 5,
         band: { von: 0, bis: 25 },
         bewerten: (wert) => (wert <= 25 ? 'gut' : wert <= 50 ? 'mittel' : 'schlecht'),
       };
 
     case 'spo2':
       return {
+        gleitend: 7,
         band: { von: 95, bis: 100 },
         bewerten: (wert) => (wert >= 95 ? 'gut' : wert >= 92 ? 'mittel' : 'schlecht'),
       };
@@ -169,6 +178,7 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
     case 'atemfrequenz':
       /* 12–20 Atemzüge/min gelten im Schlaf als normal. */
       return {
+        gleitend: 7,
         band: { von: 12, bis: 20 },
         bewerten: (wert) =>
           wert >= 12 && wert <= 20 ? 'gut' : wert >= 10 && wert <= 22 ? 'mittel' : 'schlecht',
@@ -176,11 +186,12 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
 
     case 'schritte':
       /*
-       * Kein Soll-Band: 10.000 ist eine Marketingzahl, keine medizinische Grenze.
-       * Bewertet wird gegen den eigenen Schnitt, damit die Farbe etwas über den
-       * Tag aussagt statt über eine erfundene Vorgabe.
+       * Kein fachliches Soll-Band: 10.000 ist eine Marketingzahl, keine
+       * medizinische Grenze. Der graue Bereich kommt aus dem gleitenden
+       * eigenen Verlauf — Alltag schwankt stark, deshalb nur ±5 Tage.
        */
       return {
+        gleitend: 5,
         bewerten: (wert, schnitt) => {
           if (schnitt == null || schnitt <= 0) return 'mittel';
           if (wert >= schnitt * 1.1) return 'gut';
@@ -191,6 +202,8 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
 
     case 'vo2max':
       return {
+        /* Ändert sich über Wochen kaum — größeres Fenster für ein ruhiges Band. */
+        gleitend: 14,
         bewerten: (wert, schnitt) => {
           if (schnitt == null || schnitt <= 0) return 'mittel';
           return wert >= schnitt ? 'gut' : wert >= schnitt * 0.95 ? 'mittel' : 'schlecht';
@@ -204,6 +217,7 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
      */
     case 'form':
       return {
+        gleitend: 7,
         bewerten: (wert) => {
           /* TSB: über +5 frisch, -10 bis +5 normal, unter -30 überlastet. */
           if (wert > 5) return 'gut';
@@ -215,6 +229,7 @@ export function regelnFuer(art: KennzahlArt, durchschnitt: number | null): Regel
     case 'fitness':
     case 'ermuedung':
       return {
+        gleitend: 7,
         bewerten: (wert, schnitt) => {
           /*
            * Beide sind reine Belastungsgrößen ohne „gut/schlecht": Hohe Fitness
