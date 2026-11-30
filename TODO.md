@@ -65,3 +65,17 @@ Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-20
 - [x] Fasten-Box und Fasten-Serie nur bei aktivem Fasten (Plan vorhanden)
 - [x] Fasten im Onboarding (Schalter + Verhältnis + Startzeit), Standard aus
 - [x] Onboarding mobil: scrollbar, kein Überlauf bei 390×844 und 375×667
+
+## 30.11.2026 — Mobile-Navigation, Tagesform-Schlaf
+
+- [x] Handy: keine Navigation mehr oben; „Mehr" klappt die restlichen Ziele über der
+      Leiste unten auf (Sheet endet bündig an der Leistenoberkante, gemessen 0 px Lücke).
+      Am Rechner unverändert (Pillen + Klappe). Umschaltung per `useIsMobile` (768 px),
+      damit das Menü nicht doppelt im DOM steht.
+- [x] Tagesform morgens leer: Server holt fehlenden Schlaf live nach (2-Minuten-Drossel,
+      8-s-Obergrenze), Startseite lädt alle 5 Min, nach Abgleich und bei Rückkehr aus dem
+      Hintergrund neu; Karte fällt auf die letzte Nacht mit Wert zurück und schreibt das
+      Datum dazu. Live geprüft: Schlaf auf NULL gesetzt → Endpunkt liefert in 1,7 s 8,3 h.
+- Details: `/opt/data/knowledge/fitness-tracker-mobile-nav-schlaf-2026-11-30.md`
+- Fallstrick: `github-sync/repos/` wird alle 15 Min per `reset --hard` überschrieben —
+  dort nur lesen, im eigenen Klon `/opt/data/workspace/fitness-tracker-work` arbeiten.
