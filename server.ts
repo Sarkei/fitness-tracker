@@ -2357,6 +2357,30 @@ ${exerciseCatalog}
         ]);
       }
 
+      /*
+       * `goals` wird ZUSAMMENGEFÜHRT, nicht ersetzt.
+       *
+       * Vorfall: Ein Klick auf den Fasten-Umschalter schickte ein `goals`-Objekt,
+       * in dem nur `fasting` stand (das Client-Profil war gerade nicht geladen).
+       * Der Server schrieb es als Ganzes — damit waren Kalorienziel, Makros und
+       * `fastingSince` weg und der Fastenplan leer.
+       *
+       * Bei einem Objekt mergen wir jetzt auf oberster Ebene: Was der Client
+       * mitschickt, gewinnt; fehlende Schlüssel bleiben erhalten. Ein bewusstes
+       * Entfernen einzelner Felder geht weiterhin, indem `null` gesendet wird.
+       */
+      if (req.body && typeof (req.body as { goals?: unknown }).goals === "object" && (req.body as { goals?: unknown }).goals !== null) {
+        const vorhanden = await client.query("SELECT goals FROM users WHERE id=$1", [req.userId]);
+        const altGoals = (vorhanden.rows[0]?.goals ?? {}) as Record<string, unknown>;
+        const neuGoals = (req.body as { goals: Record<string, unknown> }).goals;
+        const gemischt: Record<string, unknown> = { ...altGoals };
+        for (const [k, v] of Object.entries(neuGoals)) {
+          if (v === null) delete gemischt[k];
+          else gemischt[k] = v;
+        }
+        (req.body as { goals: Record<string, unknown> }).goals = gemischt;
+      }
+
       const allowed: Record<string, string> = {
         displayName: "display_name", photoURL: "photo_url", bio: "bio",
         onboarded: "onboarded", themePreference: "theme_preference",

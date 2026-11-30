@@ -257,9 +257,22 @@ export default function PhotoMealSheet({
               </div>
 
               <div className="space-y-2">
-                {result.components.map((component) => (
+                {result.components.map((component) => {
+                  /*
+                   * kcal dieser Zeile — und sie rechnet mit, wenn die Grammzahl
+                   * geändert wird. Tims Wunsch: „damit ich sehe wie viel kcal hat
+                   * der Big Rösti". Ohne die Klammer stand dort nur das Gewicht,
+                   * und man musste die Summe selbst im Kopf aufteilen.
+                   */
+                  const grammJetzt = grams[component.component_id] ?? component.grams;
+                  const faktor = grammJetzt / Math.max(1, component.grams);
+                  const kcalZeile = Math.round(component.kcal * faktor);
+                  return (
                   <div key={component.component_id} className="flex items-center gap-2 rounded-2xl border border-[var(--border-muted)] px-3 py-2">
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">{component.component_name}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">
+                      {component.component_name}{' '}
+                      <span className="font-normal text-[var(--text-muted)]">({kcalZeile} kcal)</span>
+                    </span>
                     <input
                       type="number"
                       min={1}
@@ -269,7 +282,8 @@ export default function PhotoMealSheet({
                     />
                     <span className="text-xs text-[var(--text-muted)]">g</span>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="flex gap-2">

@@ -8,6 +8,8 @@ import { Heart } from 'lucide-react';
 import { Card, Sparkline } from '@/src/simple/ui';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet, KlickKachel } from './KennzahlSheet';
+import VerlaufsDiagramm from './VerlaufsDiagramm';
+import { berechneBand, regelnFuer } from '@/src/lib/wellnessBewertung';
 import { Tagesdetail, TagesZeile } from './Tagesdetail';
 import { letzter, mittel, zeitraumWert } from '@/src/lib/wellness';
 
@@ -128,34 +130,72 @@ export default function WellnessKoerper() {
         )}
       </div>
 
-      {!nurHeute && (
-      <MapCard
-        titel="HRV pro Tag"
-        werte={hrv}
-        schnitt={hrvSchnitt}
-        einheit="ms"
-        hinweis="Sinkt die HRV über mehrere Tage, ist das oft ein Zeichen für zu wenig Erholung."
-      />
-      )}
-
-      {!nurHeute && (
-      <MapCard
-        titel="Ruhepuls pro Tag"
-        werte={puls}
-        schnitt={pulsSchnitt}
-        einheit="bpm"
-        hinweis="Ein steigender Ruhepuls bei gleicher Belastung spricht für Ermüdung oder beginnende Krankheit."
-      />
-      )}
-
-      {!nurHeute && gewichtWerte.length > 1 && (
-        <MapCard
-          titel="Gewicht"
-          werte={gewichtWerte}
-          schnitt={gewichtSchnitt}
-          einheit="kg"
-          hinweis="Nur Tage mit Wiegedaten — die Kurve springt deshalb zwischen den Messungen."
+      {/*
+        Verlaufs-Karten wie im Tagesform-Bereich: Soll-Band, farbige Punkte,
+        Achse und Hover. Vorher standen hier nur nackte Linien ohne Skala, und
+        bei „Heute" war die Seite bis auf die Kacheln leer — der „lieblos"-
+        Eindruck, den Tim gemeldet hat.
+      */}
+      <Card className="space-y-3 p-5">
+        <div className="flex items-center gap-2">
+          <Heart className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
+          <p className="text-[12.5px] font-semibold text-[var(--foreground)]">HRV</p>
+        </div>
+        <VerlaufsDiagramm
+          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.hrv ?? null }))}
+          sollBand={berechneBand(trendTage.map((t) => t.hrv), 10) ?? null}
+          bewerten={(w) => regelnFuer('hrv', hrvSchnitt).bewerten(w, hrvSchnitt)}
+          formatieren={(v) => String(Math.round(v))}
+          gleitendesBand={{ fenster: regelnFuer('hrv', null).gleitend ?? 7 }}
+          hoehe={130}
+          einheit="ms"
+          titel="HRV"
         />
+        <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+          Sinkt die HRV über mehrere Tage, ist das oft ein Zeichen für zu wenig Erholung.
+        </p>
+      </Card>
+
+      <Card className="space-y-3 p-5">
+        <div className="flex items-center gap-2">
+          <Heart className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
+          <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Ruhepuls</p>
+        </div>
+        <VerlaufsDiagramm
+          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.restingHr ?? null }))}
+          sollBand={berechneBand(trendTage.map((t) => t.restingHr), 10) ?? null}
+          bewerten={(w) => regelnFuer('ruhepuls', pulsSchnitt).bewerten(w, pulsSchnitt)}
+          formatieren={(v) => String(Math.round(v))}
+          gleitendesBand={{ fenster: regelnFuer('ruhepuls', null).gleitend ?? 10 }}
+          hoehe={110}
+          einheit="bpm"
+          titel="Ruhepuls"
+        />
+        <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+          Ein steigender Ruhepuls bei gleicher Belastung spricht für Ermüdung oder beginnende Krankheit.
+        </p>
+      </Card>
+
+      {gewichtWerte.length > 1 && (
+        <Card className="space-y-3 p-5">
+          <div className="flex items-center gap-2">
+            <Heart className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
+            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Gewicht</p>
+          </div>
+          <VerlaufsDiagramm
+            punkte={trendTage.map((t) => ({ datum: t.date, wert: t.weight ?? null }))}
+            sollBand={null}
+            formatieren={(v) => v.toFixed(1)}
+            /* Beim Gewicht die Punkte verbinden: dazwischen hat sich etwas getan. */
+            verbinden
+            hoehe={110}
+            einheit="kg"
+            titel="Gewicht"
+          />
+          <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+            Nur Tage mit Wiegedaten in der Liste — die Linie verbindet die Messungen.
+          </p>
+        </Card>
       )}
 
       {!nurHeute && (

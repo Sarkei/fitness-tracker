@@ -80,6 +80,16 @@ export default function BilanzChart({
    * die Ansicht wieder.
    */
   const [gewaehlt, setGewaehlt] = useState<string | null>(null);
+  /*
+   * Hover: Zeigt die Tageswerte beim Überfahren, ohne dass man klicken muss.
+   * Tims Vorgabe: „das man über tage nur hovern kann und dann da sieht was da
+   * ist und man nicht draufklicken muss". Der Klick bleibt für die feste
+   * Auswahl (die bleibt stehen, wenn man wegfährt).
+   */
+  const [hover, setHover] = useState<string | null>(null);
+  const angezeigt = hover ?? gewaehlt;
+  /** Für die X-Achse: Hover soll auch dort sichtbar sein. */
+  const anzeigeAktiv = angezeigt;
 
   /*
    * Maßstab: die größte Bilanz eines Tages, nach oben wie nach unten.
@@ -119,7 +129,17 @@ export default function BilanzChart({
     };
   }, [tage]);
 
-  const gewaehltTag = useMemo(() => tage.find((t) => t.ymd === gewaehlt) ?? null, [tage, gewaehlt]);
+  /*
+   * Angezeigt wird der schwebende Tag, sonst der angetippte.
+   *
+   * Tims Vorgabe: „das man über tage nur hovern kann und dann da sieht was da
+   * ist und man nicht draufklicken muss." Der Klick bleibt als feste Auswahl —
+   * sie bleibt stehen, wenn der Finger weggeht.
+   */
+  const angezeigtTag = useMemo(
+    () => tage.find((t) => t.ymd === (hover ?? gewaehlt)) ?? null,
+    [tage, hover, gewaehlt],
+  );
 
   const ticksY = useMemo(() => {
     const schritt = maxWert / 2;
@@ -178,13 +198,17 @@ export default function BilanzChart({
               /* Nur zeichnen, wenn es einen Wert gibt — kein Strich bei 0. */
               const sichtbar = hoehe >= 1;
 
-              const istGewaehlt = gewaehlt === tag.ymd;
+              const istGewaehlt = gewaehlt === tag.ymd || hover === tag.ymd;
 
               return (
                 <button
                   key={tag.ymd}
                   type="button"
                   onClick={() => setGewaehlt((g) => (g === tag.ymd ? null : tag.ymd))}
+                  onPointerEnter={() => setHover(tag.ymd)}
+                  onPointerLeave={() => setHover(null)}
+                  onFocus={() => setHover(tag.ymd)}
+                  onBlur={() => setHover(null)}
                   aria-pressed={istGewaehlt}
                   className="group relative flex-1 cursor-pointer border-0 bg-transparent p-0"
                   title={[
@@ -242,7 +266,7 @@ export default function BilanzChart({
       <div className="mt-2 flex" style={{ paddingLeft: ACHSE_BREITE }}>
         <div className="flex min-w-0 flex-1 gap-1.5">
           {tage.map((tag) => {
-            const aktiv = tag.ymd === heute || tag.ymd === gewaehlt;
+            const aktiv = tag.ymd === heute || tag.ymd === anzeigeAktiv;
             return (
               /*
                * `min-w-0` allein schnitt die Tageszahl ab: bei 360 px ist die
@@ -274,8 +298,8 @@ export default function BilanzChart({
       </div>
 
       {/* Tageswerte zum angetippten Balken */}
-      {gewaehltTag && (() => {
-        const t = gewaehltTag;
+      {angezeigtTag && (() => {
+        const t = angezeigtTag;
         const summe = t.kcal - t.verbrannt;
         const ueberschuss = t.bilanz > 0;
         const bilanzFarbe = t.bilanz === 0 ? 'var(--text-primary)' : ueberschuss ? UEBERSCHUSS : DEFIZIT;
@@ -385,9 +409,9 @@ export default function BilanzChart({
         <span>Tag</span>
       </div>
 
-      {!gewaehltTag && (
+      {!angezeigtTag && (
         <p className="mt-2 text-center text-[9.5px] text-[var(--text-muted)]">
-          Auf einen Balken tippen zeigt Gegessen, Verbrauch und Bilanz des Tages.
+          Auf einen Balken zeigen (oder tippen) zeigt Gegessen, Verbrauch und Bilanz des Tages.
         </p>
       )}
 

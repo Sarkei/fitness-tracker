@@ -60,9 +60,15 @@ export function FastingCard(): ReactElement | null {
     setSchaltet(true);
     try {
       const neuePhase = status.phase === 'fasting' ? 'eating' : 'fasting';
+      /*
+       * Nur den Fasten-Schlüssel senden, nicht das ganze goals-Objekt.
+       *
+       * Der Server führt `goals` zwar zusammen, aber je weniger der Client
+       * überschreibt, desto weniger kann schiefgehen: Ein veralteter
+       * Profilstand im State darf Kalorienziel und Makros nicht berühren.
+       */
       await updateProfile({
         goals: {
-          ...((profile as unknown as { goals?: Record<string, unknown> })?.goals ?? {}),
           fasting: {
             ...plan,
             umschaltung: { phase: neuePhase, seit: new Date().toISOString() },

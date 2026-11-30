@@ -4,7 +4,9 @@
 
 import { useState } from 'react';
 import { Footprints, Mountain } from 'lucide-react';
-import { Card, Sparkline } from '@/src/simple/ui';
+import { Card } from '@/src/simple/ui';
+import VerlaufsDiagramm from './VerlaufsDiagramm';
+import { berechneBand, regelnFuer } from '@/src/lib/wellnessBewertung';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet, KlickKachel } from './KennzahlSheet';
 import { Tagesdetail, TagesZeile } from './Tagesdetail';
@@ -83,28 +85,49 @@ export default function WellnessBewegung() {
         )}
       </div>
 
-      {!nurHeute && (
-      <Card className="space-y-2 p-5">
-        <div className="flex items-center gap-2">
-          <Footprints className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
-          <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Schritte pro Tag</p>
+      {/*
+        Verlaufs-Karten wie im Tagesform-Bereich: Soll-Band, farbige Punkte,
+        Achse und Hover. Vorher stand hier nur eine nackte Linie ohne Skala,
+        und bei „Heute" war die Seite bis auf zwei Kacheln leer — das war der
+        „lieblos"-Eindruck.
+      */}
+      <Card className="space-y-3 p-5">
+        <div className="flex items-baseline justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Footprints className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
+            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Schritte</p>
+          </div>
+          <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+            {besteTag?.steps != null
+              ? `bester Tag ${Math.round(besteTag.steps).toLocaleString('de-DE')}`
+              : ''}
+          </span>
         </div>
-        <Sparkline values={schritte} height={90} minY={0} einheit="Schr." />
-        {besteTag?.steps && (
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Bester Tag: {besteTag.date} mit {Math.round(besteTag.steps).toLocaleString('de-DE')} Schritten
-          </p>
-        )}
+        <VerlaufsDiagramm
+          punkte={trendTage.map((t) => ({ datum: t.date, wert: t.steps ?? null }))}
+          sollBand={berechneBand(trendTage.map((t) => t.steps), 10) ?? null}
+          bewerten={(w) => regelnFuer('schritte', mittel(trendTage.map((t) => t.steps))).bewerten(w, mittel(trendTage.map((t) => t.steps)))}
+          formatieren={(v) => Math.round(v).toLocaleString('de-DE')}
+          gleitendesBand={{ fenster: regelnFuer('schritte', null).gleitend ?? 5 }}
+          hoehe={130}
+          titel="Schritte"
+        />
       </Card>
-      )}
 
-      {!nurHeute && daten.verfuegbar.etagen && (
-        <Card className="space-y-2 p-5">
+      {daten.verfuegbar.etagen && (
+        <Card className="space-y-3 p-5">
           <div className="flex items-center gap-2">
             <Mountain className="h-3.5 w-3.5 text-[var(--simple-accent)]" />
-            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Etagen pro Tag</p>
+            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Etagen</p>
           </div>
-          <Sparkline values={etagen} height={70} minY={0} einheit="Etg." />
+          <VerlaufsDiagramm
+            punkte={trendTage.map((t) => ({ datum: t.date, wert: t.floors ?? null }))}
+            sollBand={berechneBand(trendTage.map((t) => t.floors), 10) ?? null}
+            formatieren={(v) => String(Math.round(v))}
+            gleitendesBand={{ fenster: 7 }}
+            hoehe={110}
+            titel="Etagen"
+          />
         </Card>
       )}
 
