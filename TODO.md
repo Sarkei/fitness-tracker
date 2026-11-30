@@ -89,7 +89,7 @@ Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-20
       Ernährung hatte vorher „FITNESS." als h1 — App-Name statt Seitentitel.
 - [x] Coach-Plan: Plankopf serif, leerer Zustand als ruhige Karte, „Neuer Plan" nur
       bei vorhandenem Plan (vorher doppelt zur Aktion in der leeren Karte).
-- [x] Inhalt: „So funktioniert's" nannte Mistral/Gemini, läuft aber mit DeepSeek —
+- [x] Inhalt: „So funktioniert's" nannte Mistral/Gemini, läuft aber mit DeepSeek -
       Provider-Namen entfernt.
 - [x] `PageTabGrid.tsx` gelöscht (keine Verwendung mehr).
 - Details: `/opt/data/knowledge/fitness-tracker-designsystem-seiten-2026-11-30.md`
