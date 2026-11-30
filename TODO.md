@@ -107,3 +107,12 @@ Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-20
       wieder da (41 → 42); Startseite/Verlauf/Training/Health zeigen die Fahrt.
 - [x] Nebenbefund: Radtour zeigte „Ø Pace 1:51 min/km" → neu `src/lib/tempo.ts`
       (Rad km/h, Schwimmen min/100 m, Laufen Pace). Live: 32.4 km/h.
+
+## 30.11.2026 (4) — Sync wirkte folgenlos
+
+- [x] Verlauf + Health luden nur beim Öffnen; jetzt `aufSyncFertig`.
+- [x] `fitness:aktualisiert` wurde gefeuert, aber niemand hörte zu → kommt jetzt
+      aus `syncStatus` (Übergang läuft→fertig), mit Drossel gegen Doppelläufe.
+- [x] Aktivitäten: eigener 10-Minuten-Takt statt nur im 30-Minuten-Vollauf.
+- [x] Verifiziert: Eintrag gelöscht → Pull → Verlauf 2→3, Health 41→42 (207,5 km),
+      ohne Neuladen.
