@@ -15,11 +15,19 @@ import { useState } from 'react';
 import { Activity, BatteryCharging, Brain, Wind } from 'lucide-react';
 import { Card, SectionTitle } from '@/src/simple/ui';
 import { useWellness, WellnessToolbar } from './WellnessProvider';
-import { Abschnitt, TagesHero, WochenListe } from './HealthBausteine';
+import { Abschnitt, TagesHero, WerteGitter, WochenListe } from './HealthBausteine';
 import { Tagesdetail } from './Tagesdetail';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
 import { regelnFuer, berechneBand } from '@/src/lib/wellnessBewertung';
 import { mittel } from '@/src/lib/wellness';
+
+/** Stress in Worte fassen (Garmin: 0–25 Ruhe, 26–50 niedrig, 51–75 mittel, 76+ hoch). */
+function stressWort(wert: number): string {
+  if (wert <= 25) return 'Ruhe';
+  if (wert <= 50) return 'niedrig';
+  if (wert <= 75) return 'mittel';
+  return 'hoch';
+}
 
 /** Readiness-Stufe in Worte fassen (Garmin liefert Schlüssel wie MODERATE). */
 function readinessText(level: string | null | undefined): string {
@@ -46,6 +54,7 @@ export default function WellnessTagesform() {
   const stressJetzt = letzter.find((t) => t.stress != null)?.stress ?? null;
   const stressMax = letzter.find((t) => t.stressMax != null)?.stressMax ?? null;
   const readinessJetzt = letzter.find((t) => t.readiness != null)?.readiness ?? null;
+  const readinessLevel = letzter.find((t) => t.readinessLevel != null)?.readinessLevel ?? null;
   const readinessStufe = letzter.find((t) => t.readinessLevel)?.readinessLevel ?? null;
   const atmungJetzt = letzter.find((t) => t.respiration != null)?.respiration ?? null;
 
@@ -129,6 +138,40 @@ export default function WellnessTagesform() {
             : 'Noch keine Werte für heute'
         }
         farbe={batteryJetzt != null && batteryJetzt < 30 ? 'var(--warn)' : 'var(--accent)'}
+      />
+
+      {/* Die ganze Tagesform auf einen Blick, nicht nur die Battery */}
+      <WerteGitter
+        werte={[
+          {
+            label: 'Battery-Tief',
+            wert: batteryMin != null ? String(Math.round(batteryMin)) : '—',
+            hinweis: 'niedrigster Stand',
+            farbe: batteryMin != null && batteryMin < 20 ? 'var(--warn)' : undefined,
+          },
+          {
+            label: 'Stress',
+            wert: stressJetzt != null ? String(Math.round(stressJetzt)) : '—',
+            hinweis: stressJetzt != null ? stressWort(Number(stressJetzt)) : undefined,
+            farbe: stressJetzt != null && stressJetzt > 50 ? 'var(--warn)' : undefined,
+          },
+          {
+            label: 'Stress-Spitze',
+            wert: stressMax != null ? String(Math.round(stressMax)) : '—',
+            hinweis: 'höchster Wert',
+          },
+          {
+            label: 'Bereitschaft',
+            wert: readinessJetzt != null ? String(Math.round(readinessJetzt)) : '—',
+            hinweis: readinessText(readinessLevel),
+          },
+          {
+            label: 'Atmung',
+            wert: atmungJetzt != null ? atmungJetzt.toFixed(1) : '—',
+            einheit: '/min',
+            hinweis: 'im Schlaf',
+          },
+        ]}
       />
 
       {/* 2 — Letzte 7 Tage: die vier Karten mit Verlauf */}
@@ -257,18 +300,6 @@ export default function WellnessTagesform() {
             formatieren={(v) => String(Math.round(v))}
             hoehe={120}
             titel="Body Battery"
-          />
-        </Card>
-        <Card className="space-y-2 p-4">
-          <p className="text-[12px] font-semibold text-[var(--ink)]">Stress</p>
-          <VerlaufsDiagramm
-            punkte={reiheTage.map((t) => ({ datum: t.date, wert: t.stress ?? null }))}
-            grenzen={{ von: 0, bis: 100 }}
-            gleitendesBand={{ fenster: regelnFuer('stress', null).gleitend ?? 5 }}
-            bewerten={(w) => regelnFuer('stress', null).bewerten(w, null)}
-            formatieren={(v) => String(Math.round(v))}
-            hoehe={100}
-            titel="Stress"
           />
         </Card>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">

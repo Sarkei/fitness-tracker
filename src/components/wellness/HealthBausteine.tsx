@@ -145,3 +145,78 @@ export function WochenListe({
     </div>
   );
 }
+
+/**
+ * Kleine Wertekachel für den Heute-Block.
+ * Tims Vorgabe: bei „heute" deutlich mehr Informationen als eine einzige Zahl —
+ * jede Kachel zeigt einen echten Tageswert mit Einheit und kurzer Einordnung.
+ */
+export function Kachel({
+  label,
+  wert,
+  einheit,
+  hinweis,
+  farbe,
+  onClick,
+}: {
+  label: string;
+  wert: string;
+  einheit?: string;
+  hinweis?: string;
+  farbe?: string;
+  onClick?: () => void;
+}) {
+  const inhalt = (
+    <>
+      <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
+        {label}
+      </p>
+      <p
+        className="mt-0.5 text-[17px] font-semibold leading-tight tabular-nums"
+        style={{ color: farbe ?? 'var(--ink)' }}
+      >
+        {wert}
+        {einheit && <span className="ml-1 text-[10.5px] font-normal text-[var(--muted)]">{einheit}</span>}
+      </p>
+      {hinweis && <p className="mt-0.5 text-[10px] leading-snug text-[var(--muted)]">{hinweis}</p>}
+    </>
+  );
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className="rounded-2xl border border-[var(--line)] p-3 text-left transition hover:border-[var(--accent)]"
+      >
+        {inhalt}
+      </button>
+    );
+  }
+  return <div className="rounded-2xl border border-[var(--line)] p-3">{inhalt}</div>;
+}
+
+/**
+ * Gitter aus Wertekacheln. Mobil zwei Spalten, ab Tablet vier — damit die
+ * Kacheln auf 390 px lesbar bleiben und am Rechner nicht auseinanderlaufen.
+ */
+export function WerteGitter({
+  werte,
+}: {
+  werte: Array<{
+    label: string;
+    wert: string;
+    einheit?: string;
+    hinweis?: string;
+    farbe?: string;
+    onClick?: () => void;
+  }>;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {werte.map((w) => (
+        <Kachel key={w.label} {...w} />
+      ))}
+    </div>
+  );
+}

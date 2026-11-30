@@ -14,7 +14,7 @@ import { KennzahlSheet } from './KennzahlSheet';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
 import { regelnFuer } from '@/src/lib/wellnessBewertung';
 import { Tagesdetail } from './Tagesdetail';
-import { Abschnitt, TagesHero, WochenListe } from './HealthBausteine';
+import { Abschnitt, TagesHero, WerteGitter, WochenListe } from './HealthBausteine';
 import { letzter, mittel } from '@/src/lib/wellness';
 
 type Detail = 'hrv' | 'puls' | 'gewicht' | 'spo2' | 'vo2max';
@@ -40,6 +40,8 @@ export default function WellnessKoerper() {
   const pulsSchnitt = mittel(tage.map((t) => t.restingHr));
   const spo2Schnitt = mittel(tage.map((t) => t.spo2));
   const gewichtSchnitt = mittel(tage.map((t) => t.weight));
+  const atmungJetzt = letzter(tage, 'respiration');
+  const heuteTag = [...tage].reverse().find((t) => t.hrv != null || t.restingHr != null) ?? null;
   const messtage = tage.filter(
     (t) => t.hrv != null || t.restingHr != null || t.spo2 != null || (t.weight != null && t.weight > 0),
   ).length;
@@ -88,6 +90,54 @@ export default function WellnessKoerper() {
         }
       />
 
+      {/* Alle Koerperwerte des Tages auf einen Blick */}
+      <WerteGitter
+        werte={[
+          {
+            label: 'Ruhepuls',
+            wert: pulsJetzt != null ? String(Math.round(pulsJetzt)) : '—',
+            einheit: 'bpm',
+            hinweis: pulsSchnitt != null ? `Ø ${Math.round(pulsSchnitt)}` : undefined,
+            farbe:
+              pulsSchnitt != null && pulsJetzt != null && pulsJetzt > pulsSchnitt + 5
+                ? 'var(--warn)'
+                : undefined,
+          },
+          {
+            label: 'SpO₂',
+            wert: spo2Jetzt != null ? String(Math.round(spo2Jetzt)) : '—',
+            einheit: '%',
+            hinweis: spo2Jetzt != null && spo2Jetzt < 95 ? 'unter Richtwert' : 'im Normbereich',
+            farbe: spo2Jetzt != null && spo2Jetzt < 95 ? 'var(--warn)' : undefined,
+          },
+          {
+            label: 'VO₂max',
+            wert: vo2Jetzt != null ? vo2Jetzt.toFixed(1) : '—',
+            hinweis: 'Ausdauerwert',
+          },
+          {
+            label: 'Gewicht',
+            wert: gewichtJetzt != null ? gewichtJetzt.toFixed(1) : '—',
+            einheit: 'kg',
+            hinweis: gewichtSchnitt != null ? `Ø ${gewichtSchnitt.toFixed(1)}` : undefined,
+          },
+          {
+            label: 'Atmung',
+            wert: atmungJetzt != null ? atmungJetzt.toFixed(1) : '—',
+            einheit: '/min',
+            hinweis: 'im Schlaf',
+          },
+          {
+            label: 'Puls min–max',
+            wert:
+              heuteTag?.minHr != null && heuteTag?.maxHr != null
+                ? `${Math.round(Number(heuteTag.minHr))}–${Math.round(Number(heuteTag.maxHr))}`
+                : '—',
+            hinweis: 'gestern bis heute',
+          },
+        ]}
+      />
+
       {/* 2 — Letzte 7 Tage */}
       <Abschnitt titel="Letzte 7 Tage" hinweis="Tag antippen für Details">
         <Card className="space-y-2 p-4">
@@ -101,20 +151,6 @@ export default function WellnessKoerper() {
             hoehe={110}
             einheit="ms"
             titel="HRV"
-          />
-        </Card>
-
-        <Card className="space-y-2 p-4">
-          <p className="text-[12px] font-semibold text-[var(--ink)]">Ruhepuls</p>
-          <VerlaufsDiagramm
-            punkte={letzte7.map((t) => ({ datum: t.date, wert: t.restingHr ?? null }))}
-            sollBand={null}
-            gleitendesBand={{ fenster: regelnFuer('ruhepuls', null).gleitend ?? 10 }}
-            bewerten={(w) => regelnFuer('ruhepuls', pulsSchnitt).bewerten(w, pulsSchnitt)}
-            formatieren={(v) => String(Math.round(v))}
-            hoehe={95}
-            einheit="bpm"
-            titel="Ruhepuls"
           />
         </Card>
 

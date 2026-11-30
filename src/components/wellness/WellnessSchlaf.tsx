@@ -15,7 +15,7 @@ import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet } from './KennzahlSheet';
 import { Tagesdetail } from './Tagesdetail';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
-import { Abschnitt, TagesHero, WochenListe } from './HealthBausteine';
+import { Abschnitt, TagesHero, WerteGitter, WochenListe } from './HealthBausteine';
 import { regelnFuer } from '@/src/lib/wellnessBewertung';
 import { mittel, schlafBewertung, schlafFarben, schlafStufe, schlafStunden, stundenAlsHHMM } from '@/src/lib/wellness';
 
@@ -76,6 +76,91 @@ export default function WellnessSchlaf() {
         farbe={scoreHeute != null && scoreHeute < 60 ? 'var(--warn)' : 'var(--accent)'}
       />
 
+      {/* Alle Werte der letzten Nacht — Dauer und Score allein sagen zu wenig */}
+      <WerteGitter
+        werte={[
+          {
+            label: 'Tiefschlaf',
+            wert: nacht?.deepSecs != null ? (stundenAlsHHMM(Number(nacht.deepSecs) / 3600) ?? '—') : '—',
+            einheit: 'h',
+            hinweis:
+              nacht?.deepSecs != null && dauerHeute
+                ? `${Math.round((Number(nacht.deepSecs) / 3600 / dauerHeute) * 100)} % der Nacht`
+                : undefined,
+          },
+          {
+            label: 'REM',
+            wert: nacht?.remSecs != null ? (stundenAlsHHMM(Number(nacht.remSecs) / 3600) ?? '—') : '—',
+            einheit: 'h',
+            hinweis:
+              nacht?.remSecs != null && dauerHeute
+                ? `${Math.round((Number(nacht.remSecs) / 3600 / dauerHeute) * 100)} % der Nacht`
+                : undefined,
+          },
+          {
+            label: 'Leichtschlaf',
+            wert: nacht?.lightSecs != null ? (stundenAlsHHMM(Number(nacht.lightSecs) / 3600) ?? '—') : '—',
+            einheit: 'h',
+            hinweis:
+              nacht?.lightSecs != null && dauerHeute
+                ? `${Math.round((Number(nacht.lightSecs) / 3600 / dauerHeute) * 100)} % der Nacht`
+                : undefined,
+          },
+          {
+            label: 'Wach',
+            wert: nacht?.awakeSecs != null ? String(Math.round(Number(nacht.awakeSecs) / 60)) : '—',
+            einheit: 'min',
+            hinweis: nacht?.awakeSecs != null ? 'in der Nacht' : undefined,
+            farbe: nacht?.awakeSecs != null && Number(nacht.awakeSecs) > 3600 ? 'var(--warn)' : undefined,
+          },
+        ]}
+      />
+
+      {/* Phasen der letzten Nacht als gestapelter Balken — ein Bild statt vier Zahlen */}
+      {nacht?.deepSecs != null && (
+        <Card className="space-y-2.5 p-4">
+          <p className="text-[12px] font-semibold text-[var(--ink)]">Schlafphasen der letzten Nacht</p>
+          {(() => {
+            const teile = [
+              { label: 'Tief', wert: Number(nacht.deepSecs ?? 0), farbe: '#1f6b4a' },
+              { label: 'REM', wert: Number(nacht.remSecs ?? 0), farbe: '#4d9f6b' },
+              { label: 'Leicht', wert: Number(nacht.lightSecs ?? 0), farbe: '#9cc7ae' },
+            ];
+            const gesamt = teile.reduce((a, t) => a + t.wert, 0) || 1;
+            return (
+              <>
+                <div className="flex h-7 w-full overflow-hidden rounded-lg">
+                  {teile.map((t) => (
+                    <div
+                      key={t.label}
+                      style={{ width: `${(t.wert / gesamt) * 100}%`, background: t.farbe }}
+                      title={`${t.label}: ${stundenAlsHHMM(t.wert / 3600) ?? '—'} h`}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                  {teile.map((t) => (
+                    <span key={t.label} className="inline-flex items-center gap-1.5">
+                      <span
+                        className="inline-block h-2 w-2 rounded-full"
+                        style={{ background: t.farbe }}
+                      />
+                      <span className="text-[var(--muted)]">{t.label}</span>
+                      <span className="font-semibold tabular-nums text-[var(--ink)]">
+                        {Math.round((t.wert / gesamt) * 100)} %
+                      </span>
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[10.5px] leading-relaxed text-[var(--muted)]">
+                  Richtwerte: Tiefschlaf 15–25 %, REM 20–25 %, Leichtschlaf 45–60 %.
+                </p>
+              </>
+            );
+          })()}
+        </Card>
+      )}
+
       {/* 2 — Letzte 7 Nächte: Diagramm, Phasen, anklickbare Liste */}
       <Abschnitt titel="Letzte 7 Nächte" hinweis="Tag antippen für Details">
         <Card className="space-y-2 p-4">
@@ -90,40 +175,6 @@ export default function WellnessSchlaf() {
             titel="Schlafdauer"
           />
         </Card>
-
-        {phasenDa && (
-          <Card className="space-y-3 p-4">
-            <p className="text-[12px] font-semibold text-[var(--ink)]">Schlafphasen je Nacht</p>
-            <div className="space-y-2">
-              {[
-                { label: 'Tief', feld: 'deepSecs' as const, farbe: '#1f6b4a' },
-                { label: 'REM', feld: 'remSecs' as const, farbe: '#4d9f6b' },
-                { label: 'Leicht', feld: 'lightSecs' as const, farbe: '#9cc7ae' },
-              ].map(({ label, feld, farbe }) => (
-                <div key={feld} className="flex items-center gap-3">
-                  <span className="w-12 shrink-0 text-[11px] text-[var(--muted)]">{label}</span>
-                  <div className="min-w-0 flex-1">
-                    <VerlaufsDiagramm
-                      punkte={letzte7.map((t) => ({
-                        datum: t.date,
-                        wert: t[feld] != null ? Number(t[feld]) / 3600 : null,
-                      }))}
-                      formatieren={(v) => stundenAlsHHMM(v)}
-                      hoehe={44}
-                      einheit="h"
-                      titel={label}
-                      xAchse={false}
-                      farbe={farbe}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <p className="text-[10.5px] leading-relaxed text-[var(--muted)]">
-              Richtwerte: Tiefschlaf 15–25 %, REM 20–25 %, Leichtschlaf 45–60 % der Nacht.
-            </p>
-          </Card>
-        )}
 
         <WochenListe
           zeilen={[...letzte7].reverse().map((t) => ({ datum: t.date }))}

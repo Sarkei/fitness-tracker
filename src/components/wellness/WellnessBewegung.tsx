@@ -13,8 +13,9 @@ import { regelnFuer } from '@/src/lib/wellnessBewertung';
 import { WellnessToolbar, useWellness } from './WellnessProvider';
 import { KennzahlSheet } from './KennzahlSheet';
 import { Tagesdetail } from './Tagesdetail';
-import { Abschnitt, TagesHero, WochenListe } from './HealthBausteine';
+import { Abschnitt, TagesHero, WerteGitter, WochenListe } from './HealthBausteine';
 import { mittel, summe } from '@/src/lib/wellness';
+import { kurzDatum } from './HealthBausteine';
 
 const zahl = (v: number) => Math.round(v).toLocaleString('de-DE');
 
@@ -57,6 +58,22 @@ export default function WellnessBewegung() {
   const imZiel =
     schnittSchritte != null && schritteHeute != null ? schritteHeute >= schnittSchritte : null;
 
+  /**
+   * Reine Schrittstrecke. Garmins `distanceMeters` ist die Tagesdistanz inklusive
+   * Aktivitaeten (Radfahren, Laufen) und deshalb kein Maß fuer die Schritte —
+   * am 30.11. standen dort 18,8 km bei 1.609 Schritten. Wir rechnen die Strecke
+   * aus der Schrittlaenge und nennen die Aktivitaetsdistanz getrennt.
+   */
+  const schrittdistanzKm =
+    heute?.distanceMeters != null &&
+    schritteHeute != null &&
+    schritteHeute > 0 &&
+    Number(heute.distanceMeters) / schritteHeute <= 1.2
+      ? Number(heute.distanceMeters) / 1000
+      : schritteHeute != null
+        ? (schritteHeute * 0.75) / 1000
+        : null;
+
   return (
     <div className="space-y-6">
       <WellnessToolbar />
@@ -72,6 +89,42 @@ export default function WellnessBewegung() {
             : 'Noch keine Daten für heute'
         }
         farbe={imZiel === false ? 'var(--warn)' : 'var(--accent)'}
+      />
+
+      {/* Alles, was den Tag ausmacht — nicht nur die Schrittzahl */}
+      <WerteGitter
+        werte={[
+          {
+            label: 'Etagen',
+            wert: heute?.floors != null ? String(Math.round(Number(heute.floors))) : '—',
+            hinweis:
+              schnittEtagen != null && heute?.floors != null
+                ? `Ø ${Math.round(schnittEtagen)}`
+                : undefined,
+          },
+          {
+            label: 'Strecke',
+            wert: schrittdistanzKm != null ? schrittdistanzKm.toFixed(1) : '—',
+            einheit: 'km',
+            hinweis:
+              heute?.distanceMeters != null && Number(heute.distanceMeters) / 1000 > (schrittdistanzKm ?? 0) * 1.3
+                ? `${(Number(heute.distanceMeters) / 1000).toFixed(1)} km mit Sport`
+                : 'aus Schritten',
+          },
+          {
+            label: 'Aktive kcal',
+            wert: heute?.activeCalories != null ? zahl(Number(heute.activeCalories)) : '—',
+            hinweis:
+              heute?.totalCalories != null
+                ? `${zahl(Number(heute.totalCalories))} gesamt`
+                : undefined,
+          },
+          {
+            label: 'Bester Tag',
+            wert: besteTag?.steps != null ? zahl(Number(besteTag.steps)) : '—',
+            hinweis: besteTag ? kurzDatum(besteTag.date) : undefined,
+          },
+        ]}
       />
 
       {/* 2 — Letzte 7 Tage */}
@@ -140,32 +193,6 @@ export default function WellnessBewegung() {
             titel="Schritte"
           />
         </Card>
-
-        {daten.verfuegbar.etagen && (
-          <Card className="space-y-2 p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Mountain className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                <p className="text-[12px] font-semibold text-[var(--ink)]">Etagen</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDetail('etagen')}
-                className="text-[11px] font-semibold text-[var(--accent)]"
-              >
-                Details
-              </button>
-            </div>
-            <VerlaufsDiagramm
-              punkte={tage.map((t) => ({ datum: t.date, wert: t.floors ?? null }))}
-              sollBand={null}
-              gleitendesBand={{ fenster: 7 }}
-              formatieren={(v) => String(Math.round(v))}
-              hoehe={100}
-              titel="Etagen"
-            />
-          </Card>
-        )}
 
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
