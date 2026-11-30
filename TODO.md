@@ -93,3 +93,17 @@ Alles live und geprüft (Details: `/opt/data/knowledge/fitness-tracker-health-20
       Provider-Namen entfernt.
 - [x] `PageTabGrid.tsx` gelöscht (keine Verwendung mehr).
 - Details: `/opt/data/knowledge/fitness-tracker-designsystem-seiten-2026-11-30.md`
+
+## 30.11.2026 (3) — Garmin-Aktivitäten kamen nicht an
+
+- [x] Ursache: `aktivitaeten()` liefert Garmins Rohfelder (`startTimeLocal`,
+      `duration`), `speichereGarminAktivitaeten` erwartet `date`/`durationSecs`.
+      Aktualisieren-Knopf und Erstverbinden übergaben die Rohliste direkt →
+      `date=undefined` → Insert scheitert am NOT-NULL-Feld → stummes `catch`
+      verschluckte es. Nur der 30-Minuten-Takt übersetzte von Hand.
+- [x] `mappeGarminAktivitaeten()` als einzige Übersetzungsstelle für alle drei Wege;
+      die catches protokollieren jetzt.
+- [x] Verifiziert: Eintrag aus der DB gelöscht, Aktualisieren gedrückt → nach 14 s
+      wieder da (41 → 42); Startseite/Verlauf/Training/Health zeigen die Fahrt.
+- [x] Nebenbefund: Radtour zeigte „Ø Pace 1:51 min/km" → neu `src/lib/tempo.ts`
+      (Rad km/h, Schwimmen min/100 m, Laufen Pace). Live: 32.4 km/h.
