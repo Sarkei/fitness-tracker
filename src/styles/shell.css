@@ -615,12 +615,6 @@
 
 .app-btn--ghost:hover { background: var(--surface-2); border-color: var(--line-strong); }
 
-/* ---- Coach-Chat: dunkle Gruentoene mit klar getrennten Stufen ------------
-   Beide Blasen sind bewusst dunkel. Der Unterschied kommt nicht mehr ueber
-   Helligkeit, sondern ueber die Stufe: Coach #0b2e1f (sehr dunkel),
-   eigene Nachricht #24744f (dunkel, aber deutlich abgesetzt).
-   Abstand 2,6:1, weisse Schrift 14,7:1, Uhrzeit 5,7:1. */
-
 /* ---- Coach-Chat: Farben aus der App-Palette ------------------------------
    Frueher standen hier feste Gruentoene (#0b2e1f, #24744f, #11402c). Die
    funktionierten nur, solange Fitness die einzige App mit Chat war — in jeder
