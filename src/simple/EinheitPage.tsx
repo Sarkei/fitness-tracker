@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { api } from '@/src/lib/api';
+import RouteKarte from './RouteKarte';
 
 type Punkt = {
   t: number;
@@ -538,130 +539,30 @@ export default function EinheitPage() {
         * der Block weg. Start und Ende sind als Punkte markiert.
         */}
       {/*
-        * Route als reine Grafik.
+        * Route: Karte mit der tatsächlich gelaufenen Strecke.
         *
-        * Vorher lag hier eine Leaflet-Karte mit festem Zoom 14. Bei längeren
-        * Strecken (Radfahrt quer durch Zürich) passte die Route damit nicht in den
-        * Ausschnitt — man sah nur ein Stück. Jetzt wird die Spur direkt in ein SVG
-        * projiziert und immer auf die volle Breite skaliert: die gesamte Route ist
-        * sichtbar, ohne Zoom und ohne Kartenkacheln.
+        * Vorher stand hier eine reine SVG-Grafik — Linie ohne Ortsbezug. Jetzt
+        * eine echte Karte, deren Kacheln dem Theme folgen (dunkel =
+        * Nachtansicht, hell = Tagansicht) und deren Ausschnitt per fitBounds
+        * auf die ganze Route gesetzt wird. Ein Tipp öffnet die große Ansicht.
         */}
-      {route.length >= 2 && (() => {
-        const lats = route.map((r) => r[0]);
-        const lons = route.map((r) => r[1]);
-        const minLat = Math.min(...lats);
-        const maxLat = Math.max(...lats);
-        const minLon = Math.min(...lons);
-        const maxLon = Math.max(...lons);
-
-        /*
-         * Seitenverhältnis korrigieren: Längengrade sind in unseren Breiten
-         * deutlich kürzer als Breitengrade. Ohne Korrektur wirkt die Strecke
-         * gestaucht bzw. gestreckt.
-         */
-        const latMitte = (minLat + maxLat) / 2;
-        const lonFaktor = Math.cos((latMitte * Math.PI) / 180) || 1;
-
-        const breiteGeo = Math.max((maxLon - minLon) * lonFaktor, 1e-6);
-        const hoeheGeo = Math.max(maxLat - minLat, 1e-6);
-
-        const PAD = 10;
-        const W = 320;
-        const H = 200;
-        const nutzB = W - 2 * PAD;
-        const nutzH = H - 2 * PAD;
-        const skala = Math.min(nutzB / breiteGeo, nutzH / hoeheGeo);
-
-        /* Zentrieren: die Grafik soll die Fläche füllen, ohne zu verzerren. */
-        const versatzX = PAD + (nutzB - breiteGeo * skala) / 2;
-        const versatzY = PAD + (nutzH - hoeheGeo * skala) / 2;
-
-        const x = (lon: number) => versatzX + (lon - minLon) * lonFaktor * skala;
-        // y läuft nach unten, Breitengrad nach oben — deshalb umdrehen.
-        const y = (lat: number) => versatzY + (maxLat - lat) * skala;
-
-        const punkte = route.map((r) => `${x(r[1]).toFixed(1)},${y(r[0]).toFixed(1)}`).join(' ');
-        const start = route[0];
-        const ende = route[route.length - 1];
-
-        /* Maßstab: Strecke in Metern für den Hinweis unten. */
-        const kmProGradLat = 111.32;
-        const breiteKm = hoeheGeo * kmProGradLat;
-        const laengeKm = breiteGeo * kmProGradLat;
-
-        return (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="flex items-center gap-1.5 text-[12px] font-semibold">
-                <MapPin className="h-3.5 w-3.5 text-[var(--simple-accent)]" /> Route
-              </p>
-              <span className="text-[10.5px] tabular-nums text-[var(--text-muted)]">
-                {laengeKm.toFixed(1)} × {breiteKm.toFixed(1)} km
-              </span>
-            </div>
-            <div className="mt-2 overflow-hidden rounded-xl bg-[var(--surface-gray)]">
-              <svg
-                viewBox={`0 0 ${W} ${H}`}
-                className="w-full"
-                style={{ height: 'auto', display: 'block' }}
-                role="img"
-                aria-label="Streckenverlauf der Einheit"
-              >
-                {/* Grundlinien als dezenter Hintergrund, damit die Form lesbar ist */}
-                {[0.25, 0.5, 0.75].map((f) => (
-                  <line
-                    key={`h${f}`}
-                    x1={PAD}
-                    x2={W - PAD}
-                    y1={PAD + nutzH * f}
-                    y2={PAD + nutzH * f}
-                    stroke="var(--border-muted)"
-                    strokeWidth={0.5}
-                    opacity={0.4}
-                  />
-                ))}
-                {[0.25, 0.5, 0.75].map((f) => (
-                  <line
-                    key={`v${f}`}
-                    y1={PAD}
-                    y2={H - PAD}
-                    x1={PAD + nutzB * f}
-                    x2={PAD + nutzB * f}
-                    stroke="var(--border-muted)"
-                    strokeWidth={0.5}
-                    opacity={0.4}
-                  />
-                ))}
-
-                {/* Die eigentliche Spur */}
-                <polyline
-                  points={punkte}
-                  fill="none"
-                  /* Rot: hebt sich auf der hellen Fläche am besten ab. */
-                  stroke="#dc5a4a"
-                  strokeWidth={2.4}
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-
-                {/* Start und Ende */}
-                <circle cx={x(start[1])} cy={y(start[0])} r={4.5} fill="#3f9c6d" stroke="var(--card-bg)" strokeWidth={1.5} />
-                <circle cx={x(ende[1])} cy={y(ende[0])} r={4.5} fill="#2b5c8a" stroke="var(--card-bg)" strokeWidth={1.5} />
-              </svg>
-            </div>
-            <p className="mt-2 flex items-center gap-3 text-[10px] text-[var(--text-muted)]">
-              <span className="flex items-center gap-1">
-                <span className="inline-block h-2 w-2 rounded-full bg-[#3f9c6d]" /> Start
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="inline-block h-2 w-2 rounded-full bg-[#2b5c8a]" /> Ende
-              </span>
-              <span className="ml-auto">{route.length} Punkte</span>
+      {route.length >= 2 && (
+        <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="flex items-center gap-1.5 text-[12px] font-semibold">
+              <MapPin className="h-3.5 w-3.5 text-[var(--simple-accent)]" /> Route
             </p>
-          </section>
-        );
-      })()}
+            <span className="text-[10.5px] tabular-nums text-[var(--text-muted)]">
+              {route.length} Punkte
+            </span>
+          </div>
+          <RouteKarte
+            route={route}
+            einheitId={String(id ?? '')}
+            titel={einheit.name || typLabel(einheit.type)}
+          />
+        </section>
+      )}
 
       {/* Zusatz-Auswertung von Garmin: Zonen, Effekt, Leistung, Runden */}
       {detail && (() => {
