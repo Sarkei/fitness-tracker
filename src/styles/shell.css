@@ -621,53 +621,50 @@
    eigene Nachricht #24744f (dunkel, aber deutlich abgesetzt).
    Abstand 2,6:1, weisse Schrift 14,7:1, Uhrzeit 5,7:1. */
 
-.coach-bubble-coach,
-.coach-input {
-  background: #0b2e1f;
-  color: #ffffff;
+/* ---- Coach-Chat: Farben aus der App-Palette ------------------------------
+   Frueher standen hier feste Gruentoene (#0b2e1f, #24744f, #11402c). Die
+   funktionierten nur, solange Fitness die einzige App mit Chat war — in jeder
+   anderen Palette wirkte der Chat wie ein Fremdkoerper.
+
+   Jetzt:
+   - Coach-Blasse: ruhige Kartenflaeche (--surface-2) mit voller Textfarbe.
+   - Eigene Blase: die Marke der App (--accent / --on-accent).
+   - Eingabefeld: normales Feld (--surface) mit kraeftiger Kante.
+
+   Damit folgt der Chat jeder Farbaenderung aus kit/paletten.json. */
+
+.coach-bubble-coach {
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
 .coach-bubble-me {
-  background: #24744f;
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-/* Eingabefeld liegt auf der Seite: minimal heller als der Coach-Ton mit Kante. */
 .coach-input {
-  background: #11402c;
-  border: 1px solid #2a6a4d;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
 }
 
 .coach-input input,
 .coach-input textarea {
-  color: #ffffff;
+  color: var(--ink);
 }
 
 .coach-input input::placeholder,
 .coach-input textarea::placeholder {
-  color: rgb(255 255 255 / 0.7);
+  color: var(--placeholder);
 }
 
-/* Uhrzeit: auf dem helleren Eigen-Ton braucht sie volle Deckkraft,
-   sonst faellt sie bei 10px unter 4,5:1 (WCAG AA). */
+/* Uhrzeit: auf der Coach-Flaeche gedaempft, auf der Marke mit Textfarbe. */
 .coach-time {
-  color: rgb(255 255 255 / 0.8);
+  color: var(--muted);
 }
 
 .coach-time-me {
-  color: rgb(255 255 255 / 0.92);
-}
-
-/* Im hellen Theme dieselbe Logik, nur mit kraeftigeren Toenen. */
-html:not(.dark) .coach-bubble-coach,
-html:not(.dark) .coach-input {
-  background: #1f6b4a;
-  color: #ffffff;
-}
-
-html:not(.dark) .coach-bubble-me {
-  background: #2f8c62;
-  color: #ffffff;
+  color: color-mix(in srgb, var(--on-accent) 78%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

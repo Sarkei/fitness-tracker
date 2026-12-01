@@ -252,7 +252,7 @@ export default function CoachChatPage() {
                     {m.actions && m.actions.length > 0 && (
                       <div
                         className={`space-y-1 border-t pt-2 ${
-                          'border-white/30'
+                          eigen ? 'border-current/25' : 'border-[var(--border-muted)]'
                         }`}
                       >
                         {m.actions.map((a, i) => (
@@ -323,12 +323,12 @@ export default function CoachChatPage() {
             enterKeyHint="send"
             autoComplete="off"
             placeholder="Frag deinen Coach …"
-            className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[13.5px] text-white placeholder:text-white/60 outline-none"
+            className="max-h-32 min-h-[44px] flex-1 resize-none bg-transparent px-3 py-3 text-[13.5px] text-[var(--foreground)] placeholder:text-[var(--text-muted)] outline-none"
           />
           <button
             type="submit"
             disabled={sendet || !eingabe.trim()}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:opacity-40"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--simple-accent)] text-[var(--simple-accent-ink)] transition hover:bg-[var(--simple-accent-strong)] disabled:opacity-40"
             aria-label="Senden"
           >
             {sendet ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}
