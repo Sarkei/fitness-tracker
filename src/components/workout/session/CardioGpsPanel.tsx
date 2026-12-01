@@ -6,6 +6,7 @@ import { useI18n } from '@/src/lib/i18n';
 import type { Exercise } from '@/src/types';
 import { inferGpsActivityType, getDistanceInKm, exerciseSupportsGpsTracking } from '@/src/lib/gpsCardio';
 import 'leaflet/dist/leaflet.css';
+import { KACHELN, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
 import { MapContainer, TileLayer, Polyline, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -147,7 +148,21 @@ export default function CardioGpsPanel({
               className="w-full h-full"
               zoomControl={false}
             >
-              <TileLayer url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" />
+              {/* Kacheln aus kartenKacheln.ts — CARTO liefert ohne Key nur noch Wasserzeichen */}
+              <TileLayer
+                url={KACHELN.dunkel.basis.url}
+                attribution={KACHEL_HINWEIS}
+                maxZoom={19}
+                maxNativeZoom={KACHELN.dunkel.basis.maxNativeZoom}
+              />
+              {KACHELN.dunkel.beschriftung && (
+                <TileLayer
+                  url={KACHELN.dunkel.beschriftung.url}
+                  attribution=""
+                  maxZoom={19}
+                  maxNativeZoom={KACHELN.dunkel.beschriftung.maxNativeZoom}
+                />
+              )}
               {route.length > 0 && (
                 <>
                   <Polyline positions={route} color="#f97316" weight={4} />
