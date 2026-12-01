@@ -203,7 +203,12 @@ function Vollbild({
 
   const inhalt = (
     <div
-      className="fixed inset-0 z-[80] flex flex-col bg-[var(--background)]"
+      /*
+       * z-[2000]: die Vorschau trägt eigene Elemente bis z-[1200] (Tippfläche,
+       * Hinweis) — die liegen sonst über der Vollbildkarte, weil beide direkt
+       * an <body> hängen. 2000 deckt zusätzlich Tab-Bar (50) und Sheets (70) ab.
+       */
+      className="fixed inset-0 z-[2000] flex flex-col bg-[var(--background)]"
       role="dialog"
       aria-modal="true"
       aria-label="Route"
