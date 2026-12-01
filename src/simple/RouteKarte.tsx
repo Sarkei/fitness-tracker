@@ -21,7 +21,7 @@ import { createPortal } from 'react-dom';
 import 'leaflet/dist/leaflet.css';
 import { MapContainer, TileLayer, Polyline, Marker, ZoomControl, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Maximize2, X } from 'lucide-react';
+import { Info, Maximize2, X } from 'lucide-react';
 import { api } from '@/src/lib/api';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { KACHEL_STRASSE, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
@@ -102,6 +102,8 @@ function Karte({
   rand: number;
 }) {
   const f = farben(dunkel);
+  /** Quellenhinweis eingeblendet? Standard aus — Tim will den Schriftzug nicht. */
+  const [quellen, setQuellen] = useState(false);
   const start = route[0];
   const ende = route[route.length - 1];
   const mitte = route[Math.floor(route.length / 2)] ?? ([51.16, 10.45] as RoutePunkt);
@@ -121,13 +123,14 @@ function Karte({
       doubleClickZoom={interaktiv}
       boxZoom={interaktiv}
       keyboard={interaktiv}
+      /*
+       * Kein Leaflet-Attributionsband: Tim will den Schriftzug unten nicht.
+       * Die Namensnennung ist Lizenzbedingung und steht deshalb hinter dem
+       * Info-Knopf unten links — ein Tipp zeigt sie.
+       */
+      attributionControl={false}
     >
-      <TileLayer
-        url={KACHEL_STRASSE.url}
-        attribution={KACHEL_HINWEIS}
-        maxZoom={19}
-        maxNativeZoom={KACHEL_STRASSE.maxNativeZoom}
-      />
+      <TileLayer url={KACHEL_STRASSE.url} maxZoom={19} maxNativeZoom={KACHEL_STRASSE.maxNativeZoom} />
       {/*
        * Hülle unter der Spur: dunkler Rand, damit die Linie auf hellen Kacheln
        * nicht verschwimmt; auf der invertierten Nachtkarte wirkt sie als
@@ -142,6 +145,29 @@ function Karte({
       {ende && route.length > 1 && <Marker position={ende} icon={endeIcon} interactive={false} />}
       {interaktiv && <ZoomControl position="bottomright" />}
       <Ausschnitt route={route} rand={rand} />
+
+      {/* Quellen hinter einem Knopf statt als Band über der Karte */}
+      <div className="pointer-events-none absolute bottom-1.5 left-1.5 z-[1200] flex flex-col items-start gap-1">
+        {quellen && (
+          <p
+            className="pointer-events-auto max-w-[240px] rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)]/95 px-2 py-1 text-[9.5px] leading-snug text-[var(--text-muted)] shadow-sm backdrop-blur"
+            /* Der Hinweis enthält Markup von Esri — bewusst als HTML gesetzt */
+            dangerouslySetInnerHTML={{ __html: KACHEL_HINWEIS }}
+          />
+        )}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setQuellen((v) => !v);
+          }}
+          aria-label={quellen ? 'Kartenquellen ausblenden' : 'Kartenquellen anzeigen'}
+          aria-expanded={quellen}
+          className="pointer-events-auto flex h-6 w-6 items-center justify-center rounded-full border border-[var(--border-muted)] bg-[var(--card-bg)]/85 text-[var(--text-muted)] shadow-sm backdrop-blur"
+        >
+          <Info className="h-3 w-3" />
+        </button>
+      </div>
     </MapContainer>
   );
 }
