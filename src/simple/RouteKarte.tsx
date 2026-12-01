@@ -128,26 +128,18 @@ function Karte({
         attribution={KACHEL_HINWEIS}
         maxZoom={19}
         maxNativeZoom={satz.basis.maxNativeZoom}
+        /* Die Nachtansicht entsteht per CSS-Filter auf der Kachelebene */
+        className={satz.nacht ? 'karte-nacht' : undefined}
       />
-      {satz.beschriftung && (
-        <TileLayer
-          url={satz.beschriftung.url}
-          maxZoom={19}
-          maxNativeZoom={satz.beschriftung.maxNativeZoom}
-          /*
-           * Gleiche Ebene wie die Basiskachel, aber später eingehängt: die
-           * Beschriftung liegt damit über den Straßen und weiterhin unter der
-           * Route (overlayPane). Keine Attribution, die steht oben.
-           */
-          attribution=""
-          pane="tilePane"
-        />
-      )}
-      {/* Hülle unter der Spur: hält die Linie auf hellen wie dunklen Kacheln lesbar */}
-      <Polyline positions={route} pathOptions={{ color: f.huelle, weight: 8, opacity: 1 }} />
+      {/*
+       * Hülle unter der Spur: dunkler Rand, damit die Linie auf hellen Kacheln
+       * nicht verschwimmt; auf der invertierten Nachtkarte wirkt sie als
+       * heller Saum.
+       */}
+      <Polyline positions={route} pathOptions={{ color: f.huelle, weight: 9, opacity: 0.95 }} />
       <Polyline
         positions={route}
-        pathOptions={{ color: f.linie, weight: 3.5, lineCap: 'round', lineJoin: 'round' }}
+        pathOptions={{ color: f.linie, weight: 4.5, lineCap: 'round', lineJoin: 'round' }}
       />
       {start && <Marker position={start} icon={startIcon} interactive={false} />}
       {ende && route.length > 1 && <Marker position={ende} icon={endeIcon} interactive={false} />}
@@ -259,8 +251,12 @@ export default function RouteKarte({
 
   return (
     <>
-      <div className="relative h-[220px] w-full overflow-hidden rounded-xl bg-[var(--surface-2)] sm:h-[300px]">
-        <Karte route={route} dunkel={dunkel} interaktiv={false} rand={18} />
+      {/*
+       * Höhe: mobil 260 px, ab Handy-Querformat 360 px. Bei 220 px war von der
+       * Route kaum etwas zu erkennen — Tims Rückmeldung war „erkennt man nicht".
+       */}
+      <div className="relative h-[260px] w-full overflow-hidden rounded-xl bg-[var(--surface-2)] sm:h-[360px] lg:h-[420px]">
+        <Karte route={route} dunkel={dunkel} interaktiv={false} rand={26} />
 
         {/*
          * Tippfläche über der Karte: die Vorschau ist nicht verschiebbar, damit

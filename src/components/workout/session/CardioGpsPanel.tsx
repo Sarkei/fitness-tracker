@@ -154,15 +154,8 @@ export default function CardioGpsPanel({
                 attribution={KACHEL_HINWEIS}
                 maxZoom={19}
                 maxNativeZoom={KACHELN.dunkel.basis.maxNativeZoom}
+                className={KACHELN.dunkel.nacht ? 'karte-nacht' : undefined}
               />
-              {KACHELN.dunkel.beschriftung && (
-                <TileLayer
-                  url={KACHELN.dunkel.beschriftung.url}
-                  attribution=""
-                  maxZoom={19}
-                  maxNativeZoom={KACHELN.dunkel.beschriftung.maxNativeZoom}
-                />
-              )}
               {route.length > 0 && (
                 <>
                   <Polyline positions={route} color="#f97316" weight={4} />
