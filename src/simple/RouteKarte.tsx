@@ -24,7 +24,7 @@ import L from 'leaflet';
 import { Maximize2, X } from 'lucide-react';
 import { api } from '@/src/lib/api';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
-import { KACHELN, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
+import { KACHEL_STRASSE, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
 
 export type RoutePunkt = [number, number];
 
@@ -102,7 +102,6 @@ function Karte({
   rand: number;
 }) {
   const f = farben(dunkel);
-  const satz = KACHELN[dunkel ? 'dunkel' : 'hell'];
   const start = route[0];
   const ende = route[route.length - 1];
   const mitte = route[Math.floor(route.length / 2)] ?? ([51.16, 10.45] as RoutePunkt);
@@ -124,12 +123,10 @@ function Karte({
       keyboard={interaktiv}
     >
       <TileLayer
-        url={satz.basis.url}
+        url={KACHEL_STRASSE.url}
         attribution={KACHEL_HINWEIS}
         maxZoom={19}
-        maxNativeZoom={satz.basis.maxNativeZoom}
-        /* Die Nachtansicht entsteht per CSS-Filter auf der Kachelebene */
-        className={satz.nacht ? 'karte-nacht' : undefined}
+        maxNativeZoom={KACHEL_STRASSE.maxNativeZoom}
       />
       {/*
        * Hülle unter der Spur: dunkler Rand, damit die Linie auf hellen Kacheln

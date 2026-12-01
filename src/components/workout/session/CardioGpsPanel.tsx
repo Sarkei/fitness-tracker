@@ -6,7 +6,7 @@ import { useI18n } from '@/src/lib/i18n';
 import type { Exercise } from '@/src/types';
 import { inferGpsActivityType, getDistanceInKm, exerciseSupportsGpsTracking } from '@/src/lib/gpsCardio';
 import 'leaflet/dist/leaflet.css';
-import { KACHELN, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
+import { KACHEL_STRASSE, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
 import { MapContainer, TileLayer, Polyline, Marker, useMap } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -149,12 +149,12 @@ export default function CardioGpsPanel({
               zoomControl={false}
             >
               {/* Kacheln aus kartenKacheln.ts — CARTO liefert ohne Key nur noch Wasserzeichen */}
+              {/* Nachtansicht kommt aus dem Theme (index.css), nicht aus der Klasse hier */}
               <TileLayer
-                url={KACHELN.dunkel.basis.url}
+                url={KACHEL_STRASSE.url}
                 attribution={KACHEL_HINWEIS}
                 maxZoom={19}
-                maxNativeZoom={KACHELN.dunkel.basis.maxNativeZoom}
-                className={KACHELN.dunkel.nacht ? 'karte-nacht' : undefined}
+                maxNativeZoom={KACHEL_STRASSE.maxNativeZoom}
               />
               {route.length > 0 && (
                 <>

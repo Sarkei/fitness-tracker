@@ -6,37 +6,27 @@
  * einem grauen Feld. OpenStreetMap direkt blockt die Leitung (HTTP 418, „Access
  * blocked"), das trifft Tims Anschluss genauso wie den Container.
  *
- * Deshalb Esri `World_Street_Map` für **beide** Themes — sie ist die keyfreie
- * Karte mit vollständiger Beschriftung (Orte, Straßen, Gewässer).
+ * Deshalb Esri `World_Street_Map` — die keyfreie Karte mit vollständiger
+ * Beschriftung (Orte, Straßen, Gewässer). **Ein** Kachelsatz für beide Themes.
  *
- * Die Nachtansicht entsteht nicht durch einen zweiten Kachelsatz, sondern durch
- * einen CSS-Filter auf der Kachelebene (`karte-nacht` in index.css): invertieren
- * plus Farbdrehung macht aus der hellen Karte eine dunkle, **behält aber alle
- * Beschriftungen**. Der Esri-Dark-Gray-Satz war dagegen nur graue Linien mit
- * einer Handvoll Namen — auf dem Handy nicht zu lesen.
+ * Die Nachtansicht macht CSS, nicht ein zweiter Kachelsatz: im Darkmode wird die
+ * Kachelebene invertiert (`index.css`, Abschnitt „Karte bei Nacht"). Damit bleiben
+ * alle Straßen- und Ortsnamen lesbar. Der frühere Esri-Dark-Gray-Satz war nur
+ * graue Linien mit einer Handvoll Namen — auf dem Handy nicht zu entziffern.
  *
- * Der Filter liegt auf `.leaflet-tile-pane`, nicht auf dem Container: sonst
- * würde er Route, Marker und Bedienelemente mit umfärben.
+ * Der Farbwechsel hängt am Theme im HTML-Element, nicht an einer React-Klasse:
+ * react-leaflet legt `className` am TileLayer nur beim Erzeugen an und
+ * aktualisiert sie bei einem Theme-Wechsel nicht mehr.
  */
 
 export type KachelEbene = { url: string; maxNativeZoom: number };
 
-export type Kachelsatz = {
-  basis: KachelEbene;
-  /** true = Kacheln per CSS invertieren (Nachtansicht) */
-  nacht?: boolean;
-};
-
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 
-const STRASSE: KachelEbene = {
+/** Straßenkarte mit vollständiger Beschriftung — Grundlage für Tag und Nacht. */
+export const KACHEL_STRASSE: KachelEbene = {
   url: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`,
   maxNativeZoom: 19,
-};
-
-export const KACHELN: { hell: Kachelsatz; dunkel: Kachelsatz } = {
-  hell: { basis: STRASSE },
-  dunkel: { basis: STRASSE, nacht: true },
 };
 
 export const KACHEL_HINWEIS =

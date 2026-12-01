@@ -607,19 +607,25 @@ body {
 }
 
 /* ===================================================================
-   Karte bei Nacht (`karte-nacht`, gesetzt in RouteKarte.tsx).
+   Karte bei Nacht — Darkmode invertiert die Kacheln.
 
-   Esri liefert nur zwei Sorten Kacheln ohne Key: eine graue Nachtkarte ohne
-   lesbare Namen und eine Straßenkarte mit vollständiger Beschriftung. Deshalb
-   wird Letztere für den Darkmode invertiert — Straßennamen und Ortsbezeichnungen
-   bleiben dadurch erhalten, nur die Helligkeit dreht sich.
+   Esri liefert ohne Key nur zwei Sorten: eine graue Nachtkarte ohne lesbare
+   Namen und eine Straßenkarte mit vollständiger Beschriftung. Deshalb wird im
+   Darkmode Letztere invertiert — Straßennamen und Ortsbezeichnungen bleiben
+   erhalten, nur die Helligkeit dreht sich.
 
    `invert(1)` allein ergibt ein giftiges Grün/Blau; `hue-rotate(180deg)` holt
-   die Farben zurück in den neutralen Bereich, `brightness(0.92)` nimmt die
-   Härte raus. Der Filter sitzt auf der Kachelebene (Klasse am TileLayer),
-   NICHT auf dem Kartencontainer — sonst würden Route, Start/Ende-Punkte und
-   Zoomknöpfe mit umgefärbt.
+   die Farben in den neutralen Bereich, `brightness(0.92) contrast(0.92)`
+   nimmt die Härte raus.
+
+   Der Filter hängt am `<html class="dark">` und nicht an einer Klasse, die
+   React an den TileLayer gibt: react-leaflet setzt `className` nur beim
+   Erzeugen und aktualisiert sie bei einem Theme-Wechsel nicht — der Filter
+   blieb dadurch im Hellmodus hängen.
+
+   `.leaflet-tile-pane` statt `.leaflet-container`: sonst würden Route,
+   Start/Ende-Punkte und Zoomknöpfe mit umgefärbt.
    =================================================================== */
-.karte-nacht {
+.dark .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.7);
 }
