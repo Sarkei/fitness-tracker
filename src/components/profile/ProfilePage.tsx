@@ -931,10 +931,7 @@ export default function ProfilePage() {
             <GarminLogin />
           </Gruppe>
 
-          {/*
-            Benachrichtigungen: nur die App-eigenen Push-Nachrichten.
-            Pushover ist entfernt.
-          */}
+          {/* Benachrichtigungen: die App-eigenen Push-Nachrichten. */}
           <Gruppe titel="Benachrichtigungen" hinweis="Wie du erinnert wirst">
             <PushKarte beschreibung="Nachrichten aufs Handy, auch wenn die App geschlossen ist." />
           </Gruppe>

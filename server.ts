@@ -205,7 +205,6 @@ import {
   runBatchDataMigrationForAllUsers,
 } from "./src/lib/server/migrateUserData";
 import type { BatchMigrationResult } from "./src/lib/server/migrateUserData";
-import { pushoverRouter } from "./src/lib/server/pushover-route.ts";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "./server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "./server/benachrichtigungen";
 const { Pool } = pg;
@@ -1090,21 +1089,8 @@ async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: "10mb" }));
   /*
-   * Pushover: Zugang hinterlegen, testen, trennen.
-   * Die Werte bleiben serverseitig — GET liefert nur „verbunden".
-   */
-  app.use(
-    "/api/integrations/pushover",
-    requireAuth,
-    pushoverRouter(pool as never, (req: Request) => (req as AuthRequest).userId ?? null, {
-      titel: "Fitness-Tracker",
-      text: "Wenn du das siehst, funktionieren deine Benachrichtigungen.",
-    }),
-  );
-
-  /*
    * Web Push: Gerät anmelden, abmelden, testen.
-   * Läuft parallel zu Pushover — beides kann gleichzeitig aktiv sein.
+   * Einziger Benachrichtigungsweg — kein Drittanbieter dazwischen.
    */
   app.use(
     "/api/push",
