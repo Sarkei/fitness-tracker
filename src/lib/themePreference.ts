@@ -26,8 +26,11 @@ export function setStoredTheme(mode: ThemeMode): void {
 
 export function applyTheme(mode: ThemeMode): void {
   if (typeof document === 'undefined') return;
+  // farben.css kennt beide Wege (Klasse `.dark` und `data-theme`). Beide setzen,
+  // sonst bleibt der Hellmodus an `:root:not([data-theme='light'])` hängen.
   if (mode === 'dark') document.documentElement.classList.add('dark');
   else document.documentElement.classList.remove('dark');
+  document.documentElement.setAttribute('data-theme', mode);
   document.documentElement.removeAttribute('data-theme-variant');
 }
 

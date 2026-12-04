@@ -28,7 +28,25 @@ export function formatUserError(
     if (msg === 'invalid-or-expired-token') return t('auth.resetInvalidToken');
     if (msg === 'follow-failed') return t('social.followFailed');
     if (msg.startsWith('HTTP ')) return t(fallbackKey);
+    // Nackte HTTP-Statustexte ("Not Found", "Internal Server Error") sind kein
+    // Text für Nutzer — sie kommen vom Proxy, nicht von der API.
+    if (HTTP_STATUSTEXT.has(msg.trim().toLowerCase())) return t(fallbackKey);
     return msg;
   }
   return t(fallbackKey);
 }
+
+const HTTP_STATUSTEXT = new Set([
+  'bad request',
+  'unauthorized',
+  'forbidden',
+  'not found',
+  'method not allowed',
+  'conflict',
+  'payload too large',
+  'too many requests',
+  'internal server error',
+  'bad gateway',
+  'service unavailable',
+  'gateway timeout',
+]);

@@ -38,7 +38,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
-    return 'en';
+    return 'de';
   });
 
   const locale = useMemo<UiLocale>(() => {

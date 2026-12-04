@@ -1,5 +1,15 @@
-﻿import { useState, useEffect, useMemo, type FormEvent } from 'react';
-import { ArrowLeft, Dumbbell, Loader2, Moon, Sun } from 'lucide-react';
+﻿import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import {
+  ArrowLeft,
+  Dumbbell,
+  Eye,
+  EyeOff,
+  Loader2,
+  Moon,
+  Salad,
+  Sun,
+  TrendingUp,
+} from 'lucide-react';
 import { useAuth } from '@/src/lib/AuthContext';
 import { useI18n } from '@/src/lib/i18n';
 import { api } from '@/src/lib/api';
@@ -7,8 +17,10 @@ import { formatUserError } from '@/src/lib/formatUserError';
 import { cn } from '@/src/lib/utils';
 import { getStoredTheme, persistTheme, type ThemeMode } from '@/src/lib/themePreference';
 
-const inputClass =
-  'w-full text-sm font-medium bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-3 focus:outline-none focus:ring-1 focus:ring-brand transition-shadow text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)]';
+type Ansicht = 'anmelden' | 'registrieren';
+
+/** Beispielwerte für die Vorschau — bewusst fest im Markup, keine Datenquelle. */
+const WOCHENBALK = [62, 38, 84, 0, 71, 46, 92] as const;
 
 export default function LoginScreen() {
   const { loginWithEmail, registerWithEmail } = useAuth();
@@ -20,12 +32,18 @@ export default function LoginScreen() {
   const [authFirstName, setAuthFirstName] = useState('');
   const [authLastName, setAuthLastName] = useState('');
   const [authError, setAuthError] = useState('');
-  const [isAuthLogin, setIsAuthLogin] = useState(true);
+  const [ansicht, setAnsicht] = useState<Ansicht>('anmelden');
+  const [passwortSichtbar, setPasswortSichtbar] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotMsg, setForgotMsg] = useState('');
   const [forgotDevLink, setForgotDevLink] = useState<string | null>(null);
+
+  const tabAnmelden = useRef<HTMLButtonElement>(null);
+  const tabRegistrieren = useRef<HTMLButtonElement>(null);
+
+  const isAuthLogin = ansicht === 'anmelden';
 
   const passwordStrength = useMemo(() => {
     const p = authPassword;
@@ -43,6 +61,27 @@ export default function LoginScreen() {
     if (mode === theme) return;
     setTheme(mode);
     persistTheme(mode);
+  };
+
+  const wechsleAnsicht = (neu: Ansicht) => {
+    setAnsicht(neu);
+    setAuthError('');
+    setPasswortSichtbar(false);
+  };
+
+  /** Pfeiltasten und Pos1/Ende im Reiterverbund (Muster der ARIA-Tabs). */
+  const tabTasten = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const zu: Record<string, Ansicht> = {
+      ArrowLeft: 'anmelden',
+      ArrowRight: 'registrieren',
+      Home: 'anmelden',
+      End: 'registrieren',
+    };
+    const ziel = zu[e.key];
+    if (!ziel) return;
+    e.preventDefault();
+    wechsleAnsicht(ziel);
+    (ziel === 'anmelden' ? tabAnmelden : tabRegistrieren).current?.focus();
   };
 
   const handleLogin = async (e: FormEvent) => {
@@ -111,316 +150,443 @@ export default function LoginScreen() {
     }
   };
 
-  if (showForgot) {
-    return (
-      <div className="app auth-seite bg-[var(--background)] text-[var(--text-primary)]">
-        <div className="w-full max-w-[420px]">
-          <div className="mb-6 flex flex-col items-center text-center">
-            <span className="app-brand__mark h-12 w-12">
-              <Dumbbell className="h-6 w-6" aria-hidden />
+  /* ---------------------------------------------------------- Markenpanel */
+
+  const marke = (
+    <div className="marken-panel__kopf">
+      <span className="app-brand__mark" aria-hidden>
+        <Dumbbell size={20} />
+      </span>
+      <div>
+        <div className="marken-panel__name">Fitness-Tracker</div>
+        <span className="marken-panel__unterzeile">Training · Ernährung · Fortschritt</span>
+      </div>
+    </div>
+  );
+
+  const panel = (
+    <aside className="marken-panel">
+      {marke}
+
+      <div className="marken-panel__koerper">
+        <p className="marken-panel__zeile">{t('auth.eyebrow')}</p>
+
+        <h2 className="marken-panel__titel">{t('auth.markenTitel')}</h2>
+        <p className="marken-panel__text">{t('auth.markenText')}</p>
+
+        <ul className="nutzen">
+          <li className="nutzen__punkt">
+            <span className="nutzen__symbol" aria-hidden>
+              <Dumbbell size={16} />
             </span>
-            <span className="mt-3 font-display text-xl leading-tight text-[var(--text-primary)]">
-              Fitness-Tracker
+            <div>
+              <p className="nutzen__titel">{t('auth.nutzenTraining')}</p>
+              <p className="nutzen__text">{t('auth.nutzenTrainingText')}</p>
+            </div>
+          </li>
+          <li className="nutzen__punkt">
+            <span className="nutzen__symbol" aria-hidden>
+              <Salad size={16} />
             </span>
-            <span className="app-label mt-1">Deine Werte</span>
+            <div>
+              <p className="nutzen__titel">{t('auth.nutzenErnaehrung')}</p>
+              <p className="nutzen__text">{t('auth.nutzenErnaehrungText')}</p>
+            </div>
+          </li>
+          <li className="nutzen__punkt">
+            <span className="nutzen__symbol" aria-hidden>
+              <TrendingUp size={16} />
+            </span>
+            <div>
+              <p className="nutzen__titel">{t('auth.nutzenFortschritt')}</p>
+              <p className="nutzen__text">{t('auth.nutzenFortschrittText')}</p>
+            </div>
+          </li>
+        </ul>
+
+        {/* Wochenvorschau: Balken und Zahlen sind reines Markup, keine Abfrage. */}
+        <div className="vorschau">
+          <div className="vorschau__kopf">
+            <span className="vorschau__titel">{t('auth.vorschauTitel')}</span>
+            <span className="vorschau__marke">{t('auth.vorschauMarke')}</span>
           </div>
 
-          <div className="app-card p-6 sm:p-7">
-            <button
-              type="button"
-              className="mb-5 inline-flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--simple-accent)]"
-              onClick={() => setShowForgot(false)}
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> {t('auth.backToSignIn')}
-            </button>
-
-            <h2 className="text-lg font-semibold tracking-tight">{t('auth.forgotTitle')}</h2>
-            <p className="mt-1 mb-5 text-sm text-[var(--text-muted)]">{t('auth.forgotHint')}</p>
-
-            <form onSubmit={handleForgot} className="space-y-4">
-              <div>
-                <label className="app-label mb-1 block" htmlFor="forgot-email">
-                  {t('auth.email')}
-                </label>
-                <input
-                  id="forgot-email"
-                  type="email"
-                  required
-                  className={inputClass}
-                  value={forgotEmail}
-                  onChange={e => setForgotEmail(e.target.value)}
-                  placeholder={t('auth.placeholderEmail')}
-                />
+          <div className="vorschau__werte">
+            <div>
+              <div className="vorschau__wert">
+                4<span className="vorschau__einheit">/5</span>
               </div>
-              {forgotMsg && <p className="text-sm font-medium text-[var(--simple-accent)]">{forgotMsg}</p>}
-              {forgotDevLink && (
-                <a href={forgotDevLink} className="block break-all text-xs font-medium underline">
-                  {forgotDevLink}
-                </a>
-              )}
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--simple-accent)] px-4 text-sm font-semibold text-[var(--simple-accent-ink)] transition disabled:opacity-50"
-              >
-                {isSubmitting && <Loader2 size={16} className="animate-spin" />}
-                {isSubmitting ? t('auth.submitting') : t('auth.forgotSubmit')}
-              </button>
-            </form>
+              <div className="vorschau__label">{t('auth.vorschauEinheiten')}</div>
+            </div>
+            <div>
+              <div className="vorschau__wert vorschau__wert--akzent">
+                12,4<span className="vorschau__einheit">t</span>
+              </div>
+              <div className="vorschau__label">{t('auth.vorschauVolumen')}</div>
+            </div>
+            <div>
+              <div className="vorschau__wert">
+                2 180<span className="vorschau__einheit">kcal</span>
+              </div>
+              <div className="vorschau__label">{t('auth.vorschauKalorien')}</div>
+            </div>
+          </div>
+
+          <div className="vorschau__diagramm" aria-hidden>
+            {WOCHENBALK.map((hoehe, i) => (
+              <div className="vorschau__saeule" key={`balken-${i}`}>
+                <div
+                  className={cn(
+                    'vorschau__balken',
+                    hoehe === 0 && 'vorschau__balken--leer',
+                    hoehe >= 84 && 'vorschau__balken--hoch',
+                  )}
+                  style={hoehe === 0 ? undefined : { height: `${hoehe}%` }}
+                />
+                <span className="vorschau__tag">
+                  {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'][i]}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
+      </div>
+    </aside>
+  );
+
+  /* ------------------------------------------------------- Passwortfeld */
+
+  const passwortfeld = (id: string, autoComplete: string, required: boolean) => (
+    <div className="auth-feld">
+      <label className="auth-feld__label" htmlFor={id}>
+        {t('auth.password')}
+      </label>
+      <div className="auth-feld__passwort">
+        <input
+          id={id}
+          type={passwortSichtbar ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          required={required}
+          minLength={isAuthLogin ? undefined : 8}
+          value={authPassword}
+          onChange={e => setAuthPassword(e.target.value)}
+          placeholder={t('auth.placeholderPassword')}
+        />
+        <button
+          type="button"
+          className="auth-feld__auge"
+          onClick={() => setPasswortSichtbar(v => !v)}
+          aria-label={passwortSichtbar ? t('auth.hidePassword') : t('auth.showPassword')}
+          aria-pressed={passwortSichtbar}
+          aria-controls={id}
+        >
+          {passwortSichtbar ? <EyeOff size={17} /> : <Eye size={17} />}
+        </button>
+      </div>
+      {!isAuthLogin && passwordStrength && (
+        <p className={cn('auth-staerke', `auth-staerke--${passwordStrength}`)}>
+          <span className="auth-staerke__balken" aria-hidden />
+          {t(`auth.passwordStrength.${passwordStrength}`)}
+        </p>
+      )}
+    </div>
+  );
+
+  /* ----------------------------------------------------------- Fußleiste */
+
+  const fuss = (
+    <footer className="anmeldung__fuss">
+      <div className="anmeldung__fuss-inhalt">
+        <span className="anmeldung__fuss-marke">Fitness-Tracker · VRTX</span>
+        <span className="anmeldung__fuss-notiz">
+          {t('auth.fussLinks')} — {t('auth.fussRechts')}
+        </span>
+        <span className="anmeldung__fuss-kurz">{t('auth.fussLinks')}</span>
+      </div>
+    </footer>
+  );
+
+  /* ------------------------------------------------------ Passwort vergessen */
+
+  if (showForgot) {
+    return (
+      <div className="anmeldung">
+        <div className="anmeldung__inhalt anmeldung__inhalt--schmal">
+          <div className="anmeldung__spalte">
+            <div className="anmeldung__markenkopf">{marke}</div>
+
+            <div className="anmeldung__karte">
+              <button
+                type="button"
+                className="auth-link"
+                onClick={() => setShowForgot(false)}
+                style={{ display: 'inline-flex', gap: 6, marginBottom: 16 }}
+              >
+                <ArrowLeft size={14} aria-hidden /> {t('auth.backToSignIn')}
+              </button>
+
+              <h1 className="anmeldung__karte-titel">{t('auth.forgotTitle')}</h1>
+              <p className="anmeldung__karte-text">{t('auth.forgotHint')}</p>
+
+              <form onSubmit={handleForgot} className="auth-formular" noValidate>
+                <div className="auth-feld">
+                  <label className="auth-feld__label" htmlFor="forgot-email">
+                    {t('auth.email')}
+                  </label>
+                  <input
+                    id="forgot-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={forgotEmail}
+                    onChange={e => setForgotEmail(e.target.value)}
+                    placeholder={t('auth.placeholderEmail')}
+                  />
+                </div>
+
+                {forgotMsg && (
+                  <p className="auth-hinweis" role="status">
+                    {forgotMsg}
+                  </p>
+                )}
+                {forgotDevLink && (
+                  <a href={forgotDevLink} className="auth-link" style={{ wordBreak: 'break-all' }}>
+                    {forgotDevLink}
+                  </a>
+                )}
+
+                <button type="submit" className="auth-knopf" disabled={isSubmitting} aria-busy={isSubmitting}>
+                  {isSubmitting && <Loader2 size={16} className="animate-spin" aria-hidden />}
+                  {isSubmitting ? t('auth.submitting') : t('auth.forgotSubmit')}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {fuss}
       </div>
     );
   }
 
-  return (
-    <div className="app auth-seite bg-[var(--background)] text-[var(--text-primary)]">
-      <div className="w-full max-w-[420px]">
-        {/* Marke mittig, wie im Meal Planner: Kreis mit Symbol, Name, Unterzeile */}
-        <div className="mb-6 flex flex-col items-center text-center">
-          <span className="app-brand__mark h-12 w-12">
-            <Dumbbell className="h-6 w-6" aria-hidden />
-          </span>
-          <span className="mt-3 font-display text-xl leading-tight text-[var(--text-primary)]">
-            Fitness-Tracker
-          </span>
-          <span className="app-label mt-1">Deine Werte</span>
-        </div>
+  /* ------------------------------------------------------------ Anmeldung */
 
-        <div className="app-card p-6 sm:p-7">
-          {/* Umschalter wie im Meal Planner: helle Leiste, aktives Feld als Fläche */}
-          <div className="mb-6 flex gap-2 rounded-xl bg-[var(--text-primary)]/5 p-1">
+  /** Ein Panel für beide Reiter: es tauscht nur den Inhalt, damit Feld-IDs eindeutig bleiben. */
+  const PANEL_ID = 'auth-panel';
+
+  return (
+    <div className="anmeldung">
+      <div className="anmeldung__inhalt">
+        {panel}
+
+        <section className="anmeldung__karte" aria-labelledby="auth-karten-titel">
+          <div
+            className="auth-tabs"
+            role="tablist"
+            aria-label={t('auth.tabsLabel')}
+          >
             <button
+              ref={tabAnmelden}
               type="button"
-              onClick={() => {
-                setIsAuthLogin(true);
-                setAuthError('');
-              }}
-              className={cn(
-                'flex-1 rounded-lg py-2 text-sm font-semibold transition',
-                isAuthLogin
-                  ? 'bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-primary)]/55',
-              )}
+              role="tab"
+              id="auth-tab-anmelden"
+              className="auth-tab"
+              aria-selected={isAuthLogin}
+              aria-controls={PANEL_ID}
+              tabIndex={isAuthLogin ? 0 : -1}
+              onClick={() => wechsleAnsicht('anmelden')}
+              onKeyDown={tabTasten}
             >
               {t('auth.signIn')}
             </button>
             <button
+              ref={tabRegistrieren}
               type="button"
-              onClick={() => {
-                setIsAuthLogin(false);
-                setAuthError('');
-              }}
-              className={cn(
-                'flex-1 rounded-lg py-2 text-sm font-semibold transition',
-                !isAuthLogin
-                  ? 'bg-[var(--card-bg)] text-[var(--text-primary)] shadow-sm'
-                  : 'text-[var(--text-primary)]/55',
-              )}
+              role="tab"
+              id="auth-tab-registrieren"
+              className="auth-tab"
+              aria-selected={!isAuthLogin}
+              aria-controls={PANEL_ID}
+              tabIndex={isAuthLogin ? -1 : 0}
+              onClick={() => wechsleAnsicht('registrieren')}
+              onKeyDown={tabTasten}
             >
               {t('auth.register')}
             </button>
           </div>
 
-          <form onSubmit={isAuthLogin ? handleLogin : handleRegister} className="space-y-4">
-            {!isAuthLogin && (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="app-label mb-1 block" htmlFor="auth-first">
-                    {t('auth.firstName')}
-                  </label>
-                  <input
-                    id="auth-first"
-                    type="text"
-                    autoComplete="given-name"
-                    required
-                    minLength={2}
-                    className={inputClass}
-                    placeholder={t('auth.placeholderFirstName')}
-                    value={authFirstName}
-                    onChange={e => setAuthFirstName(e.target.value)}
-                  />
+          <h1 className="anmeldung__karte-titel" id="auth-karten-titel">
+            {isAuthLogin ? t('auth.welcomeBack') : t('auth.createAccount')}
+          </h1>
+          <p className="anmeldung__karte-text">
+            {isAuthLogin ? t('auth.signInSubtitle') : t('auth.registerSubtitle')}
+          </p>
+
+          <div
+            role="tabpanel"
+            id={PANEL_ID}
+            aria-labelledby={isAuthLogin ? 'auth-tab-anmelden' : 'auth-tab-registrieren'}
+            tabIndex={-1}
+          >
+            <form
+              onSubmit={isAuthLogin ? handleLogin : handleRegister}
+              className="auth-formular"
+              noValidate
+              aria-busy={isSubmitting}
+            >
+              {!isAuthLogin && (
+                <div className="auth-feld__reihe">
+                  <div className="auth-feld">
+                    <label className="auth-feld__label" htmlFor="auth-first">
+                      {t('auth.firstName')}
+                    </label>
+                    <input
+                      id="auth-first"
+                      type="text"
+                      autoComplete="given-name"
+                      required
+                      minLength={2}
+                      value={authFirstName}
+                      onChange={e => setAuthFirstName(e.target.value)}
+                      placeholder={t('auth.placeholderFirstName')}
+                    />
+                  </div>
+                  <div className="auth-feld">
+                    <label className="auth-feld__label" htmlFor="auth-last">
+                      {t('auth.lastName')}
+                    </label>
+                    <input
+                      id="auth-last"
+                      type="text"
+                      autoComplete="family-name"
+                      required
+                      minLength={2}
+                      value={authLastName}
+                      onChange={e => setAuthLastName(e.target.value)}
+                      placeholder={t('auth.placeholderLastName')}
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="app-label mb-1 block" htmlFor="auth-last">
-                    {t('auth.lastName')}
-                  </label>
-                  <input
-                    id="auth-last"
-                    type="text"
-                    autoComplete="family-name"
-                    required
-                    minLength={2}
-                    className={inputClass}
-                    placeholder={t('auth.placeholderLastName')}
-                    value={authLastName}
-                    onChange={e => setAuthLastName(e.target.value)}
-                  />
-                </div>
+              )}
+
+              <div className="auth-feld">
+                <label className="auth-feld__label" htmlFor="auth-email">
+                  {t('auth.email')}
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                  required
+                  value={authEmail}
+                  onChange={e => setAuthEmail(e.target.value)}
+                  placeholder={t('auth.placeholderEmail')}
+                />
               </div>
-            )}
 
-            <div>
-              <label className="app-label mb-1 block" htmlFor="auth-email">
-                {t('auth.email')}
-              </label>
-              <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
-                required
-                className={inputClass}
-                placeholder={t('auth.placeholderEmail')}
-                value={authEmail}
-                onChange={e => setAuthEmail(e.target.value)}
-              />
-            </div>
+              {passwortfeld(
+                'auth-password',
+                isAuthLogin ? 'current-password' : 'new-password',
+                true,
+              )}
 
-            <div>
-              <label className="app-label mb-1 block" htmlFor="auth-password">
-                {t('auth.password')}
-              </label>
-              <input
-                id="auth-password"
-                type="password"
-                autoComplete={isAuthLogin ? 'current-password' : 'new-password'}
-                required
-                minLength={isAuthLogin ? undefined : 8}
-                className={inputClass}
-                placeholder={t('auth.placeholderPassword')}
-                value={authPassword}
-                onChange={e => setAuthPassword(e.target.value)}
-              />
-              {!isAuthLogin && passwordStrength && (
-                <p
-                  className={cn(
-                    'mt-1 text-[11px] font-medium',
-                    passwordStrength === 'weak' && 'text-[var(--danger)]',
-                    passwordStrength === 'ok' && 'text-[var(--warn)]',
-                    passwordStrength === 'strong' && 'text-[var(--simple-accent)]',
-                  )}
-                >
-                  {t(`auth.passwordStrength.${passwordStrength}`)}
+              {authError && authError !== '__email_in_use__' && (
+                <p className="auth-fehler" role="alert">
+                  {authError}
                 </p>
               )}
-            </div>
 
-            {authError && authError !== '__email_in_use__' && (
-              <p
-                className="rounded-xl border border-[var(--danger)]/30 bg-[var(--danger)]/10 px-3 py-2 text-sm font-medium text-[var(--danger)]"
-                role="alert"
+              {authError === '__email_in_use__' && (
+                <div className="auth-hinweis">
+                  <div>
+                    <span>{t('auth.emailInUse')}</span>
+                    <button
+                      type="button"
+                      className="auth-hinweis__knopf"
+                      onClick={() => wechsleAnsicht('anmelden')}
+                    >
+                      {t('auth.switchToSignIn')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="auth-knopf"
+                disabled={isSubmitting}
+                aria-busy={isSubmitting}
               >
-                {authError}
-              </p>
-            )}
-            {authError === '__email_in_use__' && (
-              <div className="rounded-xl border border-[var(--warn)]/30 bg-[var(--warn)]/10 p-3">
-                <p className="mb-2 text-sm font-medium text-[var(--warn)]">{t('auth.emailInUse')}</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsAuthLogin(true);
-                    setAuthError('');
-                  }}
-                  className="min-h-[36px] rounded-lg bg-[var(--simple-accent)] px-3 text-xs font-semibold text-[var(--simple-accent-ink)]"
-                >
-                  {t('auth.switchToSignIn')}
-                </button>
-              </div>
-            )}
+                {isSubmitting && <Loader2 size={16} className="animate-spin" aria-hidden />}
+                <span className="auth-knopf__text">
+                  {isSubmitting
+                    ? t('auth.submitting')
+                    : isAuthLogin
+                      ? t('auth.submitSignIn')
+                      : t('auth.submitRegister')}
+                </span>
+              </button>
+            </form>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[var(--simple-accent)] px-4 text-sm font-semibold text-[var(--simple-accent-ink)] transition disabled:opacity-60"
-            >
-              {isSubmitting && <Loader2 size={16} className="animate-spin" />}
-              {isSubmitting
-                ? t('auth.submitting')
-                : isAuthLogin
-                  ? t('auth.submitSignIn')
-                  : t('auth.submitRegister')}
-            </button>
-          </form>
-
-          {isAuthLogin && (
-            <button
-              type="button"
-              onClick={() => {
-                setShowForgot(true);
-                setForgotEmail(authEmail);
-              }}
-              className="mt-3 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--simple-accent)]"
-            >
-              {t('auth.forgotLink')}
-            </button>
-          )}
-
-          {/* DE/EN und Hell/Dunkel: im Meal Planner stehen sie unten in der Karte */}
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--border-muted)] pt-4">
-            <div className="flex gap-1 rounded-xl border border-[var(--border-muted)] p-0.5">
+            {isAuthLogin && (
               <button
                 type="button"
+                className="auth-link auth-nebenweg"
+                onClick={() => {
+                  setForgotEmail(authEmail);
+                  setShowForgot(true);
+                }}
+              >
+                {t('auth.forgotLink')}
+              </button>
+            )}
+          </div>
+
+          <div className="auth-regler">
+            <div className="auth-segmente" role="group" aria-label={t('auth.lang')}>
+              <button
+                type="button"
+                className="auth-segment"
+                aria-pressed={locale === 'de'}
                 onClick={() => void setLocale('de')}
-                className={cn(
-                  'min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold uppercase transition',
-                  locale === 'de'
-                    ? 'bg-[var(--simple-accent)] text-[var(--simple-accent-ink)]'
-                    : 'text-[var(--text-muted)]',
-                )}
               >
                 DE
               </button>
               <button
                 type="button"
+                className="auth-segment"
+                aria-pressed={locale === 'en'}
                 onClick={() => void setLocale('en')}
-                className={cn(
-                  'min-h-[32px] rounded-lg px-2.5 text-[11px] font-semibold uppercase transition',
-                  locale === 'en'
-                    ? 'bg-[var(--simple-accent)] text-[var(--simple-accent-ink)]'
-                    : 'text-[var(--text-muted)]',
-                )}
               >
                 EN
               </button>
             </div>
 
-            <div className="flex gap-1 rounded-xl border border-[var(--border-muted)] p-0.5">
+            <div className="auth-segmente" role="group" aria-label={t('auth.darstellung')}>
               <button
                 type="button"
-                onClick={() => setThemeMode('light')}
+                className="auth-segment auth-segment--symbol"
+                aria-pressed={theme === 'light'}
                 aria-label={t('profile.theme.light')}
-                className={cn(
-                  'flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg transition',
-                  theme === 'light'
-                    ? 'bg-[var(--simple-accent)]/20 text-[var(--simple-accent)]'
-                    : 'text-[var(--text-muted)]',
-                )}
+                onClick={() => setThemeMode('light')}
               >
-                <Sun size={15} />
+                <Sun size={15} aria-hidden />
               </button>
               <button
                 type="button"
-                onClick={() => setThemeMode('dark')}
+                className="auth-segment auth-segment--symbol"
+                aria-pressed={theme === 'dark'}
                 aria-label={t('profile.theme.dark')}
-                className={cn(
-                  'flex min-h-[32px] min-w-[32px] items-center justify-center rounded-lg transition',
-                  theme === 'dark'
-                    ? 'bg-[var(--simple-accent)]/20 text-[var(--simple-accent)]'
-                    : 'text-[var(--text-muted)]',
-                )}
+                onClick={() => setThemeMode('dark')}
               >
-                <Moon size={15} />
+                <Moon size={15} aria-hidden />
               </button>
             </div>
           </div>
-        </div>
+        </section>
       </div>
 
-      <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
-        Selbst gehostet — deine Daten bleiben bei dir.
-      </p>
+      {fuss}
     </div>
   );
 }
-
