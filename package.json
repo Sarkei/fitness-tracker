@@ -65,7 +65,7 @@
     "test:heute-serien": "tsx scripts/heute-serien-selftest.ts"
   },
   "dependencies": {
-    "@google/genai": "^1.51.0",
+    "@google/genai": "^3.6.1",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "@zxing/browser": "^0.1.5",
