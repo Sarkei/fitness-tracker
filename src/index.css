@@ -629,3 +629,54 @@ body {
 .dark .leaflet-tile-pane {
   filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.92) saturate(0.7);
 }
+
+/* ------------------------------------------------------------------
+   Schnellaktionen auf der Heute-Seite
+   Die Seite begann mit dem Fasten-Timer; erfassen musste man erst weiter
+   unten suchen. Drei Schaltflächen, die Hautaktion hervorgehoben.
+   ------------------------------------------------------------------ */
+
+.heute-aktionen {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 420px) {
+  .heute-aktionen { grid-template-columns: 1fr 1fr; }
+  .heute-aktion--haupt { grid-column: 1 / -1; }
+}
+
+.heute-aktion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--ds-radius, 14px);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 130ms ease, background 130ms ease;
+}
+
+.heute-aktion:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+
+.heute-aktion--haupt {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.heute-aktion--haupt:hover {
+  background: var(--accent-hover);
+  border-color: transparent;
+}

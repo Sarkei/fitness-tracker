@@ -282,11 +282,11 @@ export default function BilanzChart({
                   {wochentagKurz(tag.ymd)}
                 </p>
                 <p
-                  className="whitespace-nowrap text-[9px] leading-tight tabular-nums"
+                  className="whitespace-nowrap text-[10px] leading-tight tabular-nums"
                   style={{
                     color: aktiv
                       ? 'var(--simple-accent)'
-                      : 'color-mix(in srgb, var(--text-muted) 70%, transparent)',
+                      : 'var(--text-muted)',
                   }}
                 >
                   {tag.ymd.slice(8, 10)}.

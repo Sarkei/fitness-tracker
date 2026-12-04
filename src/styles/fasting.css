@@ -59,8 +59,10 @@
   text-transform: uppercase;
   padding: 3px 8px;
   border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-ink, var(--accent));
+  /* Eigene Fläche statt --accent-soft: die ist im Dunkelmodus zu 14 % transparent,
+     dadurch stand helle Schrift auf hellem Kartenhintergrund (1,8:1). */
+  background: color-mix(in srgb, var(--accent) 22%, var(--surface));
+  color: var(--ink);
 }
 
 .fast-card__change {

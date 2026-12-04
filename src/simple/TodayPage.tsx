@@ -467,6 +467,26 @@ export default function TodayPage() {
         title="Heute"
       />
 
+      {/*
+       * Schnellaktionen zuerst: auf einer "Heute"-Seite will man erfassen, nicht
+       * lesen. Vorher begann die Seite mit dem Fasten-Timer; um eine Einheit
+       * oder eine Mahlzeit zu erfassen, musste man erst zu den Karten scrollen.
+       */}
+      <div className="heute-aktionen">
+        <button type="button" className="heute-aktion heute-aktion--haupt" onClick={() => setShowSession(true)}>
+          <Dumbbell className="h-4 w-4" aria-hidden="true" />
+          Training erfassen
+        </button>
+        <button type="button" className="heute-aktion" onClick={() => setShowPhoto(true)}>
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          Mahlzeit
+        </button>
+        <button type="button" className="heute-aktion" onClick={() => setShowScan(true)}>
+          <span aria-hidden="true">▤</span>
+          Barcode
+        </button>
+      </div>
+
       {/* Fasten läuft dauerhaft mit */}
       <FastingCard />
 
