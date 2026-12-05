@@ -158,7 +158,11 @@
   background: none;
   cursor: pointer;
   border-radius: 999px;
-  padding: 6px 12px;
+  /* 6px-Padding ergab 33px — im Desktop-Kopf waren die Pillen zu flach. */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   font-family: var(--font-sans);
   font-size: 14px;
   color: var(--muted);
