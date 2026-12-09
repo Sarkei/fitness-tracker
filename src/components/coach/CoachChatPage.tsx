@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlarmClock, AlertCircle, ArrowUp, Check, Loader2, RotateCcw, Sparkles } from 'lucide-react';
 import { api } from '@/src/lib/api';
 import { formatChatText } from '@/src/lib/chatFormat';
-import { PageHeader } from '@/src/simple/ui';
+import { Knopf, Seitenkopf, Skelett } from '@/src/components/kit/kit';
 import CoachZeitplaene from './CoachZeitplaene';
 
 type ChatMessage = {
@@ -147,26 +147,28 @@ export default function CoachChatPage() {
     // --vv-height, sobald die Tastatur aufgeht - dadurch bleibt die Eingabezeile sichtbar.
     // Ohne JavaScript-Wert greift dvh als Rueckfall.
     <div className="p-chat">
-      <PageHeader
-        eyebrow="Coach"
-        title="Dein Coach"
-        hint="Frag zu Training, Ernährung oder deinem Plan — er kennt dein ganzes Profil."
-        action={
-          <div className="flex items-center gap-2">
+      <Seitenkopf
+        augenbraue="Coach"
+        titel="Dein Coach"
+        hinweis="Frag zu Training, Ernährung oder deinem Plan — er kennt dein ganzes Profil."
+        aktion={
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <button
               type="button"
               onClick={() => setZeitplaeneOffen((v) => !v)}
               className={`p-pille${zeitplaeneOffen ? ' is-active' : ''}`}
+              style={{ minHeight: 44, padding: '0 14px' }}
             >
-              <AlarmClock className="h-3.5 w-3.5" /> Zeitpläne
+              <AlarmClock size={15} /> Zeitpläne
             </button>
             {messages.length > 0 && (
               <button
                 type="button"
                 onClick={() => void verlaufLoeschen()}
                 className="p-pille"
+                style={{ minHeight: 44, padding: '0 14px' }}
               >
-                <RotateCcw className="h-3.5 w-3.5" /> Verlauf löschen
+                <RotateCcw size={15} /> Verlauf
               </button>
             )}
           </div>
@@ -181,9 +183,12 @@ export default function CoachChatPage() {
         className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-1"
       >
           {laedt && (
-            <p className="flex items-center justify-center gap-2 py-6 text-sm text-[var(--text-muted)]">
-              <Loader2 className="h-4 w-4 animate-spin" /> Chat wird geladen …
-            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 8 }} role="status" aria-label="Chat wird geladen">
+              <Skelett hoehe={86} radius={22} />
+              <Skelett hoehe={44} breite="62%" radius={18} />
+              <Skelett hoehe={64} breite="78%" radius={18} />
+              <Skelett hoehe={44} breite="54%" radius={18} />
+            </div>
           )}
 
           {leer && (
@@ -295,9 +300,26 @@ export default function CoachChatPage() {
         </div>
 
         {fehler && (
-          <p className="mx-4 mb-2 shrink-0 rounded-xl bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-600">
-            {fehler}
-          </p>
+          <div
+            className="mx-4 mb-2 shrink-0"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '10px 12px',
+              borderRadius: 'var(--radius-sm)',
+              background: 'var(--danger-soft)',
+              color: 'var(--danger)',
+              fontSize: 12.5,
+              fontWeight: 600,
+            }}
+            role="alert"
+          >
+            <span style={{ flex: 1, minWidth: 0 }}>{fehler}</span>
+            <Knopf variante="still" onClick={() => void laden()}>
+              Erneut
+            </Knopf>
+          </div>
         )}
 
         {/* Eingabezeile: eigenstaendige dunkelgruene Box am unteren Rand */}

@@ -6,6 +6,48 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [2.1.0] — 10.12.2026
+
+### Oberflaeche vollstaendig auf „Puls"
+- **Trainingsplan (`/plan`)** neu: Wochenwechsel im Kopf (KW, Zeitraum, Heute-Pille), Wochenkennzahlen
+  als Kennzahlen, Tagesliste statt Sieben-Spalten-Raster, Workout-Bibliothek mit Ziehen und
+  Antippen, Vorlagen und Art-Auswahl als Sheet, Editor mit Feldern und Saetzen im Kit.
+- **Workouts (`/workouts`)** neu: Seitenkopf, Segmentleiste fuer Woche/Verlauf/Vorlagen/Coach,
+  Wochenzeilen und Vorlagen als Karten und Zeilen; die drei Dialoge behalten ihre Bedienung.
+- **Statistik (`/stats`)** neu: Zeitraum-Pillen, 2x2-Kennzahlen, Diagramme in Karten mit
+  Token-Farben, Listen als Zeilen, vier Zustaende.
+- **Verlauf (`/verlauf`)** neu: Suche und Filter als Pillen, Monatsabschnitte, Zeilen zu Einheit
+  oder Training, Kennzahlenzeile.
+- **Community (`/social`)** neu: Feed als Karten, Beitraege/Leute/Chats als Zeilen, alle Overlays
+  als Sheet, Desktop zweispaltig.
+- **Verwaltung (`/admin`)** neu: eigener schlanker Rahmen, Segmentleiste ueber fuenf Bereiche,
+  Nutzer als Karten, KI-Modelle und Schluessel als Karten, destruktive Aktionen abgesetzt.
+- **Profil (`/profil`)** neu: eine Scrollseite statt Reiter, Abschnitte als Karten, Darstellung als
+  Hell/Dunkel-Pillen (weiter im Profil gespeichert), Dialoge als Sheet, Gefahrenzone unten.
+- **Koerper (`/health`)** neu: pro Seite eine Held-Kennzahl, Kapseln fuer Wochenverlaeufe,
+  Listen als Zeilen, Quelle und Datenstand an jeder Kachel, fehlende Werte mit Grund statt 0.
+- **Einheit (`/einheit/:id`)** neu: Seitenkopf, Kennzahlen mit Held-Wert, Zonen als Balken,
+  Runden als Zeilen, Diagramme in Karten.
+- **Coach-Chat**: Seitenkopf, Skelett-Ladezustand, Fehlerzeile mit Wiederholen.
+
+### Daten und Betrieb
+- `garmin_days` wird jetzt per Migration angelegt. Bisher existierte die Tabelle nur in der
+  Produktionsdatenbank; eine frische Installation scheiterte an den ALTER-Zeilen darunter.
+- Statistik und Kopf-Suche verweisen fuer Ernaehrung auf `/foods`; `/nutrition` bleibt als alte
+  Seite erreichbar, ist aber nicht mehr verlinkt.
+
+## [2.0.0] — 09.12.2026
+
+### Gestaltung (Remake)
+- Neue Gestaltungsschicht `src/styles/puls.css` (Farben, Typografie, Raster, Radien, Schatten,
+  Glas) mit Hell als Standard und gleichwertigem Dunkel; Inter selbst gehostet.
+- Schwebende Glas-Leiste mit fuenf beschrifteten Zielen am Handy, Glas-Schiene ab 1100 px,
+  Konto-Sheet, Befehlssuche (Strg/⌘ K).
+- Heute mit Tagesform-Ring und Aufschluesselung, Glas-Pillen, Trainingskarte, Essenskarte.
+- Training mit Wochenstreifen, Satz-Player als Vollbild (Ring, Stepper, Pausen-Sheet, RPE),
+  Ernaehrung mit Ring, Makros und Wasser, Fortschritt mit Kapseln und Bestwerten.
+- Anmeldung, Onboarding und Profil im neuen Stil; Icons aus einer Quelle neu gebaut.
+
 ## [1.1.0] — 09.12.2026
 
 ### Gestaltung (UI/UX-Neubau)

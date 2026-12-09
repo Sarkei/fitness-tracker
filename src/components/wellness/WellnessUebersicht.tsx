@@ -1,50 +1,57 @@
 /**
  * Wellness: Übersicht: nur die Tageslage.
  * Schlaf der letzten Nacht, Schritte heute, Form — ein Bild, kein Detail.
+ *
+ * Gestaltung: Schicht „Puls". Kit-Bausteine und p-Klassen statt Tailwind,
+ * Farben nur über CSS-Variablen. Daten, Ableitungen und Handler unverändert.
  */
 
-import { useState, type ReactNode } from 'react';
-import { Moon, Footprints, Heart, Activity, ChevronRight, AlertCircle } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Card } from '@/src/simple/ui';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  Activity,
+  AlertCircle,
+  BatteryCharging,
+  ChevronRight,
+  Footprints,
+  Heart,
+  LayoutGrid,
+  Moon,
+} from 'lucide-react';
 import { useWellness, WellnessAktualisieren } from './WellnessProvider';
-import { KennzahlSheet, KlickKachel, type KennzahlDef, type KennzahlPunkt } from './KennzahlSheet';
+import { KennzahlSheet, type KennzahlDef, type KennzahlPunkt } from './KennzahlSheet';
 import { Tagesdetail } from './Tagesdetail';
 import EinheitDetailModal, { type EinheitDaten } from './EinheitDetailModal';
 import { alsHHMM, formLabel, heuteWert, juengsterTag, letzterWert, schlafBewertung, schlafStunden } from '@/src/lib/wellness';
+import {
+  Abschnitt,
+  Badge,
+  Kapseln,
+  Karte,
+  Kennzahl,
+  Knopf,
+  Leer,
+  Pille,
+  Skelett,
+  Zeile,
+} from '@/src/components/kit/kit';
 
 type Kennzahl = { def: KennzahlDef; punkte: KennzahlPunkt[] };
 
+/** „12.02." — kurzes Datum als Datenstand. */
+function kurzDatum(ymd?: string | null): string | null {
+  const [, m, d] = String(ymd ?? '').slice(0, 10).split('-');
+  return m && d ? `${d}.${m}.` : null;
+}
 
-/**
- * Themenblock auf der Wellness-Uebersicht: Trennlinie, Ueberschrift, kurzer
- * Satz, darunter die Kacheln im Raster. Gleiche Optik wie im Integrationen-Tab.
- */
-function Gruppe({
-  titel,
-  hinweis,
-  children,
-}: {
-  titel: string;
-  hinweis: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="space-y-2.5">
-      <div className="flex items-baseline gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--foreground)]">
-          {titel}
-        </h3>
-        <span className="h-px flex-1 bg-[var(--border-muted)]" />
-        <span className="text-[10px] text-[var(--text-muted)]">{hinweis}</span>
-      </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{children}</div>
-    </section>
-  );
+function tagKurz(ymd: string): string {
+  const d = new Date(`${String(ymd).slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return String(ymd).slice(8, 10);
+  return d.toLocaleDateString('de-DE', { weekday: 'short' });
 }
 
 export default function WellnessUebersicht() {
-  const { daten } = useWellness();
+  const { daten, laedt, neuLaden } = useWellness();
   const navigate = useNavigate();
   const tage = daten.tage;
   /** Diagramme und Detail-Sheets: immer mind. 7 Tage, auch bei "Heute". */
@@ -118,31 +125,24 @@ export default function WellnessUebersicht() {
    * Grossbuchstaben ("STRAINED") — in der Kachel soll das lesbar stehen.
    * Unbekannte Werte werden lesbar gemacht statt verworfen.
    */
-  const STATUS_TEXT: Record<string, { text: string; farbe: string }> = {
-    PRODUCTIVE: { text: 'Produktiv', farbe: 'var(--simple-accent)' },
-    MAINTAINING: { text: 'Konstant', farbe: 'var(--simple-accent)' },
-    RECOVERY: { text: 'Erholung', farbe: '#4a9eda' },
-    STRAINED: { text: 'Belastet', farbe: '#dc5a4a' },
-    UNPRODUCTIVE: { text: 'Unproduktiv', farbe: '#d98a2b' },
-    OVERREACHING: { text: 'Überlastet', farbe: '#dc5a4a' },
-    DETRAINING: { text: 'Abbau', farbe: '#d98a2b' },
-    NO_STATUS: { text: 'Kein Status', farbe: 'var(--text-muted)' },
+  const STATUS_TEXT: Record<string, { text: string; ton: 'gut' | 'warn' | 'schlecht' | 'neutral' }> = {
+    PRODUCTIVE: { text: 'Produktiv', ton: 'gut' },
+    MAINTAINING: { text: 'Konstant', ton: 'gut' },
+    RECOVERY: { text: 'Erholung', ton: 'neutral' },
+    STRAINED: { text: 'Belastet', ton: 'schlecht' },
+    UNPRODUCTIVE: { text: 'Unproduktiv', ton: 'warn' },
+    OVERREACHING: { text: 'Überlastet', ton: 'schlecht' },
+    DETRAINING: { text: 'Abbau', ton: 'warn' },
+    NO_STATUS: { text: 'Kein Status', ton: 'neutral' },
   };
   const statusAnzeige = trainingsStatus
     ? (STATUS_TEXT[trainingsStatus] ?? {
         text: trainingsStatus.charAt(0) + trainingsStatus.slice(1).toLowerCase(),
-        farbe: 'var(--text-muted)',
+        ton: 'neutral' as const,
       })
     : null;
 
-  const formFarbe =
-    form.tone === 'gut'
-      ? 'var(--simple-accent)'
-      : form.tone === 'mittel'
-        ? '#d98a2b'
-        : form.tone === 'schlecht'
-          ? '#dc5a4a'
-          : 'var(--text-muted)';
+  const formTon = form.tone === 'gut' ? 'gut' : form.tone === 'mittel' ? 'warn' : form.tone === 'schlecht' ? 'schlecht' : 'neutral';
 
   const naechsteEinheit = daten.aktivitaeten[0];
 
@@ -189,213 +189,348 @@ export default function WellnessUebersicht() {
     },
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Tageslage: Kopf links, Aktualisieren rechts */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-          Heute
-        </p>
-        <WellnessAktualisieren />
+  /* Herkunft je Zeile: Quelle und Datenstand, sonst der Grund für „—". */
+  const quelleText = daten.quelle === 'garmin' ? 'Garmin' : 'Intervals.icu';
+  const stand = kurzDatum(letzterTag);
+  const herkunft = (ymd?: string | null, grund = 'kein Wert für heute') =>
+    ymd ? `${quelleText} · ${kurzDatum(ymd)}` : grund;
+
+  /** Zahl mit Einheit — Ziffern stehen in Tabellenziffern. */
+  const wertMit = (v: string, einheit?: string) => (
+    <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 3 }}>
+      <span style={{ fontVariantNumeric: 'tabular-nums' }}>{v}</span>
+      {einheit ? <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--muted)' }}>{einheit}</span> : null}
+    </span>
+  );
+
+  const wochenKapseln = trendTage.slice(-7).map((t) => ({
+    ymd: t.date,
+    label: tagKurz(t.date),
+    wert: schlafStunden(t.sleepSecs),
+    istHeute: t.date === letzterTag,
+    titel: `${kurzDatum(t.date) ?? t.date}: ${alsHHMM(t.sleepSecs) ?? '—'} h Schlaf`,
+  }));
+
+  /* Ladeform in der Gestalt der Seite. */
+  if (laedt && !letzterTag) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Skelett hoehe={20} breite="30%" />
+        <Skelett hoehe={150} radius={26} />
+        <Skelett hoehe={130} radius={18} />
+        <div className="p-raster p-raster--2">
+          {[0, 1, 2, 3].map((i) => (
+            <Skelett key={i} hoehe={78} />
+          ))}
+        </div>
       </div>
+    );
+  }
 
-      {/*
-       * Alle Kacheln gleich aufgebaut: oben die Beschreibung, darunter der Wert.
-       * Früher hingen Etagen, Fitnessalter, Schlafscore und Atemfrequenz als
-       * Untertext an einer anderen Kachel — jetzt hat jeder Wert sein eigenes Feld.
-       */}
-      {/*
-        Kacheln nach Themen gruppiert statt in einem Block aus 14 Feldern.
-        Reihenfolge folgt dem Tagesablauf: erst die Nacht, dann was der Tag
-        verbraucht hat, dann Herz und Kreislauf, zuletzt der Körper.
-      */}
-      <Gruppe titel="Schlaf" hinweis="Die letzte Nacht">
-        <KlickKachel
-          label="Schlaf"
-          value={schlafLetzteHHMM ?? '—'}
-          unit="h"
+  /* Nichts geladen: entweder Fehler mit Wiederholen oder leerer Bestand. */
+  if (!letzterTag) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Abschnitt titel="Heute" aktion={<WellnessAktualisieren />} />
+        <Karte variante="gross">
+          {daten.lastError ? (
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <AlertCircle size={17} style={{ color: 'var(--danger)', flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 620 }}>Tageslage nicht erreichbar</p>
+                <p style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>
+                  {daten.lastError}
+                </p>
+                <Knopf variante="rand" onClick={neuLaden} style={{ marginTop: 12 }}>
+                  Erneut versuchen
+                </Knopf>
+              </div>
+            </div>
+          ) : (
+            <Leer
+              symbol={<LayoutGrid size={20} />}
+              titel="Noch keine Tageswerte"
+              text="Sobald die Uhr synchronisiert, stehen Schlaf, Schritte und Form hier — verbinde sie unter „Daten & Sync“."
+              aktion={
+                <Knopf variante="voll" onClick={() => navigate('/profile')}>
+                  Garmin verbinden
+                </Knopf>
+              }
+            />
+          )}
+        </Karte>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* Tageslage: Kopf links, Aktualisieren rechts */}
+      <Abschnitt titel="Heute" aktion={<WellnessAktualisieren />} />
+
+      {/* Held: die Nacht in einer Kennzahl */}
+      <Karte variante="gross">
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+          <Kennzahl
+            held
+            label="Schlaf · letzte Nacht"
+            wert={schlafLetzteHHMM ?? '—'}
+            einheit={schlafLetzteHHMM ? 'h' : undefined}
+            fuss={
+              schlafScore != null
+                ? `Score ${Math.round(schlafScore)} · ${schlafBewertung(schlafScore)}`
+                : koerperWerteFehlen
+                  ? 'keine Schlafdaten für heute'
+                  : 'kein Score'
+            }
+          />
+          <Badge ton={statusAnzeige?.ton ?? formTon}>
+            <Moon size={11} aria-hidden />
+            {statusAnzeige?.text ?? form.text}
+          </Badge>
+        </div>
+        <p style={{ margin: '14px 0 0', fontSize: 12, color: 'var(--muted)' }}>
+          {quelleText} · Datenstand {stand ?? 'unbekannt'}
+        </p>
+      </Karte>
+
+      {/* Schlafdauer der Woche als Kapseln */}
+      <Karte>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
+          <Kennzahl
+            label="Schlafdauer · Woche"
+            wert={schlafLetzteHHMM ?? '—'}
+            einheit={schlafLetzteHHMM ? 'h' : undefined}
+            fuss="letzte Nacht, 7 Nächte im Bild"
+          />
+          <Knopf variante="still" onClick={() => navigate('/health/schlaf')} style={{ minHeight: 44, padding: '0 10px', fontSize: 12 }}>
+            Schlaf öffnen
+          </Knopf>
+        </div>
+        <Kapseln tage={wochenKapseln} onWaehlen={setTagOffen} />
+      </Karte>
+
+      {/* Kacheln nach Themen gruppiert statt in einem Block aus 14 Feldern.
+          Reihenfolge folgt dem Tagesablauf: erst die Nacht, dann was der Tag
+          verbraucht hat, dann Herz und Kreislauf, zuletzt der Körper. */}
+      <Abschnitt titel="Schlaf" aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>die letzte Nacht</span>} />
+      <Karte>
+        <Zeile
+          titel="Schlafdauer"
+          icon={<Moon size={15} />}
+          neben={herkunft(letzterKoerperTag, 'keine Nacht aufgezeichnet')}
+          wert={wertMit(schlafLetzteHHMM ?? '—', schlafLetzteHHMM ? 'h' : undefined)}
           onClick={() => navigate('/health/schlaf')}
         />
-        <KlickKachel
-          label="Schlafscore"
-          value={schlafScore != null ? Math.round(schlafScore) : '—'}
+        <Zeile
+          titel="Schlafscore"
+          neben={schlafScore != null ? schlafBewertung(schlafScore) : 'kein Score geliefert'}
+          wert={wertMit(schlafScore != null ? String(Math.round(schlafScore)) : '—')}
           onClick={() => navigate('/health/schlaf')}
         />
-        <KlickKachel
-          label="HRV"
-          value={hrv != null ? Math.round(hrv) : '—'}
-          unit="ms"
+        <Zeile
+          titel="HRV"
+          icon={<Heart size={15} />}
+          neben={herkunft(letzterKoerperTag, 'kein HRV-Wert für heute')}
+          wert={wertMit(hrv != null ? String(Math.round(hrv)) : '—', hrv != null ? 'ms' : undefined)}
           onClick={() => navigate('/health/koerper')}
         />
-        <KlickKachel
-          label="Ruhepuls"
-          value={puls != null ? Math.round(puls) : '—'}
-          unit="bpm"
+        <Zeile
+          titel="Ruhepuls"
+          neben={herkunft(letzterKoerperTag, 'kein Ruhepuls für heute')}
+          wert={wertMit(puls != null ? String(Math.round(puls)) : '—', puls != null ? 'bpm' : undefined)}
           onClick={() => navigate('/health/koerper')}
         />
-      </Gruppe>
+      </Karte>
 
-      <Gruppe titel="Bewegung & Energie" hinweis="Was der Tag verbraucht hat">
-        <KlickKachel
-          label="Schritte"
-          value={schritte != null ? Math.round(schritte).toLocaleString('de-DE') : '—'}
+      <Abschnitt titel="Bewegung & Energie" aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>was der Tag verbraucht hat</span>} />
+      <Karte>
+        <Zeile
+          titel="Schritte"
+          icon={<Footprints size={15} />}
+          neben={herkunft(letzterTag, 'keine Schritte für heute')}
+          wert={wertMit(schritte != null ? Math.round(schritte).toLocaleString('de-DE') : '—')}
           onClick={() => navigate('/health/bewegung')}
         />
-        <KlickKachel
-          label="Etagen"
-          value={etagen != null ? Math.round(etagen) : '—'}
+        <Zeile
+          titel="Etagen"
+          neben={herkunft(letzterTag, 'keine Etagen für heute')}
+          wert={wertMit(etagen != null ? String(Math.round(etagen)) : '—')}
           onClick={() => navigate('/health/bewegung')}
         />
-        <KlickKachel
-          label="Verbrauch"
-          value={
-            (() => {
-              const t = [...tage].reverse().find((x) => x.totalCalories != null && x.totalCalories > 0);
-              return t?.totalCalories != null ? Math.round(t.totalCalories).toLocaleString('de-DE') : '—';
-            })()
-          }
-          unit="kcal"
-          hint={
-            (() => {
-              const t = [...tage].reverse().find((x) => x.totalCalories != null && x.totalCalories > 0);
-              const aktiv = t?.activeCalories != null ? Math.round(t.activeCalories) : null;
-              return aktiv != null ? `${aktiv} aktiv` : undefined;
-            })()
-          }
+        <Zeile
+          titel="Verbrauch"
+          neben={(() => {
+            const t = [...tage].reverse().find((x) => x.totalCalories != null && x.totalCalories > 0);
+            const aktiv = t?.activeCalories != null ? Math.round(t.activeCalories) : null;
+            return aktiv != null ? `${aktiv} kcal aktiv` : 'kein Verbrauch geliefert';
+          })()}
+          wert={(() => {
+            const t = [...tage].reverse().find((x) => x.totalCalories != null && x.totalCalories > 0);
+            return wertMit(t?.totalCalories != null ? Math.round(t.totalCalories).toLocaleString('de-DE') : '—', 'kcal');
+          })()}
           onClick={() => navigate('/health/kalorien')}
         />
-        <KlickKachel
-          label="Body Battery"
-          value={bodyBattery != null ? Math.round(bodyBattery) : '—'}
+        <Zeile
+          titel="Body Battery"
+          icon={<BatteryCharging size={15} />}
+          neben={herkunft(letzterTag, 'keine Battery für heute')}
+          wert={wertMit(bodyBattery != null ? String(Math.round(bodyBattery)) : '—')}
           onClick={() => navigate('/health/koerper')}
         />
-      </Gruppe>
+      </Karte>
 
-      <Gruppe titel="Herz & Kreislauf" hinweis="Belastung und Erholung">
-        <KlickKachel
-          label="Stress"
-          value={stress != null ? Math.round(stress) : '—'}
+      <Abschnitt titel="Herz & Kreislauf" aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>Belastung und Erholung</span>} />
+      <Karte>
+        <Zeile
+          titel="Stress"
+          neben={herkunft(letzterTag, 'kein Stresswert für heute')}
+          wert={wertMit(stress != null ? String(Math.round(stress)) : '—')}
           onClick={() => navigate('/health/koerper')}
         />
-        <KlickKachel
-          label="Sauerstoff"
-          value={spo2 != null ? Math.round(spo2) : '—'}
-          unit="%"
+        <Zeile
+          titel="Sauerstoff"
+          neben={herkunft(letzterTag, 'Uhr misst keinen Sauerstoff')}
+          wert={wertMit(spo2 != null ? String(Math.round(spo2)) : '—', spo2 != null ? '%' : undefined)}
           onClick={() => navigate('/health/koerper')}
         />
-        <KlickKachel
-          label="Atemfrequenz"
-          value={atem != null ? Math.round(atem) : '—'}
-          unit="/min"
+        <Zeile
+          titel="Atemfrequenz"
+          neben={herkunft(letzterTag, 'keine Atmung für heute')}
+          wert={wertMit(atem != null ? String(Math.round(atem)) : '—', atem != null ? '/min' : undefined)}
           onClick={() => navigate('/health/koerper')}
         />
-      </Gruppe>
-
-      <Gruppe titel="Körper & Leistung" hinweis="Langfristige Entwicklung">
-        <KlickKachel
-          label="VO₂max"
-          value={vo2 != null ? Math.round(vo2) : '—'}
+        <Zeile
+          titel="Bereitschaft"
+          neben={readiness != null ? 'Garmins Score am Morgen' : 'noch nicht berechnet'}
+          wert={
+            readiness != null
+              ? wertMit(String(Math.round(readiness)), readinessStufe ? (READINESS_STUFE[readinessStufe] ?? undefined) : undefined)
+              : '—'
+          }
           onClick={() => navigate('/health/form')}
         />
-        <KlickKachel
-          label="Fitnessalter"
-          value={fitnessAlter != null ? Math.round(fitnessAlter) : '—'}
-          unit="Jahre"
+      </Karte>
+
+      <Abschnitt titel="Körper & Leistung" aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>langfristige Entwicklung</span>} />
+      <Karte>
+        <Zeile
+          titel="VO₂max"
+          icon={<Activity size={15} />}
+          neben={herkunft(vo2Letzte?.datum, 'kein VO₂max-Wert')}
+          wert={wertMit(vo2 != null ? String(Math.round(vo2)) : '—')}
           onClick={() => navigate('/health/form')}
         />
-        {readiness != null && (
-          <KlickKachel
-            label="Bereitschaft"
-            value={Math.round(readiness)}
-            unit={readinessStufe ? (READINESS_STUFE[readinessStufe] ?? '') : undefined}
-            onClick={() => navigate('/health/form')}
+        <Zeile
+          titel="Fitnessalter"
+          neben={herkunft(fitnessAlterLetzte?.datum, 'kein Fitnessalter')}
+          wert={wertMit(fitnessAlter != null ? String(Math.round(fitnessAlter)) : '—', fitnessAlter != null ? 'Jahre' : undefined)}
+          onClick={() => navigate('/health/form')}
+        />
+        <Zeile
+          titel="Gewicht"
+          neben={herkunft(letzterTag, 'keine Wiegung')}
+          wert={wertMit(gewicht != null ? String(gewicht) : '—', gewicht != null ? 'kg' : undefined)}
+          onClick={() => navigate('/health/koerper')}
+        />
+      </Karte>
+
+      {/* Trainingsform: Status von der Uhr, sonst TSB */}
+      <Abschnitt titel="Trainingsform" aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{statusAnzeige ? 'von der Uhr' : tsb != null ? `TSB ${Math.round(tsb)}` : 'keine Daten'}</span>} />
+      <Karte>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <Kennzahl
+            label="Status"
+            wert={<span style={{ color: 'var(--ink)' }}>{statusAnzeige?.text ?? form.text}</span>}
+            fuss={statusAnzeige ? 'Garmin Trainingsstatus' : 'aus der Belastungsbilanz'}
           />
-        )}
-        {gewicht != null && (
-          <KlickKachel label="Gewicht" value={gewicht} unit="kg" onClick={() => navigate('/health/koerper')} />
-        )}
-      </Gruppe>
-
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => navigate('/health/form')}
-          className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3 text-left transition hover:border-[var(--simple-accent)]"
-        >
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            Trainingsform
-          </p>
-          <p
-            className="mt-1 text-[18px] font-semibold leading-none"
-            style={{ color: statusAnzeige?.farbe ?? formFarbe }}
-          >
-            {statusAnzeige?.text ?? form.text}
-          </p>
-          <p className="mt-1 text-[10.5px] text-[var(--text-muted)]">
-            {statusAnzeige ? 'von der Uhr' : tsb != null ? `TSB ${Math.round(tsb)}` : 'keine Daten'}
-          </p>
-        </button>
-        <Link
-          to="/health/form"
-          className="flex items-center gap-2 rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3 text-[12.5px] font-semibold text-[var(--foreground)] transition hover:border-[var(--simple-accent)]"
-        >
-          Belastung
-          <ChevronRight className="ml-auto h-3.5 w-3.5 text-[var(--text-muted)]" />
-        </Link>
-      </div>
+          <Badge ton={statusAnzeige?.ton ?? formTon}>{statusAnzeige ? 'Uhr' : 'TSB'}</Badge>
+        </div>
+        <Zeile
+          titel="Belastung im Detail"
+          neben="Fitness, Ermüdung und Form"
+          wert={<ChevronRight size={16} style={{ color: 'var(--muted)' }} aria-hidden />}
+          zu="/health/form"
+        />
+      </Karte>
 
       {naechsteEinheit && (
-        <div
-          role="button"
-          tabIndex={0}
-          className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 transition hover:border-[var(--simple-accent)]"
-          onClick={() => navigate(`/einheit/${encodeURIComponent(String((naechsteEinheit as { id?: string }).id ?? ''))}`)}
-          onKeyDown={(ev) => {
-            if (ev.key === 'Enter' || ev.key === ' ') {
-              navigate(`/einheit/${encodeURIComponent(String((naechsteEinheit as { id?: string }).id ?? ''))}`);
-            }
-          }}
-        >
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              Letzte Einheit
-            </p>
-            <p className="mt-0.5 truncate text-sm font-semibold text-[var(--foreground)]">
-              {naechsteEinheit.name ?? naechsteEinheit.type ?? 'Einheit'}
-            </p>
-            <p className="text-[11.5px] text-[var(--text-muted)]">
-              {String(naechsteEinheit.start_date_local ?? '').slice(0, 10)} ·{' '}
-              {naechsteEinheit.distance ? `${(naechsteEinheit.distance / 1000).toFixed(1)} km` : ''}{' '}
-              {naechsteEinheit.moving_time ? `· ${Math.round(naechsteEinheit.moving_time / 60)} min` : ''}
-            </p>
-          </div>
-          <Link
-            to="/health/aktivitaeten"
-            className="inline-flex shrink-0 items-center gap-1 text-[12px] font-semibold text-[var(--simple-accent)]"
-          >
-            Alle <ChevronRight className="h-3.5 w-3.5" />
-          </Link>
-        </div>
+        <>
+          <Abschnitt titel="Letzte Einheit" />
+          <Karte>
+            <Zeile
+              titel={naechsteEinheit.name ?? naechsteEinheit.type ?? 'Einheit'}
+              neben={[
+                String(naechsteEinheit.start_date_local ?? '').slice(0, 10),
+                naechsteEinheit.distance ? `${(naechsteEinheit.distance / 1000).toFixed(1)} km` : '',
+                naechsteEinheit.moving_time ? `${Math.round(naechsteEinheit.moving_time / 60)} min` : '',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              wert={<ChevronRight size={16} style={{ color: 'var(--muted)' }} aria-hidden />}
+              onClick={() => {
+                const ziel = `/einheit/${encodeURIComponent(String((naechsteEinheit as { id?: string }).id ?? ''))}`;
+                navigate(ziel);
+              }}
+            />
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+              <Knopf variante="rand" onClick={() => navigate('/health/aktivitaeten')}>
+                Alle Aktivitäten
+              </Knopf>
+            </div>
+          </Karte>
+        </>
       )}
 
-      <div className="grid grid-cols-2 gap-3">
+      {/* Wege in die Tiefe */}
+      <Abschnitt titel="Weiter" />
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         {[
           { to: '/health/schlaf', label: 'Schlaf', icon: Moon },
           { to: '/health/aktivitaeten', label: 'Aktivitäten', icon: Activity },
           { to: '/health/koerper', label: 'Herz & Körper', icon: Heart },
           { to: '/health/bewegung', label: 'Bewegung', icon: Footprints },
         ].map(({ to, label, icon: Icon }) => (
-          <Link
-            key={to}
-            to={to}
-            className="flex items-center gap-2 rounded-xl border border-[var(--border-muted)] px-3 py-3 text-[12.5px] font-semibold text-[var(--foreground)] transition hover:border-[var(--simple-accent)]"
-          >
-            <Icon className="h-4 w-4 text-[var(--simple-accent)]" />
+          <Pille key={to} onClick={() => navigate(to)} style={{ minHeight: 44, padding: '0 14px' }}>
+            <Icon size={13} aria-hidden />
             {label}
-            <ChevronRight className="ml-auto h-3.5 w-3.5 text-[var(--text-muted)]" />
-          </Link>
+          </Pille>
         ))}
       </div>
+
+      {koerperWerteFehlen && werteVeraltet && (
+        <Karte variante="zwei">
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+            <AlertCircle size={16} style={{ color: 'var(--warn)', flexShrink: 0, marginTop: 2 }} aria-hidden />
+            <div>
+              <Badge ton="warn">Werte fehlen für heute</Badge>
+              <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+                Für heute liegen noch keine Schlaf-, HRV- oder Pulsdaten vor. Letzter Stand:{' '}
+                {letzterKoerperTag ? letzterKoerperTag.split('-').reverse().slice(0, 2).join('.') : 'unbekannt'}.
+                Sobald deine Uhr die Nacht synchronisiert hat, erscheinen sie hier.
+              </p>
+            </div>
+          </div>
+        </Karte>
+      )}
+
+      {daten.nichtVerfuegbar.length > 0 && (
+        <Karte variante="zwei">
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+            <AlertCircle size={16} style={{ color: 'var(--muted)', flexShrink: 0, marginTop: 2 }} aria-hidden />
+            <div>
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+                {daten.quelle === 'garmin'
+                  ? `Deine Uhr liefert ${daten.nichtVerfuegbar.join(', ')} nicht — für diese Werte misst das Gerät nicht.`
+                  : `Intervals.icu gibt ${daten.nichtVerfuegbar.join(', ')} nicht weiter — verbinde Garmin im Profil für diese Werte.`}
+              </p>
+              <Knopf variante="rand" onClick={() => navigate('/profile')} style={{ marginTop: 12 }}>
+                Garmin verbinden
+              </Knopf>
+            </div>
+          </div>
+        </Karte>
+      )}
 
       {offen && kennzahlen[offen] && (
         <KennzahlSheet
@@ -412,28 +547,6 @@ export default function WellnessUebersicht() {
           <Tagesdetail tag={t} aktivitaeten={daten.aktivitaeten} onClose={() => setTagOffen(null)} />
         ) : null;
       })()}
-
-      {koerperWerteFehlen && werteVeraltet && (
-        <div className="flex items-start gap-2 rounded-xl bg-[#fbbf24]/10 px-3 py-2.5">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#a16207]" />
-          <p className="text-[11px] leading-relaxed text-[#a16207]">
-            Für heute liegen noch keine Schlaf-, HRV- oder Pulsdaten vor. Letzter Stand:{' '}
-            {letzterKoerperTag ? letzterKoerperTag.split('-').reverse().slice(0, 2).join('.') : 'unbekannt'}.
-            Sobald deine Uhr die Nacht synchronisiert hat, erscheinen sie hier.
-          </p>
-        </div>
-      )}
-
-      {daten.nichtVerfuegbar.length > 0 && (
-        <div className="flex items-start gap-2 rounded-xl bg-[var(--surface-gray)] px-3 py-2.5">
-          <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
-            {daten.quelle === 'garmin'
-              ? `Deine Uhr liefert ${daten.nichtVerfuegbar.join(', ')} nicht — für diese Werte misst das Gerät nicht.`
-              : `Intervals.icu gibt ${daten.nichtVerfuegbar.join(', ')} nicht weiter — verbinde Garmin im Profil für diese Werte.`}
-          </p>
-        </div>
-      )}
 
       <EinheitDetailModal einheit={einheitOffen} onClose={() => setEinheitOffen(null)} />
     </div>

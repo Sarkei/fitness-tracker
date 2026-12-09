@@ -3,36 +3,58 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useMemo, useEffect, useRef, useCallback , type ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/src/lib/AuthContext';
-import { User, LogOut, Loader2, Plus, Target, Moon, Sun, X, FileText, Camera, Image, ArrowUpRight, ArrowDownRight, Trash2, Download, Ruler, Shield, Activity, Plug } from 'lucide-react';
+import {
+  Activity,
+  ArrowDownRight,
+  ArrowUpRight,
+  Camera,
+  Download,
+  FileText,
+  Image,
+  LogOut,
+  Moon,
+  Plus,
+  Sun,
+  Target,
+  Trash2,
+  User,
+  X,
+} from 'lucide-react';
 import { useWorkouts } from '@/src/lib/useWorkouts';
 import { useNutrition } from '@/src/lib/useNutrition';
 import { generatePeriodFitnessReport, allowedReportRangeKeys, type ReportRangeKey } from '@/src/lib/periodReport';
 import { api } from '@/src/lib/api';
 import { formatUserError } from '@/src/lib/formatUserError';
-import ErrorBanner from '@/src/components/ui/ErrorBanner';
 import type { Post } from '@/src/lib/useSocial';
-import { cn } from '@/src/lib/utils';
 import ReportHistoryView from './ReportHistoryView';
 import MealplannerConnect from './MealplannerConnect';
 import SyncKarte from './SyncKarte';
 import GarminLogin from './GarminLogin';
-import { Card, PageHeader } from '@/src/simple/ui';
-import { motion, AnimatePresence } from 'motion/react';
+import {
+  Abschnitt,
+  Badge,
+  Feld,
+  Karte,
+  Kennzahl,
+  Knopf,
+  Leer,
+  Pille,
+  Schalter,
+  Seitenkopf,
+  Sheet,
+  Skelett,
+  Zeile,
+} from '@/src/components/kit/kit';
 import { format } from 'date-fns';
 import { de as dfDe, enUS as dfEnUS } from 'date-fns/locale';
 import { useI18n } from '@/src/lib/i18n';
-import type { NavigationFocus } from '@/src/lib/navigationFocus';
 import { buildExportBundle, downloadCsvExport, downloadJsonExport } from '@/src/lib/dataExport';
 import { persistTheme } from '@/src/lib/themePreference';
 import { resolveUserNameFields, validateNameParts } from '@/src/lib/userName';
-import {
-  mobileSheetOverlayClass,
-  overlayPortal,
-  useMobileOverlaySheet,
-} from '@/src/lib/mobileViewport';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import PushKarte from './PushKarte';
 import FastingSettings from './FastingSettings';
 
@@ -73,46 +95,70 @@ function deriveProtocol(
   return 'maintain';
 }
 
-const PROTOCOL_COLORS = {
-  lose: 'text-orange-500',
-  maintain: 'text-brand',
-  gain: 'text-green-500',
+/*
+ * Ton je Protokoll — als CSS-Variable, nicht als Tailwind-Farbklasse. Sonst
+ * waere „abnehmen" orange und „aufbauen" gruen nur im Hellmodus lesbar.
+ */
+const PROTOCOL_TON: Record<'lose' | 'maintain' | 'gain', string> = {
+  lose: 'var(--warn)',
+  maintain: 'var(--accent)',
+  gain: 'var(--success)',
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-
-/**
- * Abschnitt im Integrations-Tab: Trennlinie, kurze Ueberschrift, erklaerender
- * Satz, dann die Karten. So sieht man auf einen Blick, wofuer die Verbindungen
- * in diesem Block da sind.
- */
-function Gruppe({
-  titel,
-  hinweis,
-  children,
-}: {
-  titel: string;
-  hinweis: string;
-  children: ReactNode;
-}) {
+/** Kleine Ueberschrift innerhalb einer Karte (feiner als ein Abschnitt). */
+function KartenTitel({ children, neben }: { children: string; neben?: string }) {
   return (
-    <section className="space-y-2.5">
-      <div className="flex items-baseline gap-2">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--foreground)]">
-          {titel}
-        </h3>
-        <span className="h-px flex-1 bg-[var(--line)]" />
-      </div>
-      <p className="text-[10.5px] leading-relaxed text-[var(--muted)]">{hinweis}</p>
-      <div className="space-y-2.5">{children}</div>
-    </section>
+    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+      <p
+        style={{
+          margin: 0,
+          fontSize: 11,
+          fontWeight: 650,
+          letterSpacing: '.07em',
+          textTransform: 'uppercase',
+          color: 'var(--muted)',
+        }}
+      >
+        {children}
+      </p>
+      {neben ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{neben}</span> : null}
+    </div>
   );
 }
 
+/** Fehlerzeile im Klartext — nie nur ueber Farbe, immer mit Text. */
+function FehlerZeile({ text }: { text: string }) {
+  return (
+    <p
+      role="alert"
+      style={{
+        margin: 0,
+        display: 'flex',
+        alignItems: 'flex-start',
+        gap: 8,
+        fontSize: 12.5,
+        lineHeight: 1.5,
+        color: 'var(--danger)',
+      }}
+    >
+      <Badge ton="schlecht">!</Badge>
+      <span style={{ minWidth: 0 }}>{text}</span>
+    </p>
+  );
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
+
 export default function ProfilePage() {
   const location = useLocation();
-  const { profile, logout, deleteAccount, updateProfile } = useAuth();
+  const {
+    profile,
+    loading: profilLaedt,
+    refreshProfile: profilNeuLaden,
+    logout,
+    deleteAccount,
+    updateProfile,
+  } = useAuth();
   // Intervallfasten: Schalter im Profil blendet die Fasten-Box auf der Startseite ein/aus.
   const fastingGoals = (profile as unknown as { goals?: { fastingEnabled?: boolean } } | null)?.goals;
   const fastingEnabled = fastingGoals?.fastingEnabled !== false;
@@ -124,7 +170,6 @@ export default function ProfilePage() {
   const dfLocale = locale === 'de' ? dfDe : dfEnUS;
   const { workouts } = useWorkouts();
   const { nutritionEntries } = useNutrition();
-  const [tab, setTab] = useState<'uebersicht' | 'koerper' | 'ziele' | 'daten' | 'berichte' | 'account'>('uebersicht');
   const [isEditingGoals, setIsEditingGoals] = useState(false);
   const [isAddingWeight, setIsAddingWeight] = useState(false);
   const [newWeight, setNewWeight] = useState('');
@@ -436,1046 +481,1055 @@ export default function ProfilePage() {
 
   const handleLogout = () => logout();
 
-  if (!profile) return (
-    <div className="flex justify-center py-24">
-      <Loader2 className="animate-spin text-brand" size={48} />
-    </div>
-  );
+  /*
+   * Ziele-Formular oeffnen/schliessen: dieselben Werte wie bisher, nur an einer
+   * Stelle — der Knopf steht im Abschnittskopf und im Leerzustand.
+   */
+  const zieleBearbeiten = () => {
+    setGoalsForm({
+      weight: profile?.goals?.weight ?? null,
+      dailyCalories: profile?.goals?.dailyCalories || (tdee ?? 2400),
+      dailySteps: profile?.goals?.dailySteps ?? 10000,
+      dailyWaterMl: profile?.goals?.dailyWaterMl ?? 2500,
+      weeklySessions: Number(profile?.goals?.weeklySessions) || 3,
+      weeklyMinutes: Number(profile?.goals?.weeklyMinutes) || 150,
+      coachAdjustsWeeklyGoals: Boolean(profile?.goals?.coachAdjustsWeeklyGoals),
+    });
+    setIsEditingGoals(!isEditingGoals);
+  };
+
+  /*
+   * Das Sheet hängt an `onClose` in einem Effekt, der beim Neu-Rendern erneut
+   * Fokus setzt. Deshalb stabile Rueckrufe — sonst springt der Cursor beim
+   * Tippen in das erste Feld zurueck.
+   */
+  const schliesseGewichtSheet = useCallback(() => setIsAddingWeight(false), []);
+  const deleteBusyRef = useRef(false);
+  useEffect(() => {
+    deleteBusyRef.current = deleteBusy;
+  }, [deleteBusy]);
+  const schliesseLoeschSheet = useCallback(() => {
+    if (!deleteBusyRef.current) setDeleteAccountOpen(false);
+  }, []);
+
+  // ── Zustaende: laedt / leer / Fehler ───────────────────────────────────────
+
+  if (!profile) {
+    if (profilLaedt) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              gap: 16,
+              padding: '8px 2px 0',
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Skelett hoehe={11} breite={92} />
+              <Skelett hoehe={30} breite={150} />
+              <Skelett hoehe={12} breite={210} />
+            </div>
+            <Skelett hoehe={52} breite={52} radius={999} />
+          </div>
+          <div className="p-raster lg:grid-cols-2">
+            <Skelett hoehe={280} radius={18} />
+            <Skelett hoehe={280} radius={18} />
+            <Skelett hoehe={200} radius={18} />
+            <Skelett hoehe={200} radius={18} />
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <Seitenkopf titel="Profil" hinweis="Konto, Ziele, Gesundheit und Darstellung." />
+        <Karte>
+          <Leer
+            symbol={<User size={20} />}
+            titel="Profil nicht geladen"
+            text="Die Profildaten kamen nicht an. Prüf die Verbindung und versuch es noch einmal — gespeicherte Einstellungen bleiben erhalten."
+            aktion={
+              <Knopf variante="rand" onClick={() => void profilNeuLaden()}>
+                Erneut versuchen
+              </Knopf>
+            }
+          />
+        </Karte>
+      </div>
+    );
+  }
 
   const protocol = derivedProtocol;
-
-  const tabs = [
-    { id: 'uebersicht', label: t('profile.tab.overview'), icon: User },
-    { id: 'koerper', label: t('profile.tab.body'), icon: Ruler },
-    { id: 'ziele', label: t('profile.tab.goals'), icon: Target },
-    { id: 'daten', label: t('profile.tab.data'), icon: Plug },   // Integrationen
-    { id: 'berichte', label: 'Berichte', icon: FileText },
-    { id: 'account', label: t('profile.tab.account'), icon: Shield },
-  ] as const;
+  const anzeigeName =
+    profile.displayName ||
+    [profile.firstName, profile.lastName].filter(Boolean).join(' ') ||
+    t('profile.elite');
+  const initialen =
+    `${(profile.firstName ?? '').charAt(0)}${(profile.lastName ?? '').charAt(0)}`.toUpperCase() ||
+    anzeigeName.charAt(0).toUpperCase();
+  const kcalAnzeige =
+    profile.goals?.dailyCalories != null
+      ? Number(profile.goals.dailyCalories).toLocaleString('de-DE')
+      : '—';
+  const pwdOk = pwdMsg === t('profile.changePassword.ok');
 
   return (
-    <div className="w-full space-y-6 pb-8 md:pb-16">
-      <PageHeader
-        eyebrow={t('nav.profile')}
-        title={profile?.displayName || [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') || t('profile.elite')}
-        hint={t('profile.tabHint')}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0 }}>
+      <Seitenkopf
+        augenbraue="Konto & Einstellungen"
+        titel="Profil"
+        hinweis={`${anzeigeName} · ${t(`profile.protocol.${protocol}`)}`}
+        aktion={
+          <label
+            title="Profilbild ändern"
+            style={{
+              position: 'relative',
+              display: 'inline-grid',
+              placeItems: 'center',
+              width: 52,
+              height: 52,
+              flexShrink: 0,
+              overflow: 'hidden',
+              borderRadius: 'var(--radius-pill)',
+              background: 'var(--surface-2)',
+              border: '1px solid var(--kante-stark)',
+              color: 'var(--muted)',
+              fontSize: 15,
+              fontWeight: 700,
+              letterSpacing: '0.01em',
+              cursor: 'pointer',
+            }}
+          >
+            {profile.photoURL ? (
+              <img
+                src={profile.photoURL}
+                alt=""
+                referrerPolicy="no-referrer"
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            ) : initialen ? (
+              <span aria-hidden>{initialen}</span>
+            ) : (
+              <User size={22} aria-hidden />
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              onChange={onPhotoChange}
+              aria-label="Profilbild ändern"
+              style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' }}
+            />
+          </label>
+        }
       />
 
-      {/* Kategorien statt langer Scrollseite */}
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setTab(id)}
-            className={`p-pille${tab === id ? ' is-active' : ''}`}
-            aria-pressed={tab === id}
-          >
-            <Icon className="h-3.5 w-3.5" />
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* Mobil eine Spalte; ab dem Rechner-Raster zwei — die Kontokarte steht links oben. */}
+      <div className="p-raster lg:grid-cols-2" style={{ alignItems: 'start' }}>
+        {/* ── Konto ─────────────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt
+            titel={t('profile.account')}
+            aktion={<Badge ton="akzent">{t(`profile.protocol.${protocol}`)}</Badge>}
+          />
+          <Karte>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 16,
+                fontWeight: 620,
+                letterSpacing: '-0.02em',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+              }}
+            >
+              {anzeigeName}
+            </p>
 
-      {tab === 'uebersicht' && (
-        <div className="space-y-4">
-          {/*
-            Kopf des Profils: Avatar, Name, Plan — ruhig und ohne Social-Zaehler.
-            Vorher standen hier 40px-Ueberschrift, Follower-Zahlen und drei grosse
-            Archivknoepfe; das wirkte ueberladen.
-          */}
-          <Card className="flex items-center gap-4 p-4">
-            <label className="group relative shrink-0 cursor-pointer">
-              <div className="h-16 w-16 overflow-hidden rounded-full border border-[var(--line)] bg-[var(--surface)]">
-                {profile?.photoURL ? (
-                  <img src={profile.photoURL} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-[var(--muted)]">
-                    <User size={26} />
-                  </div>
-                )}
-              </div>
-              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 text-white opacity-0 transition group-hover:opacity-100">
-                <Plus size={16} />
-              </span>
-              <input type="file" className="hidden" accept="image/*" onChange={onPhotoChange} />
-            </label>
-
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate text-[15px] font-semibold leading-tight">
-                {profile?.displayName ||
-                  [profile?.firstName, profile?.lastName].filter(Boolean).join(' ') ||
-                  t('profile.elite')}
-              </h2>
-              <p className={cn('mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em]', PROTOCOL_COLORS[protocol])}>
-                {t(`profile.protocol.${protocol}`)}
-              </p>
+            <div style={{ marginTop: 8 }}>
+              <Zeile icon={<User size={15} />} titel={t('auth.email')} neben={profile.email} />
             </div>
 
-            <button
-              type="button"
-              onClick={() => setShowCheckIn(true)}
-              className="min-h-[40px] shrink-0 rounded-lg bg-[var(--simple-accent)] px-3 py-2 text-[11px] font-semibold text-white"
-            >
-              {t('profile.checkin')}
-            </button>
-          </Card>
-
-          {/* Archiv: eine Zeile, drei gleiche Knoepfe */}
-          <div className="grid grid-cols-3 gap-2">
-            {([
-              ['transformation', t('profile.transformation')],
-              ['posts', t('profile.myPosts')],
-              ['liked', t('profile.liked')],
-            ] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => (archive === id ? setArchive(null) : void openArchive(id))}
-                className={cn(
-                  'min-h-[40px] rounded-lg border px-2 text-[11px] font-semibold transition',
-                  archive === id
-                    ? 'border-[var(--simple-accent)] bg-[var(--simple-accent-soft)] text-[var(--simple-accent)]'
-                    : 'border-[var(--line)] text-[var(--text-muted)]',
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            {[
-              { label: 'Gewicht', wert: profile?.measurements?.weight, einheit: 'kg' },
-              { label: 'Körpergröße', wert: profile?.measurements?.height, einheit: 'cm' },
-              { label: 'Tagesziel', wert: profile?.goals?.dailyCalories, einheit: 'kcal' },
-              { label: 'Schritte', wert: profile?.goals?.dailySteps, einheit: '/Tag' },
-            ].map((k) => (
-              <div
-                key={k.label}
-                className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 py-2.5"
-              >
-                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
-                  {k.label}
-                </p>
-                <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
-                  {k.wert != null ? Number(k.wert).toLocaleString('de-DE') : '—'}
-                  {k.wert != null && (
-                    <span className="ml-0.5 text-[11px] font-normal text-[var(--muted)]">{k.einheit}</span>
-                  )}
-                </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+              <div className="p-raster grid-cols-2">
+                <Feld
+                  label={t('auth.firstName')}
+                  autoComplete="given-name"
+                  value={nameFirst}
+                  onChange={e => setNameFirst(e.target.value)}
+                />
+                <Feld
+                  label={t('auth.lastName')}
+                  autoComplete="family-name"
+                  value={nameLast}
+                  onChange={e => setNameLast(e.target.value)}
+                />
               </div>
-            ))}
-          </div>
-
-        </div>
-      )}
-
-      {tab === 'koerper' && (
-        <div className="space-y-6">
-      {/* ── Biometrics Quick Stats ── */}
-      <div className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="bg-[var(--surface)] p-4 rounded-xl border border-[var(--line)] flex flex-col justify-between text-center">
-            <div>
-              <div className="flex items-center justify-center gap-2 flex-wrap">
-                <p className="text-3xl font-semibold uppercase">{profile?.measurements?.weight ?? '—'}</p>
-                {weightTrendVsLastLog === 'up' && (
-                  <ArrowUpRight
-                    size={28}
-                    className="text-green-500 shrink-0"
-                    aria-label={t('profile.weightTrendUp')}
-                    strokeWidth={2.5}
-                  />
-                )}
-                {weightTrendVsLastLog === 'down' && (
-                  <ArrowDownRight
-                    size={28}
-                    className="text-red-500 shrink-0"
-                    aria-label={t('profile.weightTrendDown')}
-                    strokeWidth={2.5}
-                  />
-                )}
-              </div>
-              <p className="text-[11px] text-[var(--text-muted)] font-semibold tracking-[0.12em] mt-2">{t('profile.kgCurrent')}</p>
+              {nameError ? <FehlerZeile text={nameError} /> : null}
+              <Knopf variante="rand" disabled={nameSaving} onClick={() => void handleSaveName()}>
+                {nameSaving ? t('profile.updating') : t('profile.settings.nameSave')}
+              </Knopf>
             </div>
-            <button
-              type="button"
-              onClick={() => setIsAddingWeight(true)}
-              className="mt-5 w-full min-h-[48px] rounded-xl bg-[var(--background)] border border-[var(--line)] text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-primary)] hover:border-brand transition-colors"
+
+            {/* Passwort */}
+            <div
+              style={{
+                marginTop: 16,
+                paddingTop: 16,
+                borderTop: '1px solid var(--line)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
             >
-              {t('profile.updateWeight.open')}
-            </button>
-          </div>
-          <div className="bg-[var(--surface)] p-4 rounded-xl border border-[var(--line)] flex flex-col items-center justify-center text-center">
-            <p className="text-3xl font-semibold uppercase">{profile?.measurements?.height ?? '—'}</p>
-            <p className="text-[11px] text-[var(--text-muted)] font-semibold tracking-[0.12em] mt-2">{t('profile.cmHeight')}</p>
-          </div>
-        </div>
-      </div>
+              <KartenTitel>{t('profile.changePassword.title')}</KartenTitel>
+              <Feld
+                label={t('profile.changePassword.current')}
+                type="password"
+                autoComplete="current-password"
+                value={pwdCurrent}
+                onChange={e => setPwdCurrent(e.target.value)}
+              />
+              <Feld
+                label={t('profile.changePassword.new')}
+                type="password"
+                autoComplete="new-password"
+                value={pwdNew}
+                onChange={e => setPwdNew(e.target.value)}
+              />
+              {pwdMsg ? (
+                <p
+                  role="status"
+                  style={{
+                    margin: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: 12.5,
+                    lineHeight: 1.5,
+                    color: pwdOk ? 'var(--success)' : 'var(--danger)',
+                  }}
+                >
+                  <Badge ton={pwdOk ? 'gut' : 'schlecht'}>{pwdOk ? '✓' : '!'}</Badge>
+                  <span style={{ minWidth: 0 }}>{pwdMsg}</span>
+                </p>
+              ) : null}
+              <Knopf
+                variante="voll"
+                weit
+                disabled={pwdBusy || !pwdCurrent || !pwdNew}
+                onClick={() => void handleChangePassword()}
+              >
+                {pwdBusy ? t('profile.updating') : t('profile.changePassword.submit')}
+              </Knopf>
+            </div>
 
-        </div>
-      )}
-      {tab === 'ziele' && (
-        <div className="space-y-6">
-      {/* ── Operational Goals ── */}
-      <div className="space-y-6">
-        <div className="flex justify-between items-end px-4">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.operationalGoals')}</h3>
-          <button
-            onClick={() => {
-              setGoalsForm({
-                weight: profile?.goals?.weight ?? null,
-                dailyCalories: profile?.goals?.dailyCalories || (tdee ?? 2400),
-                dailySteps: profile?.goals?.dailySteps ?? 10000,
-                dailyWaterMl: profile?.goals?.dailyWaterMl ?? 2500,
-                weeklySessions: Number(profile?.goals?.weeklySessions) || 3,
-                weeklyMinutes: Number(profile?.goals?.weeklyMinutes) || 150,
-                coachAdjustsWeeklyGoals: Boolean(profile?.goals?.coachAdjustsWeeklyGoals),
-              });
-              setIsEditingGoals(!isEditingGoals);
-            }}
-            className="text-[11px] font-semibold text-brand hover:underline"
-          >
-            {isEditingGoals ? t('profile.cancel') : t('profile.adjust')}
-          </button>
+            {/* Check-in und Rueckblick */}
+            <div
+              style={{
+                marginTop: 16,
+                paddingTop: 16,
+                borderTop: '1px solid var(--line)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <Knopf variante="rand" weit onClick={() => setShowCheckIn(true)}>
+                <Plus size={16} /> {t('profile.checkin')}
+              </Knopf>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {([
+                  ['transformation', t('profile.transformation')],
+                  ['posts', t('profile.myPosts')],
+                  ['liked', t('profile.liked')],
+                ] as const).map(([id, label]) => (
+                  <Pille
+                    key={id}
+                    aktiv={archive === id}
+                    style={{ minHeight: 44 }}
+                    onClick={() => (archive === id ? setArchive(null) : void openArchive(id))}
+                  >
+                    {label}
+                  </Pille>
+                ))}
+              </div>
+            </div>
+          </Karte>
         </div>
 
-        <div className="bg-[var(--surface)] p-8 rounded-xl border border-[var(--line)] shadow-sm space-y-6">
-          {isEditingGoals ? (
-            <div className="space-y-6">
-              <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                  {t('profile.targetWeightLabel')}
-                </label>
-                <div className="flex gap-3">
-                  <input
+        {/* ── Ziele ─────────────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt
+            titel={t('profile.tab.goals')}
+            aktion={
+              <Knopf variante="still" onClick={zieleBearbeiten}>
+                {isEditingGoals ? t('profile.cancel') : t('profile.adjust')}
+              </Knopf>
+            }
+          />
+          <Karte>
+            {isEditingGoals ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div>
+                  <Feld
+                    label={t('profile.targetWeightLabel')}
                     type="number"
                     step="0.5"
+                    inputMode="decimal"
                     value={goalsForm.weight ?? ''}
                     onChange={e => handleTargetWeightChange(e.target.value)}
                     placeholder={t('profile.targetWeightPlaceholder')}
-                    className="flex-1 bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold text-[var(--text-primary)]"
                   />
-                  {goalsForm.weight !== null && (
-                    <button
-                      onClick={() => handleTargetWeightChange('')}
-                      className="p-4 bg-[var(--background)] border border-[var(--line)] rounded-xl text-[var(--text-muted)] hover:text-red-500 transition-colors"
-                      title={t('profile.removeTargetTitle')}
-                    >
-                      <X size={16} />
-                    </button>
-                  )}
-                </div>
-                {goalsForm.weight !== null && currentWeight && (
-                  <p className={cn("text-[9px] font-semibold uppercase tracking-[0.1em] mt-2", PROTOCOL_COLORS[deriveProtocol(currentWeight, goalsForm.weight)])}>
-                    → {t(`profile.protocol.${deriveProtocol(currentWeight, goalsForm.weight)}`)}
-                  </p>
-                )}
-              </div>
-              <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                  {t('profile.dailyKcal')}
-                  {tdee ? ` ${t('profile.dailyKcalTdee', { tdee })}` : ''}
-                </label>
-                <input
-                  type="number"
-                  value={goalsForm.dailyCalories}
-                  onChange={e => setGoalsForm({ ...goalsForm, dailyCalories: parseInt(e.target.value) })}
-                  className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold text-[var(--text-primary)]"
-                />
-                {tdee && (
-                  <div className="flex gap-2 mt-2">
-                    {(['lose', 'maintain', 'gain'] as const).map(p => (
-                      <button
-                        key={p}
-                        onClick={() => setGoalsForm({ ...goalsForm, dailyCalories: calcProtocolCalories(tdee, p) })}
-                        className={cn(
-                          "flex-1 py-2 rounded-lg text-[8px] font-semibold tracking-[0.12em] transition-all border",
-                          goalsForm.dailyCalories === calcProtocolCalories(tdee, p)
-                            ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]"
-                            : "bg-[var(--background)] border-[var(--line)] text-[var(--text-muted)] hover:border-brand"
-                        )}
+                  {goalsForm.weight !== null ? (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                      <Pille
+                        aria-label={t('profile.removeTargetTitle')}
+                        style={{ minHeight: 44 }}
+                        onClick={() => handleTargetWeightChange('')}
                       >
-                        {p === 'lose'
-                          ? t('profile.macroLose', { kcal: calcProtocolCalories(tdee, 'lose') })
-                          : p === 'maintain'
-                            ? t('profile.macroKeep', { kcal: tdee })
-                            : t('profile.macroGain', { kcal: calcProtocolCalories(tdee, 'gain') })}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                  {t('profile.dailySteps')}
-                </label>
-                <input
-                  type="number"
-                  min={1000}
-                  step={500}
-                  value={goalsForm.dailySteps}
-                  onChange={e => setGoalsForm({ ...goalsForm, dailySteps: parseInt(e.target.value, 10) || 10000 })}
-                  className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold text-[var(--text-primary)]"
-                />
-              </div>
-              <div>
-                <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                  {t('profile.dailyWater')}
-                </label>
-                <input
-                  type="number"
-                  min={500}
-                  step={250}
-                  value={goalsForm.dailyWaterMl}
-                  onChange={e => setGoalsForm({ ...goalsForm, dailyWaterMl: parseInt(e.target.value, 10) || 2500 })}
-                  className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold text-[var(--text-primary)]"
-                />
-              </div>
+                        <X size={13} /> {t('profile.removeTargetTitle')}
+                      </Pille>
+                      {currentWeight ? (
+                        <Badge ton="akzent">
+                          {t(`profile.protocol.${deriveProtocol(currentWeight, goalsForm.weight)}`)}
+                        </Badge>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
 
-              {/* Persönliche Trainingsziele pro Woche — unabhängig vom Plan */}
-              <div className="pt-2 border-t border-[var(--line)]">
-                <p className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-3">
-                  Woche · persönliche Ziele
-                </p>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                      Einheiten
-                    </label>
-                    <input
+                <div>
+                  <Feld
+                    label={`${t('profile.dailyKcal')}${tdee ? ` ${t('profile.dailyKcalTdee', { tdee })}` : ''}`}
+                    type="number"
+                    inputMode="numeric"
+                    value={goalsForm.dailyCalories}
+                    onChange={e => setGoalsForm({ ...goalsForm, dailyCalories: parseInt(e.target.value) })}
+                  />
+                  {tdee ? (
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+                      {(['lose', 'maintain', 'gain'] as const).map(p => (
+                        <Pille
+                          key={p}
+                          aktiv={goalsForm.dailyCalories === calcProtocolCalories(tdee, p)}
+                          style={{ minHeight: 44 }}
+                          onClick={() => setGoalsForm({ ...goalsForm, dailyCalories: calcProtocolCalories(tdee, p) })}
+                        >
+                          {p === 'lose'
+                            ? t('profile.macroLose', { kcal: calcProtocolCalories(tdee, 'lose') })
+                            : p === 'maintain'
+                              ? t('profile.macroKeep', { kcal: tdee })
+                              : t('profile.macroGain', { kcal: calcProtocolCalories(tdee, 'gain') })}
+                        </Pille>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+
+                <div className="p-raster grid-cols-2">
+                  <Feld
+                    label={t('profile.dailySteps')}
+                    type="number"
+                    min={1000}
+                    step={500}
+                    inputMode="numeric"
+                    value={goalsForm.dailySteps}
+                    onChange={e => setGoalsForm({ ...goalsForm, dailySteps: parseInt(e.target.value, 10) || 10000 })}
+                  />
+                  <Feld
+                    label={t('profile.dailyWater')}
+                    type="number"
+                    min={500}
+                    step={250}
+                    inputMode="numeric"
+                    value={goalsForm.dailyWaterMl}
+                    onChange={e => setGoalsForm({ ...goalsForm, dailyWaterMl: parseInt(e.target.value, 10) || 2500 })}
+                  />
+                </div>
+
+                {/* Persönliche Trainingsziele pro Woche — unabhängig vom Plan */}
+                <div style={{ paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+                  <KartenTitel>Woche · persönliche Ziele</KartenTitel>
+                  <div className="p-raster grid-cols-2" style={{ marginTop: 10 }}>
+                    <Feld
+                      label="Einheiten"
                       type="number"
                       min={0}
                       max={21}
+                      inputMode="numeric"
                       value={goalsForm.weeklySessions}
                       onChange={e => setGoalsForm({ ...goalsForm, weeklySessions: parseInt(e.target.value, 10) || 0 })}
-                      className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold text-[var(--text-primary)]"
                     />
-                  </div>
-                  <div>
-                    <label className="text-[8px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                      Minuten
-                    </label>
-                    <input
+                    <Feld
+                      label="Minuten"
                       type="number"
                       min={0}
                       step={15}
+                      inputMode="numeric"
                       value={goalsForm.weeklyMinutes}
                       onChange={e => setGoalsForm({ ...goalsForm, weeklyMinutes: parseInt(e.target.value, 10) || 0 })}
-                      className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold text-[var(--text-primary)]"
+                    />
+                  </div>
+                  <p style={{ margin: '8px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+                    Gilt für jede Woche, egal ob ein Plan aktiv ist. Die Trainingsseite misst dagegen.
+                  </p>
+
+                  {/*
+                    * Coach darf die Ziele anpassen.
+                    * Ist der Schalter an, zieht oder senkt die KI das Pensum Woche für
+                    * Woche — je nachdem, was erledigt wurde, wie die Erholung aussieht
+                    * und was das Gewichtsziel verlangt. Aus bleibt: feste Zahlen.
+                    */}
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      marginTop: 12,
+                      padding: '12px 14px',
+                      border: '1px solid var(--line)',
+                      borderRadius: 'var(--radius)',
+                      background: 'var(--surface-2)',
+                    }}
+                  >
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620 }}>Coach passt die Ziele an</p>
+                      <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+                        Wöchentlich neu bewertet: mehr, wenn du zuverlässig dranbleibst; weniger, wenn
+                        Erholung oder Zeit knapp sind. Die Zahlen oben sind dann der Startwert.
+                      </p>
+                    </div>
+                    <Schalter
+                      an={goalsForm.coachAdjustsWeeklyGoals}
+                      onChange={v => setGoalsForm({ ...goalsForm, coachAdjustsWeeklyGoals: v })}
+                      label="Coach passt die Ziele an"
                     />
                   </div>
                 </div>
-                <p className="mt-2 text-[9.5px] leading-relaxed text-[var(--text-muted)]">
-                  Gilt für jede Woche, egal ob ein Plan aktiv ist. Die Trainingsseite misst dagegen.
-                </p>
 
-                {/*
-                  * Coach darf die Ziele anpassen.
-                  * Ist der Schalter an, zieht oder senkt die KI das Pensum Woche für
-                  * Woche — je nachdem, was erledigt wurde, wie die Erholung aussieht
-                  * und was das Gewichtsziel verlangt. Aus bleibt: feste Zahlen.
-                  */}
-                <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--line)] bg-[var(--background)] p-3">
-                  <input
-                    type="checkbox"
-                    checked={goalsForm.coachAdjustsWeeklyGoals}
-                    onChange={e => setGoalsForm({ ...goalsForm, coachAdjustsWeeklyGoals: e.target.checked })}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--brand)]"
+                {saveError ? <FehlerZeile text={saveError} /> : null}
+                <Knopf variante="voll" gross weit disabled={saving} onClick={() => void handleUpdateGoals()}>
+                  {saving ? t('profile.updating') : t('profile.saveGoals')}
+                </Knopf>
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="p-raster p-raster--2">
+                  <Kennzahl label={t('profile.dailyCaloricLoad')} wert={kcalAnzeige} einheit="kcal" />
+                  <Kennzahl
+                    label={t('profile.missionObjective')}
+                    wert={profile.goals?.weight ?? '—'}
+                    einheit={profile.goals?.weight ? 'kg' : undefined}
+                    fuss={
+                      <span style={{ color: PROTOCOL_TON[protocol], fontWeight: 600 }}>
+                        {t(`profile.protocol.${protocol}`)}
+                      </span>
+                    }
                   />
-                  <span className="min-w-0">
-                    <span className="block text-[11.5px] font-semibold text-[var(--text-primary)]">
-                      Coach passt die Ziele an
-                    </span>
-                    <span className="block text-[11px] leading-relaxed text-[var(--text-muted)]">
-                      Wöchentlich neu bewertet: mehr, wenn du zuverlässig dranbleibst; weniger, wenn
-                      Erholung oder Zeit knapp sind. Die Zahlen oben sind dann der Startwert.
-                    </span>
-                  </span>
-                </label>
-              </div>
-              {saveError && <p className="text-xs font-bold text-red-600">{saveError}</p>}
-              <button
-                onClick={handleUpdateGoals}
-                disabled={saving}
-                className="w-full ui-btn-brand py-4 rounded-xl font-semibold text-xs shadow-lg shadow-brand/20 disabled:opacity-50"
-              >
-                {saving ? t('profile.updating') : t('profile.saveGoals')}
-              </button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-            <div className="flex justify-between">
-              <div className="flex items-center gap-6">
-                <div className="w-12 h-12 bg-brand/10 text-brand rounded-2xl flex items-center justify-center">
-                  <Target size={20} />
                 </div>
+
                 <div>
-                  <p className="text-[15px] font-semibold tabular-nums uppercase tracking-tight">{profile.goals?.dailyCalories} kcal</p>
-                  <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t('profile.dailyCaloricLoad')}</p>
+                  <Zeile
+                    titel={t('nav.quick.steps')}
+                    wert={`${(profile.goals?.dailySteps ?? 10000).toLocaleString('de-DE')}`}
+                  />
+                  <Zeile
+                    titel={t('profile.dailyWater')}
+                    wert={`${(profile.goals?.dailyWaterMl ?? 2500).toLocaleString('de-DE')} ml`}
+                  />
+                  <Zeile
+                    titel="Einheiten / Woche"
+                    wert={`${Number(profile.goals?.weeklySessions) || 3}`}
+                  />
+                  <Zeile
+                    titel="Minuten / Woche"
+                    wert={`${Number(profile.goals?.weeklyMinutes) || 150}`}
+                  />
                 </div>
-              </div>
-              <div className="flex flex-col items-end justify-center">
-                {profile.goals?.weight ? (
-                  <>
-                    <p className="text-[15px] font-semibold tabular-nums uppercase text-brand tracking-tight">{profile.goals.weight} kg</p>
-                    <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t('profile.missionObjective')}</p>
-                  </>
-                ) : (
-                  <>
-                    <p className={cn("text-[11px] font-semibold uppercase tracking-[0.12em]", PROTOCOL_COLORS[protocol])}>
-                      {t(`profile.protocol.${protocol}`)}
+
+                {Boolean(profile.goals?.coachAdjustsWeeklyGoals) ? (
+                  <Badge ton="akzent">Coach passt die Ziele an</Badge>
+                ) : null}
+
+                <div style={{ paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+                  <KartenTitel>Makros</KartenTitel>
+                  {profile.goals?.macros ? (
+                    <div className="p-raster p-raster--3" style={{ marginTop: 10 }}>
+                      <Kennzahl label={t('nut.label.protein')} wert={profile.goals.macros.protein} einheit="g" />
+                      <Kennzahl label={t('nut.label.carbs')} wert={profile.goals.macros.carbs} einheit="g" />
+                      <Kennzahl label={t('nut.label.fat')} wert={profile.goals.macros.fat} einheit="g" />
+                    </div>
+                  ) : (
+                    <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+                      Noch keine Makros hinterlegt — sie entstehen, sobald das Ziel steht.
                     </p>
-                    <p className="text-[11px] font-semibold text-[var(--text-muted)]">{t('profile.noWeightTarget')}</p>
-                  </>
-                )}
+                  )}
+                </div>
+
+                {!profile.goals?.weight && !profile.goals?.macros ? (
+                  <Leer
+                    symbol={<Target size={20} />}
+                    titel="Noch kein Ziel"
+                    text="Kalorien und Makros rechnet die App aus Zielgewicht und Aktivität. Trag ein Ziel ein — die Zahlen oben sind der Startwert."
+                    aktion={
+                      <Knopf variante="rand" onClick={zieleBearbeiten}>
+                        {t('profile.adjust')}
+                      </Knopf>
+                    }
+                  />
+                ) : null}
               </div>
-            </div>
-            <p className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-[0.12em] text-center">
-              {(profile.goals?.dailySteps ?? 10000).toLocaleString()} {t('nav.quick.steps')} · {(profile.goals?.dailyWaterMl ?? 2500).toLocaleString()} ml
-            </p>
-            {/* Persönliche Wochenziele — gelten ohne und mit Plan. */}
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <div className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                <p className="text-[8.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                  Einheiten / Woche
-                </p>
-                <p className="text-[15px] font-semibold tabular-nums">
-                  {Number(profile.goals?.weeklySessions) || 3}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                <p className="text-[8.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                  Minuten / Woche
-                </p>
-                <p className="text-[15px] font-semibold tabular-nums">
-                  {Number(profile.goals?.weeklyMinutes) || 150}
-                </p>
-              </div>
-            </div>
-            {Boolean(profile.goals?.coachAdjustsWeeklyGoals) && (
-              <p className="text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-brand">
-                Coach passt die Ziele an
-              </p>
             )}
+
+            {saveError && !isEditingGoals ? <div style={{ marginTop: 12 }}><FehlerZeile text={saveError} /></div> : null}
+          </Karte>
+        </div>
+
+        {/* ── Körper ────────────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt titel={t('profile.tab.body')} />
+          <Karte>
+            <div className="p-raster p-raster--2">
+              <Kennzahl
+                label={t('profile.biologicalMass')}
+                wert={profile.measurements?.weight ?? '—'}
+                einheit="kg"
+                fuss={
+                  weightTrendVsLastLog === 'up' ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--success)' }}>
+                      <ArrowUpRight size={13} aria-hidden />
+                      <span>{t('profile.weightTrendUp')}</span>
+                    </span>
+                  ) : weightTrendVsLastLog === 'down' ? (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--danger)' }}>
+                      <ArrowDownRight size={13} aria-hidden />
+                      <span>{t('profile.weightTrendDown')}</span>
+                    </span>
+                  ) : null
+                }
+              />
+              <Kennzahl
+                label={t('profile.cmHeight')}
+                wert={profile.measurements?.height ?? '—'}
+                einheit="cm"
+              />
             </div>
-          )}
+            <Knopf variante="rand" weit style={{ marginTop: 14 }} onClick={() => setIsAddingWeight(true)}>
+              {t('profile.updateWeight.open')}
+            </Knopf>
+          </Karte>
         </div>
-      </div>
 
-      {saveError && !isEditingGoals && (
-        <ErrorBanner message={saveError} onRetry={() => setSaveError('')} retryLabel={t('common.dismiss')} />
-      )}
-
-      {/* Intervallfasten: Schalter und Plan-Auswahl (frueher auf der Startseite) */}
-      <FastingSettings />
-
-      <div className="bg-[var(--surface)] p-4 rounded-xl border border-[var(--line)] space-y-4">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.changePassword.title')}</h3>
-        <input
-          type="password"
-          autoComplete="current-password"
-          value={pwdCurrent}
-          onChange={e => setPwdCurrent(e.target.value)}
-          placeholder={t('profile.changePassword.current')}
-          className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold"
-        />
-        <input
-          type="password"
-          autoComplete="new-password"
-          value={pwdNew}
-          onChange={e => setPwdNew(e.target.value)}
-          placeholder={t('profile.changePassword.new')}
-          className="w-full bg-[var(--background)] border border-[var(--line)] rounded-xl p-4 font-bold"
-        />
-        {pwdMsg && (
-          <p className={cn('text-xs font-bold', pwdMsg === t('profile.changePassword.ok') ? 'text-brand' : 'text-red-600')}>
-            {pwdMsg}
-          </p>
-        )}
-        <button
-          type="button"
-          disabled={pwdBusy || !pwdCurrent || !pwdNew}
-          onClick={() => void handleChangePassword()}
-          className="w-full min-h-[48px] rounded-xl bg-[var(--background)] border border-[var(--line)] text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand disabled:opacity-50 flex items-center justify-center"
-        >
-          {pwdBusy ? <Loader2 className="animate-spin" size={18} /> : t('profile.changePassword.submit')}
-        </button>
-      </div>
-        </div>
-      )}
-
-      {tab === 'daten' && (
-        <div className="space-y-5">
-          {/*
-            Drei Gruppen statt einer langen Liste. Jede Gruppe bekommt eine
-            Trennlinie mit kurzer Ueberschrift, damit auf einen Blick klar ist,
-            wofuer die Verbindung da ist.
-          */}
-
-          {/* Ein Knopf fuer alle Quellen — vorher hatte jede Karte ihren eigenen. */}
+        {/* ── Gesundheit ────────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt
+            titel="Gesundheit"
+            aktion={<Activity size={15} style={{ color: 'var(--muted)' }} aria-hidden />}
+          />
           <SyncKarte />
-
-          {/*
-            Datenquellen: nur noch der Login.
-            Die Personal-API (apiKey), Intervals.icu und Handy-Health sind raus —
-            Tim nutzt ausschließlich den Garmin-Login. Die Endpunkte im Server
-            bleiben bestehen; sie werden nur nicht mehr angeboten.
-          */}
-          <Gruppe titel="Datenquellen" hinweis="Woher deine Werte kommen">
-            <GarminLogin />
-          </Gruppe>
-
-          {/* Benachrichtigungen: die App-eigenen Push-Nachrichten. */}
-          <Gruppe titel="Benachrichtigungen" hinweis="Wie du erinnert wirst">
-            <PushKarte beschreibung="Nachrichten aufs Handy, auch wenn die App geschlossen ist." />
-          </Gruppe>
-
-          <Gruppe titel="Mahlzeiten" hinweis="Verbindung zum Mealplanner">
-            <MealplannerConnect />
-          </Gruppe>
-
-          <Link
-            to="/health"
-            className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-[12px] font-semibold text-[var(--foreground)] transition hover:border-[var(--simple-accent)]"
-          >
-            <Activity className="h-4 w-4 text-[var(--simple-accent)]" />
-            Health-Daten ansehen
-            <span className="ml-auto text-[11px] font-normal text-[var(--text-muted)]">Schlaf, Bewegung, Form</span>
-          </Link>
-        </div>
-      )}
-
-
-      {/* ── Berichte: eigener Tab, ganz rechts vor Konto ── */}
-      {tab === 'berichte' && (
-        <div className="space-y-5">
-      {/* ── Bericht ── */}
-      <div className="space-y-6">
-
-        <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-xl border border-[var(--line)] space-y-4">
-          <div className="flex items-center gap-2">
-            <FileText size={18} className="text-brand" />
-            <p className="text-sm text-[11px] font-semibolder">{t('profile.reportTitle')}</p>
-          </div>
-          <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.reportHint')}</p>
-          <div className="space-y-2">
-            <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] tracking-[0.12em]">{t('profile.reportRange')}</label>
-            <select
-              value={reportRange}
-              onChange={e => setReportRange(e.target.value as ReportRangeKey)}
-              className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-4 font-bold text-[var(--text-primary)]"
-            >
-              {allowedReportRangeKeys(profile.accountCreatedAt).map(k => (
-                <option key={k} value={k}>
-                  {k === '7d'
-                    ? t('profile.report.7d')
-                    : k === '28d'
-                      ? t('profile.report.28d')
-                      : k === '3m'
-                        ? t('profile.report.3m')
-                        : k === '6m'
-                          ? t('profile.report.6m')
-                          : k === '12m'
-                            ? t('profile.report.12m')
-                            : t('profile.report.custom')}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="space-y-2">
-            <label className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">{t('profile.reportCustomDate')}</label>
-            <input
-              type="date"
-              value={reportCustomDate}
-              onChange={e => setReportCustomDate(e.target.value)}
-              className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-4 font-bold text-[var(--text-primary)]"
+          <GarminLogin />
+          <MealplannerConnect />
+          <FastingSettings />
+          <Karte>
+            <Zeile
+              zu="/health"
+              icon={<Activity size={15} />}
+              titel="Health-Daten ansehen"
+              neben="Schlaf, Bewegung, Form"
+              wert={<ArrowUpRight size={15} aria-hidden />}
             />
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setReportError('');
-              const ok = generatePeriodFitnessReport({
-                profile,
-                workouts,
-                nutrition: nutritionEntries,
-                rangeKey: reportRange,
-                customDate: reportRange === 'custom' ? reportCustomDate : null,
-              });
-              if (!ok) setReportError(t('profile.report.popupBlocked'));
-            }}
-            className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--line)] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand text-[var(--text-primary)]"
-          >
-            {t('profile.reportGenerate')}
-          </button>
-          {reportError ? (
-            <p className="text-sm font-bold text-red-600 dark:text-red-400" role="alert">
-              {reportError}
+          </Karte>
+        </div>
+
+        {/* ── Benachrichtigungen ────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt titel="Benachrichtigungen" />
+          <PushKarte beschreibung="Nachrichten aufs Handy, auch wenn die App geschlossen ist." />
+        </div>
+
+        {/* ── Darstellung ───────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt titel={t('auth.darstellung')} />
+          <Karte>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 620 }}>Erscheinungsbild</p>
+            <p style={{ margin: '3px 0 0', fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+              Hell ist der Start. Dunkel gilt sofort und wird im Profil gespeichert.
             </p>
-          ) : null}
-        </div>
-        
-        <div id="profile-weekly-reports">
-          <ReportHistoryView />
-        </div>
-      </div>
-
-        </div>
-      )}
-
-      {tab === 'account' && (
-        <div className="space-y-6">
-      {/* ── Darstellung ── */}
-      <div className="space-y-6">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">Darstellung</h3>
-        <div className="p-karte" style={{ padding: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-            <div style={{ minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Erscheinungsbild</p>
-              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
-                Hell ist der Start. Dunkel gilt sofort und wird im Profil gespeichert.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: 4 }}>
-              <button
-                type="button"
-                className="p-pille"
-                aria-pressed={profile?.themePreference !== 'dark'}
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+              <Pille
+                aktiv={profile.themePreference !== 'dark'}
+                style={{ minHeight: 44, padding: '0 16px', fontSize: 13.5 }}
                 onClick={() => void setThemeMode('light')}
               >
-                <Sun size={14} /> Hell
-              </button>
-              <button
-                type="button"
-                className="p-pille"
-                aria-pressed={profile?.themePreference === 'dark'}
+                <Sun size={15} aria-hidden /> {t('profile.theme.light')}
+              </Pille>
+              <Pille
+                aktiv={profile.themePreference === 'dark'}
+                style={{ minHeight: 44, padding: '0 16px', fontSize: 13.5 }}
                 onClick={() => void setThemeMode('dark')}
               >
-                <Moon size={14} /> Dunkel
-              </button>
+                <Moon size={15} aria-hidden /> {t('profile.theme.dark')}
+              </Pille>
             </div>
+          </Karte>
+        </div>
+
+        {/* ── Daten & Export ────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt titel={t('profile.export.title')} />
+          <Karte>
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+              {t('profile.export.sub')}
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+              <Knopf
+                variante="rand"
+                weit
+                onClick={() => downloadJsonExport(buildExportBundle(profile, workouts, nutritionEntries))}
+              >
+                <Download size={16} aria-hidden /> {t('profile.export.json')}
+              </Knopf>
+              <Knopf
+                variante="rand"
+                weit
+                onClick={() => downloadCsvExport(buildExportBundle(profile, workouts, nutritionEntries))}
+              >
+                <Download size={16} aria-hidden /> {t('profile.export.csv')}
+              </Knopf>
+            </div>
+          </Karte>
+          <Karte>
+            <KartenTitel>{t('profile.privacy.title')}</KartenTitel>
+            <p style={{ margin: '8px 0 0', fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+              {t('profile.privacy.body')}
+            </p>
+            <p
+              style={{
+                margin: '10px 0 0',
+                fontSize: 11,
+                fontWeight: 650,
+                letterSpacing: '.06em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+              }}
+            >
+              {t('profile.privacy.exportHint')}
+            </p>
+          </Karte>
+        </div>
+
+        {/* ── Berichte ──────────────────────────────────────────────────── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+          <Abschnitt titel="Berichte" aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>PDF · Druck</span>} />
+          <Karte>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <FileText size={16} style={{ color: 'var(--accent)' }} aria-hidden />
+              <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620 }}>{t('profile.reportTitle')}</p>
+            </div>
+            <p style={{ margin: '8px 0 0', fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+              {t('profile.reportHint')}
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
+              <div>
+                <label className="p-feld-label" htmlFor="profil-bericht-zeitraum">
+                  {t('profile.reportRange')}
+                </label>
+                <select
+                  id="profil-bericht-zeitraum"
+                  className="p-feld"
+                  value={reportRange}
+                  onChange={e => setReportRange(e.target.value as ReportRangeKey)}
+                >
+                  {allowedReportRangeKeys(profile.accountCreatedAt).map(k => (
+                    <option key={k} value={k}>
+                      {k === '7d'
+                        ? t('profile.report.7d')
+                        : k === '28d'
+                          ? t('profile.report.28d')
+                          : k === '3m'
+                            ? t('profile.report.3m')
+                            : k === '6m'
+                              ? t('profile.report.6m')
+                              : k === '12m'
+                                ? t('profile.report.12m')
+                                : t('profile.report.custom')}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <Feld
+                label={t('profile.reportCustomDate')}
+                id="profil-bericht-stichtag"
+                type="date"
+                value={reportCustomDate}
+                onChange={e => setReportCustomDate(e.target.value)}
+              />
+              <Knopf
+                variante="rand"
+                weit
+                onClick={() => {
+                  setReportError('');
+                  const ok = generatePeriodFitnessReport({
+                    profile,
+                    workouts,
+                    nutrition: nutritionEntries,
+                    rangeKey: reportRange,
+                    customDate: reportRange === 'custom' ? reportCustomDate : null,
+                  });
+                  if (!ok) setReportError(t('profile.report.popupBlocked'));
+                }}
+              >
+                {t('profile.reportGenerate')}
+              </Knopf>
+              {reportError ? <FehlerZeile text={reportError} /> : null}
+            </div>
+          </Karte>
+          <div id="profile-weekly-reports">
+            <ReportHistoryView />
           </div>
         </div>
+
+        {/* ── Gefahrenzone: ganz unten, ueber beide Spalten ─────────────── */}
+        <div
+          className="lg:col-span-2"
+          style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0, marginTop: 6 }}
+        >
+          <Abschnitt titel="Gefahrenzone" />
+          <Karte>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <Knopf variante="rand" onClick={handleLogout}>
+                <LogOut size={16} aria-hidden /> {t('profile.logout')}
+              </Knopf>
+              <Knopf
+                variante="tinte"
+                onClick={() => {
+                  setDeleteError(null);
+                  setDeletePassword('');
+                  setDeleteAccountStep('confirm');
+                  setDeleteAccountOpen(true);
+                }}
+              >
+                <Trash2 size={16} aria-hidden /> {t('profile.deleteAccount')}
+              </Knopf>
+            </div>
+            <p style={{ margin: '10px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+              Löschen entfernt Konto, Trainings- und Ernährungsdaten endgültig. Vorher fragen wir nach
+              deinem Passwort.
+            </p>
+          </Karte>
+        </div>
       </div>
-      {/* ── Konto ── */}
-      <div className="space-y-6">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.account')}</h3>
-        <div className="bg-[var(--surface)] rounded-xl border border-[var(--line)] overflow-hidden shadow-sm p-6 sm:p-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="min-h-[44px] w-full flex items-center justify-center gap-3 rounded-2xl border border-[var(--line)] bg-[var(--background)] px-4 py-3 text-red-500 hover:bg-red-500/5 transition-colors"
+
+      {/* ── Gewicht eintragen ────────────────────────────────────────────── */}
+      <Sheet
+        offen={isAddingWeight}
+        onClose={schliesseGewichtSheet}
+        titel={t('profile.biometricScan')}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {tdee ? (
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+              {t('profile.caloriesRecalc')}
+            </p>
+          ) : null}
+          <Feld
+            label={t('profile.newMassEntry')}
+            type="number"
+            step="0.1"
+            inputMode="decimal"
+            value={newWeight}
+            onChange={e => setNewWeight(e.target.value)}
+            placeholder="85.5"
+          />
+          {newWeight && tdee ? (
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 'var(--radius)',
+                border: '1px solid var(--line)',
+                background: 'var(--surface-2)',
+              }}
             >
-              <LogOut size={18} />
-              <span className="text-[11px] font-semibold text-sm">{t('profile.logout')}</span>
-            </button>
-            <button
-              type="button"
+              {(() => {
+                const m = profile.measurements;
+                if (!m?.height || !m?.age) return null;
+                const newW = parseFloat(newWeight);
+                const newTDEE = calcTDEE(newW, m.height, m.age, m.gender || 'male', m.activityLevel || 'moderate');
+                const p = deriveProtocol(newW, targetWeight);
+                const cal = calcProtocolCalories(newTDEE, p);
+                return (
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                      {t(`profile.protocol.${p}`)}
+                    </span>
+                    <span style={{ fontSize: 13, fontWeight: 650, color: PROTOCOL_TON[p] }}>
+                      {t('profile.kcalPerDay', { n: cal })}
+                    </span>
+                  </div>
+                );
+              })()}
+            </div>
+          ) : null}
+          <Knopf
+            variante="voll"
+            gross
+            weit
+            disabled={saving || !newWeight}
+            onClick={() => void handleAddWeight()}
+          >
+            {saving ? t('profile.updatingScan') : t('profile.confirmEntry')}
+          </Knopf>
+        </div>
+      </Sheet>
+
+      {/* ── Konto loeschen (Bestaetigung wie bisher) ─────────────────────── */}
+      <Sheet
+        offen={deleteAccountOpen}
+        onClose={schliesseLoeschSheet}
+        titel={deleteAccountStep === 'confirm' ? t('profile.deleteAccount.title') : t('profile.deleteAccount.passwordTitle')}
+      >
+        {deleteAccountStep === 'confirm' ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+              {t('profile.deleteAccount.warning')}
+            </p>
+            <Knopf
+              variante="tinte"
+              gross
+              weit
+              disabled={deleteBusy}
+              onClick={() => {
+                setDeleteError(null);
+                setDeleteAccountStep('password');
+              }}
+            >
+              {t('profile.deleteAccount.continue')}
+            </Knopf>
+            <Knopf variante="rand" weit disabled={deleteBusy} onClick={() => setDeleteAccountOpen(false)}>
+              {t('profile.cancel')}
+            </Knopf>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+              {t('profile.deleteAccount.passwordHint')}
+            </p>
+            <Feld
+              label={t('profile.deleteAccount.passwordPh')}
+              type="password"
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={e => {
+                setDeletePassword(e.target.value);
+                setDeleteError(null);
+              }}
+            />
+            {deleteError ? <FehlerZeile text={deleteError} /> : null}
+            <Knopf
+              variante="tinte"
+              gross
+              weit
+              disabled={deleteBusy || !deletePassword.trim()}
+              onClick={async () => {
+                setDeleteBusy(true);
+                setDeleteError(null);
+                try {
+                  await deleteAccount(deletePassword);
+                  setDeleteAccountOpen(false);
+                } catch (e) {
+                  const msg = e instanceof Error ? e.message : '';
+                  if (msg.includes('invalid-password')) {
+                    setDeleteError(t('profile.deleteAccount.invalidPassword'));
+                  } else if (msg.includes('oauth-account-no-password')) {
+                    setDeleteError(t('profile.deleteAccount.oauth'));
+                  } else {
+                    setDeleteError(msg || '—');
+                  }
+                } finally {
+                  setDeleteBusy(false);
+                }
+              }}
+            >
+              {deleteBusy ? t('profile.updating') : t('profile.deleteAccount.submit')}
+            </Knopf>
+            <Knopf
+              variante="rand"
+              weit
+              disabled={deleteBusy}
               onClick={() => {
                 setDeleteError(null);
                 setDeletePassword('');
                 setDeleteAccountStep('confirm');
-                setDeleteAccountOpen(true);
               }}
-              className="min-h-[44px] w-full flex items-center justify-center gap-3 rounded-2xl border border-red-500/40 bg-[var(--background)] px-4 py-3 text-red-500 hover:bg-red-500/10 transition-colors"
             >
-              <Trash2 size={18} />
-              <span className="text-[11px] font-semibold text-sm">{t('profile.deleteAccount')}</span>
-            </button>
+              {t('profile.deleteAccount.back')}
+            </Knopf>
           </div>
-        </div>
-      </div>
-      {/* ── Datenexport und Datenschutz (gehoeren zum Konto) ── */}
-      {profile && (
-        <div className="space-y-6">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.export.title')}</h3>
-          <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-xl border border-[var(--line)] space-y-4">
-            <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.export.sub')}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => downloadJsonExport(buildExportBundle(profile, workouts, nutritionEntries))}
-                className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--background)] text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand transition-all"
-              >
-                <Download size={16} className="text-brand" />
-                {t('profile.export.json')}
-              </button>
-              <button
-                type="button"
-                onClick={() => downloadCsvExport(buildExportBundle(profile, workouts, nutritionEntries))}
-                className="min-h-[44px] flex items-center justify-center gap-2 rounded-2xl border border-[var(--line)] bg-[var(--background)] text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand transition-all"
-              >
-                <Download size={16} className="text-brand" />
-                {t('profile.export.csv')}
-              </button>
+        )}
+      </Sheet>
+
+      {/* ── Check-in ─────────────────────────────────────────────────────── */}
+      <Sheet offen={showCheckIn} onClose={closeCheckIn} titel={t('profile.checkin')}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <input
+            ref={checkInGalleryRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            aria-hidden
+            onChange={onCheckInImageSelected}
+          />
+          <input
+            ref={checkInCameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            style={{ display: 'none' }}
+            aria-hidden
+            onChange={onCheckInImageSelected}
+          />
+          <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+            {t('profile.checkIn.hint')}
+          </p>
+
+          <div>
+            <KartenTitel>{t('profile.checkIn.photo')}</KartenTitel>
+            <div className="p-raster grid-cols-2" style={{ marginTop: 8 }}>
+              <Knopf variante="rand" onClick={() => checkInGalleryRef.current?.click()}>
+                <Image size={16} aria-hidden /> {t('profile.checkIn.gallery')}
+              </Knopf>
+              <Knopf variante="rand" onClick={() => checkInCameraRef.current?.click()}>
+                <Camera size={16} aria-hidden /> {t('profile.checkIn.camera')}
+              </Knopf>
             </div>
-          </div>
-        </div>
-      )}
-
-      <div className="bg-[var(--surface)] p-6 sm:p-8 rounded-xl border border-[var(--line)] space-y-3">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{t('profile.privacy.title')}</h3>
-        <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">{t('profile.privacy.body')}</p>
-        <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em]">{t('profile.privacy.exportHint')}</p>
-      </div>
-        </div>
-      )}
-
-      {/* ── Add Weight Modal ── */}
-      {isAddingWeight ? overlayPortal(
-          <div className={mobileSheetOverlayClass('touch-manipulation')}>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsAddingWeight(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0, y: 24 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.96, opacity: 0, y: 24 }}
-              className="bg-[var(--surface)] w-full max-w-sm relative z-10 shadow-2xl border border-[var(--line)] rounded-t-[2.5rem] lg:rounded-xl max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden"
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-6 sm:p-10 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-                <h3 className="text-[15px] font-semibold mb-2 text-center text-[var(--text-primary)]">{t('profile.biometricScan')}</h3>
-                {tdee && (
-                  <p className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.12em] text-center mb-8">
-                    {t('profile.caloriesRecalc')}
-                  </p>
-                )}
-                <div className="space-y-6">
-                  <div>
-                    <label className="text-[11px] font-semibold text-[var(--text-muted)] tracking-[0.12em] mb-2 block">
-                      {t('profile.newMassEntry')}
-                    </label>
-                    <input
-                      type="number"
-                      step="0.1"
-                      inputMode="decimal"
-                      value={newWeight}
-                      onChange={e => setNewWeight(e.target.value)}
-                      className="w-full min-h-[44px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-4 py-4 text-base font-semibold text-center text-[var(--text-primary)] text-base sm:text-xl"
-                      placeholder="85.5"
-                    />
-                  {newWeight && tdee && (
-                    <div className="mt-3 p-3 bg-[var(--background)] rounded-xl border border-[var(--line)]">
-                      {(() => {
-                        const m = profile.measurements;
-                        if (!m?.height || !m?.age) return null;
-                        const newW = parseFloat(newWeight);
-                        const newTDEE = calcTDEE(newW, m.height, m.age, m.gender || 'male', m.activityLevel || 'moderate');
-                        const p = deriveProtocol(newW, targetWeight);
-                        const cal = calcProtocolCalories(newTDEE, p);
-                        return (
-                          <div className="flex justify-between text-[11px] font-semibold uppercase tracking-[0.1em]">
-                            <span className="text-[var(--text-muted)]">{t(`profile.protocol.${p}`)}</span>
-                            <span className={PROTOCOL_COLORS[p]}>{t('profile.kcalPerDay', { n: cal })}</span>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
-                </div>
+            {checkInPhoto ? (
+              <div
+                style={{
+                  position: 'relative',
+                  marginTop: 10,
+                  borderRadius: 'var(--radius)',
+                  overflow: 'hidden',
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface-2)',
+                }}
+              >
+                <img
+                  src={checkInPhoto.preview}
+                  alt=""
+                  style={{ display: 'block', width: '100%', maxHeight: 208, objectFit: 'cover' }}
+                />
                 <button
                   type="button"
-                  onClick={handleAddWeight}
-                  disabled={saving || !newWeight}
-                  className="w-full min-h-[44px] bg-accent text-[var(--on-accent)] py-5 rounded-2xl font-semibold tracking-[0.12em] text-xs shadow-xl shadow-black/20 disabled:opacity-50 touch-manipulation"
-                >
-                  {saving ? t('profile.updatingScan') : t('profile.confirmEntry')}
-                </button>
-              </div>
-              </div>
-            </motion.div>
-          </div>,
-        ) : null}
-
-      {deleteAccountOpen ? overlayPortal(
-          <div className={mobileSheetOverlayClass('touch-manipulation')}>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => !deleteBusy && setDeleteAccountOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            />
-            <motion.div
-              initial={{ scale: 0.96, opacity: 0, y: 24 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.96, opacity: 0, y: 24 }}
-              className="bg-[var(--surface)] w-full max-w-sm rounded-t-[2.5rem] lg:rounded-xl relative z-10 shadow-2xl border border-[var(--line)] max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden"
-              onClick={e => e.stopPropagation()}
-            >
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-6 sm:p-10 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-              {deleteAccountStep === 'confirm' ? (
-                <>
-                  <h3 className="text-[15px] font-semibold tabular-nums uppercase tracking-tight mb-3 text-center">
-                    {t('profile.deleteAccount.title')}
-                  </h3>
-                  <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed text-center mb-8">
-                    {t('profile.deleteAccount.warning')}
-                  </p>
-                  <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      disabled={deleteBusy}
-                      onClick={() => {
-                        setDeleteError(null);
-                        setDeleteAccountStep('password');
-                      }}
-                      className="w-full min-h-[44px] rounded-xl bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.12em] touch-manipulation"
-                    >
-                    {t('profile.deleteAccount.continue')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deleteBusy}
-                    onClick={() => setDeleteAccountOpen(false)}
-                    className="w-full min-h-[44px] rounded-xl border border-[var(--line)] text-[11px] font-semibold text-[var(--text-muted)] touch-manipulation"
-                  >
-                      {t('profile.cancel')}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h3 className="text-[15px] font-semibold tabular-nums uppercase tracking-tight mb-2 text-center">
-                    {t('profile.deleteAccount.passwordTitle')}
-                  </h3>
-                  <p className="text-[11px] text-[var(--text-muted)] font-medium leading-relaxed text-center mb-4">
-                    {t('profile.deleteAccount.passwordHint')}
-                  </p>
-                  <input
-                    type="password"
-                    autoComplete="current-password"
-                    value={deletePassword}
-                    onChange={e => {
-                      setDeletePassword(e.target.value);
-                      setDeleteError(null);
-                    }}
-                    placeholder={t('profile.deleteAccount.passwordPh')}
-                    className="w-full min-h-[44px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-4 py-3 text-base font-bold text-[var(--text-primary)] mb-3"
-                  />
-                  {deleteError && (
-                    <p className="text-[11px] font-bold text-red-500 text-center mb-3">{deleteError}</p>
-                  )}
-                  <div className="flex flex-col gap-2">
-                    <button
-                      type="button"
-                      disabled={deleteBusy || !deletePassword.trim()}
-                      onClick={async () => {
-                        setDeleteBusy(true);
-                        setDeleteError(null);
-                        try {
-                          await deleteAccount(deletePassword);
-                          setDeleteAccountOpen(false);
-                        } catch (e) {
-                          const msg = e instanceof Error ? e.message : '';
-                          if (msg.includes('invalid-password')) {
-                            setDeleteError(t('profile.deleteAccount.invalidPassword'));
-                          } else if (msg.includes('oauth-account-no-password')) {
-                            setDeleteError(t('profile.deleteAccount.oauth'));
-                          } else {
-                            setDeleteError(msg || '—');
-                          }
-                        } finally {
-                          setDeleteBusy(false);
-                        }
-                      }}
-                      className="w-full min-h-[44px] rounded-xl bg-red-600 text-white text-[11px] font-semibold uppercase tracking-[0.12em] disabled:opacity-50 touch-manipulation"
-                    >
-                    {deleteBusy ? t('profile.updating') : t('profile.deleteAccount.submit')}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deleteBusy}
-                    onClick={() => {
-                      setDeleteError(null);
-                      setDeletePassword('');
-                      setDeleteAccountStep('confirm');
-                    }}
-                    className="w-full min-h-[44px] rounded-xl border border-[var(--line)] text-[11px] font-semibold text-[var(--text-muted)] touch-manipulation"
-                  >
-                      {t('profile.deleteAccount.back')}
-                    </button>
-                  </div>
-                </>
-              )}
-              </div>
-            </motion.div>
-          </div>,
-        ) : null}
-
-      {showCheckIn ? overlayPortal(
-          <div className={mobileSheetOverlayClass('touch-manipulation')}>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/65 backdrop-blur-sm"
-              onClick={closeCheckIn}
-            />
-            <motion.div
-              initial={{ y: 24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 24, opacity: 0 }}
-              className="relative z-10 w-full max-w-md max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden bg-[var(--surface)] rounded-t-[2rem] lg:rounded-xl border border-[var(--line)] shadow-2xl"
-              onClick={e => e.stopPropagation()}
-            >
-              <input
-                ref={checkInGalleryRef}
-                type="file"
-                accept="image/*"
-                className="hidden"
-                aria-hidden
-                onChange={onCheckInImageSelected}
-              />
-              <input
-                ref={checkInCameraRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                aria-hidden
-                onChange={onCheckInImageSelected}
-              />
-              <div className="flex justify-between items-center gap-3 shrink-0 px-6 pt-[max(1rem,env(safe-area-inset-top))] pb-3 border-b border-[var(--line)]">
-                <p className="text-sm text-[11px] font-semibolder text-[var(--text-primary)]">{t('profile.checkin')}</p>
-                <button
-                  type="button"
-                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]"
-                  onClick={closeCheckIn}
-                  aria-label={t('profile.cancel')}
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] px-6 py-4">
-                <p className="text-[11px] text-[var(--text-muted)] mb-4 leading-relaxed">{t('profile.checkIn.hint')}</p>
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2">{t('profile.checkIn.photo')}</p>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => checkInGalleryRef.current?.click()}
-                        className="flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--background)] text-[var(--text-primary)] text-[11px] font-semibold tracking-[0.12em] hover:border-brand/50 touch-manipulation"
-                      >
-                        <Image size={18} className="text-brand shrink-0" />
-                        {t('profile.checkIn.gallery')}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => checkInCameraRef.current?.click()}
-                        className="flex items-center justify-center gap-2 min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--background)] text-[var(--text-primary)] text-[11px] font-semibold tracking-[0.12em] hover:border-brand/50 touch-manipulation"
-                      >
-                        <Camera size={18} className="text-brand shrink-0" />
-                        {t('profile.checkIn.camera')}
-                      </button>
-                    </div>
-                    {checkInPhoto && (
-                      <div className="mt-2 relative rounded-xl border border-[var(--line)] overflow-hidden bg-[var(--background)]">
-                        <img src={checkInPhoto.preview} alt="" className="w-full max-h-52 object-cover" />
-                        <button
-                          type="button"
-                          onClick={clearCheckInPhoto}
-                          className="absolute top-2 right-2 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg bg-black/60 text-white touch-manipulation"
-                          aria-label={t('profile.checkIn.removePhoto')}
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  <input
-                    type="number"
-                    step="0.1"
-                    inputMode="decimal"
-                    placeholder={t('profile.checkIn.weightPh')}
-                    id="ci-weight"
-                    className="w-full min-h-[44px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-3 text-base font-bold text-[var(--text-primary)]"
-                  />
-                  <textarea
-                    id="ci-note"
-                    placeholder={t('profile.checkIn.notePh')}
-                    className="w-full min-h-[88px] bg-[var(--background)] border border-[var(--line)] rounded-xl px-3 py-2 text-base text-[var(--text-primary)]"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['chest', 'waist', 'hips', 'arms', 'thighs'] as const).map(field => (
-                      <div key={field}>
-                        <label className="text-[11px] uppercase text-[var(--text-muted)] font-bold block mb-1">
-                          {t('profile.body.cm', { part: t(`profile.body.${field}`) })}
-                        </label>
-                        <input
-                          type="number"
-                          step="0.5"
-                          inputMode="decimal"
-                          id={`ci-${field}`}
-                          defaultValue={profile?.bodyMeasurements?.[field] ?? ''}
-                          className="w-full min-h-[48px] bg-[var(--background)] border border-[var(--line)] rounded-lg px-2 text-base font-bold text-[var(--text-primary)]"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="shrink-0 px-6 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[var(--line)] bg-[var(--surface)]">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const read = (id: string) => {
-                      const el = document.getElementById(id) as HTMLInputElement | null;
-                      const v = el?.value;
-                      return v === '' || v === undefined ? undefined : parseFloat(v);
-                    };
-                    const file = checkInPhoto?.file;
-                    let photoURL: string | undefined;
-                    if (file) {
-                      photoURL = await new Promise<string>((res, rej) => {
-                        const r = new FileReader();
-                        r.onload = () => res(String(r.result));
-                        r.onerror = rej;
-                        r.readAsDataURL(file);
-                      });
-                    }
-                    const w = read('ci-weight');
-                    const note = (document.getElementById('ci-note') as HTMLInputElement)?.value || '';
-                    const bodySnapshot = {
-                      chest: read('ci-chest'),
-                      waist: read('ci-waist'),
-                      hips: read('ci-hips'),
-                      arms: read('ci-arms'),
-                      thighs: read('ci-thighs'),
-                    };
-                    const hasAny = Object.values(bodySnapshot).some(v => v != null);
-                    const id = globalThis.crypto?.randomUUID?.() ?? `ci-${Date.now()}`;
-                    const prev = profile?.checkIns || [];
-                    await updateProfile({
-                      checkIns: [...prev, { id, date: format(new Date(), 'yyyy-MM-dd'), weight: w, photoURL, note, bodySnapshot: hasAny ? bodySnapshot : undefined }],
-                      bodyMeasurements: hasAny
-                        ? {
-                            ...(profile.bodyMeasurements || {}),
-                            ...Object.fromEntries(Object.entries(bodySnapshot).filter(([, v]) => v != null)),
-                            updatedAt: new Date().toISOString(),
-                          }
-                        : profile.bodyMeasurements,
-                    });
-                    closeCheckIn();
+                  onClick={clearCheckInPhoto}
+                  aria-label={t('profile.checkIn.removePhoto')}
+                  style={{
+                    position: 'absolute',
+                    top: 8,
+                    right: 8,
+                    display: 'grid',
+                    placeItems: 'center',
+                    width: 44,
+                    height: 44,
+                    border: 0,
+                    borderRadius: 'var(--radius-pill)',
+                    background: 'var(--ink)',
+                    color: 'var(--bg)',
+                    cursor: 'pointer',
                   }}
-                  className="w-full min-h-[44px] ui-btn-brand rounded-xl text-[11px] font-semibold tracking-[0.12em] touch-manipulation"
                 >
-                  {t('profile.checkIn.save')}
+                  <X size={16} aria-hidden />
                 </button>
               </div>
-            </motion.div>
-          </div>,
-        ) : null}
+            ) : null}
+          </div>
 
+          <Feld
+            id="ci-weight"
+            label={t('profile.checkIn.weightPh')}
+            type="number"
+            step="0.1"
+            inputMode="decimal"
+            placeholder={t('profile.checkIn.weightPh')}
+          />
+
+          <div>
+            <label className="p-feld-label" htmlFor="ci-note">
+              {t('profile.checkIn.notePh')}
+            </label>
+            <textarea
+              id="ci-note"
+              placeholder={t('profile.checkIn.notePh')}
+              className="p-feld"
+              style={{ minHeight: 88, resize: 'vertical', lineHeight: 1.5 }}
+            />
+          </div>
+
+          <div className="p-raster grid-cols-2">
+            {(['chest', 'waist', 'hips', 'arms', 'thighs'] as const).map(field => (
+              <Feld
+                key={field}
+                id={`ci-${field}`}
+                label={t('profile.body.cm', { part: t(`profile.body.${field}`) })}
+                type="number"
+                step="0.5"
+                inputMode="decimal"
+                defaultValue={profile?.bodyMeasurements?.[field] ?? ''}
+              />
+            ))}
+          </div>
+
+          <Knopf
+            variante="voll"
+            gross
+            weit
+            onClick={async () => {
+              const read = (id: string) => {
+                const el = document.getElementById(id) as HTMLInputElement | null;
+                const v = el?.value;
+                return v === '' || v === undefined ? undefined : parseFloat(v);
+              };
+              const file = checkInPhoto?.file;
+              let photoURL: string | undefined;
+              if (file) {
+                photoURL = await new Promise<string>((res, rej) => {
+                  const r = new FileReader();
+                  r.onload = () => res(String(r.result));
+                  r.onerror = rej;
+                  r.readAsDataURL(file);
+                });
+              }
+              const w = read('ci-weight');
+              const note = (document.getElementById('ci-note') as HTMLInputElement)?.value || '';
+              const bodySnapshot = {
+                chest: read('ci-chest'),
+                waist: read('ci-waist'),
+                hips: read('ci-hips'),
+                arms: read('ci-arms'),
+                thighs: read('ci-thighs'),
+              };
+              const hasAny = Object.values(bodySnapshot).some(v => v != null);
+              const id = globalThis.crypto?.randomUUID?.() ?? `ci-${Date.now()}`;
+              const prev = profile?.checkIns || [];
+              await updateProfile({
+                checkIns: [...prev, { id, date: format(new Date(), 'yyyy-MM-dd'), weight: w, photoURL, note, bodySnapshot: hasAny ? bodySnapshot : undefined }],
+                bodyMeasurements: hasAny
+                  ? {
+                      ...(profile.bodyMeasurements || {}),
+                      ...Object.fromEntries(Object.entries(bodySnapshot).filter(([, v]) => v != null)),
+                      updatedAt: new Date().toISOString(),
+                    }
+                  : profile.bodyMeasurements,
+              });
+              closeCheckIn();
+            }}
+          >
+            {t('profile.checkIn.save')}
+          </Knopf>
+        </div>
+      </Sheet>
     </div>
   );
 }

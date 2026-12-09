@@ -1,9 +1,16 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * Community — Gestaltungsschicht „Puls".
+ *
+ * Aufbau: Seitenkopf mit Aktion, darunter ein Raster (Handy einspaltig,
+ * Rechner zwei Drittel Feed und ein Drittel Leute). Beiträge sind Karten mit
+ * Kopf, Text, Bild und Pillen; alles Lesende bleibt in Karten und Zeilen.
+ * Erstellen, Melden, Löschen, Profil und Chat laufen über Sheets.
  */
 
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   Heart,
   Send,
@@ -13,33 +20,89 @@ import {
   X,
   Loader2,
   MessageCircle,
-  ChevronLeft,
   Trash2,
   Flag,
   Ban,
+  RefreshCw,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useAuth } from '@/src/lib/AuthContext';
-import { cn } from '@/src/lib/utils';
 import { useSocial, useComments, type FeedScope } from '@/src/lib/useSocial';
 import { formatDistanceToNow, type Locale } from 'date-fns';
 import { de as dfDe, enUS as dfEnUS } from 'date-fns/locale';
 import { api } from '@/src/lib/api';
 import { formatUserError } from '@/src/lib/formatUserError';
 import { useI18n } from '@/src/lib/i18n';
-import EmptyState from '@/src/components/ui/EmptyState';
 import {
-  MobileOverlayRoot,
-  mobileSheetOverlayClass,
-  overlayPortal,
-  useMobileOverlaySheet,
-} from '@/src/lib/mobileViewport';
+  Abschnitt,
+  Badge,
+  Karte,
+  Kennzahl,
+  Knopf,
+  Leer,
+  Pille,
+  Segmentleiste,
+  Seitenkopf,
+  Sheet,
+  Skelett,
+  Zeile,
+} from '@/src/components/kit/kit';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 
 function formatSocialTimestamp(iso: string | undefined, loc: Locale, justNow: string): string {
   if (!iso) return justNow;
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return justNow;
   return formatDistanceToNow(d, { addSuffix: true, locale: loc });
+}
+
+/** Runder Kopf: Bild, sonst Initialen — immer dieselbe Größe, nie nur Farbe. */
+function Avatar({ name, photo, groesse = 42 }: { name?: string; photo?: string; groesse?: number }) {
+  const Zeichen = (name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((teil) => teil.charAt(0).toUpperCase())
+    .join('');
+
+  if (photo) {
+    return (
+      <img
+        src={photo}
+        alt=""
+        style={{
+          width: groesse,
+          height: groesse,
+          flexShrink: 0,
+          borderRadius: 'var(--radius-pill)',
+          objectFit: 'cover',
+          border: '1px solid var(--kante)',
+          background: 'var(--surface-2)',
+        }}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden
+      style={{
+        display: 'grid',
+        placeItems: 'center',
+        width: groesse,
+        height: groesse,
+        flexShrink: 0,
+        borderRadius: 'var(--radius-pill)',
+        background: 'var(--surface-2)',
+        color: 'var(--muted)',
+        border: '1px solid var(--kante)',
+        fontSize: Math.max(10, Math.round(groesse * 0.34)),
+        fontWeight: 700,
+        letterSpacing: '0.02em',
+      }}
+    >
+      {Zeichen || '?'}
+    </span>
+  );
 }
 
 const CommentSection = ({ postId }: { postId: string }) => {
@@ -61,45 +124,59 @@ const CommentSection = ({ postId }: { postId: string }) => {
   };
 
   return (
-    <div className="mt-6 pt-6 border-t border-[var(--border-muted)] space-y-4">
-      <div className="space-y-4 max-h-60 overflow-y-auto pr-2">
-        {comments.map(comment => (
-          <div key={comment.id} className="flex gap-3">
-            <div className="w-6 h-6 bg-[var(--foreground)] rounded-full flex-shrink-0 overflow-hidden">
-              {comment.userPhoto ? (
-                <img src={comment.userPhoto} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-[var(--background)]">
-                  <User size={12} />
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 12,
+        marginTop: 2,
+        paddingTop: 14,
+        borderTop: '1px solid var(--line)',
+      }}
+    >
+      {comments.length === 0 ? (
+        <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+          Noch keine Kommentare — schreib den ersten.
+        </p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12, maxHeight: 280, overflowY: 'auto' }}>
+          {comments.map((comment) => (
+            <div key={comment.id} style={{ display: 'flex', gap: 10 }}>
+              <Avatar name={comment.userName} photo={comment.userPhoto} groesse={28} />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+                  <span style={{ fontSize: 12.5, fontWeight: 620, color: 'var(--ink)' }}>{comment.userName}</span>
+                  <span style={{ fontSize: 11, color: 'var(--muted)' }}>
+                    {formatSocialTimestamp(comment.createdAt, dfLoc, t('social.time.justNow'))}
+                  </span>
                 </div>
-              )}
-            </div>
-            <div className="flex-1">
-              <div className="bg-[var(--background)] p-3 rounded-2xl rounded-tl-none inline-block max-w-full">
-                <p className="text-[11px] font-semibold uppercase tracking-tight text-brand mb-0.5">{comment.userName}</p>
-                <p className="text-xs text-[var(--text-primary)]">{comment.content}</p>
+                <p style={{ margin: '2px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--ink)' }}>
+                  {comment.content}
+                </p>
               </div>
-              <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase mt-1">
-                {formatSocialTimestamp(comment.createdAt, dfLoc, t('social.time.justNow'))}
-              </p>
             </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex gap-2">
+          ))}
+        </div>
+      )}
+
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
         <input
           value={content}
-          onChange={e => setContent(e.target.value)}
+          onChange={(e) => setContent(e.target.value)}
           placeholder={t('social.commentPh')}
-          className="flex-1 min-h-[48px] bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-2 text-base font-bold outline-none focus:border-brand touch-manipulation"
+          aria-label={t('social.commentPh')}
+          className="p-feld"
+          style={{ flex: 1, minWidth: 0 }}
         />
-        <button
-          onClick={handleSubmit}
+        <Knopf
+          variante="tinte"
+          onClick={() => void handleSubmit()}
           disabled={submitting || !content.trim()}
-          className="ui-btn-brand p-2 rounded-xl disabled:opacity-50 min-w-[44px] min-h-[44px] flex items-center justify-center"
+          aria-label={t('social.comments')}
+          style={{ width: 48, padding: 0, flexShrink: 0 }}
         >
-          <Send size={16} />
-        </button>
+          {submitting ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+        </Knopf>
       </div>
     </div>
   );
@@ -132,8 +209,8 @@ function UserProfileSheet({
   const [loadError, setLoadError] = useState(false);
   useMobileOverlaySheet(open);
 
-  useEffect(() => {
-    if (!userId || !open) return;
+  const laden = useCallback(() => {
+    if (!userId) return;
     setData(null);
     setSocial(null);
     setFollowError('');
@@ -151,7 +228,12 @@ function UserProfileSheet({
       .catch(() => {
         setLoadError(true);
       });
-  }, [userId, open]);
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !open) return;
+    laden();
+  }, [userId, open, laden]);
 
   if (!open || !userId) return null;
 
@@ -204,127 +286,83 @@ function UserProfileSheet({
     }
   };
 
-  return overlayPortal(
-    <div className={mobileSheetOverlayClass()}>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/80 backdrop-blur-md"
-      />
-      <motion.div
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
-        exit={{ y: '100%' }}
-        className="bg-[var(--card-bg)] w-full max-w-md lg:rounded-2xl relative z-10 border-t lg:border border-[var(--border-muted)] max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col overflow-hidden rounded-t-[2rem] shadow-2xl"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-[max(0.75rem,env(safe-area-inset-top))] right-4 z-20 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]"
-          aria-label={t('social.close')}
-        >
-          <X size={20} />
-        </button>
-        <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] px-8 pt-14 pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-10 lg:pt-12 lg:pb-8">
-          <div className="flex flex-col items-center gap-5">
-            <div className="w-28 h-28 bg-[var(--background)] rounded-2xl overflow-hidden border-2 border-[var(--border-muted)]">
-            {data?.photoURL ? (
-              <img src={data.photoURL} alt="" className="w-full h-full object-cover" />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
-                <User size={40} />
-              </div>
-            )}
-          </div>
-          <div className="text-center">
-            <h2 className="text-2xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">
-              {data?.displayName || (loadError ? t('social.feed.error') : '…')}
-            </h2>
-            {loadError ? (
-              <button
-                type="button"
-                className="mt-3 min-h-[44px] px-4 rounded-xl ui-btn-brand text-[11px] font-semibold uppercase tracking-[0.12em]"
-                onClick={() => {
-                  setLoadError(false);
-                  setData(null);
-                  void Promise.all([
-                    api<{ displayName: string; photoURL: string }>(`/api/users/${userId}`),
-                    api<SocialCounts>(`/api/users/${userId}/social`),
-                    api<{ youBlocked: boolean }>(`/api/users/${userId}/block`),
-                  ])
-                    .then(([u, s, b]) => {
-                      setData(u);
-                      setSocial(s);
-                      setYouBlocked(!!b.youBlocked);
-                    })
-                    .catch(() => setLoadError(true));
-                }}
-              >
-                {t('social.feed.retry')}
-              </button>
-            ) : null}
-            {social && (
-              <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em] mt-2">
-                {t('social.profile.followers', { followers: social.followers, following: social.following })}
-              </p>
-            )}
-          </div>
+  return (
+    <Sheet offen={open} onClose={onClose} titel={data?.displayName || t('social.title')} label={t('social.title')}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'center' }}>
+        <Avatar name={data?.displayName} photo={data?.photoURL} groesse={84} />
 
-          {followError && (
-            <p className="text-xs font-bold text-red-600 text-center w-full">{followError}</p>
-          )}
-
-          {!isSelf && social && (
-            <div className="grid grid-cols-2 gap-3 w-full">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void toggleFollow()}
-                className={cn(
-                  'min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[11px] transition-all touch-manipulation',
-                  social.youFollow ? 'bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)]' : 'ui-btn-brand shadow-lg shadow-brand/20',
-                )}
-              >
-                {social.youFollow ? t('social.following') : t('social.follow')}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (data) onMessage(userId, data.displayName);
-                  onClose();
-                }}
-                className="min-h-[52px] rounded-2xl font-semibold uppercase tracking-[0.12em] text-[11px] bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] hover:border-brand touch-manipulation"
-              >
-                {t('social.message')}
-              </button>
-            </div>
-          )}
-
-          {!isSelf && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void toggleBlock()}
-              className="w-full min-h-[48px] rounded-2xl border border-red-200 text-red-600 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2"
-            >
-              <Ban size={14} />
-              {youBlocked ? t('social.unblock') : t('social.block')}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] py-3 min-h-[48px] touch-manipulation"
-          >
-            {t('social.close')}
-          </button>
-          </div>
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'center' }}>
+          <h3 style={{ margin: 0, fontSize: 20, fontWeight: 620, letterSpacing: '-0.03em', color: 'var(--ink)' }}>
+            {data?.displayName || (loadError ? '—' : '…')}
+          </h3>
+          {social ? (
+            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+              {t('social.profile.followers', { followers: social.followers, following: social.following })}
+            </p>
+          ) : null}
+          {youBlocked ? <Badge ton="schlecht">Blockiert</Badge> : null}
         </div>
-      </motion.div>
-    </div>
+
+        {followError ? (
+          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 600, color: 'var(--danger)', textAlign: 'center' }}>
+            {followError}
+          </p>
+        ) : null}
+
+        {loadError ? (
+          <Leer
+            symbol={<User size={18} />}
+            titel="Profil nicht geladen"
+            text={t('social.feed.error')}
+            aktion={
+              <Knopf variante="rand" onClick={laden}>
+                {t('social.feed.retry')}
+              </Knopf>
+            }
+          />
+        ) : null}
+
+        {!isSelf && !social && !loadError ? (
+          <div style={{ width: '100%' }}>
+            <Skelett hoehe={44} radius={999} />
+          </div>
+        ) : null}
+
+        {!isSelf && social ? (
+          <div className="p-raster p-raster--2" style={{ width: '100%' }}>
+            <Knopf variante={social.youFollow ? 'rand' : 'voll'} disabled={busy} onClick={() => void toggleFollow()}>
+              {social.youFollow ? t('social.following') : t('social.follow')}
+            </Knopf>
+            <Knopf
+              variante="rand"
+              onClick={() => {
+                if (data) onMessage(userId, data.displayName);
+                onClose();
+              }}
+            >
+              {t('social.message')}
+            </Knopf>
+          </div>
+        ) : null}
+
+        {!isSelf ? (
+          <Knopf
+            variante="still"
+            weit
+            disabled={busy}
+            onClick={() => void toggleBlock()}
+            style={{ color: 'var(--danger)' }}
+          >
+            <Ban size={15} />
+            {youBlocked ? t('social.unblock') : t('social.block')}
+          </Knopf>
+        ) : null}
+
+        <Knopf variante="rand" weit onClick={onClose}>
+          {t('social.close')}
+        </Knopf>
+      </div>
+    </Sheet>
   );
 }
 
@@ -347,15 +385,15 @@ function DirectThreadModal({
   const bottomRef = useRef<HTMLDivElement>(null);
   useMobileOverlaySheet(open);
 
-  const load = useCallback(async () => {
+  const laden = useCallback(async () => {
     if (!partnerId) return;
     const data = await api<DmRow[]>(`/api/messages/thread/${partnerId}`);
     setRows(data);
   }, [partnerId]);
 
   useEffect(() => {
-    if (open && partnerId) void load();
-  }, [open, partnerId, load]);
+    if (open && partnerId) void laden();
+  }, [open, partnerId, laden]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -368,7 +406,7 @@ function DirectThreadModal({
     setText('');
     try {
       await api('/api/messages', { method: 'POST', body: JSON.stringify({ recipientId: partnerId, body }) });
-      await load();
+      await laden();
     } finally {
       setSending(false);
     }
@@ -376,70 +414,76 @@ function DirectThreadModal({
 
   if (!open || !partnerId) return null;
 
-  return overlayPortal(
-    <div className={mobileSheetOverlayClass('items-stretch')}>
-      <button
-        type="button"
-        aria-label={t('common.dismiss')}
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      <div
-        role="dialog"
-        aria-modal="true"
-        className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-lg flex-col overflow-hidden border border-[var(--border-muted)] bg-[var(--card-bg)] lg:h-auto lg:max-h-[min(92dvh,720px)] lg:rounded-2xl"
-      >
-        <header className="flex items-center gap-3 px-4 py-3 border-b border-[var(--border-muted)] bg-[var(--card-bg)] shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
-          <button type="button" onClick={onClose} className="p-2 rounded-xl hover:bg-[var(--background)] min-w-[44px] min-h-[44px]">
-            <ChevronLeft size={22} />
-          </button>
-          <div>
-            <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('social.chat.header')}</p>
-            <p className="font-semibold uppercase text-[var(--text-primary)]">{partnerName}</p>
-          </div>
-        </header>
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-4 space-y-3">
-          {rows.map(m => {
-            const mine = m.senderId === profile?.uid;
-            return (
-              <div key={m.id} className={cn('flex', mine ? 'justify-end' : 'justify-start')}>
-                <div
-                  className={cn(
-                    'max-w-[85%] rounded-2xl px-4 py-2.5 text-sm font-medium',
-                    mine
-                      ? 'ui-mark-selected rounded-br-md'
-                      : 'bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] rounded-bl-md',
-                  )}
-                >
-                  {m.body}
+  return (
+    <Sheet offen={open} onClose={onClose} titel={partnerName || t('social.chat.header')} label={t('social.chat.header')}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            height: 'min(56dvh, 440px)',
+            overflowY: 'auto',
+            paddingRight: 2,
+          }}
+        >
+          {rows.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>Noch keine Nachrichten.</p>
+          ) : (
+            rows.map((m) => {
+              const mine = m.senderId === profile?.uid;
+              return (
+                <div key={m.id} style={{ display: 'flex', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
+                  <div
+                    style={{
+                      maxWidth: '85%',
+                      padding: '10px 14px',
+                      borderRadius: 16,
+                      fontSize: 14,
+                      lineHeight: 1.45,
+                      background: mine ? 'var(--akzent-flaeche)' : 'var(--surface-2)',
+                      color: mine ? 'var(--auf-akzent)' : 'var(--ink)',
+                    }}
+                  >
+                    {m.body}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
           <div ref={bottomRef} />
         </div>
+
         <div
-          className="p-3 border-t border-[var(--border-muted)] bg-[var(--card-bg)] flex gap-2 shrink-0 touch-manipulation"
-          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          style={{
+            display: 'flex',
+            gap: 8,
+            alignItems: 'center',
+            paddingTop: 12,
+            borderTop: '1px solid var(--line)',
+          }}
         >
           <input
             value={text}
-            onChange={e => setText(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && void send()}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && void send()}
             placeholder={t('social.dm.placeholder')}
-            className="flex-1 min-h-[48px] bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 text-base text-[var(--text-primary)] outline-none focus:border-brand"
+            aria-label={t('social.dm.placeholder')}
+            className="p-feld"
+            style={{ flex: 1, minWidth: 0 }}
           />
-          <button
-            type="button"
+          <Knopf
+            variante="tinte"
             disabled={sending || !text.trim()}
             onClick={() => void send()}
-            className="min-h-[48px] min-w-[48px] ui-btn-brand rounded-xl flex items-center justify-center disabled:opacity-50"
+            aria-label={t('social.dm.placeholder')}
+            style={{ width: 48, padding: 0, flexShrink: 0 }}
           >
-            <Send size={18} />
-          </button>
+            {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={18} />}
+          </Knopf>
         </div>
       </div>
-    </div>,
+    </Sheet>
   );
 }
 
@@ -465,6 +509,9 @@ export default function SocialPage() {
   const [reportReason, setReportReason] = useState('');
   const [reportBusy, setReportBusy] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  /* Scroll-Sperre für die Sheets dieser Seite (wie in den übrigen Sheets). */
+  useMobileOverlaySheet(isPosting || reportPostId != null || postToDelete != null);
 
   const submitReport = async () => {
     if (!reportPostId || reportBusy) return;
@@ -501,7 +548,7 @@ export default function SocialPage() {
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = ev => setPostImage(ev.target?.result as string);
+      reader.onload = (ev) => setPostImage(ev.target?.result as string);
       reader.readAsDataURL(file);
     }
   };
@@ -527,219 +574,385 @@ export default function SocialPage() {
     setDeleteBusy(true);
     try {
       await deletePost(id);
-      setActiveComments(cur => (cur === id ? null : cur));
+      setActiveComments((cur) => (cur === id ? null : cur));
       setPostToDelete(null);
     } catch {
-      /* Rollback erfolgt in useSocial; Dialog bleibt offen */
+      /* Rollback erfolgt in useSocial; Sheet bleibt offen */
     } finally {
       setDeleteBusy(false);
     }
   };
 
-  return (
-    <div className="min-h-[70dvh] flex flex-col gap-6 pb-4">
-      <header className="flex flex-col gap-4 order-1 md:order-none">
-        <div className="order-2 md:order-1">
-          <h2 className="text-2xl sm:text-3xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('social.title')}</h2>
-          <p className="text-[var(--text-muted)] font-medium uppercase text-[11px] tracking-[0.12em] mt-1">{t('social.subtitle')}</p>
-        </div>
-        <div className="flex bg-[var(--card-bg)] p-1 rounded-2xl border border-[var(--border-muted)] w-full sm:w-auto shrink-0 order-1 md:order-2">
-          {[
-            { id: 'feed' as const, labelKey: 'social.feed' },
-            { id: 'messages' as const, labelKey: 'social.tab.chats' },
-          ].map(tabItem => (
-            <button
-              key={tabItem.id}
-              type="button"
-              onClick={() => setActiveTab(tabItem.id)}
-              className={cn(
-                'flex-1 sm:flex-none px-5 py-2.5 min-h-[44px] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
-                activeTab === tabItem.id ? 'ui-btn-brand shadow-md' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]',
-              )}
-            >
-              {t(tabItem.labelKey)}
-            </button>
+  const leute = useMemo(() => {
+    const karte = new Map<string, { userId: string; userName: string; photo?: string; beitraege: number }>();
+    for (const post of posts) {
+      const vorhanden = karte.get(post.userId);
+      if (vorhanden) vorhanden.beitraege += 1;
+      else karte.set(post.userId, { userId: post.userId, userName: post.userName, photo: post.userPhoto, beitraege: 1 });
+    }
+    return [...karte.values()].sort((a, b) => b.beitraege - a.beitraege);
+  }, [posts]);
+
+  const likesGesamt = useMemo(() => posts.reduce((summe, post) => summe + post.likes.length, 0), [posts]);
+
+  const hinweis =
+    posts.length > 0
+      ? `${posts.length} ${posts.length === 1 ? 'Beitrag' : 'Beiträge'} · ${leute.length} ${
+          leute.length === 1 ? 'Person' : 'Leute'
+        } im Feed`
+      : 'Teile deine Einheiten und bleib mit der Runde in Kontakt.';
+
+  /* --- Inhalt des Feeds in vier Zuständen ------------------------------ */
+  const feedInhalt = (() => {
+    if (loading && posts.length === 0) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {[0, 1].map((i) => (
+            <Karte key={i} variante="gross">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <Skelett hoehe={42} breite={42} radius={999} />
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <Skelett hoehe={12} breite="42%" />
+                  <Skelett hoehe={10} breite="26%" />
+                </div>
+              </div>
+              <div style={{ marginTop: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <Skelett hoehe={13} breite="92%" />
+                <Skelett hoehe={13} breite="68%" />
+              </div>
+              <div style={{ marginTop: 14 }}>
+                <Skelett hoehe={170} radius={16} />
+              </div>
+              <div style={{ marginTop: 14, display: 'flex', gap: 8 }}>
+                <Skelett hoehe={36} breite={104} radius={999} />
+                <Skelett hoehe={36} breite={132} radius={999} />
+              </div>
+            </Karte>
           ))}
         </div>
-      </header>
+      );
+    }
 
-      {activeTab === 'feed' && (
-        <div className="space-y-5">
-          <div className="flex gap-2 p-1 rounded-xl bg-[var(--background)] border border-[var(--border-muted)] w-full sm:w-auto">
-            {([
-              { id: 'following' as const, labelKey: 'social.feed.following' },
-              { id: 'global' as const, labelKey: 'social.feed.global' },
-            ]).map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFeedScope(tab.id)}
-                className={cn(
-                  'flex-1 sm:flex-none px-4 py-2 min-h-[40px] rounded-lg text-[11px] font-semibold uppercase tracking-[0.12em] transition-all',
-                  feedScope === tab.id ? 'ui-mark-selected' : 'text-[var(--text-muted)]',
-                )}
-              >
-                {t(tab.labelKey)}
-              </button>
-            ))}
-          </div>
-          {loading && posts.length === 0 && (
-            <div className="space-y-4">
-              {[1, 2].map(i => (
-                <div key={i} className="h-40 rounded-2xl bg-[var(--card-bg)] border border-[var(--border-muted)] animate-pulse" />
-              ))}
-            </div>
-          )}
-          {!loading && feedError && (
-            <div className="rounded-2xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900/50 p-8 text-center space-y-4">
-              <p className="text-sm font-bold text-red-700 dark:text-red-300">{t('social.feed.error')}</p>
-              <button
-                type="button"
-                onClick={() => void refetch()}
-                className="min-h-[44px] px-6 rounded-xl ui-btn-brand text-[11px] font-semibold uppercase tracking-[0.12em]"
-              >
+    if (!loading && feedError) {
+      return (
+        <Karte variante="gross">
+          <Leer
+            symbol={<RefreshCw size={20} />}
+            titel={t('social.feed.error')}
+            text="Der Server hat nicht geantwortet. Deine Beiträge bleiben gespeichert — es fehlt nur die Verbindung."
+            aktion={
+              <Knopf variante="voll" onClick={() => void refetch()}>
                 {t('social.feed.retry')}
-              </button>
-            </div>
-          )}
-          {!loading && !feedError && posts.length === 0 && (
-            <EmptyState
-              icon={Plus}
-              title={t('social.feed.emptyTitle')}
-              description={
-                feedScope === 'following' ? t('social.feed.emptyFollowing') : t('social.feed.emptyBody')
-              }
-              action={{
-                label: t('social.fab.newPost'),
-                onClick: () => setIsPosting(true),
+              </Knopf>
+            }
+          />
+        </Karte>
+      );
+    }
+
+    if (!loading && !feedError && posts.length === 0) {
+      return (
+        <Karte variante="gross">
+          <Leer
+            symbol={<Plus size={20} />}
+            titel={t('social.feed.emptyTitle')}
+            text={feedScope === 'following' ? t('social.feed.emptyFollowing') : t('social.feed.emptyBody')}
+            aktion={
+              <Knopf variante="voll" onClick={() => setIsPosting(true)}>
+                {t('social.fab.newPost')}
+              </Knopf>
+            }
+          />
+        </Karte>
+      );
+    }
+
+    return posts.map((post) => {
+      const geliked = post.likes.includes(uid);
+      return (
+        <Karte key={post.id} variante="gross" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+            <button
+              type="button"
+              onClick={() => setViewingUser(post.userId)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                flex: 1,
+                minWidth: 0,
+                minHeight: 44,
+                padding: 0,
+                border: 0,
+                background: 'none',
+                textAlign: 'left',
+                color: 'inherit',
+                font: 'inherit',
+                cursor: 'pointer',
               }}
-            />
-          )}
-          {posts.map(post => (
-            <article
-              key={post.id}
-              className="bg-[var(--card-bg)] p-5 sm:p-7 rounded-2xl border border-[var(--border-muted)] shadow-sm hover:border-[var(--text-muted)]/30 transition-colors"
             >
-              <div className="flex justify-between items-start gap-3 mb-4">
+              <Avatar name={post.userName} photo={post.userPhoto} />
+              <span style={{ minWidth: 0 }}>
+                <span
+                  style={{
+                    display: 'block',
+                    fontSize: 14,
+                    fontWeight: 620,
+                    letterSpacing: '-0.01em',
+                    color: 'var(--ink)',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {post.userName}
+                </span>
+                <span style={{ display: 'block', fontSize: 11.5, color: 'var(--muted)' }}>
+                  {formatSocialTimestamp(post.createdAt, dfLoc, t('social.time.justNow'))}
+                </span>
+              </span>
+            </button>
+
+            <div style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
+              {post.userId !== uid ? (
                 <button
                   type="button"
-                  className="flex items-center gap-3 text-left min-h-[44px] flex-1 min-w-0"
-                  onClick={() => setViewingUser(post.userId)}
+                  onClick={() => setReportPostId(post.id)}
+                  aria-label={t('social.report.aria')}
+                  className="p-ikonknopf"
+                  style={{ width: 44, height: 44, color: 'var(--muted)' }}
                 >
-                  <div className="w-11 h-11 rounded-full overflow-hidden bg-[var(--background)] border border-[var(--border-muted)] shrink-0">
-                    {post.userPhoto ? <img src={post.userPhoto} alt="" className="w-full h-full object-cover" /> : <User size={18} className="m-auto mt-2.5 text-[var(--text-muted)]" />}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-semibold uppercase tracking-tight text-[var(--text-primary)] text-sm">{post.userName}</h3>
-                    <p className="text-[11px] text-[var(--text-muted)] font-semibold uppercase tracking-[0.12em]">
-                      {formatSocialTimestamp(post.createdAt, dfLoc, t('social.time.justNow'))}
-                    </p>
-                  </div>
+                  <Flag size={17} />
                 </button>
-                <div className="flex shrink-0 gap-1">
-                  {post.userId !== uid && (
-                    <button
-                      type="button"
-                      onClick={() => setReportPostId(post.id)}
-                      className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-amber-600 hover:bg-[var(--background)]"
-                      aria-label={t('social.report.aria')}
-                    >
-                      <Flag size={18} />
-                    </button>
-                  )}
-                  {post.userId === uid && (
-                    <button
-                      type="button"
-                      onClick={() => setPostToDelete(post.id)}
-                      className="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center text-[var(--text-muted)] hover:text-red-500 hover:bg-[var(--background)]"
-                      aria-label={t('social.deletePost.aria')}
-                    >
-                      <Trash2 size={20} />
-                    </button>
-                  )}
-                </div>
+              ) : null}
+              {post.userId === uid ? (
+                <button
+                  type="button"
+                  onClick={() => setPostToDelete(post.id)}
+                  aria-label={t('social.deletePost.aria')}
+                  className="p-ikonknopf"
+                  style={{ width: 44, height: 44, color: 'var(--muted)' }}
+                >
+                  <Trash2 size={18} />
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.55, color: 'var(--ink)', whiteSpace: 'pre-wrap' }}>
+            {post.content}
+          </p>
+
+          {post.imageUrl ? (
+            <div
+              style={{
+                borderRadius: 'var(--radius)',
+                overflow: 'hidden',
+                border: '1px solid var(--kante)',
+                background: 'var(--surface-2)',
+              }}
+            >
+              <img
+                src={post.imageUrl}
+                alt=""
+                style={{ display: 'block', width: '100%', maxHeight: 420, objectFit: 'cover' }}
+              />
+            </div>
+          ) : null}
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <Pille
+              aktiv={geliked}
+              onClick={() => void toggleLike(post.id, geliked)}
+              aria-label={geliked ? 'Gefällt mir zurücknehmen' : 'Gefällt mir'}
+              style={{ minHeight: 44 }}
+            >
+              <Heart size={14} fill={geliked ? 'currentColor' : 'none'} />
+              <span className="tabular-nums">{post.likes.length}</span>
+            </Pille>
+            <Pille
+              aktiv={activeComments === post.id}
+              onClick={() => setActiveComments(activeComments === post.id ? null : post.id)}
+              aria-expanded={activeComments === post.id}
+              style={{ minHeight: 44 }}
+            >
+              <MessageCircle size={14} />
+              {t('social.comments')}
+            </Pille>
+          </div>
+
+          {activeComments === post.id ? <CommentSection postId={post.id} /> : null}
+        </Karte>
+      );
+    });
+  })();
+
+  /* --- Nachrichtenliste ------------------------------------------------ */
+  const inboxInhalt = (() => {
+    if (inboxLoading) {
+      return (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {[0, 1, 2].map((i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <Skelett hoehe={40} breite={40} radius={999} />
+              <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <Skelett hoehe={11} breite="38%" />
+                <Skelett hoehe={10} breite="62%" />
               </div>
-
-              <p className="text-[var(--text-primary)] leading-relaxed mb-4 whitespace-pre-wrap">{post.content}</p>
-
-              {post.imageUrl && (
-                <div className="mb-4 rounded-2xl overflow-hidden border border-[var(--border-muted)]">
-                  <img src={post.imageUrl} alt="" className="w-full h-auto object-cover max-h-[420px]" />
-                </div>
-              )}
-
-              <div className="flex items-center gap-6">
-                <button
-                  type="button"
-                  onClick={() => void toggleLike(post.id, post.likes.includes(uid))}
-                  className={cn(
-                    'flex items-center gap-2 min-h-[44px] transition-colors',
-                    post.likes.includes(uid) ? 'text-brand' : 'text-[var(--text-muted)] hover:text-brand',
-                  )}
-                >
-                  <Heart size={22} fill={post.likes.includes(uid) ? 'currentColor' : 'none'} />
-                  <span className="text-[11px] font-semibold uppercase">{post.likes.length}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveComments(activeComments === post.id ? null : post.id)}
-                  className="flex items-center gap-2 text-[var(--text-muted)] hover:text-brand min-h-[44px]"
-                >
-                  <MessageCircle size={22} />
-                  <span className="text-[11px] font-semibold uppercase">{t('social.comments')}</span>
-                </button>
-              </div>
-
-              <AnimatePresence>
-                {activeComments === post.id && (
-                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                    <CommentSection postId={post.id} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </article>
+            </div>
           ))}
         </div>
-      )}
+      );
+    }
 
-      {activeTab === 'messages' && (
-        <div className="bg-[var(--card-bg)] rounded-2xl border border-[var(--border-muted)] divide-y divide-[var(--border-muted)] overflow-hidden">
-          {inboxLoading && (
-            <div className="p-10 flex justify-center">
-              <Loader2 className="animate-spin text-brand" size={32} />
-            </div>
+    if (inbox.length === 0) {
+      return (
+        <Leer
+          symbol={<MessageCircle size={20} />}
+          titel={t('social.inbox')}
+          text={t('social.inbox.empty')}
+          aktion={
+            <Knopf variante="rand" onClick={() => setActiveTab('feed')}>
+              {t('social.feed')}
+            </Knopf>
+          }
+        />
+      );
+    }
+
+    return inbox.map((row) => (
+      <Zeile
+        key={row.userId}
+        titel={row.displayName}
+        neben={row.lastMessage}
+        wert={
+          <span style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>
+            {formatSocialTimestamp(row.lastAt, dfLoc, t('social.time.justNow'))}
+          </span>
+        }
+        icon={<Avatar name={row.displayName} photo={row.photoURL} groesse={34} />}
+        onClick={() => setDmPartner({ id: row.userId, name: row.displayName })}
+      />
+    ));
+  })();
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <Seitenkopf
+        augenbraue={t('social.subtitle')}
+        titel={t('social.title')}
+        hinweis={hinweis}
+        aktion={
+          <Knopf variante="voll" onClick={() => setIsPosting(true)} aria-label={t('social.fab.newPost')}>
+            <Plus size={16} />
+            Beitrag
+          </Knopf>
+        }
+      />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3" style={{ gap: 16, alignItems: 'start' }}>
+        {/* --- Hauptspalte: Feed oder Nachrichten ------------------------ */}
+        <div
+          className="lg:col-span-2"
+          style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}
+        >
+          <Segmentleiste<'feed' | 'messages'>
+            ziele={[
+              { id: 'feed', label: t('social.feed') },
+              { id: 'messages', label: t('social.tab.chats') },
+            ]}
+            aktiv={activeTab}
+            onChange={setActiveTab}
+            label={t('social.title')}
+          />
+
+          {activeTab === 'feed' ? (
+            <>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                {(
+                  [
+                    { id: 'following' as const, labelKey: 'social.feed.following' },
+                    { id: 'global' as const, labelKey: 'social.feed.global' },
+                  ] as const
+                ).map((tab) => (
+                  <Pille
+                    key={tab.id}
+                    aktiv={feedScope === tab.id}
+                    onClick={() => setFeedScope(tab.id)}
+                    style={{ minHeight: 44 }}
+                  >
+                    {t(tab.labelKey)}
+                  </Pille>
+                ))}
+              </div>
+              {feedInhalt}
+            </>
+          ) : (
+            <Karte variante="gross" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              {inboxInhalt}
+            </Karte>
           )}
-          {!inboxLoading && inbox.length === 0 && (
-            <p className="p-10 text-center text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('social.inbox.empty')}</p>
-          )}
-          {!inboxLoading &&
-            inbox.map(row => (
-              <button
-                key={row.userId}
-                type="button"
-                onClick={() => setDmPartner({ id: row.userId, name: row.displayName })}
-                className="w-full flex items-center gap-4 p-4 hover:bg-[var(--background)] text-left min-h-[56px]"
-              >
-                <div className="w-12 h-12 rounded-full overflow-hidden bg-[var(--background)] border border-[var(--border-muted)] shrink-0">
-                  {row.photoURL ? <img src={row.photoURL} alt="" className="w-full h-full object-cover" /> : <User className="m-3 text-[var(--text-muted)]" size={22} />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold uppercase text-sm text-[var(--text-primary)] truncate">{row.displayName}</p>
-                  <p className="text-xs text-[var(--text-muted)] truncate">{row.lastMessage}</p>
-                </div>
-              </button>
-            ))}
         </div>
-      )}
 
-      <button
-        type="button"
-        onClick={() => setIsPosting(true)}
-        className="mobile-nav-fab fixed right-6 z-40 w-14 h-14 min-w-[56px] min-h-[56px] ui-btn-brand rounded-full flex items-center justify-center shadow-2xl shadow-brand/40 hover:scale-105 active:scale-95 transition-transform bottom-[calc(var(--shell-pad-bottom,6.5rem)+0.75rem)] lg:bottom-12 lg:right-12"
-        aria-label={t('social.fab.newPost')}
-      >
-        <Plus size={28} />
-      </button>
+        {/* --- Seitenspalte am Rechner ---------------------------------- */}
+        <aside style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <Karte variante="gross">
+            <div className="p-raster p-raster--3">
+              <Kennzahl label="Beiträge" wert={posts.length} />
+              <Kennzahl label="Likes" wert={likesGesamt} />
+              <Kennzahl label="Leute" wert={leute.length} />
+            </div>
+          </Karte>
+
+          <Abschnitt
+            titel="Leute"
+            aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{leute.length}</span>}
+          />
+          <Karte>
+            {leute.length === 0 ? (
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
+                Im {feedScope === 'following' ? 'Feed deiner Leute' : 'Feed'} ist gerade niemand zu sehen.
+              </p>
+            ) : (
+              leute.slice(0, 6).map((person) => (
+                <Zeile
+                  key={person.userId}
+                  titel={person.userName}
+                  neben={`${person.beitraege} ${person.beitraege === 1 ? 'Beitrag' : 'Beiträge'}`}
+                  icon={<Avatar name={person.userName} photo={person.photo} groesse={32} />}
+                  onClick={() => setViewingUser(person.userId)}
+                />
+              ))
+            )}
+          </Karte>
+
+          <Abschnitt
+            titel={t('social.inbox')}
+            aktion={
+              <Pille onClick={() => setActiveTab('messages')} style={{ minHeight: 44 }}>
+                {t('social.tab.chats')}
+              </Pille>
+            }
+          />
+          <Karte>
+            {inbox.length > 0 ? (
+              inbox.slice(0, 4).map((row) => (
+                <Zeile
+                  key={row.userId}
+                  titel={row.displayName}
+                  neben={row.lastMessage}
+                  icon={<Avatar name={row.displayName} photo={row.photoURL} groesse={32} />}
+                  onClick={() => setDmPartner({ id: row.userId, name: row.displayName })}
+                />
+              ))
+            ) : (
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>
+                Chats öffnen die Nachrichten — hier erscheinen dann die letzten Verläufe.
+              </p>
+            )}
+          </Karte>
+        </aside>
+      </div>
 
       <UserProfileSheet
         userId={viewingUser}
@@ -758,131 +971,141 @@ export default function SocialPage() {
         onClose={() => setDmPartner(null)}
       />
 
-      <MobileOverlayRoot open={reportPostId != null}>
-        <div className={mobileSheetOverlayClass()}>
-          <button
-            type="button"
-            aria-label={t('common.dismiss')}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => !reportBusy && setReportPostId(null)}
+      {/* --- Melden --------------------------------------------------- */}
+      <Sheet
+        offen={reportPostId != null}
+        onClose={() => {
+          if (!reportBusy) setReportPostId(null);
+        }}
+        titel={t('social.report.title')}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <textarea
+            value={reportReason}
+            onChange={(e) => setReportReason(e.target.value)}
+            rows={3}
+            placeholder={t('social.report.placeholder')}
+            aria-label={t('social.report.placeholder')}
+            className="p-feld"
+            style={{ resize: 'vertical', minHeight: 96 }}
           />
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="relative z-10 bg-[var(--card-bg)] w-full max-w-md rounded-2xl border border-[var(--border-muted)] p-8"
-            onClick={e => e.stopPropagation()}
-          >
-            <h3 className="text-lg font-semibold uppercase tracking-tight mb-2">{t('social.report.title')}</h3>
-            <textarea value={reportReason} onChange={e => setReportReason(e.target.value)} rows={3} placeholder={t('social.report.placeholder')} className="w-full bg-[var(--background)] border border-[var(--border-muted)] rounded-xl p-4 text-sm font-medium mb-4" />
-            <div className="flex gap-3 justify-end">
-              <button type="button" disabled={reportBusy} onClick={() => setReportPostId(null)} className="min-h-[44px] px-4 rounded-xl border border-[var(--border-muted)] text-[11px] font-semibold uppercase">{t('profile.cancel')}</button>
-              <button type="button" disabled={reportBusy} onClick={() => void submitReport()} className="min-h-[44px] px-4 rounded-xl ui-btn-brand text-[11px] font-semibold uppercase flex items-center justify-center gap-2">
-                {reportBusy ? <Loader2 size={16} className="animate-spin" /> : null}
-                {reportBusy ? t('social.report.submitting') : t('social.report.submit')}
-              </button>
-            </div>
+          <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <Knopf variante="rand" disabled={reportBusy} onClick={() => setReportPostId(null)}>
+              {t('profile.cancel')}
+            </Knopf>
+            <Knopf variante="voll" disabled={reportBusy} onClick={() => void submitReport()}>
+              {reportBusy ? t('social.report.submitting') : t('social.report.submit')}
+            </Knopf>
           </div>
         </div>
-      </MobileOverlayRoot>
+      </Sheet>
 
-      <MobileOverlayRoot open={postToDelete != null}>
-        <div className={mobileSheetOverlayClass()}>
-          <button
-            type="button"
-            aria-label={t('common.dismiss')}
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => !deleteBusy && setPostToDelete(null)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="relative z-10 bg-[var(--card-bg)] w-full max-w-md rounded-2xl border border-[var(--border-muted)] p-8"
+      {/* --- Löschen ------------------------------------------------- */}
+      <Sheet
+        offen={postToDelete != null}
+        onClose={() => {
+          if (!deleteBusy) setPostToDelete(null);
+        }}
+        titel={t('social.delete.title')}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+            {t('social.delete.body')}
+          </p>
+          <Knopf
+            variante="voll"
+            weit
+            disabled={deleteBusy}
+            onClick={() => void confirmDeletePost()}
+            style={{ background: 'var(--danger)', color: 'var(--bg)' }}
           >
-            <h3 className="text-lg font-semibold uppercase tracking-tight text-[var(--text-primary)] mb-2">{t('social.delete.title')}</h3>
-            <p className="text-sm text-[var(--text-muted)] font-medium mb-6">{t('social.delete.body')}</p>
-            <div className="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
-              <button
-                type="button"
-                disabled={deleteBusy}
-                onClick={() => setPostToDelete(null)}
-                className="min-h-[48px] px-6 rounded-xl font-semibold uppercase tracking-[0.12em] text-[11px] border border-[var(--border-muted)] text-[var(--text-primary)] hover:bg-[var(--background)] disabled:opacity-50"
-              >
-                {t('social.delete.cancel')}
-              </button>
-              <button
-                type="button"
-                disabled={deleteBusy}
-                onClick={() => void confirmDeletePost()}
-                className="min-h-[48px] px-6 rounded-xl font-semibold uppercase tracking-[0.12em] text-[11px] bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 flex items-center justify-center gap-2"
-              >
-                {deleteBusy ? <Loader2 size={18} className="animate-spin" /> : null}
-                {deleteBusy ? t('social.delete.working') : t('social.delete.confirm')}
-              </button>
-            </div>
-          </div>
+            {deleteBusy ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
+            {deleteBusy ? t('social.delete.working') : t('social.delete.confirm')}
+          </Knopf>
+          <Knopf variante="rand" weit disabled={deleteBusy} onClick={() => setPostToDelete(null)}>
+            {t('social.delete.cancel')}
+          </Knopf>
         </div>
-      </MobileOverlayRoot>
+      </Sheet>
 
-      <MobileOverlayRoot open={isPosting}>
-        <div className={mobileSheetOverlayClass()}>
-          <button
-            type="button"
-            aria-label={t('common.dismiss')}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setIsPosting(false)}
+      {/* --- Neuer Beitrag ------------------------------------------- */}
+      <Sheet offen={isPosting} onClose={() => setIsPosting(false)} titel={t('social.post.new')}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <textarea
+            value={postContent}
+            onChange={(e) => setPostContent(e.target.value)}
+            placeholder={t('social.post.placeholder')}
+            aria-label={t('social.post.placeholder')}
+            rows={5}
+            className="p-feld"
+            style={{ resize: 'vertical', minHeight: 132 }}
           />
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="bg-[var(--card-bg)] w-full max-w-lg lg:rounded-2xl p-8 lg:p-10 relative z-10 border-t lg:border border-[var(--border-muted)] flex flex-col gap-6 rounded-t-[2rem]"
-            style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
-          >
-            <div className="flex justify-between items-center">
-              <h3 className="text-xl font-semibold uppercase tracking-tight text-[var(--text-primary)]">{t('social.post.new')}</h3>
-              <button type="button" onClick={() => setIsPosting(false)} className="p-2 hover:bg-[var(--background)] rounded-xl min-h-[44px] min-w-[44px]">
-                <X size={20} />
+
+          {postImage ? (
+            <div
+              style={{
+                position: 'relative',
+                borderRadius: 'var(--radius)',
+                overflow: 'hidden',
+                border: '1px solid var(--kante)',
+                background: 'var(--surface-2)',
+              }}
+            >
+              <img
+                src={postImage}
+                alt=""
+                style={{ display: 'block', width: '100%', maxHeight: 240, objectFit: 'cover' }}
+              />
+              <button
+                type="button"
+                onClick={() => setPostImage(null)}
+                aria-label="Bild entfernen"
+                style={{
+                  position: 'absolute',
+                  top: 8,
+                  right: 8,
+                  width: 44,
+                  height: 44,
+                  display: 'grid',
+                  placeItems: 'center',
+                  border: 0,
+                  borderRadius: 'var(--radius-pill)',
+                  background: 'var(--ink)',
+                  color: 'var(--bg)',
+                  cursor: 'pointer',
+                }}
+              >
+                <X size={16} />
               </button>
             </div>
+          ) : null}
 
-            <textarea
-              value={postContent}
-              onChange={e => setPostContent(e.target.value)}
-              placeholder={t('social.post.placeholder')}
-              className="w-full bg-[var(--background)] border border-[var(--border-muted)] rounded-2xl p-5 min-h-[140px] font-bold text-[var(--text-primary)] outline-none focus:border-brand resize-none"
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Pille onClick={() => fileInputRef.current?.click()} style={{ minHeight: 44 }}>
+              <ImageIcon size={15} />
+              {t('social.post.image')}
+            </Pille>
+            <input
+              type="file"
+              ref={fileInputRef}
+              className="hidden"
+              accept="image/*"
+              onChange={handleImageUpload}
             />
-
-            {postImage && (
-              <div className="relative rounded-2xl overflow-hidden border border-[var(--border-muted)] max-h-52">
-                <img src={postImage} alt="" className="w-full h-full object-cover" />
-                <button type="button" onClick={() => setPostImage(null)} className="absolute top-2 right-2 p-1.5 bg-black/60 text-white rounded-full">
-                  <X size={14} />
-                </button>
-              </div>
-            )}
-
-            <div className="flex flex-wrap justify-between items-center gap-3">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="flex items-center gap-2 text-[var(--text-muted)] hover:text-brand text-[11px] font-semibold uppercase tracking-[0.12em] min-h-[44px]"
-              >
-                <ImageIcon size={20} />
-                {t('social.post.image')}
-              </button>
-              <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleImageUpload} />
-
-              <button
-                type="button"
-                onClick={() => void handleSubmitPost()}
-                disabled={!postContent.trim() || submitting}
-                className="ui-btn-brand px-8 py-3 rounded-xl font-semibold uppercase tracking-[0.12em] text-[11px] disabled:opacity-50 min-h-[48px]"
-              >
-                {submitting ? t('social.post.submitting') : t('social.post.submit')}
-              </button>
-            </div>
+            <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{postContent.trim().length} Zeichen</span>
+            <span style={{ flex: 1 }} />
+            <Knopf
+              variante="voll"
+              disabled={!postContent.trim() || submitting}
+              onClick={() => void handleSubmitPost()}
+              style={{ minWidth: 132 }}
+            >
+              {submitting ? <Loader2 size={16} className="animate-spin" /> : null}
+              {submitting ? t('social.post.submitting') : t('social.post.submit')}
+            </Knopf>
           </div>
         </div>
-      </MobileOverlayRoot>
+      </Sheet>
     </div>
   );
 }

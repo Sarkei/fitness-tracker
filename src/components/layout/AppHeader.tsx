@@ -51,7 +51,7 @@ const MEHR: NavEntry[] = [
   { to: '/profile', labelKey: 'nav.profile', icon: User },
 ];
 
-const SUCHE: NavEntry[] = [...TAEGLICH, ...MEHR, { to: '/nutrition', labelKey: 'nav.nutrition', icon: Utensils }];
+const SUCHE: NavEntry[] = [...TAEGLICH, ...MEHR];
 
 const PILL_MATCH: Record<string, string[]> = {
   '/': [],

@@ -8,22 +8,75 @@
  * führt zur vollen Detailansicht:
  *  - Einheit von der Uhr → /einheit/<id> (Route, Zonen, Effekt, Diagramme)
  *  - selbst erfasste Einheit → /training (Tagesdetail mit Übungen und Sätzen)
+ *
+ * Darstellung in der Gestaltungsschicht „Puls": Seitenkopf, Filter als Pillen,
+ * je Monat ein Abschnitt mit Zeilen. Suche, Filter, Gruppierung und Summen sind
+ * unverändert; nur Hülle, Farben und Abstände kommen aus puls.css und dem Kit.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ChevronRight, Dumbbell, Loader2, Search } from 'lucide-react';
-import { Card, EmptyState, PageHeader } from './ui';
-import { dauerMinuten, fetchWorkouts, formatDay, type WorkoutEntry } from './simpleApi';
+import { ArrowLeft, Dumbbell, RefreshCw, Search, Watch } from 'lucide-react';
+import {
+  Abschnitt,
+  Feld,
+  Karte,
+  Knopf,
+  Leer,
+  Pille,
+  Seitenkopf,
+  Skelett,
+  Zeile,
+} from '../components/kit/kit';
+import { dauerMinuten, formatDay, type WorkoutEntry } from './simpleApi';
 import { toYmd } from './analytics';
 import { aufSyncFertig } from '../lib/syncStatus';
 import { vorratWorkouts } from '@/src/lib/vorladen';
+import { strengthVolumeForWorkout } from '@/src/lib/workoutAnalytics';
+import type { Workout } from '@/src/types';
+
+type Herkunft = 'alle' | 'uhr' | 'eigene';
+
+/** Reihenfolge der Filterpillen: alles, App, Uhr. */
+const HERKUNFT: Array<{ id: Herkunft; label: string }> = [
+  { id: 'alle', label: 'Alle' },
+  { id: 'eigene', label: 'App' },
+  { id: 'uhr', label: 'Uhr' },
+];
+
+/**
+ * Monatskarten: eine Spalte am Handy (360–430 px), ab Rechnerbreite zwei bis
+ * drei Spalten. min(100 %, 340 px) verhindert, dass eine Spur schmaler wird
+ * als der Bildschirm — deshalb ohne eigenen Breakpoint.
+ */
+const MONATSRASTER = {
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+} as const;
+
+/** Filterleiste: am Handy untereinander, ab mittlerer Breite nebeneinander. */
+const FILTERRASTER = {
+  display: 'grid',
+  gap: 10,
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
+  alignItems: 'center',
+} as const;
 
 /** Monatsname für die Gruppenüberschrift. */
 function monatLabel(ymd: string): string {
   const d = new Date(`${ymd.slice(0, 7)}-01T12:00:00`);
   if (Number.isNaN(d.getTime())) return ymd.slice(0, 7);
   return d.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+}
+
+/** Zahl deutsch, ohne überflüssige Nullen. */
+function zahl(v: number): string {
+  return Math.round(v).toLocaleString('de-DE');
+}
+
+/** Trainingsvolumen einer Einheit in kg — 0, wenn keine Sätze erfasst sind. */
+function volumenKg(w: WorkoutEntry): number {
+  const v = strengthVolumeForWorkout(w as unknown as Workout);
+  return Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
 }
 
 export default function VerlaufPage() {
@@ -33,7 +86,7 @@ export default function VerlaufPage() {
   const [fehler, setFehler] = useState<string | null>(null);
   const [suche, setSuche] = useState('');
   /** 'alle' | 'uhr' | 'eigene' — Filter nach Herkunft. */
-  const [filter, setFilter] = useState<'alle' | 'uhr' | 'eigene'>('alle');
+  const [filter, setFilter] = useState<Herkunft>('alle');
 
   /**
    * Daten holen.
@@ -102,120 +155,265 @@ export default function VerlaufPage() {
     return { einheiten: gefiltert.length, minuten: Math.round(minuten), km: Math.round(km * 10) / 10 };
   }, [gefiltert]);
 
+  /* --- Zustand 1: lädt — Skelett in Form der Seite ---------------------- */
+  if (laedt) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingTop: 12 }}>
+        <Skelett hoehe={30} breite="40%" />
+        <Skelett hoehe={56} radius={18} />
+        <div className="p-raster p-raster--3">
+          <Skelett hoehe={58} radius={18} />
+          <Skelett hoehe={58} radius={18} />
+          <Skelett hoehe={58} radius={18} />
+        </div>
+        <div className="p-raster" style={MONATSRASTER}>
+          {[0, 1].map((i) => (
+            <Karte key={i}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <Skelett hoehe={12} breite="45%" />
+                {[0, 1, 2, 3].map((j) => (
+                  <div key={j} style={{ padding: '12px 2px' }}>
+                    <Skelett hoehe={16} breite={`${72 - j * 8}%`} />
+                  </div>
+                ))}
+              </div>
+            </Karte>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  /* --- Zustand 2: Fehler — Klartext und ein Weg zurück ------------------ */
+  if (fehler && workouts.length === 0) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <Seitenkopf augenbraue="Training" titel="Verlauf" />
+        <Karte variante="gross">
+          <Leer
+            symbol={<RefreshCw size={22} />}
+            titel="Verlauf konnte nicht geladen werden"
+            text={`${fehler} Deine gespeicherten Einheiten sind nicht verloren — es fehlt nur die Verbindung.`}
+            aktion={
+              <Knopf variante="voll" onClick={() => void laden()}>
+                Erneut versuchen
+              </Knopf>
+            }
+          />
+        </Karte>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-4 lg:space-y-5">
-      <PageHeader
-        eyebrow="Training"
-        title="Verlauf"
-        hint={`${summe.einheiten} Einheiten · ${summe.minuten} min${summe.km > 0 ? ` · ${summe.km.toFixed(1)} km` : ''}`}
-        action={
-          <button
-            type="button"
-            onClick={() => navigate('/training')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-muted)] px-3 py-1.5 text-[11.5px] font-semibold text-[var(--text-muted)] transition hover:text-[var(--foreground)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Zum Training
-          </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <Seitenkopf
+        augenbraue="Training"
+        titel="Verlauf"
+        hinweis={`${zahl(summe.einheiten)} Einheiten · ${zahl(summe.minuten)} min${
+          summe.km > 0 ? ` · ${summe.km.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km` : ''
+        }`}
+        aktion={
+          <Knopf variante="rand" onClick={() => navigate('/training')}>
+            <ArrowLeft size={15} /> Zum Training
+          </Knopf>
         }
       />
 
       {/* Filter und Suche */}
-      <Card className="space-y-3 p-4">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input
+      <Karte>
+        <div style={FILTERRASTER}>
+          <Feld
             type="search"
             value={suche}
             onChange={(e) => setSuche(e.target.value)}
             placeholder="Nach Name suchen"
-            className="w-full rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] py-2 pl-9 pr-3 text-[13px] outline-none focus:border-[var(--simple-accent)]"
+            aria-label="Einheit nach Name suchen"
           />
+          <div
+            role="group"
+            aria-label="Nach Herkunft filtern"
+            style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}
+          >
+            {HERKUNFT.map((h) => (
+              <Pille
+                key={h.id}
+                aktiv={filter === h.id}
+                onClick={() => setFilter(h.id)}
+                style={{ minHeight: 44, paddingInline: 16 }}
+              >
+                {h.label}
+              </Pille>
+            ))}
+          </div>
         </div>
-        <div className="flex gap-1.5">
-          {(
-            [
-              { id: 'alle', label: 'Alle' },
-              { id: 'uhr', label: 'Von der Uhr' },
-              { id: 'eigene', label: 'Selbst erfasst' },
-            ] as const
-          ).map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id)}
-              className={`rounded-full border px-3 py-1.5 text-[11.5px] font-semibold transition ${
-                filter === f.id
-                  ? 'border-[var(--simple-accent)] bg-[var(--simple-accent)] text-[var(--simple-accent-ink)]'
-                  : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-[var(--simple-accent)]'
-              }`}
-            >
-              {f.label}
-            </button>
+
+        {/* Zahlen zum aktuellen Filter: Apps und Uhr zusammen. */}
+        <div
+          className="p-raster p-raster--3"
+          style={{ gap: 10, marginTop: 14, paddingTop: 14, borderTop: '1px solid var(--line)' }}
+        >
+          {[
+            { label: 'Einheiten', wert: zahl(summe.einheiten), einheit: '' },
+            { label: 'Dauer', wert: zahl(summe.minuten), einheit: 'min' },
+            {
+              label: 'Distanz',
+              wert:
+                summe.km > 0
+                  ? summe.km.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+                  : '—',
+              einheit: summe.km > 0 ? 'km' : '',
+            },
+          ].map((k) => (
+            <div key={k.label} style={{ minWidth: 0 }}>
+              <span
+                style={{
+                  display: 'block',
+                  fontSize: 10.5,
+                  fontWeight: 650,
+                  letterSpacing: '.06em',
+                  textTransform: 'uppercase',
+                  color: 'var(--muted)',
+                }}
+              >
+                {k.label}
+              </span>
+              <span
+                className="tabular-nums"
+                style={{ display: 'block', marginTop: 2, fontSize: 20, fontWeight: 560, letterSpacing: '-0.03em' }}
+              >
+                {k.wert}
+                {k.einheit ? (
+                  <span style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)', marginLeft: 4 }}>
+                    {k.einheit}
+                  </span>
+                ) : null}
+              </span>
+            </div>
           ))}
         </div>
-      </Card>
+      </Karte>
 
-      {fehler && (
-        <p className="rounded-xl bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-600">{fehler}</p>
-      )}
+      {/* Teilfehler: Liste steht, der letzte Abgleich nicht. */}
+      {fehler ? (
+        <Karte variante="zwei">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <span style={{ flex: 1, minWidth: 160, fontSize: 13, lineHeight: 1.5 }}>
+              <strong style={{ fontWeight: 620 }}>Nicht alles geladen.</strong> {fehler}
+            </span>
+            <Knopf variante="still" onClick={() => void laden()}>
+              <RefreshCw size={15} /> Erneut versuchen
+            </Knopf>
+          </div>
+        </Karte>
+      ) : null}
 
-      {laedt ? (
-        <div className="flex items-center justify-center gap-2 py-16 text-sm text-[var(--text-muted)]">
-          <Loader2 className="h-4 w-4 animate-spin" /> Verlauf wird geladen …
-        </div>
-      ) : gruppen.length === 0 ? (
-        <EmptyState
-          icon={<Dumbbell className="h-6 w-6" />}
-          title={workouts.length === 0 ? 'Noch keine Einheiten' : 'Kein Treffer'}
-          hint={
-            workouts.length === 0
-              ? 'Sobald du trainierst, erscheint hier jede Einheit.'
-              : 'Andere Suche oder Filter versuchen.'
-          }
-        />
+      {/* Zustand 3: leer / kein Treffer — je mit einer Handlung */}
+      {gruppen.length === 0 ? (
+        <Karte variante="gross">
+          {workouts.length === 0 ? (
+            <Leer
+              symbol={<Dumbbell size={22} />}
+              titel="Noch keine Einheiten"
+              text="Sobald du trainierst oder die Uhr abgleichst, erscheint hier jede Einheit — nach Monat sortiert."
+              aktion={
+                <Knopf variante="voll" onClick={() => navigate('/training')}>
+                  <Dumbbell size={16} /> Training starten
+                </Knopf>
+              }
+            />
+          ) : (
+            <Leer
+              symbol={<Search size={22} />}
+              titel="Kein Treffer"
+              text={
+                filter === 'alle' && !suche.trim()
+                  ? 'Für diesen Filter gibt es keine Einheit.'
+                  : 'Andere Schreibweise versuchen oder auf „Alle“ zurückstellen.'
+              }
+              aktion={
+                <Knopf
+                  variante="rand"
+                  onClick={() => {
+                    setSuche('');
+                    setFilter('alle');
+                  }}
+                >
+                  Filter zurücksetzen
+                </Knopf>
+              }
+            />
+          )}
+        </Karte>
       ) : (
-        gruppen.map((g) => (
-          <Card key={g.key} className="p-4">
-            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-              {g.label} · {g.liste.length}
-            </p>
-            <ul className="divide-y divide-[var(--border-muted)]">
-              {g.liste.map((w) => {
-                const istGarmin = w.source === 'garmin';
-                const minuten = Math.round(dauerMinuten(w));
-                const km = Number(w.distance_km);
-                const uebungen = Array.isArray(w.exercises) ? w.exercises.length : 0;
-                return (
-                  <li key={w.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        istGarmin
-                          ? navigate(`/einheit/${encodeURIComponent(w.id)}`)
-                          : navigate('/training')
+        /* Zustand 4: gefüllt — ein Abschnitt je Monat */
+        <div className="p-raster" style={MONATSRASTER}>
+          {gruppen.map((g) => (
+            <div key={g.key} style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <Abschnitt
+                titel={g.label}
+                aktion={
+                  <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    {g.liste.length} {g.liste.length === 1 ? 'Einheit' : 'Einheiten'}
+                  </span>
+                }
+              />
+              <Karte>
+                {g.liste.map((w) => {
+                  const istUhr = w.source === 'garmin';
+                  const minuten = Math.round(dauerMinuten(w));
+                  const km = Number(w.distance_km);
+                  const uebungen = Array.isArray(w.exercises) ? w.exercises.length : 0;
+                  const volumen = istUhr ? 0 : volumenKg(w);
+                  const neben = [
+                    formatDay(toYmd(w.date)),
+                    istUhr ? 'Uhr' : 'App',
+                    uebungen ? `${uebungen} Übungen` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
+                  const zweitwert =
+                    Number.isFinite(km) && km > 0
+                      ? `${km.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} km`
+                      : volumen > 0
+                        ? `${zahl(volumen)} kg`
+                        : '';
+
+                  return (
+                    <Zeile
+                      key={w.id}
+                      zu={istUhr ? `/einheit/${encodeURIComponent(w.id)}` : '/training'}
+                      icon={istUhr ? <Watch size={17} /> : <Dumbbell size={17} />}
+                      titel={w.name}
+                      neben={neben}
+                      wert={
+                        <span
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'flex-end',
+                            gap: 1,
+                            flexShrink: 0,
+                          }}
+                        >
+                          <span className="tabular-nums">{minuten > 0 ? `${minuten} min` : '—'}</span>
+                          {zweitwert ? (
+                            <span
+                              className="tabular-nums"
+                              style={{ fontSize: 11, fontWeight: 500, color: 'var(--muted)', letterSpacing: 0 }}
+                            >
+                              {zweitwert}
+                            </span>
+                          ) : null}
+                        </span>
                       }
-                      className="flex w-full items-center gap-3 py-2.5 text-left transition hover:opacity-80"
-                    >
-                      <span className="min-w-0 flex-1">
-                        <span className="block line-clamp-2 text-[13px] font-medium leading-snug">
-                          {w.name}
-                        </span>
-                        <span className="mt-0.5 block text-[11px] tabular-nums text-[var(--text-muted)]">
-                          {formatDay(toYmd(w.date))}
-                          {minuten > 0 ? ` · ${minuten} min` : ''}
-                          {Number.isFinite(km) && km > 0 ? ` · ${km.toFixed(2)} km` : ''}
-                          {uebungen ? ` · ${uebungen} Übungen` : ''}
-                          {istGarmin ? ' · Uhr' : ''}
-                        </span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Card>
-        ))
+                    />
+                  );
+                })}
+              </Karte>
+            </div>
+          ))}
+        </div>
       )}
     </div>
   );

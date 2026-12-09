@@ -5,6 +5,9 @@
  * (Gym, Laufen, Rad, Schwimmen, hybrid, Triathlon, EMOM, HIIT, Zirkel, frei) und
  * per Drag & Drop auf Tage ziehen. Mehrere Workouts je Tag, eines an mehreren
  * Tagen. Uebungen mit Saetzen (Wiederholungen, Gewicht, Satztyp) und Supersaetzen.
+ *
+ * Gestaltung 2.1: Tagesliste statt Sieben-Spalten-Raster (auf 390 px unlesbar),
+ * Sheets statt eigener Overlays, Kennzahlen als Kit-Bausteine, Wochenwechsel im Kopf.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -12,6 +15,8 @@ import {
   Bike,
   CalendarDays,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Copy,
   Dumbbell,
@@ -32,7 +37,19 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '@/src/lib/api';
 import ExercisePaletteModal from '@/src/components/workout/ExercisePaletteModal';
 import type { LibraryExercise } from '@/src/lib/exerciseLibrary';
-import { Card, GhostButton, SectionTitle } from '@/src/simple/ui';
+import {
+  Abschnitt,
+  Badge,
+  Feld,
+  Karte,
+  Kennzahl,
+  Knopf,
+  Leer,
+  Pille,
+  Seitenkopf,
+  Sheet,
+  Skelett,
+} from '@/src/components/kit/kit';
 import { todayYmd } from './simpleApi';
 import { VORLAGEN, type Vorlage } from './planVorlagen';
 
@@ -138,6 +155,20 @@ function plusTage(ymd: string, tage: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** ISO-Kalenderwoche — nur fuer die Kopfzeile. */
+function kwVon(ymd: string): number {
+  const d = new Date(`${ymd}T12:00:00`);
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const tag = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - tag);
+  const jahresStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t.getTime() - jahresStart.getTime()) / 86400000 + 1) / 7);
+}
+
+function tagKurz(ymd: string): string {
+  return `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.`;
+}
+
 const neueId = () => Math.random().toString(36).slice(2, 10);
 
 /** Leere Uebung mit einem Satz. */
@@ -148,6 +179,54 @@ function neueUebung(): Uebung {
     supersatz: null,
     saetze: [{ id: neueId(), wiederholungen: 10, gewicht: null, typ: 'normal' }],
   };
+}
+
+const leeresIntervall = (): IntervallVorgabe => ({
+  runden: null,
+  arbeitSek: null,
+  pauseSek: null,
+  stationen: null,
+});
+
+/** Kleiner, quadratischer Icon-Knopf (44 px, wie alle Trefferflaechen). */
+function IkonKnopf({
+  label,
+  onClick,
+  children,
+  ton,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  children: React.ReactNode;
+  ton?: 'still' | 'gefahr' | 'akzent';
+  disabled?: boolean;
+}) {
+  const farbe = ton === 'gefahr' ? 'var(--danger)' : ton === 'akzent' ? 'var(--accent)' : 'var(--muted)';
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      style={{
+        display: 'grid',
+        placeItems: 'center',
+        width: 44,
+        height: 44,
+        flexShrink: 0,
+        border: 0,
+        borderRadius: 'var(--radius-pill)',
+        background: 'transparent',
+        color: farbe,
+        cursor: disabled ? 'default' : 'pointer',
+        opacity: disabled ? 0.3 : 1,
+      }}
+    >
+      {children}
+    </button>
+  );
 }
 
 export default function TrainingsplanPage() {
@@ -308,185 +387,265 @@ export default function TrainingsplanPage() {
     }
   };
 
+  /** Wochenkennzahlen: dieselben Zahlen wie bisher, nur als Kit-Kennzahlen. */
+  const summe = useMemo(() => {
+    return plan.reduce(
+      (a, x) => {
+        const tr = trainings.find((t) => t.id === x.trainings_id);
+        const uebungen = tr?.inhalt?.uebungen ?? [];
+        return {
+          einheiten: a.einheiten + 1,
+          uebungen: a.uebungen + uebungen.length,
+          saetze: a.saetze + uebungen.reduce((b, u) => b + u.saetze.length, 0),
+          volumen:
+            a.volumen +
+            uebungen.reduce(
+              (b, u) =>
+                b + u.saetze.reduce((c, s) => c + (s.wiederholungen ?? 0) * (s.gewicht ?? 0), 0),
+              0,
+            ),
+          minuten: a.minuten + (tr?.dauer_min ?? 0),
+        };
+      },
+      { einheiten: 0, uebungen: 0, saetze: 0, volumen: 0, minuten: 0 },
+    );
+  }, [plan, trainings]);
+
+  const heute = todayYmd();
+  const istAktuelleWoche = woche === montagVon(heute);
+
+  const kopf = (
+    <Seitenkopf
+      augenbraue={`Kalenderwoche ${kwVon(woche)}`}
+      titel="Trainingsplan"
+      hinweis={`${tagKurz(tageDerWoche[0])} – ${tagKurz(tageDerWoche[6])} · ${plan.length} ${
+        plan.length === 1 ? 'Einheit' : 'Einheiten'
+      } geplant`}
+      aktion={
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <IkonKnopf label="Vorige Woche" onClick={() => setWoche(plusTage(woche, -7))}>
+            <ChevronLeft size={18} />
+          </IkonKnopf>
+          <Pille aktiv={istAktuelleWoche} onClick={() => setWoche(montagVon(heute))}>
+            Diese Woche
+          </Pille>
+          <IkonKnopf label="Nächste Woche" onClick={() => setWoche(plusTage(woche, 7))}>
+            <ChevronRight size={18} />
+          </IkonKnopf>
+        </div>
+      }
+    />
+  );
+
+  if (laedt && trainings.length === 0 && plan.length === 0) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {kopf}
+        <div className="p-raster p-raster--auto">
+          {[0, 1, 2, 3].map((i) => (
+            <Karte key={i}>
+              <Skelett hoehe={11} breite="45%" />
+              <div style={{ height: 10 }} />
+              <Skelett hoehe={24} breite="60%" />
+            </Karte>
+          ))}
+        </div>
+        {[0, 1, 2].map((i) => (
+          <Skelett key={i} hoehe={96} radius={22} />
+        ))}
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <SectionTitle>Wochenplan</SectionTitle>
-          <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
-            Montag bis Sonntag · wiederholt sich jede Woche
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/*
-           * Tim baut den Plan hier von Hand. Wer keine Lust auf Kacheln hat, laesst
-           * ihn vom Coach bauen — der Wizard laeuft auf der Trainingsseite.
-           */}
-          <GhostButton onClick={() => navigate('/training', { state: { coachWizard: true } })}>
-            <Zap className="h-3.5 w-3.5" /> Von Coach erstellen lassen
-          </GhostButton>
-          <GhostButton onClick={() => setVorlagen(true)}>
-            <Copy className="h-3.5 w-3.5" /> Vorlagen
-          </GhostButton>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {kopf}
+
+      {fehler ? (
+        <Karte>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <span style={{ flex: 1, minWidth: 200, fontSize: 13.5, color: 'var(--danger)' }}>{fehler}</span>
+            <Knopf variante="rand" onClick={() => void laden()}>
+              Erneut versuchen
+            </Knopf>
+          </div>
+        </Karte>
+      ) : null}
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <Knopf variante="voll" onClick={() => setArtWahl(true)}>
+          <Plus size={16} /> Neues Workout
+        </Knopf>
+        <Knopf variante="rand" onClick={() => setVorlagen(true)}>
+          <Copy size={15} /> Vorlagen
+        </Knopf>
+        <Knopf variante="rand" onClick={() => navigate('/coach')}>
+          <Zap size={15} /> Von Coach erstellen
+        </Knopf>
       </div>
 
-      {fehler && (
-        <p className="rounded-lg bg-[var(--danger-soft,_#3a1d1d)] px-3 py-2 text-[11.5px] text-[var(--danger,_#f08a7a)]">
-          {fehler}
-        </p>
-      )}
+      <div className="p-raster p-raster--auto">
+        <Karte>
+          <Kennzahl label="Einheiten" wert={summe.einheiten} einheit="diese Woche" />
+        </Karte>
+        <Karte>
+          <Kennzahl label="Übungen" wert={summe.uebungen} einheit="in Summe" />
+        </Karte>
+        <Karte>
+          <Kennzahl label="Sätze" wert={summe.saetze} einheit="geplant" />
+        </Karte>
+        <Karte>
+          <Kennzahl
+            label="Volumen"
+            wert={summe.volumen > 0 ? Math.round(summe.volumen).toLocaleString('de-DE') : '—'}
+            einheit={summe.volumen > 0 ? 'kg bewegt' : 'ohne Gewichte'}
+          />
+        </Karte>
+      </div>
 
-      {/*
-       * Wochenkennzahlen: dieselben Zahlen, die man in Gym-Apps sucht, ohne die
-       * Einheiten einzeln aufzuklappen.
-       */}
-      {(() => {
-        const alle = plan.map((e) => {
-          const tr = trainings.find((t) => t.id === e.trainings_id);
-          const uebungen = tr?.inhalt?.uebungen ?? [];
-          const saetze = uebungen.reduce((a, x) => a + x.saetze.length, 0);
-          const volumen = uebungen.reduce(
-            (a, x) => a + x.saetze.reduce((b, sy) => b + (sy.wiederholungen ?? 0) * (sy.gewicht ?? 0), 0),
-            0,
-          );
-          return { einheiten: 1, uebungen: uebungen.length, saetze, volumen, minuten: tr?.dauer_min ?? 0 };
-        });
-        const summe = alle.reduce(
-          (a, x) => ({
-            einheiten: a.einheiten + x.einheiten,
-            uebungen: a.uebungen + x.uebungen,
-            saetze: a.saetze + x.saetze,
-            volumen: a.volumen + x.volumen,
-            minuten: a.minuten + x.minuten,
-          }),
-          { einheiten: 0, uebungen: 0, saetze: 0, volumen: 0, minuten: 0 },
-        );
-        return (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {[
-              { label: 'Einheiten', wert: String(summe.einheiten), einheit: 'diese Woche' },
-              { label: 'Übungen', wert: String(summe.uebungen), einheit: 'in Summe' },
-              { label: 'Sätze', wert: String(summe.saetze), einheit: 'geplant' },
-              {
-                label: 'Volumen',
-                wert: summe.volumen > 0 ? `${Math.round(summe.volumen).toLocaleString('de-DE')}` : '—',
-                einheit: summe.volumen > 0 ? 'kg bewegt' : 'ohne Gewichte',
-              },
-            ].map((k) => (
-              <div key={k.label} className="rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-3 py-2">
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]">{k.label}</p>
-                <p className="mt-0.5 text-[16px] font-bold leading-none tabular-nums">{k.wert}</p>
-                <p className="text-[9.5px] text-[var(--text-muted)]">{k.einheit}</p>
-              </div>
-            ))}
-          </div>
-        );
-      })()}
+      <div>
+        <Abschnitt
+          titel="Woche"
+          aktion={
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--muted)' }}>
+              <CalendarDays size={14} /> {summe.minuten > 0 ? `${summe.minuten} min geplant` : 'ohne Dauer'}
+            </span>
+          }
+        />
+        <div className="p-raster" style={{ gap: 10 }}>
+          {tageDerWoche.map((datum, i) => {
+            const eintraege = plan.filter((p) => p.datum === datum);
+            const istHeute = datum === heute;
+            const hervorgehoben = ueberTag === datum;
+            return (
+              <div
+                key={datum}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setUeberTag(datum);
+                }}
+                onDragLeave={() => setUeberTag((d) => (d === datum ? null : d))}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setUeberTag(null);
+                  const id = e.dataTransfer.getData('text/training') || zieht;
+                  if (id) void aufTagLegen(id, datum);
+                  setZieht(null);
+                }}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                  padding: 14,
+                  borderRadius: 'var(--radius-lg)',
+                  background: hervorgehoben ? 'var(--accent-soft)' : 'var(--surface)',
+                  border: `1px solid ${
+                    hervorgehoben || istHeute ? 'var(--akzent-flaeche)' : 'var(--kante)'
+                  }`,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 24 }}>
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 650,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: istHeute ? 'var(--accent)' : 'var(--muted)',
+                    }}
+                  >
+                    {WOCHENTAGE[i]}
+                  </span>
+                  <span style={{ fontSize: 12, color: 'var(--muted)' }} className="tabular-nums">
+                    {tagKurz(datum)}
+                  </span>
+                  {istHeute ? <Badge ton="akzent">heute</Badge> : null}
+                  <span style={{ flex: 1 }} />
+                  {eintraege.length === 0 ? (
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>frei</span>
+                  ) : null}
+                </div>
 
-      {/* Wochenansicht Montag bis Sonntag */}
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-7">
-        {tageDerWoche.map((datum, i) => {
-          const eintraege = plan.filter((p) => p.datum === datum);
-          const istHeute = datum === todayYmd();
-          const hervorgehoben = ueberTag === datum;
-          return (
-            <div
-              key={datum}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setUeberTag(datum);
-              }}
-              onDragLeave={() => setUeberTag((d) => (d === datum ? null : d))}
-              onDrop={(e) => {
-                e.preventDefault();
-                setUeberTag(null);
-                const id = e.dataTransfer.getData('text/training') || zieht;
-                if (id) void aufTagLegen(id, datum);
-                setZieht(null);
-              }}
-              className={`min-h-[132px] rounded-xl border p-2 transition ${
-                hervorgehoben
-                  ? 'border-[var(--simple-accent)] bg-[var(--simple-accent-soft)]'
-                  : istHeute
-                    ? 'border-[var(--simple-accent)]/60 bg-[var(--card-bg)]'
-                    : 'border-[var(--border-muted)] bg-[var(--card-bg)]'
-              }`}
-            >
-              <div className="mb-1.5 flex items-baseline justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                  {WOCHENTAGE[i]}
-                </span>
-                <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
-                  {(() => {
-                    const uebungen = eintraege.reduce((a, e) => {
-                      const tr = trainings.find((t) => t.id === e.trainings_id);
-                      return a + (tr?.inhalt?.uebungen?.length ?? 0);
-                    }, 0);
-                    return uebungen > 0 ? `${uebungen} Übungen · ` : '';
-                  })()}
-                  {datum.slice(8, 10)}.{datum.slice(5, 7)}.
-                </span>
-              </div>
-
-              <div className="space-y-1.5">
                 {eintraege.map((e) => {
                   const Icon = artIcon(e.art);
                   return (
                     <div
                       key={e.id}
-                      className="group flex items-start gap-1.5 rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-1.5 py-1"
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '8px 6px 8px 12px',
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--surface-2)',
+                      }}
                     >
-                      <Icon className="mt-0.5 h-3 w-3 shrink-0 text-[var(--simple-accent)]" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[11px] font-semibold leading-tight">{e.name}</p>
-                        <p className="text-[9.5px] text-[var(--text-muted)]">
+                      <Icon size={16} style={{ flexShrink: 0, color: 'var(--accent)' }} />
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {e.name}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
                           {artLabel(e.art)}
                           {e.dauer_min ? ` · ${e.dauer_min} min` : ''}
-                        </p>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => void planEntfernen(e.id)}
-                        aria-label={`${e.name} von diesem Tag entfernen`}
-                        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition hover:bg-[var(--border-muted)]"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
+                      <IkonKnopf label={`${e.name} von diesem Tag entfernen`} onClick={() => void planEntfernen(e.id)}>
+                        <X size={16} />
+                      </IkonKnopf>
                     </div>
                   );
                 })}
-                {eintraege.length === 0 && (
-                  <p className="text-[9.5px]  text-[var(--text-muted)]">frei</p>
-                )}
+
                 <button
                   type="button"
                   onClick={() => setWaehleTag(datum)}
-                  className="w-full rounded-lg border border-dashed border-[var(--border-muted)] py-1 text-[10px] font-semibold text-[var(--text-muted)] transition hover:border-[var(--simple-accent)] hover:text-[var(--simple-accent)]"
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 6,
+                    minHeight: 40,
+                    border: '1px dashed var(--line-strong)',
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'transparent',
+                    color: 'var(--muted)',
+                    fontFamily: 'inherit',
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
                 >
-                  + Workout
+                  <Plus size={14} /> {eintraege.length === 0 ? 'Workout einplanen' : 'Noch eins'}
                 </button>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
-      {/* Vorlagen — ziehbar auf die Tage */}
-      <Card className="space-y-3 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[12.5px] font-semibold">Meine Workouts</p>
-          <GhostButton onClick={() => setArtWahl(true)}>
-            <Plus className="mr-1 h-3 w-3" /> Neues Workout
-          </GhostButton>
-        </div>
-
+      <Karte>
+        <Abschnitt
+          titel="Meine Workouts"
+          aktion={
+            <Knopf variante="still" onClick={() => setArtWahl(true)}>
+              <Plus size={15} /> Neu
+            </Knopf>
+          }
+        />
         {trainings.length === 0 ? (
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Noch keine Workouts. Lege eines an — danach kannst du es auf einen Tag ziehen.
-          </p>
+          <Leer
+            symbol={<Dumbbell size={22} />}
+            titel="Noch kein Workout"
+            text="Lege eines an — danach lässt es sich auf einen Tag ziehen oder antippen und einplanen."
+            aktion={
+              <Knopf variante="voll" onClick={() => setArtWahl(true)}>
+                Workout anlegen
+              </Knopf>
+            }
+          />
         ) : (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
             {trainings.map((t) => {
               const Icon = artIcon(t.art);
               return (
@@ -499,231 +658,239 @@ export default function TrainingsplanPage() {
                     setZieht(t.id);
                   }}
                   onDragEnd={() => setZieht(null)}
-                  className="group flex cursor-grab items-center gap-2 rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-2 py-1.5 active:cursor-grabbing"
+                  className="p-zeile"
+                  style={{ cursor: 'grab', paddingInline: 0 }}
                 >
-                  <GripVertical className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-                  <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--simple-accent)]" />
+                  <GripVertical size={15} style={{ flexShrink: 0, color: 'var(--muted)' }} aria-hidden />
+                  <Icon size={16} style={{ flexShrink: 0, color: 'var(--accent)' }} />
                   <button
                     type="button"
                     onClick={() => setTagWahl(t)}
-                    className="min-w-0 flex-1 text-left"
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      textAlign: 'left',
+                      background: 'none',
+                      border: 0,
+                      padding: '4px 0',
+                      fontFamily: 'inherit',
+                      color: 'inherit',
+                      cursor: 'pointer',
+                    }}
                   >
-                    <p className="truncate text-[11.5px] font-semibold">{t.name}</p>
-                    <p className="text-[9.5px] text-[var(--text-muted)]">
+                    <span className="p-zeile__titel" style={{ display: 'block' }}>
+                      {t.name}
+                    </span>
+                    <span className="p-zeile__neben">
                       {artLabel(t.art)}
                       {t.inhalt?.uebungen?.length ? ` · ${t.inhalt.uebungen.length} Übungen` : ''}
                       {t.dauer_min ? ` · ${t.dauer_min} min` : ''}
-                    </p>
+                    </span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditor(t)}
-                    aria-label={`${t.name} bearbeiten`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition hover:bg-[var(--border-muted)]"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void trainingLoeschen(t.id)}
-                    aria-label={`${t.name} löschen`}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] transition hover:bg-[var(--border-muted)]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <IkonKnopf label={`${t.name} bearbeiten`} onClick={() => setEditor(t)}>
+                    <Pencil size={16} />
+                  </IkonKnopf>
+                  <IkonKnopf label={`${t.name} löschen`} ton="gefahr" onClick={() => void trainingLoeschen(t.id)}>
+                    <Trash2 size={16} />
+                  </IkonKnopf>
                 </div>
               );
             })}
           </div>
         )}
-        <p className="text-[10px] leading-relaxed text-[var(--text-muted)]">
-          Workout auf einen Tag ziehen, um es einzuplanen. Auf dem Handy: Workout antippen, dann
-          den Tag wählen. Dasselbe Workout darf an mehreren Tagen liegen.
+        <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+          Workout antippen und Tag wählen — oder am Rechner direkt auf einen Tag ziehen. Dasselbe Workout darf an
+          mehreren Tagen liegen.
         </p>
-      </Card>
+      </Karte>
 
-      {/* Tagesauswahl: Workout → Tag */}
-      {tagWahl && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
-          <div className="w-full max-w-md rounded-t-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 sm:rounded-2xl">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-[13px] font-semibold">{tagWahl.name} einplanen</p>
-              <button type="button" onClick={() => setTagWahl(null)} aria-label="Schliessen">
-                <X className="h-4 w-4 text-[var(--text-muted)]" />
+      {/* Workout → Tag */}
+      <Sheet offen={tagWahl !== null} onClose={() => setTagWahl(null)} titel={tagWahl ? `${tagWahl.name} einplanen` : ''}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+          {tageDerWoche.map((datum, i) => {
+            const anzahl = plan.filter((p) => p.datum === datum).length;
+            const istHeute = datum === heute;
+            return (
+              <button
+                key={datum}
+                type="button"
+                onClick={() => {
+                  if (tagWahl) void aufTagLegen(tagWahl.id, datum);
+                  setTagWahl(null);
+                }}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 2,
+                  minHeight: 64,
+                  padding: '10px 12px',
+                  alignItems: 'flex-start',
+                  borderRadius: 'var(--radius)',
+                  border: `1px solid ${istHeute ? 'var(--akzent-flaeche)' : 'var(--line)'}`,
+                  background: 'var(--surface-2)',
+                  color: 'var(--ink)',
+                  fontFamily: 'inherit',
+                  cursor: 'pointer',
+                }}
+              >
+                <span style={{ fontSize: 14, fontWeight: 620 }}>{WOCHENTAGE[i]}</span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }} className="tabular-nums">
+                  {tagKurz(datum)}
+                  {anzahl > 0 ? ` · ${anzahl} geplant` : ''}
+                </span>
               </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {tageDerWoche.map((datum, i) => {
-                const anzahl = plan.filter((p) => p.datum === datum).length;
-                return (
-                  <button
-                    key={datum}
-                    type="button"
-                    onClick={() => {
-                      void aufTagLegen(tagWahl.id, datum);
-                      setTagWahl(null);
-                    }}
-                    className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-2 py-2.5 text-center transition hover:border-[var(--simple-accent)]"
-                  >
-                    <span className="block text-[11px] font-semibold">{WOCHENTAGE[i]}</span>
-                    <span className="block text-[9.5px] tabular-nums text-[var(--text-muted)]">
-                      {datum.slice(8, 10)}.{datum.slice(5, 7)}.
-                    </span>
-                    {anzahl > 0 && (
-                      <span className="mt-0.5 block text-[9px] text-[var(--simple-accent)]">{anzahl} geplant</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+            );
+          })}
         </div>
-      )}
+      </Sheet>
 
-      {/* Workout-Auswahl: Tag → Workout */}
-      {waehleTag && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
-          <div className="w-full max-w-md rounded-t-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 sm:rounded-2xl">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-[13px] font-semibold">
-                Was kommt am {waehleTag.slice(8, 10)}.{waehleTag.slice(5, 7)}.?
-              </p>
-              <button type="button" onClick={() => setWaehleTag(null)} aria-label="Schliessen">
-                <X className="h-4 w-4 text-[var(--text-muted)]" />
-              </button>
-            </div>
-            {trainings.length === 0 ? (
-              <div className="space-y-2">
-                <p className="text-[11.5px] text-[var(--text-muted)]">Noch kein Workout angelegt.</p>
-                <GhostButton
+      {/* Tag → Workout */}
+      <Sheet
+        offen={waehleTag !== null}
+        onClose={() => setWaehleTag(null)}
+        titel={waehleTag ? `Was kommt am ${tagKurz(waehleTag)}?` : ''}
+      >
+        {trainings.length === 0 ? (
+          <Leer
+            symbol={<Dumbbell size={22} />}
+            titel="Noch kein Workout"
+            text="Lege zuerst eines an, dann lässt es sich einplanen."
+            aktion={
+              <Knopf
+                variante="voll"
+                onClick={() => {
+                  setWaehleTag(null);
+                  setArtWahl(true);
+                }}
+              >
+                Workout anlegen
+              </Knopf>
+            }
+          />
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {trainings.map((t) => {
+              const Icon = artIcon(t.art);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
                   onClick={() => {
+                    void aufTagLegen(t.id, waehleTag ?? heute);
                     setWaehleTag(null);
-                    setArtWahl(true);
+                  }}
+                  className="p-zeile"
+                  style={{
+                    paddingInline: 0,
+                    background: 'none',
+                    border: 0,
+                    borderBottom: '1px solid var(--line)',
+                    fontFamily: 'inherit',
+                    color: 'inherit',
+                    textAlign: 'left',
+                    cursor: 'pointer',
                   }}
                 >
-                  <Plus className="mr-1 h-3 w-3" /> Workout anlegen
-                </GhostButton>
-              </div>
-            ) : (
-              <div className="space-y-1.5">
-                {trainings.map((t) => {
-                  const Icon = artIcon(t.art);
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        void aufTagLegen(t.id, waehleTag);
-                        setWaehleTag(null);
-                      }}
-                      className="flex w-full items-center gap-2 rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-2.5 py-2 text-left transition hover:border-[var(--simple-accent)]"
-                    >
-                      <Icon className="h-3.5 w-3.5 shrink-0 text-[var(--simple-accent)]" />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[12px] font-semibold">{t.name}</span>
-                        <span className="block text-[9.5px] text-[var(--text-muted)]">
-                          {artLabel(t.art)}
-                          {t.inhalt?.uebungen?.length ? ` · ${t.inhalt.uebungen.length} Übungen` : ''}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
+                  <Icon size={16} style={{ flexShrink: 0, color: 'var(--accent)' }} />
+                  <span className="p-zeile__haupt">
+                    <span className="p-zeile__titel">{t.name}</span>
+                    <span className="p-zeile__neben">
+                      {artLabel(t.art)}
+                      {t.inhalt?.uebungen?.length ? ` · ${t.inhalt.uebungen.length} Übungen` : ''}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
-      )}
+        )}
+      </Sheet>
 
       {/* Vorlagen */}
-      {vorlagen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
-          <div className="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 sm:rounded-2xl">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-[13px] font-semibold">Vorlage übernehmen</p>
-              <button type="button" onClick={() => setVorlagen(false)} aria-label="Schliessen">
-                <X className="h-4 w-4 text-[var(--text-muted)]" />
-              </button>
-            </div>
-            <p className="mb-3 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
-              Legt die Workouts an und verteilt sie auf diese Woche. Danach frei änderbar — nichts ist fest verdrahtet.
-            </p>
-            <div className="space-y-2">
-              {VORLAGEN.map((v) => (
-                <div
-                  key={v.id}
-                  className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-[12.5px] font-semibold">{v.titel}</p>
-                      <p className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[var(--simple-accent)]">
-                        {v.aufwand}
-                      </p>
-                    </div>
-                    <GhostButton onClick={() => void legeVorlageAn(v)} disabled={arbeitet !== null}>
-                      {arbeitet === v.id ? 'Lege an …' : 'Übernehmen'}
-                    </GhostButton>
-                  </div>
-                  <p className="mt-1 text-[10.5px] leading-relaxed text-[var(--text-muted)]">{v.beschreibung}</p>
-                  <p className="mt-1 text-[9.5px] text-[var(--text-muted)]">
-                    {v.workouts.map((w) => `${w.name} (${w.uebungen.length} Übungen)`).join(' · ')}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {artWahl && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
-          <div className="w-full max-w-md rounded-t-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 sm:rounded-2xl">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-[13px] font-semibold">Was für ein Workout?</p>
-              <button type="button" onClick={() => setArtWahl(false)} aria-label="Schliessen">
-                <X className="h-4 w-4 text-[var(--text-muted)]" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {NEUE_ARTEN.map((id) => {
-                const art = ARTEN.find((a) => a.id === id);
-                if (!art) return null;
-                const Icon = art.icon;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setArtWahl(false);
-                      setEditor({
-                        id: '',
-                        name: art.label,
-                        art: id,
-                        notiz: null,
-                        inhalt: { uebungen: [], intervall: { runden: null, arbeitSek: null, pauseSek: null, stationen: null } },
-                        dauer_min: null,
-                      });
+      <Sheet offen={vorlagen} onClose={() => setVorlagen(false)} titel="Vorlage übernehmen">
+        <p style={{ margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+          Legt die Workouts an und verteilt sie auf diese Woche. Danach frei änderbar — nichts ist fest verdrahtet.
+        </p>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          {VORLAGEN.map((v) => (
+            <div key={v.id} style={{ padding: 14, borderRadius: 'var(--radius)', background: 'var(--surface-2)' }}>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
+                  <div style={{ fontSize: 14.5, fontWeight: 620 }}>{v.titel}</div>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 650,
+                      letterSpacing: '0.06em',
+                      textTransform: 'uppercase',
+                      color: 'var(--accent)',
                     }}
-                    className="flex flex-col items-start gap-1 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-3 text-left transition hover:border-[var(--simple-accent)]"
                   >
-                    <Icon className="h-4 w-4 text-[var(--simple-accent)]" />
-                    <span className="text-[12px] font-semibold">{art.label}</span>
-                    <span className="text-[10px] leading-snug text-[var(--text-muted)]">{art.hinweis}</span>
-                  </button>
-                );
-              })}
+                    {v.aufwand}
+                  </div>
+                </div>
+                <Knopf variante="rand" onClick={() => void legeVorlageAn(v)} disabled={arbeitet !== null}>
+                  {arbeitet === v.id ? 'Lege an …' : 'Übernehmen'}
+                </Knopf>
+              </div>
+              <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>{v.beschreibung}</p>
+              <p style={{ margin: '4px 0 0', fontSize: 11.5, color: 'var(--muted)' }}>
+                {v.workouts.map((w) => `${w.name} (${w.uebungen.length} Übungen)`).join(' · ')}
+              </p>
             </div>
-          </div>
+          ))}
         </div>
-      )}
+      </Sheet>
+
+      {/* Art-Auswahl */}
+      <Sheet offen={artWahl} onClose={() => setArtWahl(false)} titel="Was für ein Workout?">
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+          {NEUE_ARTEN.map((id) => {
+            const art = ARTEN.find((a) => a.id === id);
+            if (!art) return null;
+            const Icon = art.icon;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setArtWahl(false);
+                  setEditor({
+                    id: '',
+                    name: art.label,
+                    art: id,
+                    notiz: null,
+                    inhalt: { uebungen: [], intervall: leeresIntervall() },
+                    dauer_min: null,
+                  });
+                }}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  gap: 6,
+                  minHeight: 96,
+                  padding: 14,
+                  borderRadius: 'var(--radius)',
+                  border: '1px solid var(--line)',
+                  background: 'var(--surface-2)',
+                  color: 'var(--ink)',
+                  fontFamily: 'inherit',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                }}
+              >
+                <Icon size={18} style={{ color: 'var(--accent)' }} />
+                <span style={{ fontSize: 14.5, fontWeight: 620 }}>{art.label}</span>
+                <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--muted)' }}>{art.hinweis}</span>
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
 
       {editor && (
-        <EditorSheet
-          training={editor}
-          onClose={() => setEditor(null)}
-          onSave={(t) => void speichern(t)}
-        />
+        <EditorSheet training={editor} onClose={() => setEditor(null)} onSave={(t) => void speichern(t)} />
       )}
     </div>
   );
@@ -744,7 +911,7 @@ function EditorSheet({
     inhalt: {
       /* Neu: leer starten — Übungen kommen aus dem Katalog, nicht als leere Zeile. */
       uebungen: training.inhalt?.uebungen ?? [],
-      intervall: training.inhalt?.intervall ?? { runden: null, arbeitSek: null, pauseSek: null, stationen: null },
+      intervall: training.inhalt?.intervall ?? leeresIntervall(),
     },
   }));
   /** Übungskatalog (ExerciseDB) offen? */
@@ -771,337 +938,366 @@ function EditorSheet({
       ...alt,
       inhalt: {
         ...alt.inhalt,
-        intervall: { ...(alt.inhalt.intervall ?? { runden: null, arbeitSek: null, pauseSek: null, stationen: null }), [feld]: wert },
+        intervall: { ...(alt.inhalt.intervall ?? leeresIntervall()), [feld]: wert },
       },
     }));
 
+  const satzSumme = uebungen.reduce((a, x) => a + x.saetze.length, 0);
+  const volumen = uebungen.reduce(
+    (a, x) => a + x.saetze.reduce((b, sy) => b + (sy.wiederholungen ?? 0) * (sy.gewicht ?? 0), 0),
+    0,
+  );
+  const Icon = artIcon(t.art);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center">
-      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4 sm:rounded-2xl">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-[13px] font-semibold">{training.id ? 'Workout bearbeiten' : 'Neues Workout'}</p>
-          <button type="button" onClick={onClose} aria-label="Schliessen">
-            <X className="h-4 w-4 text-[var(--text-muted)]" />
-          </button>
-        </div>
+    <>
+      <Sheet offen onClose={onClose} titel={training.id ? 'Workout bearbeiten' : 'Neues Workout'}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Badge ton="akzent">
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <Icon size={13} /> {artLabel(t.art)}
+              </span>
+            </Badge>
+            {uebungen.length > 0 ? (
+              <span style={{ fontSize: 12, color: 'var(--muted)' }} className="tabular-nums">
+                {uebungen.length} Übungen · {satzSumme} Sätze
+                {volumen > 0 ? ` · ${Math.round(volumen).toLocaleString('de-DE')} kg` : ''}
+              </span>
+            ) : null}
+          </div>
 
-        {/* Art wurde beim Anlegen gewählt — hier nur noch sichtbar. */}
-        <div className="mb-3 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--simple-accent)] px-2.5 py-1.5 text-[11px] font-semibold text-white">
-            {(() => {
-              const Icon = artIcon(t.art);
-              return <Icon className="h-3 w-3" />;
-            })()}
-            {artLabel(t.art)}
-          </span>
-        </div>
+          <Feld
+            label="Name"
+            value={t.name}
+            onChange={(e) => setT((alt) => ({ ...alt, name: e.target.value }))}
+            placeholder="z. B. Push Day, 5 km locker, EMOM 20"
+          />
 
-        <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-          Name
-        </label>
-        <input
-          value={t.name}
-          onChange={(e) => setT((alt) => ({ ...alt, name: e.target.value }))}
-          placeholder="z. B. Push Day, 5 km locker, EMOM 20"
-          className="mb-3 w-full rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-2.5 py-2 text-[12px]"
-        />
-
-        {/* Intervall-Vorgaben nur bei EMOM/HIIT/Zirkel */}
-        {istIntervall && (
-          <div className="mb-3 rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-2.5">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--simple-accent)]">
-              {t.art === 'emom' ? 'EMOM' : t.art === 'hiit' ? 'HIIT' : 'Zirkel'}-Vorgabe
-            </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {[
-                { feld: 'runden' as const, label: t.art === 'emom' ? 'Minuten' : 'Runden' },
-                { feld: 'arbeitSek' as const, label: 'Belastung (s)' },
-                { feld: 'pauseSek' as const, label: 'Pause (s)' },
-                { feld: 'stationen' as const, label: 'Stationen' },
-              ].map((f) => (
-                <div key={f.feld}>
-                  <label className="mb-0.5 block text-[9px] text-[var(--text-muted)]">{f.label}</label>
-                  <input
+          {istIntervall && (
+            <div
+              style={{
+                padding: 14,
+                borderRadius: 'var(--radius)',
+                background: 'var(--surface-2)',
+              }}
+            >
+              <p
+                style={{
+                  margin: '0 0 10px',
+                  fontSize: 11,
+                  fontWeight: 650,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  color: 'var(--accent)',
+                }}
+              >
+                {t.art === 'emom' ? 'EMOM' : t.art === 'hiit' ? 'HIIT' : 'Zirkel'}-Vorgabe
+              </p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+                {[
+                  { feld: 'runden' as const, label: t.art === 'emom' ? 'Minuten' : 'Runden' },
+                  { feld: 'arbeitSek' as const, label: 'Belastung (s)' },
+                  { feld: 'pauseSek' as const, label: 'Pause (s)' },
+                  { feld: 'stationen' as const, label: 'Stationen' },
+                ].map((f) => (
+                  <Feld
+                    key={f.feld}
+                    label={f.label}
                     type="number"
                     inputMode="numeric"
+                    className="tabular-nums"
                     value={t.inhalt.intervall?.[f.feld] ?? ''}
                     onChange={(e) => setIntervall(f.feld, e.target.value === '' ? null : Number(e.target.value))}
-                    className="w-full rounded-md border border-[var(--border-muted)] bg-[var(--card-bg)] px-2 py-1.5 text-[11.5px] tabular-nums"
                   />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Uebungen mit Saetzen — Auswahl aus dem ExerciseDB-Katalog */}
-        <div className="mb-1.5 flex items-center justify-between">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">Übungen</p>
-          <GhostButton onClick={() => setKatalog(true)}>
-            <Plus className="mr-1 h-3 w-3" /> Übungen hinzufügen
-          </GhostButton>
-        </div>
-        {uebungen.length === 0 && (
-          <p className="mb-2 rounded-lg border border-dashed border-[var(--border-muted)] px-3 py-3 text-[11px] text-[var(--text-muted)]">
-            Noch keine Übung. Über „Übungen hinzufügen" öffnest du den Katalog und filterst nach Muskelgruppe.
-          </p>
-        )}
-        <div className="space-y-2">
-          {uebungen.map((u, idx) => (
-            <div key={u.id} className="rounded-xl border border-[var(--border-muted)] bg-[var(--background)] p-2">
-              <div className="mb-1.5 flex items-center gap-1.5">
-                <input
-                  value={u.name}
-                  onChange={(e) =>
-                    setUebungen(uebungen.map((x) => (x.id === u.id ? { ...x, name: e.target.value } : x)))
-                  }
-                  placeholder="Übung, z. B. Bankdrücken"
-                  className="min-w-0 flex-1 rounded-md border border-[var(--border-muted)] bg-[var(--card-bg)] px-2 py-1.5 text-[11.5px]"
-                />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setUebungen(
-                      uebungen.map((x) =>
-                        x.id === u.id
-                          ? { ...x, supersatz: x.supersatz ? null : `S${Math.floor(idx / 2) + 1}` }
-                          : x,
-                      ),
-                    )
-                  }
-                  className={`shrink-0 rounded-md border px-2 py-1.5 text-[10px] font-semibold ${
-                    u.supersatz
-                      ? 'border-[var(--simple-accent)] text-[var(--simple-accent)]'
-                      : 'border-[var(--border-muted)] text-[var(--text-muted)]'
-                  }`}
-                >
-                  {u.supersatz ? `SS ${u.supersatz}` : 'Supersatz'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setUebungen(
-                      uebungen.flatMap((x, i2) => {
-                        if (i2 !== idx) return [x];
-                        if (i2 === 0) return [x, uebungen[1]].filter(Boolean);
-                        return [uebungen[i2 - 1], x];
-                      }) as Uebung[],
-                    )
-                  }
-                  disabled={idx === 0}
-                  aria-label="Übung nach oben"
-                  className="shrink-0 text-[var(--text-muted)] disabled:opacity-30"
-                >
-                  <ChevronUp className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (idx >= uebungen.length - 1) return;
-                    const kopie = [...uebungen];
-                    [kopie[idx], kopie[idx + 1]] = [kopie[idx + 1], kopie[idx]];
-                    setUebungen(kopie);
-                  }}
-                  disabled={idx === uebungen.length - 1}
-                  aria-label="Übung nach unten"
-                  className="shrink-0 text-[var(--text-muted)] disabled:opacity-30"
-                >
-                  <ChevronDown className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setUebungen([
-                      ...uebungen.slice(0, idx + 1),
-                      {
-                        ...u,
-                        id: neueId(),
-                        saetze: u.saetze.map((sy) => ({ ...sy, id: neueId() })),
-                      },
-                      ...uebungen.slice(idx + 1),
-                    ])
-                  }
-                  aria-label="Übung duplizieren"
-                  className="shrink-0 text-[var(--text-muted)]"
-                >
-                  <Copy className="h-3 w-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setUebungen(uebungen.filter((x) => x.id !== u.id))}
-                  aria-label="Übung entfernen"
-                  className="shrink-0 text-[var(--text-muted)]"
-                >
-                  <Trash2 className="h-3 w-3" />
-                </button>
+                ))}
               </div>
+            </div>
+          )}
 
-              <div className="space-y-1">
-                {u.saetze.map((s) => (
-                  <div key={s.id} className="flex items-center gap-1.5">
-                    <span className="w-9 shrink-0 text-[9.5px] tabular-nums text-[var(--text-muted)]">
-                      Satz {u.saetze.indexOf(s) + 1}
-                    </span>
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      value={s.wiederholungen ?? ''}
-                      onChange={(e) =>
-                        setUebungen(
-                          uebungen.map((x) =>
-                            x.id === u.id
-                              ? {
-                                  ...x,
-                                  saetze: x.saetze.map((y) =>
-                                    y.id === s.id ? { ...y, wiederholungen: e.target.value === '' ? null : Number(e.target.value) } : y,
-                                  ),
-                                }
-                              : x,
-                          ),
-                        )
-                      }
-                      placeholder="Wdh"
-                      className="w-14 rounded-md border border-[var(--border-muted)] bg-[var(--card-bg)] px-1.5 py-1 text-[11px] tabular-nums"
-                    />
-                    <input
-                      type="number"
-                      inputMode="decimal"
-                      value={s.gewicht ?? ''}
-                      onChange={(e) =>
-                        setUebungen(
-                          uebungen.map((x) =>
-                            x.id === u.id
-                              ? {
-                                  ...x,
-                                  saetze: x.saetze.map((y) =>
-                                    y.id === s.id ? { ...y, gewicht: e.target.value === '' ? null : Number(e.target.value) } : y,
-                                  ),
-                                }
-                              : x,
-                          ),
-                        )
-                      }
-                      placeholder="kg"
-                      className="w-14 rounded-md border border-[var(--border-muted)] bg-[var(--card-bg)] px-1.5 py-1 text-[11px] tabular-nums"
-                    />
-                    <select
-                      value={s.typ}
-                      onChange={(e) =>
-                        setUebungen(
-                          uebungen.map((x) =>
-                            x.id === u.id
-                              ? {
-                                  ...x,
-                                  saetze: x.saetze.map((y) =>
-                                    y.id === s.id ? { ...y, typ: e.target.value as SatzTyp } : y,
-                                  ),
-                                }
-                              : x,
-                          ),
-                        )
-                      }
-                      className="flex-1 rounded-md border border-[var(--border-muted)] bg-[var(--card-bg)] px-1.5 py-1 text-[10.5px]"
-                    >
-                      <option value="warmup">Aufwärmen</option>
-                      <option value="normal">Arbeitssatz</option>
-                      <option value="top">Top-Satz</option>
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setUebungen(
-                          uebungen.map((x) =>
-                            x.id === u.id ? { ...x, saetze: x.saetze.filter((y) => y.id !== s.id) } : x,
-                          ),
-                        )
-                      }
-                      aria-label="Satz entfernen"
-                      className="shrink-0 text-[var(--text-muted)]"
-                    >
-                      <X className="h-2.5 w-2.5" />
-                    </button>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 11,
+                  fontWeight: 650,
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  color: 'var(--muted)',
+                }}
+              >
+                Übungen
+              </p>
+              <Knopf variante="rand" onClick={() => setKatalog(true)}>
+                <Plus size={15} /> Hinzufügen
+              </Knopf>
+            </div>
+
+            {uebungen.length === 0 ? (
+              <p
+                style={{
+                  margin: '10px 0 0',
+                  padding: 14,
+                  borderRadius: 'var(--radius)',
+                  border: '1px dashed var(--line-strong)',
+                  fontSize: 12.5,
+                  lineHeight: 1.5,
+                  color: 'var(--muted)',
+                }}
+              >
+                Noch keine Übung. Über „Hinzufügen" öffnest du den Katalog und filterst nach Muskelgruppe.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
+                {uebungen.map((u, idx) => (
+                  <div key={u.id} style={{ padding: 12, borderRadius: 'var(--radius)', background: 'var(--surface-2)' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <input
+                        value={u.name}
+                        onChange={(e) =>
+                          setUebungen(uebungen.map((x) => (x.id === u.id ? { ...x, name: e.target.value } : x)))
+                        }
+                        placeholder="Übung, z. B. Bankdrücken"
+                        aria-label="Übungsname"
+                        className="p-feld"
+                        style={{ flex: 1, minWidth: 150 }}
+                      />
+                      <Pille
+                        aktiv={Boolean(u.supersatz)}
+                        onClick={() =>
+                          setUebungen(
+                            uebungen.map((x) =>
+                              x.id === u.id
+                                ? { ...x, supersatz: x.supersatz ? null : `S${Math.floor(idx / 2) + 1}` }
+                                : x,
+                            ),
+                          )
+                        }
+                        title="Supersatz: zwei Übungen im Wechsel"
+                      >
+                        {u.supersatz ? `SS ${u.supersatz}` : 'Supersatz'}
+                      </Pille>
+                      <IkonKnopf
+                        label="Übung nach oben"
+                        disabled={idx === 0}
+                        onClick={() =>
+                          setUebungen(
+                            uebungen.flatMap((x, i2) => {
+                              if (i2 !== idx) return [x];
+                              if (i2 === 0) return [x, uebungen[1]].filter(Boolean);
+                              return [uebungen[i2 - 1], x];
+                            }) as Uebung[],
+                          )
+                        }
+                      >
+                        <ChevronUp size={16} />
+                      </IkonKnopf>
+                      <IkonKnopf
+                        label="Übung nach unten"
+                        disabled={idx === uebungen.length - 1}
+                        onClick={() => {
+                          if (idx >= uebungen.length - 1) return;
+                          const kopie = [...uebungen];
+                          [kopie[idx], kopie[idx + 1]] = [kopie[idx + 1], kopie[idx]];
+                          setUebungen(kopie);
+                        }}
+                      >
+                        <ChevronDown size={16} />
+                      </IkonKnopf>
+                      <IkonKnopf
+                        label="Übung duplizieren"
+                        onClick={() =>
+                          setUebungen([
+                            ...uebungen.slice(0, idx + 1),
+                            { ...u, id: neueId(), saetze: u.saetze.map((sy) => ({ ...sy, id: neueId() })) },
+                            ...uebungen.slice(idx + 1),
+                          ])
+                        }
+                      >
+                        <Copy size={15} />
+                      </IkonKnopf>
+                      <IkonKnopf
+                        label="Übung entfernen"
+                        ton="gefahr"
+                        onClick={() => setUebungen(uebungen.filter((x) => x.id !== u.id))}
+                      >
+                        <Trash2 size={15} />
+                      </IkonKnopf>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+                      {u.saetze.map((s) => (
+                        <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <span
+                            style={{ width: 44, flexShrink: 0, fontSize: 11.5, color: 'var(--muted)' }}
+                            className="tabular-nums"
+                          >
+                            Satz {u.saetze.indexOf(s) + 1}
+                          </span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={s.wiederholungen ?? ''}
+                            onChange={(e) =>
+                              setUebungen(
+                                uebungen.map((x) =>
+                                  x.id === u.id
+                                    ? {
+                                        ...x,
+                                        saetze: x.saetze.map((y) =>
+                                          y.id === s.id
+                                            ? {
+                                                ...y,
+                                                wiederholungen:
+                                                  e.target.value === '' ? null : Number(e.target.value),
+                                              }
+                                            : y,
+                                        ),
+                                      }
+                                    : x,
+                                ),
+                              )
+                            }
+                            placeholder="Wdh"
+                            aria-label="Wiederholungen"
+                            className="p-feld tabular-nums"
+                            style={{ width: 76 }}
+                          />
+                          <input
+                            type="number"
+                            inputMode="decimal"
+                            value={s.gewicht ?? ''}
+                            onChange={(e) =>
+                              setUebungen(
+                                uebungen.map((x) =>
+                                  x.id === u.id
+                                    ? {
+                                        ...x,
+                                        saetze: x.saetze.map((y) =>
+                                          y.id === s.id
+                                            ? { ...y, gewicht: e.target.value === '' ? null : Number(e.target.value) }
+                                            : y,
+                                        ),
+                                      }
+                                    : x,
+                                ),
+                              )
+                            }
+                            placeholder="kg"
+                            aria-label="Gewicht"
+                            className="p-feld tabular-nums"
+                            style={{ width: 76 }}
+                          />
+                          <select
+                            value={s.typ}
+                            onChange={(e) =>
+                              setUebungen(
+                                uebungen.map((x) =>
+                                  x.id === u.id
+                                    ? {
+                                        ...x,
+                                        saetze: x.saetze.map((y) =>
+                                          y.id === s.id ? { ...y, typ: e.target.value as SatzTyp } : y,
+                                        ),
+                                      }
+                                    : x,
+                                ),
+                              )
+                            }
+                            aria-label="Satztyp"
+                            className="p-feld"
+                            style={{ flex: 1, minWidth: 90 }}
+                          >
+                            <option value="normal">Arbeit</option>
+                            <option value="warmup">Aufwärmen</option>
+                            <option value="top">Top-Satz</option>
+                          </select>
+                          <IkonKnopf
+                            label="Satz entfernen"
+                            onClick={() =>
+                              setUebungen(
+                                uebungen.map((x) =>
+                                  x.id === u.id ? { ...x, saetze: x.saetze.filter((y) => y.id !== s.id) } : x,
+                                ),
+                              )
+                            }
+                          >
+                            <X size={15} />
+                          </IkonKnopf>
+                        </div>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setUebungen(
+                            uebungen.map((x) =>
+                              x.id === u.id
+                                ? {
+                                    ...x,
+                                    saetze: [
+                                      ...x.saetze,
+                                      { id: neueId(), wiederholungen: 10, gewicht: null, typ: 'normal' },
+                                    ],
+                                  }
+                                : x,
+                            ),
+                          )
+                        }
+                        style={{
+                          alignSelf: 'flex-start',
+                          marginTop: 2,
+                          minHeight: 40,
+                          padding: '0 12px',
+                          border: 0,
+                          borderRadius: 'var(--radius-pill)',
+                          background: 'transparent',
+                          color: 'var(--accent)',
+                          fontFamily: 'inherit',
+                          fontSize: 12.5,
+                          fontWeight: 620,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        + Satz
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
+            )}
+          </div>
 
-              <button
-                type="button"
-                onClick={() =>
-                  setUebungen(
-                    uebungen.map((x) =>
-                      x.id === u.id
-                        ? { ...x, saetze: [...x.saetze, { id: neueId(), wiederholungen: 10, gewicht: null, typ: 'normal' }] }
-                        : x,
-                    ),
-                  )
-                }
-                className="mt-1 text-[10px] font-semibold text-[var(--simple-accent)]"
-              >
-                + Satz
-              </button>
-            </div>
-          ))}
-        </div>
-
-        {/* Summe des Workouts — dieselben Kennzahlen wie auf der Plan-Seite */}
-        {uebungen.length > 0 && (() => {
-          const saetze = uebungen.reduce((a, x) => a + x.saetze.length, 0);
-          const volumen = uebungen.reduce(
-            (a, x) => a + x.saetze.reduce((b, sy) => b + (sy.wiederholungen ?? 0) * (sy.gewicht ?? 0), 0),
-            0,
-          );
-          return (
-            <p className="mt-2 text-[10px] text-[var(--text-muted)]">
-              {uebungen.length} Übungen · {saetze} Sätze
-              {volumen > 0 ? ` · ${Math.round(volumen).toLocaleString('de-DE')} kg Volumen` : ''}
-            </p>
-          );
-        })()}
-
-        {/* Notiz zum Workout (Ausführungshinweise) */}
-        <div className="mt-3">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-            Notiz
-          </label>
-          <input
+          <Feld
+            label="Notiz"
             value={t.notiz ?? ''}
             onChange={(e) => setT((alt) => ({ ...alt, notiz: e.target.value || null }))}
             placeholder="z. B. langsam ablassen, letzter Satz bis zum Versagen"
-            className="w-full rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-2.5 py-2 text-[11.5px]"
           />
-        </div>
 
-        <div className="mt-3">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-            Dauer (min)
-          </label>
-          <input
+          <Feld
+            label="Dauer (min)"
             type="number"
             inputMode="numeric"
+            className="tabular-nums"
             value={t.dauer_min ?? ''}
-            onChange={(e) => setT((alt) => ({ ...alt, dauer_min: e.target.value === '' ? null : Number(e.target.value) }))}
+            onChange={(e) =>
+              setT((alt) => ({ ...alt, dauer_min: e.target.value === '' ? null : Number(e.target.value) }))
+            }
             placeholder="45"
-            className="w-24 rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-2.5 py-2 text-[12px] tabular-nums"
+            style={{ maxWidth: 120 }}
           />
-        </div>
 
-        <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={() => onSave(t)}
-            className="flex-1 rounded-lg bg-[var(--simple-accent)] px-3 py-2.5 text-[12px] font-semibold text-white"
-          >
-            Speichern
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-[var(--border-muted)] px-3 py-2.5 text-[12px] font-semibold text-[var(--text-muted)]"
-          >
-            Abbrechen
-          </button>
+          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+            <Knopf variante="voll" weit onClick={() => onSave(t)}>
+              Speichern
+            </Knopf>
+            <Knopf variante="still" onClick={onClose}>
+              Abbrechen
+            </Knopf>
+          </div>
         </div>
-      </div>
+      </Sheet>
 
       <ExercisePaletteModal
         open={katalog}
@@ -1109,6 +1305,6 @@ function EditorSheet({
         onPickMultiple={uebernehmeAusKatalog}
         multiSelect
       />
-    </div>
+    </>
   );
 }

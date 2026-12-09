@@ -5,13 +5,14 @@
  * Schnitt, Puls (Ø, max, min), Kalorien, Aufstieg, Startzeit und Typ. Öffnet sich
  * als Vollbild-Overlay, weil Tim bei einer Einheit alle Werte auf einen Blick
  * sehen will und nicht in einem kleinen Sheet scrollen möchte.
+ *
+ * Gestaltung: Schicht „Puls" — Kennzahlen und Karten aus dem Kit, Farben nur
+ * über CSS-Variablen. Das Vollbild bleibt bewusst ein Vollbild (kein Sheet).
  */
 
-import { X, Activity, Clock, Zap, Mountain, Heart, MapPin, TrendingUp } from 'lucide-react';
-import {
-  overlayPortal,
-  useMobileOverlaySheet,
-} from '@/src/lib/mobileViewport';
+import { Activity, Clock, Heart, MapPin, Mountain, X, Zap } from 'lucide-react';
+import { overlayPortal, useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { Abschnitt, Badge, Karte, Kennzahl, Leer } from '@/src/components/kit/kit';
 
 export type EinheitDaten = {
   id?: string;
@@ -142,68 +143,117 @@ export default function EinheitDetailModal({
 
   return overlayPortal(
     <div
-      className="fixed inset-0 z-[200] flex flex-col bg-[var(--background)]"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 200,
+        display: 'flex',
+        flexDirection: 'column',
+        background: 'var(--bg)',
+        color: 'var(--ink)',
+      }}
       role="dialog"
       aria-modal="true"
+      aria-label={e.name || typLabel(e.type)}
     >
       {/* Kopf: Name, Typ, Datum — schließt oben rechts */}
-      <div className="flex items-start justify-between gap-3 border-b border-[var(--border-muted)] px-5 py-4">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-            <Activity className="h-3 w-3" />
-            {typLabel(e.type)}
-            {e.source === 'garmin' && <span className="normal-case tracking-normal">· von der Uhr</span>}
-          </p>
-          <h2 className="mt-1 truncate text-[19px] font-semibold text-[var(--foreground)]">
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-start',
+          justifyContent: 'space-between',
+          gap: 12,
+          borderBottom: '1px solid var(--line)',
+          padding: '16px 20px',
+        }}
+      >
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            <Activity size={12} style={{ color: 'var(--muted)' }} aria-hidden />
+            <span
+              style={{
+                fontSize: 10.5,
+                fontWeight: 650,
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+              }}
+            >
+              {typLabel(e.type)}
+            </span>
+            {e.source === 'garmin' && <Badge ton="akzent">von der Uhr</Badge>}
+          </div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 19, fontWeight: 620, letterSpacing: '-0.02em' }}>
             {e.name || typLabel(e.type)}
           </h2>
           {zeitpunkt(e) && (
-            <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{zeitpunkt(e)}</p>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--muted)' }}>{zeitpunkt(e)}</p>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="shrink-0 rounded-xl border border-[var(--border-muted)] p-2 text-[var(--text-muted)] transition hover:text-[var(--foreground)]"
-          aria-label="Schließen"
-        >
-          <X className="h-4 w-4" />
+        <button type="button" onClick={onClose} className="p-sheet__schliessen" aria-label="Schließen">
+          <X size={17} />
         </button>
       </div>
 
-      {/* Inhalt: scrollbar, alle Werte als gleich gebaute Kacheln */}
-      <div className="flex-1 overflow-y-auto px-5 py-4">
-        {tempoWert && (
-          <div className="mb-4 rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3">
-            <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-              {istLauf ? 'Pace' : 'Schnitt'}
-            </p>
-            <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-[var(--simple-accent)]">
-              {tempoWert}
-            </p>
+      {/* Inhalt: scrollbar, alle Werte als gleich gebaute Kennzahlen */}
+      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px 32px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 900, margin: '0 auto' }}>
+          {tempoWert && (
+            <Karte variante="gross">
+              <Kennzahl
+                held
+                label={istLauf ? 'Pace' : 'Schnitt'}
+                wert={tempoWert}
+                fuss={istLauf ? 'Minuten pro Kilometer' : 'Kilometer pro Stunde'}
+                farbe="var(--accent)"
+              />
+            </Karte>
+          )}
+
+          <div className="p-raster p-raster--2">
+            {kacheln.map(({ icon: Icon, label, wert }) => (
+              <Karte key={label}>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--muted)' }}>
+                  <Icon size={12} aria-hidden />
+                  <span
+                    style={{
+                      fontSize: 10.5,
+                      fontWeight: 650,
+                      letterSpacing: '0.07em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {label}
+                  </span>
+                </span>
+                <p
+                  style={{
+                    margin: '4px 0 0',
+                    fontSize: 20,
+                    fontWeight: 560,
+                    letterSpacing: '-0.03em',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {wert}
+                </p>
+              </Karte>
+            ))}
           </div>
-        )}
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-          {kacheln.map(({ icon: Icon, label, wert }) => (
-            <div
-              key={label}
-              className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-3 py-3"
-            >
-              <p className="flex items-center gap-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                <Icon className="h-3 w-3" /> {label}
-              </p>
-              <p className="mt-1 text-[17px] font-semibold tabular-nums">{wert}</p>
-            </div>
-          ))}
+          {kacheln.length === 0 && (
+            <>
+              <Abschnitt titel="Messwerte" />
+              <Karte>
+                <Leer
+                  symbol={<Activity size={20} />}
+                  titel="Keine Messwerte"
+                  text="Für diese Einheit liegen nur Zeitpunkt und Typ vor — die Uhr hat nichts weiter aufgezeichnet."
+                />
+              </Karte>
+            </>
+          )}
         </div>
-
-        {kacheln.length === 0 && (
-          <p className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-4 py-3 text-[12.5px] text-[var(--text-muted)]">
-            Für diese Einheit liegen keine Messwerte vor. Die Uhr hat nur den Zeitpunkt
-            aufgezeichnet.
-          </p>
-        )}
       </div>
     </div>,
   );

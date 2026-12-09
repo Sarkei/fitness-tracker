@@ -6,8 +6,9 @@
  * im Coach-Kontext. Der Code bleibt serverseitig und geht nie an den Browser zurück.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, ExternalLink, Link2, Loader2, Trash2, Utensils } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ExternalLink, Link2, Loader2, Trash2, Utensils } from 'lucide-react';
 import { api } from '@/src/lib/api';
+import { Badge, Feld, Knopf, Pille } from '@/src/components/kit/kit';
 
 type Status = {
   connected: boolean;
@@ -118,21 +119,32 @@ export default function MealplannerConnect() {
   };
 
   return (
-    <div className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-      <div className="flex items-start gap-3">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--simple-accent-soft)] text-[var(--simple-accent)]">
-          <Utensils className="h-4 w-4" />
+    <section className="p-karte" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        <span
+          style={{
+            display: 'grid',
+            placeItems: 'center',
+            width: 36,
+            height: 36,
+            flexShrink: 0,
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--accent-soft)',
+            color: 'var(--accent)',
+          }}
+        >
+          <Utensils size={16} aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[12.5px] font-semibold text-[var(--foreground)]">Mealplanner</p>
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 13.5, fontWeight: 620 }}>Mealplanner</span>
             {status?.connected && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--simple-accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--simple-accent)]">
-                <CheckCircle2 className="h-3 w-3" /> verbunden
-              </span>
+              <Badge ton="gut">
+                <CheckCircle2 size={11} aria-hidden /> verbunden
+              </Badge>
             )}
           </div>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+          <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
             {laedt
               ? 'Status wird geladen …'
               : status?.connected
@@ -140,108 +152,133 @@ export default function MealplannerConnect() {
                 : 'Kopplungscode im Mealplanner unter Profil erzeugen und hier eintragen.'}
           </p>
           {status?.connected && (
-            <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+            <p style={{ margin: '3px 0 0', fontSize: 11.5, color: 'var(--muted)' }}>
               Zuletzt synchronisiert: {fmtDatum(status.lastSync ?? status.connectedAt)}
             </p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div style={{ display: 'flex', flexShrink: 0, alignItems: 'center', gap: 6 }}>
           {status?.connected ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void trennen()}
-                disabled={arbeitet}
-                className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:text-[#f87171]"
-                title="Verbindung trennen"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setOffen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-muted)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-muted)] transition hover:text-[var(--foreground)]"
+            <Knopf
+              variante="still"
+              aria-label="Mealplanner-Verbindung trennen"
+              title="Verbindung trennen"
+              disabled={arbeitet}
+              onClick={() => void trennen()}
+              style={{ width: 44, height: 44, minHeight: 44, padding: 0 }}
             >
-              <Link2 className="h-3.5 w-3.5" /> Verbinden
-            </button>
+              <Trash2 size={17} aria-hidden />
+            </Knopf>
+          ) : (
+            <Pille onClick={() => setOffen((v) => !v)} style={{ minHeight: 44 }}>
+              <Link2 size={14} aria-hidden /> Verbinden
+            </Pille>
           )}
         </div>
       </div>
 
       {status?.connected && (
-        <p className="mt-2 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+        <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)' }}>
           Änderungen an der Woche kommen sofort an — die App meldet jede Planänderung. Der
           Sync-Knopf ist nur für den manuellen Abgleich nötig.
         </p>
       )}
 
       {offen && !status?.connected && (
-        <div className="mt-3 space-y-2 border-t border-[var(--border-muted)] pt-3">
-          <label className="block">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-              Kopplungscode
-            </span>
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="XXXX-XXXX-XXXX"
-              className="mt-1 w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-2 font-mono text-sm tracking-wider outline-none focus:border-[var(--simple-accent)]"
-            />
-          </label>
-          <label className="block">
-            <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-              Adresse
-            </span>
-            <input
-              value={baseUrl}
-              onChange={(e) => setBaseUrl(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-[var(--border-muted)] bg-[var(--background)] px-3 py-2 text-sm outline-none focus:border-[var(--simple-accent)]"
-            />
-          </label>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void verbinden()}
-              disabled={arbeitet}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--simple-accent)] px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-50"
-            >
-              {arbeitet ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5" />}
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            marginTop: 4,
+            paddingTop: 12,
+            borderTop: '1px solid var(--line)',
+          }}
+        >
+          <Feld
+            label="Kopplungscode"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="XXXX-XXXX-XXXX"
+          />
+          <Feld
+            label="Adresse"
+            value={baseUrl}
+            onChange={(e) => setBaseUrl(e.target.value)}
+          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <Knopf variante="voll" disabled={arbeitet} onClick={() => void verbinden()}>
+              {arbeitet ? <Loader2 size={15} aria-hidden /> : <Link2 size={15} aria-hidden />}
               Verbinden
-            </button>
+            </Knopf>
             <a
               href={`${baseUrl.replace(/\/$/, '')}/#/settings`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--foreground)]"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 4,
+                minHeight: 44,
+                fontSize: 12,
+                fontWeight: 600,
+                color: 'var(--muted)',
+                textDecoration: 'none',
+              }}
             >
-              Code im Mealplanner holen <ExternalLink className="h-3 w-3" />
+              Code im Mealplanner holen <ExternalLink size={13} aria-hidden />
             </a>
           </div>
         </div>
       )}
 
       {status?.connected && woche && woche.anzahl > 0 && (
-        <p className="mt-2 border-t border-[var(--border-muted)] pt-2 text-[11px] text-[var(--text-muted)]">
+        <p style={{ margin: 0, paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 12, color: 'var(--muted)' }}>
           Wochenplan gelesen: {woche.anzahl} {woche.anzahl === 1 ? 'Gericht' : 'Gerichte'} ·{' '}
           {woche.kcalSumme} kcal
         </p>
       )}
       {status?.connected && (!woche || woche.anzahl === 0) && !laedt && (
-        <p className="mt-3 border-t border-[var(--border-muted)] pt-2 text-[11px] text-[var(--text-muted)]">
+        <p style={{ margin: 0, paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 12, color: 'var(--muted)' }}>
           Für diese Woche ist im Mealplanner nichts geplant.
         </p>
       )}
 
       {fehler && (
-        <p className="mt-2 rounded-lg bg-red-500/10 px-3 py-2 text-[11px] font-semibold text-red-600">{fehler}</p>
+        <p
+          style={{
+            margin: 0,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 6,
+            padding: '8px 10px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--danger-soft)',
+            color: 'var(--danger)',
+            fontSize: 12,
+            lineHeight: 1.5,
+          }}
+          role="alert"
+        >
+          <AlertCircle size={14} aria-hidden style={{ marginTop: 1, flexShrink: 0 }} />
+          {fehler}
+        </p>
       )}
       {erfolg && (
-        <p className="mt-2 rounded-lg bg-[var(--simple-accent-soft)] px-3 py-2 text-[11px] font-semibold text-[var(--simple-accent)]">
+        <p
+          style={{
+            margin: 0,
+            padding: '8px 10px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--success-soft)',
+            color: 'var(--success)',
+            fontSize: 12,
+            lineHeight: 1.5,
+          }}
+        >
           {erfolg}
         </p>
       )}
-    </div>
+    </section>
   );
 }

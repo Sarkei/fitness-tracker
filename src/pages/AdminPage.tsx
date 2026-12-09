@@ -1,12 +1,47 @@
-import { useState, useEffect, useCallback } from 'react';
-import { motion } from 'motion/react';
-import { Pencil, Trash2, LogOut, RefreshCw, ShieldCheck, X, Eye, EyeOff, Users, Bot, KeyRound, Save, FlaskConical, CheckCircle2, Sparkles, Database, Loader2, AlertTriangle } from 'lucide-react';
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  CheckCircle2,
+  Database,
+  Eye,
+  EyeOff,
+  FlaskConical,
+  KeyRound,
+  Loader2,
+  LogOut,
+  Pencil,
+  RefreshCw,
+  Save,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Users,
+  X,
+} from 'lucide-react';
 import { useI18n } from '@/src/lib/i18n';
 import { resolveUserNameFields } from '@/src/lib/userName';
 import { getModelSelectOptions, type AiProviderName } from '@/src/lib/aiModelConfig';
-import { mobileSheetOverlayClass, overlayPortal, useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { mobileSheetOverlayClass, overlayPortal } from '@/src/lib/mobileViewport';
+import {
+  Abschnitt,
+  Badge,
+  Balken,
+  Feld,
+  Karte,
+  Kennzahl,
+  KiKarte,
+  Knopf,
+  Leer,
+  Segmentleiste,
+  Skelett,
+  Zeile,
+} from '@/src/components/kit/kit';
 
 type AiModelArea = 'coach_workout' | 'coach_nutrition' | 'meal' | 'meal_vision' | 'workout_template';
+type AnbieterId = 'ollama' | 'deepseek' | 'mistral' | 'gemini';
+type Bereich = 'nutzer' | 'ki' | 'coach' | 'system' | 'eingriffe';
 
 interface AiModelRecommendation {
   model: string;
@@ -91,20 +126,175 @@ const DEFAULT_AI_MODELS: AiConfigState['models'] = {
   },
 };
 
+const ANBIETER: Array<{ id: AnbieterId; label: string }> = [
+  { id: 'ollama', label: 'Ollama (lokal)' },
+  { id: 'deepseek', label: 'DeepSeek' },
+  { id: 'mistral', label: 'Mistral' },
+  { id: 'gemini', label: 'Gemini' },
+];
+
+const BEREICHE: Array<{ id: Bereich; label: string }> = [
+  { id: 'nutzer', label: 'Nutzer' },
+  { id: 'ki', label: 'KI-Modelle' },
+  { id: 'coach', label: 'Coach-Kennzahlen' },
+  { id: 'system', label: 'Systemwerte' },
+  { id: 'eingriffe', label: 'Eingriffe' },
+];
+
+function anbieterName(id: AiConfigState['active']): string {
+  if (id === 'ollama') return 'Ollama (lokal)';
+  if (id === 'deepseek') return 'DeepSeek';
+  if (id === 'mistral') return 'Mistral';
+  if (id === 'gemini') return 'Gemini';
+  return 'keine Engine';
+}
+
+function logStatus(status: 'started' | 'skipped' | 'success' | 'failed'): string {
+  if (status === 'started') return 'läuft';
+  if (status === 'skipped') return 'übersprungen';
+  if (status === 'success') return 'fertig';
+  return 'Fehler';
+}
+
+/* --- Layout-Griffe, die auf jeder Seite gleich aussehen ---------------- */
+
+const SPALTE: CSSProperties = { display: 'flex', flexDirection: 'column', gap: 14 };
+const KARTENRASTER: CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+  gap: 12,
+};
+const FELDRASTER: CSSProperties = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+  gap: 10,
+};
+
+function meldung(ton: 'fehler' | 'gut' | 'warn'): CSSProperties {
+  return {
+    margin: 0,
+    padding: '10px 12px',
+    borderRadius: 'var(--radius-sm)',
+    fontSize: 12.5,
+    fontWeight: 600,
+    lineHeight: 1.5,
+    background:
+      ton === 'fehler' ? 'var(--danger-soft)' : ton === 'gut' ? 'var(--success-soft)' : 'var(--warn-soft)',
+    color: ton === 'fehler' ? 'var(--danger)' : ton === 'gut' ? 'var(--success)' : 'var(--warn)',
+  };
+}
+
+/* --- Rahmen der Verwaltung --------------------------------------------- */
+
+function VerwaltungsRahmen({
+  unter,
+  titel,
+  aktionen,
+  children,
+}: {
+  unter?: string;
+  titel: string;
+  aktionen?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div style={{ minHeight: '100dvh', background: 'var(--bg)', color: 'var(--ink)' }}>
+      <header
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 40,
+          background: 'color-mix(in srgb, var(--bg) 88%, transparent)',
+          backdropFilter: 'blur(14px) saturate(1.4)',
+          WebkitBackdropFilter: 'blur(14px) saturate(1.4)',
+          borderBottom: '1px solid var(--line)',
+        }}
+      >
+        <div
+          style={{
+            width: '100%',
+            maxWidth: 1240,
+            margin: '0 auto',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            minHeight: 60,
+            padding: '8px 16px',
+          }}
+        >
+          <Link
+            to="/"
+            className="p-ikonknopf"
+            aria-label="Zurück zur App"
+            style={{ textDecoration: 'none', flexShrink: 0, width: 44, height: 44 }}
+          >
+            <ArrowLeft size={18} />
+          </Link>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            {unter ? (
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 10.5,
+                  fontWeight: 650,
+                  letterSpacing: '0.07em',
+                  textTransform: 'uppercase',
+                  color: 'var(--muted)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {unter}
+              </p>
+            ) : null}
+            <h1
+              style={{
+                margin: 0,
+                fontSize: 19,
+                fontWeight: 620,
+                letterSpacing: '-0.03em',
+                lineHeight: 1.15,
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {titel}
+            </h1>
+          </div>
+          {aktionen ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>{aktionen}</div>
+          ) : null}
+        </div>
+      </header>
+      <main style={{ width: '100%', maxWidth: 1240, margin: '0 auto', padding: '16px 16px 56px' }}>
+        {children}
+      </main>
+    </div>
+  );
+}
+
+/* --- Auswahlfeld für Modelle ------------------------------------------- */
+
 function ModelSelect({
   value,
   options,
   onChange,
+  label,
 }: {
   value: string;
   options: AiModelOptionDto[];
   onChange: (value: string) => void;
+  label: string;
 }) {
   return (
     <select
+      className="p-feld"
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full text-xs font-medium text-ink bg-surface-2 border border-line rounded-lg px-2 py-2.5 focus:outline-none focus:ring-1 focus:ring-[var(--accent)] cursor-pointer"
+      style={{ paddingRight: 12, fontSize: 13.5, fontWeight: 560, cursor: 'pointer' }}
     >
       {options.map((o) => (
         <option key={o.id} value={o.id}>
@@ -124,12 +314,75 @@ function ModelRecommendationHint({
 }) {
   const matches = current.trim() === rec.model;
   return (
-    <div className={`mt-1.5 rounded-lg px-2 py-1.5 text-[9px] leading-snug ${matches ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50/80 text-amber-900/80 border border-amber-100/80'}`}>
-      <span className="font-semibold uppercase tracking-[0.12em] flex items-center gap-1">
-        <Sparkles size={10} />
-        Empfohlen: <span className="font-mono normal-case tracking-normal">{rec.model}</span>
+    <div style={{ marginTop: 6, display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Badge ton={matches ? 'gut' : 'warn'}>
+        <Sparkles size={10} /> {matches ? 'Empfehlung aktiv' : 'Empfehlung abweichend'}
+      </Badge>
+      <span style={{ fontSize: 11.5, lineHeight: 1.45, color: 'var(--muted)' }}>
+        <span style={{ fontWeight: 650, color: 'var(--ink)' }}>{rec.model}</span>
+        {rec.hint ? ` · ${rec.hint}` : ''}
       </span>
-      <span className="block mt-0.5 font-medium opacity-90">{rec.hint}</span>
+    </div>
+  );
+}
+
+/* --- Passwortfeld mit Auge (mindestens 44 px Trefferfläche) ------------ */
+
+function PasswortFeld({
+  id,
+  label,
+  wert,
+  onChange,
+  platzhalter,
+  autoComplete,
+  erforderlich,
+  minLaenge,
+}: {
+  id: string;
+  label: string;
+  wert: string;
+  onChange: (v: string) => void;
+  platzhalter?: string;
+  autoComplete?: string;
+  erforderlich?: boolean;
+  minLaenge?: number;
+}) {
+  const [sichtbar, setSichtbar] = useState(false);
+  return (
+    <div>
+      <label className="p-feld-label" htmlFor={id}>
+        {label}
+      </label>
+      <div style={{ position: 'relative' }}>
+        <input
+          id={id}
+          className="p-feld"
+          style={{ paddingRight: 56 }}
+          type={sichtbar ? 'text' : 'password'}
+          value={wert}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={platzhalter}
+          autoComplete={autoComplete}
+          required={erforderlich}
+          minLength={minLaenge}
+        />
+        <Knopf
+          variante="still"
+          onClick={() => setSichtbar((v) => !v)}
+          aria-label={sichtbar ? 'Passwort verbergen' : 'Passwort anzeigen'}
+          style={{
+            position: 'absolute',
+            right: 4,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            minHeight: 44,
+            minWidth: 44,
+            padding: 0,
+          }}
+        >
+          {sichtbar ? <EyeOff size={16} /> : <Eye size={16} />}
+        </Knopf>
+      </div>
     </div>
   );
 }
@@ -169,7 +422,6 @@ function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showPw, setShowPw] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -194,72 +446,76 @@ function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-surface-2 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        {/* Logo */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-accent rounded-2xl mb-4">
-            <ShieldCheck size={28} className="text-white" />
-          </div>
-          <h1 className="text-2xl font-semibold tracking-tight uppercase ">{t('admin.title')}</h1>
-          <p className="text-[10px] text-muted uppercase tracking-[0.12em] font-bold mt-1">{t('admin.controlPanel')}</p>
+    <VerwaltungsRahmen unter={t('admin.controlPanel')} titel="Verwaltung">
+      <div style={{ maxWidth: 380, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+          <span
+            aria-hidden
+            style={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 56,
+              height: 56,
+              borderRadius: 'var(--radius-lg)',
+              background: 'var(--akzent-flaeche)',
+              color: 'var(--auf-akzent)',
+            }}
+          >
+            <ShieldCheck size={26} />
+          </span>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
+            Anmeldung für Betreiber — Nutzer, Modelle und Systemwerte.
+          </p>
         </div>
 
-        <div className="bg-surface rounded-2xl border border-line shadow-sm p-8">
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <Karte variante="gross">
+          <form onSubmit={handleSubmit} style={SPALTE}>
             <div>
-              <label className="text-[10px] font-bold text-muted uppercase tracking-[0.12em] block mb-1">
+              <label className="p-feld-label" htmlFor="admin-user">
                 {t('admin.login.username')}
               </label>
               <input
+                id="admin-user"
+                className="p-feld"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full text-sm font-medium text-ink bg-surface-2 border border-line rounded-xl px-4 py-3 focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-shadow"
                 placeholder={t('admin.login.placeholderUser')}
+                autoComplete="username"
                 required
               />
             </div>
-            <div>
-              <label className="text-[10px] font-bold text-muted uppercase tracking-[0.12em] block mb-1">
-                {t('admin.login.password')}
-              </label>
-              <div className="relative">
-                <input
-                  type={showPw ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full text-sm font-medium text-ink bg-surface-2 border border-line rounded-xl px-4 py-3 pr-12 focus:outline-none focus:ring-1 focus:ring-[var(--accent)] transition-shadow"
-                  placeholder={t('admin.login.placeholderPw')}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors"
-                >
-                  {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
-            </div>
 
-            {error && (
-              <div className="text-red-500 text-xs font-bold bg-red-50 p-3 rounded-xl">
+            <PasswortFeld
+              id="admin-pw"
+              label={t('admin.login.password')}
+              wert={password}
+              onChange={setPassword}
+              platzhalter={t('admin.login.placeholderPw')}
+              autoComplete="current-password"
+              erforderlich
+            />
+
+            {error ? (
+              <p style={meldung('fehler')} role="alert">
                 {error}
-              </div>
-            )}
+              </p>
+            ) : null}
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-accent text-[var(--on-accent)] rounded-xl py-3 text-[10px] font-bold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] transition-colors disabled:opacity-50 mt-2"
-            >
+            <Knopf variante="voll" gross weit type="submit" disabled={loading}>
               {loading ? t('admin.login.signingIn') : t('admin.login.signIn')}
-            </button>
+            </Knopf>
           </form>
-        </div>
+        </Karte>
+
+        <p style={{ margin: 0, fontSize: 12, textAlign: 'center', color: 'var(--muted)' }}>
+          Kein Zugang?{' '}
+          <Link to="/" style={{ color: 'var(--accent)', fontWeight: 600 }}>
+            Zurück zur App
+          </Link>
+        </p>
       </div>
-    </div>
+    </VerwaltungsRahmen>
   );
 }
 
@@ -282,7 +538,6 @@ function EditModal({
   const [lastName, setLastName] = useState(initial.lastName);
   const [email, setEmail] = useState(user.email);
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -321,113 +576,85 @@ function EditModal({
   return overlayPortal(
     <div className={mobileSheetOverlayClass()}>
       <div
-        className="max-h-[var(--vv-height,92dvh)] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border border-line bg-surface text-ink shadow-2xl lg:max-h-[var(--vv-height,90vh)] lg:rounded-2xl [-webkit-overflow-scrolling:touch]"
-        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+        className="p-sheet"
+        style={{ maxWidth: 460 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('admin.edit.title')}
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-line p-6 pb-4 pt-[max(1.25rem,env(safe-area-inset-top))] md:pt-6">
-          <div>
-            <h2 className="text-lg font-semibold uppercase tracking-tight text-ink">{t('admin.edit.title')}</h2>
-            <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{t('admin.edit.id', { id: user.id })}</p>
+        <div className="p-sheet__griff" aria-hidden />
+        <div className="p-sheet__kopf">
+          <div style={{ minWidth: 0 }}>
+            <h2>{t('admin.edit.title')}</h2>
+            <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--muted)' }} className="tabular-nums">
+              {t('admin.edit.id', { id: user.id })}
+            </p>
           </div>
           <button
             type="button"
+            className="p-sheet__schliessen"
             onClick={onClose}
-            className="flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-xl p-2 text-muted transition-colors hover:bg-surface-2 hover:text-ink active:opacity-90"
             aria-label={t('admin.edit.cancel')}
           >
-            <X size={20} />
+            <X size={17} />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSave} className="space-y-4 p-6">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
-                {t('admin.edit.firstName')}
-              </label>
-              <input
-                type="text"
-                autoComplete="given-name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                className="min-h-[48px] w-full touch-manipulation rounded-xl border border-line bg-surface-2 px-4 py-3 text-base font-medium text-ink transition-shadow focus:outline-none focus:ring-1 focus:ring-[var(--accent)] md:text-sm"
-                required
-                minLength={2}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
-                {t('admin.edit.lastName')}
-              </label>
-              <input
-                type="text"
-                autoComplete="family-name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                className="min-h-[48px] w-full touch-manipulation rounded-xl border border-line bg-surface-2 px-4 py-3 text-base font-medium text-ink transition-shadow focus:outline-none focus:ring-1 focus:ring-[var(--accent)] md:text-sm"
-                required
-                minLength={2}
-              />
-            </div>
-          </div>
-          <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">{t('admin.edit.email')}</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="min-h-[48px] w-full touch-manipulation rounded-xl border border-line bg-surface-2 px-4 py-3 text-base font-medium text-ink transition-shadow focus:outline-none focus:ring-1 focus:ring-[var(--accent)] md:text-sm"
+        <form onSubmit={handleSave} style={SPALTE}>
+          <div style={FELDRASTER}>
+            <Feld
+              label={t('admin.edit.firstName')}
+              autoComplete="given-name"
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
               required
+              minLength={2}
+            />
+            <Feld
+              label={t('admin.edit.lastName')}
+              autoComplete="family-name"
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+              required
+              minLength={2}
             />
           </div>
-          <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-muted">
-              {t('admin.edit.newPw')}
-            </label>
-            <div className="relative">
-              <input
-                type={showPw ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="min-h-[48px] w-full touch-manipulation rounded-xl border border-line bg-surface-2 px-4 py-3 pr-12 text-base font-medium text-ink transition-shadow focus:outline-none focus:ring-1 focus:ring-[var(--accent)] md:text-sm"
-                placeholder={t('admin.edit.newPwPh')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw(!showPw)}
-                className="absolute right-2 top-1/2 flex min-h-[44px] min-w-[44px] -translate-y-1/2 touch-manipulation items-center justify-center text-muted transition-colors hover:text-ink"
-                aria-label={showPw ? 'Hide password' : 'Show password'}
-              >
-                {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
-            </div>
-          </div>
 
-          {error && (
-            <div className="rounded-xl bg-red-50 p-3 text-xs font-bold text-red-500">{error}</div>
-          )}
+          <Feld
+            label={t('admin.edit.email')}
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+          />
 
-          <div className="flex gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="min-h-[52px] flex-1 touch-manipulation rounded-xl border border-line py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-surface-2 active:opacity-90 md:min-h-[48px]"
-            >
+          <PasswortFeld
+            id="admin-edit-pw"
+            label={t('admin.edit.newPw')}
+            wert={password}
+            onChange={setPassword}
+            platzhalter={t('admin.edit.newPwPh')}
+            autoComplete="new-password"
+          />
+
+          {error ? (
+            <p style={meldung('fehler')} role="alert">
+              {error}
+            </p>
+          ) : null}
+
+          <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+            <Knopf variante="rand" weit onClick={onClose}>
               {t('admin.edit.cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="min-h-[52px] flex-1 touch-manipulation rounded-xl bg-accent py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--on-accent)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-50 active:opacity-90 md:min-h-[48px]"
-            >
+            </Knopf>
+            <Knopf variante="voll" weit type="submit" disabled={loading}>
               {loading ? t('admin.edit.saving') : t('admin.edit.save')}
-            </button>
+            </Knopf>
           </div>
         </form>
       </div>
-    </div>
+    </div>,
   );
 }
 
@@ -481,58 +708,80 @@ function ApiKeyEditor({
     }
   };
 
-  return overlayPortal(
-    <motion.div layout className="bg-surface rounded-2xl border border-line p-5 space-y-3 text-ink">
-      <motion.div layout className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold uppercase tracking-tight text-ink">{label}</p>
-        {configured ? (
-          <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
-            <CheckCircle2 size={12} /> Konfiguriert
-          </span>
-        ) : (
-          <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Nicht gesetzt</span>
-        )}
-      </motion.div>
-      <p className="text-[10px] text-muted">Gespeicherte Keys werden nie angezeigt. Nur ein neuer Key überschreibt den bestehenden.</p>
-      {configured && masked ? (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 font-mono text-base font-semibold tracking-wide text-emerald-700">
-          {masked}
-        </p>
-      ) : null}
-      <div className="relative">
-        <input
-          type={showKey ? 'text' : 'password'}
-          value={apiKey}
-          onChange={(e) => setApiKey(e.target.value)}
-          placeholder="Neuen API-Key eingeben…"
-          autoComplete="off"
-          className="w-full text-sm font-medium text-ink bg-surface-2 border border-line rounded-xl px-4 py-3 pr-12 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
-        />
-        <button
-          type="button"
-          onClick={() => setShowKey(!showKey)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
-        >
-          {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
+  return (
+    <Karte style={SPALTE}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <span style={{ fontSize: 14.5, fontWeight: 620, letterSpacing: '-0.02em' }}>{label}</span>
+        <Badge ton={configured ? 'gut' : 'neutral'}>{configured ? 'konfiguriert' : 'nicht gesetzt'}</Badge>
       </div>
-      <motion.div layout className="flex gap-2">
-        <button
-          type="button"
-          onClick={saveKey}
-          disabled={saving || !apiKey.trim()}
-          className="w-full flex items-center justify-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-40"
+
+      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+        Gespeicherte Schlüssel werden nie angezeigt. Nur ein neuer Schlüssel überschreibt den bestehenden.
+      </p>
+
+      {configured && masked ? (
+        <span
+          className="tabular-nums"
+          style={{
+            display: 'block',
+            padding: '8px 10px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--surface-2)',
+            color: 'var(--ink)',
+            fontSize: 13,
+            fontWeight: 600,
+            letterSpacing: '0.06em',
+          }}
         >
-          <Save size={14} />
-          {saving ? 'API Key aktualisieren…' : 'API Key aktualisieren'}
-        </button>
-      </motion.div>
-      {msg && (
-        <p className={`text-xs font-bold p-2 rounded-lg ${msg.type === 'ok' ? 'text-emerald-600 bg-emerald-50' : 'text-red-500 bg-red-50'}`}>
+          {masked}
+        </span>
+      ) : null}
+
+      <div>
+        <label className="p-feld-label" htmlFor={`ai-key-${provider}`}>
+          Neuer Schlüssel
+        </label>
+        <div style={{ position: 'relative' }}>
+          <input
+            id={`ai-key-${provider}`}
+            className="p-feld"
+            style={{ paddingRight: 56 }}
+            type={showKey ? 'text' : 'password'}
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder="Neuen API-Key eingeben…"
+            autoComplete="off"
+          />
+          <Knopf
+            variante="still"
+            onClick={() => setShowKey((v) => !v)}
+            aria-label={showKey ? 'Schlüssel verbergen' : 'Schlüssel anzeigen'}
+            style={{
+              position: 'absolute',
+              right: 4,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              minHeight: 44,
+              minWidth: 44,
+              padding: 0,
+            }}
+          >
+            {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
+          </Knopf>
+        </div>
+      </div>
+
+      <Knopf variante="voll" weit onClick={saveKey} disabled={saving || !apiKey.trim()}>
+        <Save size={15} />
+        {saving ? 'API Key aktualisieren…' : 'API Key aktualisieren'}
+      </Knopf>
+
+      {msg ? (
+        <p style={meldung(msg.type === 'ok' ? 'gut' : 'fehler')} role="status">
           {msg.text}
         </p>
-      )}
-    </motion.div>
+      ) : null}
+    </Karte>
   );
 }
 
@@ -555,7 +804,7 @@ function ModelConfigPanel({
     setDraft(aiConfig.models);
   }, [aiConfig.models]);
 
-  const updateModel = (provider: 'ollama' | 'deepseek' | 'mistral' | 'gemini', area: AiModelArea, value: string) => {
+  const updateModel = (provider: AnbieterId, area: AiModelArea, value: string) => {
     setDraft((prev) => ({
       ...prev,
       [provider]: { ...prev[provider], [area]: value },
@@ -586,106 +835,72 @@ function ModelConfigPanel({
   };
 
   return (
-    <div className="bg-surface rounded-2xl border border-line p-6 space-y-4 text-ink">
-      <motion.div layout>
-        <p className="text-sm font-semibold uppercase tracking-tight text-ink">Modell-Mapping pro Bereich</p>
-        <p className="text-[9px] text-muted uppercase tracking-[0.12em] font-bold mt-0.5">
-          Modell pro Bereich aus der Liste wählen – Änderungen landen in der .env
+    <Karte variante="gross" style={SPALTE}>
+      <div>
+        <p style={{ margin: 0, fontSize: 15, fontWeight: 620, letterSpacing: '-0.02em' }}>
+          Modell-Mapping pro Bereich
         </p>
-      </motion.div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b border-line">
-              <th className="py-2 pr-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">Bereich</th>
-              <th className="py-2 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-600">Ollama (Lokal)</th>
-              <th className="py-2 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">DeepSeek</th>
-              <th className="py-2 px-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">Mistral</th>
-              <th className="py-2 pl-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">Gemini</th>
-            </tr>
-          </thead>
-          <tbody>
-            {aiConfig.areas.map((area) => (
-              <tr key={area.id} className="border-b border-line align-top">
-                <td className="py-3 pr-4 text-xs font-bold text-ink whitespace-nowrap">{area.label}</td>
-                <td className="py-3 px-2 min-w-[220px]">
-                  <ModelSelect
-                    value={draft.ollama?.[area.id] ?? area.recommended.ollama?.model ?? 'gemma4:e2b'}
-                    options={
-                      area.options?.ollama ??
-                      getModelSelectOptions('ollama' as AiProviderName, area.id, draft.ollama?.[area.id])
-                    }
-                    onChange={(v) => updateModel('ollama', area.id, v)}
-                  />
-                  {area.recommended.ollama && (
-                    <ModelRecommendationHint
-                      rec={area.recommended.ollama}
-                      current={draft.ollama?.[area.id] ?? ''}
-                    />
-                  )}
-                </td>
-                <td className="py-3 px-2 min-w-[220px]">
-                  <ModelSelect
-                    value={draft.deepseek?.[area.id] ?? area.recommended.deepseek?.model ?? 'deepseek-chat'}
-                    options={
-                      area.options?.deepseek ??
-                      getModelSelectOptions('deepseek' as AiProviderName, area.id, draft.deepseek?.[area.id])
-                    }
-                    onChange={(v) => updateModel('deepseek', area.id, v)}
-                  />
-                  {area.recommended.deepseek && (
-                    <ModelRecommendationHint
-                      rec={area.recommended.deepseek}
-                      current={draft.deepseek?.[area.id] ?? ''}
-                    />
-                  )}
-                </td>
-                <td className="py-3 px-2 min-w-[220px]">
-                  <ModelSelect
-                    value={draft.mistral[area.id] ?? area.recommended.mistral.model}
-                    options={
-                      area.options?.mistral ??
-                      getModelSelectOptions('mistral' as AiProviderName, area.id, draft.mistral[area.id])
-                    }
-                    onChange={(v) => updateModel('mistral', area.id, v)}
-                  />
-                  <ModelRecommendationHint
-                    rec={area.recommended.mistral}
-                    current={draft.mistral[area.id] ?? ''}
-                  />
-                </td>
-                <td className="py-3 pl-2 min-w-[220px]">
-                  <ModelSelect
-                    value={draft.gemini[area.id] ?? area.recommended.gemini.model}
-                    options={
-                      area.options?.gemini ??
-                      getModelSelectOptions('gemini' as AiProviderName, area.id, draft.gemini[area.id])
-                    }
-                    onChange={(v) => updateModel('gemini', area.id, v)}
-                  />
-                  <ModelRecommendationHint
-                    rec={area.recommended.gemini}
-                    current={draft.gemini[area.id] ?? ''}
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p style={{ margin: '4px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+          Modell pro Bereich aus der Liste wählen — Änderungen landen in der .env.
+        </p>
       </div>
-      <motion.div layout className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={saveModels}
-          disabled={saving}
-          className="inline-flex items-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-50"
-        >
-          <Save size={14} />
+
+      {aiConfig.areas.map((area) => (
+        <div key={area.id} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 650,
+              letterSpacing: '0.06em',
+              textTransform: 'uppercase',
+              color: 'var(--muted)',
+            }}
+          >
+            {area.label}
+          </span>
+          <div className="p-raster" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' }}>
+            {ANBIETER.map((a) => {
+              const wert = draft[a.id]?.[area.id] ?? area.recommended[a.id]?.model ?? '';
+              return (
+                <div key={a.id}>
+                  <ModelSelect
+                    label={`${area.label} · ${a.label}`}
+                    value={wert}
+                    options={
+                      area.options?.[a.id] ??
+                      getModelSelectOptions(a.id as AiProviderName, area.id, draft[a.id]?.[area.id])
+                    }
+                    onChange={(v) => updateModel(a.id, area.id, v)}
+                  />
+                  {area.recommended[a.id] ? (
+                    <ModelRecommendationHint rec={area.recommended[a.id]} current={wert} />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <Knopf variante="voll" onClick={saveModels} disabled={saving}>
+          <Save size={15} />
           {saving ? 'Speichern…' : 'Modelle speichern'}
-        </button>
-        {msg && <p className={`text-xs font-bold ${msg.includes('fehl') ? 'text-red-500' : 'text-emerald-600'}`}>{msg}</p>}
-      </motion.div>
-    </div>
+        </Knopf>
+        {msg ? (
+          <span
+            role="status"
+            style={{
+              fontSize: 12.5,
+              fontWeight: 600,
+              color: msg.includes('fehl') ? 'var(--danger)' : 'var(--success)',
+            }}
+          >
+            {msg}
+          </span>
+        ) : null}
+      </div>
+    </Karte>
   );
 }
 
@@ -757,77 +972,101 @@ function ExerciseDbKeyEditor({
     }
   };
 
-  return overlayPortal(
-    <motion.div layout className="bg-surface rounded-2xl border border-line p-5 space-y-3 text-ink">
-      <motion.div layout className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold uppercase tracking-tight text-ink">ExerciseDB (RapidAPI)</p>
-        {configured ? (
-          <span className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-[0.12em] text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">
-            <CheckCircle2 size={12} /> Konfiguriert
-          </span>
-        ) : (
-          <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-amber-600">Nicht in .env</span>
-        )}
-      </motion.div>
-      <p className="text-[10px] text-muted leading-relaxed">
+  return (
+    <Karte variante="zwei" style={SPALTE}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <span style={{ fontSize: 14.5, fontWeight: 620, letterSpacing: '-0.02em' }}>
+          ExerciseDB (RapidAPI)
+        </span>
+        <Badge ton={configured ? 'gut' : 'warn'}>{configured ? 'konfiguriert' : 'nicht in .env'}</Badge>
+      </div>
+
+      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
         RapidAPI-Key von{' '}
         <a
           href="https://rapidapi.com/ascendapi/api/edb-with-videos-and-images-by-ascendapi"
           target="_blank"
           rel="noreferrer"
-          className="text-brand underline"
+          style={{ color: 'var(--accent)', fontWeight: 600 }}
         >
           AscendAPI ExerciseDB V2
         </a>
         . Auf dem Server als Umgebungsvariable{' '}
-        <code className="bg-surface-2 px-1 rounded">EXERCISEDB_RAPIDAPI_KEY</code> (Docker/Panel) oder hier in die
-        .env speichern. Lange alphanumerische Keys werden unterstützt.
-      </p>
-      <div className="relative">
-        <input
-          type={showKey ? 'text' : 'password'}
-          value={apiKey}
-          onChange={e => setApiKey(e.target.value)}
-          placeholder="RapidAPI X-RapidAPI-Key…"
-          autoComplete="off"
-          className="w-full text-sm font-medium text-ink bg-surface-2 border border-line rounded-xl px-4 py-3 pr-12 focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
-        />
-        <button
-          type="button"
-          onClick={() => setShowKey(!showKey)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink"
+        <code
+          style={{
+            padding: '0 4px',
+            borderRadius: 4,
+            background: 'var(--surface-3)',
+            fontFamily: 'inherit',
+            fontSize: 12,
+          }}
         >
-          {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-        </button>
+          EXERCISEDB_RAPIDAPI_KEY
+        </code>{' '}
+        (Docker/Panel) oder hier in die .env speichern. Lange alphanumerische Keys werden unterstützt.
+      </p>
+
+      <div>
+        <label className="p-feld-label" htmlFor="exercisedb-key">
+          RapidAPI-Key
+        </label>
+        <div style={{ position: 'relative' }}>
+          <input
+            id="exercisedb-key"
+            className="p-feld"
+            style={{ paddingRight: 56 }}
+            type={showKey ? 'text' : 'password'}
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder="RapidAPI X-RapidAPI-Key…"
+            autoComplete="off"
+          />
+          <Knopf
+            variante="still"
+            onClick={() => setShowKey((v) => !v)}
+            aria-label={showKey ? 'Schlüssel verbergen' : 'Schlüssel anzeigen'}
+            style={{
+              position: 'absolute',
+              right: 4,
+              top: '50%',
+              transform: 'translateY(-50%)',
+              minHeight: 44,
+              minWidth: 44,
+              padding: 0,
+            }}
+          >
+            {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
+          </Knopf>
+        </div>
       </div>
-      <div className="flex gap-2">
-        <button
-          type="button"
+
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <Knopf
+          variante="rand"
           onClick={() => void testKey()}
           disabled={testing || !apiKey.trim()}
-          className="flex-1 flex items-center justify-center gap-1.5 border border-line rounded-xl py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink hover:bg-surface-2 disabled:opacity-40"
+          style={{ flex: '1 1 140px' }}
         >
-          <FlaskConical size={14} />
+          <FlaskConical size={15} />
           {testing ? 'Teste…' : 'Testen'}
-        </button>
-        <button
-          type="button"
+        </Knopf>
+        <Knopf
+          variante="voll"
           onClick={() => void saveKey()}
           disabled={saving || !apiKey.trim()}
-          className="flex-1 flex items-center justify-center gap-1.5 bg-accent text-[var(--on-accent)] rounded-xl py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-40"
+          style={{ flex: '1 1 160px' }}
         >
-          <Save size={14} />
+          <Save size={15} />
           {saving ? 'Speichern…' : 'In .env speichern'}
-        </button>
+        </Knopf>
       </div>
-      {msg && (
-        <p
-          className={`text-xs font-bold p-2 rounded-lg ${msg.type === 'ok' ? 'text-emerald-600 bg-emerald-50' : 'text-red-500 bg-red-50'}`}
-        >
+
+      {msg ? (
+        <p style={meldung(msg.type === 'ok' ? 'gut' : 'fehler')} role="status">
           {msg.text}
         </p>
-      )}
-    </motion.div>
+      ) : null}
+    </Karte>
   );
 }
 
@@ -969,172 +1208,277 @@ function DataMigrationPanel({ authHeader }: { authHeader: string }) {
     }
   };
 
-  return overlayPortal(
-    <motion.div layout className="mb-8 rounded-2xl border border-line bg-surface p-6 space-y-4 text-ink">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+  return (
+    <Karte variante="gross" style={SPALTE}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
-          className="flex flex-1 gap-3 rounded-xl border border-transparent px-1 py-1 text-left hover:bg-surface-2"
+          aria-expanded={!collapsed}
+          style={{
+            flex: '1 1 220px',
+            minWidth: 0,
+            minHeight: 44,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: 0,
+            border: 0,
+            background: 'none',
+            color: 'inherit',
+            textAlign: 'left',
+            cursor: 'pointer',
+            font: 'inherit',
+          }}
         >
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
-            <Database size={22} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-tight text-ink">Daten-Migration</p>
-            <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
-              ExerciseDB · Open Food Facts · Zielversion{' '}
-              {status?.targetVersion ?? '…'} · {collapsed ? 'Ausklappen' : 'Einklappen'}
-            </p>
-          </div>
-        </button>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void fetchStatus()}
-            disabled={loading || running}
-            className="flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-xl border border-line px-3 py-2 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted hover:bg-surface-2 disabled:opacity-40"
+          <span
+            aria-hidden
+            style={{
+              display: 'grid',
+              placeItems: 'center',
+              width: 44,
+              height: 44,
+              flexShrink: 0,
+              borderRadius: 'var(--radius-sm)',
+              background: 'var(--surface-2)',
+              color: 'var(--muted)',
+            }}
           >
-            <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-            Aktualisieren
-          </button>
-        </div>
+            <Database size={20} />
+          </span>
+          <span style={{ minWidth: 0 }}>
+            <span style={{ display: 'block', fontSize: 15, fontWeight: 620, letterSpacing: '-0.02em' }}>
+              Daten-Migration
+            </span>
+            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>
+              ExerciseDB · Open Food Facts · Zielversion{' '}
+              <span className="tabular-nums">{status?.targetVersion ?? '…'}</span> ·{' '}
+              {collapsed ? 'Ausklappen' : 'Einklappen'}
+            </span>
+          </span>
+        </button>
+        <Knopf
+          variante="rand"
+          onClick={() => void fetchStatus()}
+          disabled={loading || running}
+          style={{ padding: '0 14px' }}
+        >
+          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+          Aktualisieren
+        </Knopf>
       </div>
-      {!collapsed && (
+
+      {!collapsed ? (
         <>
-          <p className="text-xs text-muted leading-relaxed">
+          <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>
             Migriert alle aktiven Nutzer auf die aktuelle Datenbank-Version (inkl. Ernährung/Workout/Coach).
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-2">
-            <button
-              type="button"
+          {status ? (
+            <div className="p-raster p-raster--3">
+              <Kennzahl label="Ausstehend" wert={status.pendingUsers} fuss="Nutzer" />
+              <Kennzahl label="Aktuell" wert={status.upToDateUsers} fuss="Nutzer" />
+              <Kennzahl label="Konten" wert={status.totalActiveUsers} fuss="aktiv" />
+            </div>
+          ) : loading ? (
+            <div className="p-raster p-raster--3">
+              <Skelett hoehe={64} radius={18} />
+              <Skelett hoehe={64} radius={18} />
+              <Skelett hoehe={64} radius={18} />
+            </div>
+          ) : null}
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <Knopf
+              variante="voll"
               onClick={() => void runMigration(false)}
               disabled={running || loading}
-              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)] disabled:opacity-50"
+              style={{ flex: '1 1 220px' }}
             >
               {running ? <Loader2 size={16} className="animate-spin" /> : <Database size={16} />}
               {running ? 'Migration läuft…' : 'Nur ausstehende Nutzer migrieren'}
-            </button>
-            <button
-              type="button"
+            </Knopf>
+            <Knopf
+              variante="tinte"
               onClick={() => void runMigration(true)}
               disabled={running || loading}
-              className="flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-amber-100 disabled:opacity-50"
+              style={{ flex: '1 1 220px' }}
+              aria-label="Migration für alle Nutzer erzwingen"
             >
               {running ? <Loader2 size={16} className="animate-spin" /> : <Database size={16} />}
-              {running ? 'Erzwungene Migration läuft…' : 'Migration für alle Nutzer erzwingen'}
-            </button>
+              {running ? 'Erzwungene Migration läuft…' : 'Migration erzwingen'}
+            </Knopf>
           </div>
-        </>
-      )}
 
-      {!collapsed && (
-        <>
           <ExerciseDbKeyEditor
             configured={!!status?.exerciseDbConfigured}
             authHeader={authHeader}
             onSaved={() => void fetchStatus()}
           />
 
-          {!status?.exerciseDbConfigured && (
-            <div className="rounded-xl border border-amber-100 bg-amber-50 px-4 py-3 text-xs font-bold text-amber-800 space-y-2">
-              <div className="flex gap-2">
-                <AlertTriangle size={16} className="shrink-0 mt-0.5" />
-                <p>
-                  Der laufende Server-Prozess hat keinen gültigen Key unter{' '}
-                  <code className="bg-amber-100/80 px-1 rounded">EXERCISEDB_RAPIDAPI_KEY</code> (oder den Alternativen unten).
-                  Trage den Key in der Host-<code className="bg-amber-100/80 px-1 rounded">.env</code> ein und starte den
-                  Container neu.
+          {status && !status.exerciseDbConfigured ? (
+            <div
+              style={{
+                display: 'flex',
+                gap: 10,
+                padding: '12px 14px',
+                borderRadius: 'var(--radius)',
+                background: 'var(--warn-soft)',
+                color: 'var(--warn)',
+              }}
+            >
+              <AlertTriangle size={17} style={{ flexShrink: 0, marginTop: 1 }} aria-hidden />
+              <div style={{ minWidth: 0 }}>
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 650 }}>Key fehlt im Server-Prozess</p>
+                <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.55 }}>
+                  Der laufende Server hat keinen gültigen Key unter{' '}
+                  <code
+                    style={{ padding: '0 4px', borderRadius: 4, background: 'var(--surface)', fontFamily: 'inherit' }}
+                  >
+                    EXERCISEDB_RAPIDAPI_KEY
+                  </code>{' '}
+                  (oder den Alternativen unten). Trage den Key in der Host-
+                  <code
+                    style={{ padding: '0 4px', borderRadius: 4, background: 'var(--surface)', fontFamily: 'inherit' }}
+                  >
+                    .env
+                  </code>{' '}
+                  ein und starte den Container neu.
                 </p>
+                {status.exerciseDbEnvHints && status.exerciseDbEnvHints.length > 0 ? (
+                  <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: 12 }}>
+                    {status.exerciseDbEnvHints.map((h) => (
+                      <li key={h}>{h}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
-              {status?.exerciseDbEnvHints && status.exerciseDbEnvHints.length > 0 && (
-                <ul className="list-disc pl-5 font-medium text-[10px] space-y-0.5 opacity-90">
-                  {status.exerciseDbEnvHints.map(h => (
-                    <li key={h}>{h}</li>
-                  ))}
-                </ul>
-              )}
             </div>
-          )}
+          ) : null}
 
-          {status?.exerciseDbConfigured && (
-            <p className="text-[10px] font-bold text-emerald-700">
-              ExerciseDB aktiv · {status.exerciseDbHost ?? 'exercisedb.p.rapidapi.com'}
-              {status.exerciseDbSource ? ` · ${status.exerciseDbSource}` : ''}
-              {status.keyLength != null ? ` · Key-Länge ${status.keyLength} Zeichen` : ''}.
-            </p>
-          )}
+          {status?.exerciseDbConfigured ? (
+            <Zeile
+              titel="ExerciseDB"
+              neben={[
+                status.exerciseDbHost ?? 'exercisedb.p.rapidapi.com',
+                status.exerciseDbSource,
+                status.keyLength != null ? `Key-Länge ${status.keyLength} Zeichen` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+              wert={<Badge ton="gut">aktiv</Badge>}
+            />
+          ) : null}
         </>
-      )}
+      ) : null}
 
-      {err && (
-        <p className="text-xs font-bold text-red-600 bg-red-50 p-3 rounded-xl">{err}</p>
-      )}
+      {err ? (
+        <p style={meldung('fehler')} role="alert">
+          {err}
+        </p>
+      ) : null}
 
-      {result && (
+      {result ? (
         <div
-          className={`rounded-xl p-4 text-xs font-bold space-y-1 ${result.ok ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 6,
+            padding: '12px 14px',
+            borderRadius: 'var(--radius)',
+            background: result.ok ? 'var(--success-soft)' : 'var(--warn-soft)',
+            color: result.ok ? 'var(--success)' : 'var(--warn)',
+            fontSize: 12.5,
+            fontWeight: 600,
+          }}
         >
-          <p>
+          <p style={{ margin: 0 }} className="tabular-nums">
             {result.usersMigrated} Nutzer migriert · {result.usersSkipped} übersprungen
             {result.usersFailed > 0 ? ` · ${result.usersFailed} mit Fehlern` : ''}
           </p>
-          <p>
+          <p style={{ margin: 0 }} className="tabular-nums">
             {result.exercisesUpdated} Workout/Vorlagen · {result.nutritionUpdated} Ernährung ·{' '}
             {result.coachWeeksUpdated} Coach-Wochen (Version {result.targetVersion})
           </p>
-          {result.errors.length > 0 && (
-            <ul className="mt-2 list-disc pl-4 font-medium opacity-90 max-h-24 overflow-y-auto">
+          {result.errors.length > 0 ? (
+            <ul style={{ margin: 0, paddingLeft: 18, fontWeight: 500, maxHeight: 96, overflowY: 'auto' }}>
               {result.errors.map((e, i) => (
                 <li key={i}>{e}</li>
               ))}
             </ul>
-          )}
+          ) : null}
         </div>
-      )}
-      {showJobModal && (
-        <div className={mobileSheetOverlayClass()}>
-          <div className="w-full max-w-xl rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-tight">Migration läuft</h3>
-                <p className="text-[10px] text-muted">
-                  {job ? `${job.processedUsers}/${job.totalUsers} Nutzer verarbeitet` : 'Initialisiere…'}
-                </p>
-              </div>
-              {!running && (
-                <button
-                  type="button"
-                  onClick={() => setShowJobModal(false)}
-                  className="rounded-lg border border-line px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted hover:bg-surface-2"
-                >
-                  Schließen
-                </button>
-              )}
-            </div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
+      ) : null}
+
+      {showJobModal
+        ? overlayPortal(
+            <div className={mobileSheetOverlayClass()}>
               <div
-                className="h-full bg-accent transition-all"
-                style={{
-                  width: job && job.totalUsers > 0 ? `${Math.min(100, Math.round((job.processedUsers / job.totalUsers) * 100))}%` : '8%',
-                }}
-              />
-            </div>
-            <div className="mt-4 max-h-72 overflow-y-auto rounded-xl border border-line bg-surface-2 p-3 space-y-1">
-              {(job?.logs ?? []).slice(-80).map((l, i) => (
-                <p key={`${l.ts}-${l.userId}-${i}`} className="text-[11px] text-ink">
-                  <span className="font-bold">User #{l.userId}</span> · {l.status} · {l.message}
-                </p>
-              ))}
-              {(job?.logs?.length ?? 0) === 0 && (
-                <p className="text-[11px] text-muted">Warte auf den ersten Nutzer…</p>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </motion.div>
+                className="p-sheet"
+                style={{ maxWidth: 520 }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="Migration läuft"
+              >
+                <div className="p-sheet__griff" aria-hidden />
+                <div className="p-sheet__kopf">
+                  <div style={{ minWidth: 0 }}>
+                    <h2>Migration läuft</h2>
+                    <p
+                      className="tabular-nums"
+                      style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--muted)' }}
+                    >
+                      {job ? `${job.processedUsers}/${job.totalUsers} Nutzer verarbeitet` : 'Initialisiere…'}
+                    </p>
+                  </div>
+                  {!running ? (
+                    <button
+                      type="button"
+                      className="p-sheet__schliessen"
+                      onClick={() => setShowJobModal(false)}
+                      aria-label="Schließen"
+                    >
+                      <X size={17} />
+                    </button>
+                  ) : null}
+                </div>
+
+                <Balken wert={job?.processedUsers ?? 0} max={job?.totalUsers ?? 1} />
+
+                <div
+                  style={{
+                    marginTop: 12,
+                    maxHeight: 264,
+                    overflowY: 'auto',
+                    borderRadius: 'var(--radius)',
+                    background: 'var(--surface-2)',
+                    padding: '10px 12px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                  }}
+                >
+                  {(job?.logs ?? []).slice(-80).map((l, i) => (
+                    <p
+                      key={`${l.ts}-${l.userId}-${i}`}
+                      className="tabular-nums"
+                      style={{ margin: 0, fontSize: 11.5, color: 'var(--ink)' }}
+                    >
+                      <span style={{ fontWeight: 650 }}>Nutzer #{l.userId}</span> · {logStatus(l.status)} ·{' '}
+                      {l.message}
+                    </p>
+                  ))}
+                  {(job?.logs?.length ?? 0) === 0 ? (
+                    <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
+                      Warte auf den ersten Nutzer…
+                    </p>
+                  ) : null}
+                </div>
+              </div>
+            </div>,
+          )
+        : null}
+    </Karte>
   );
 }
 
@@ -1145,6 +1489,7 @@ export default function AdminPage() {
   const [authHeader, setAuthHeader] = useState<string | null>(
     () => sessionStorage.getItem('vrtx_admin_auth')
   );
+  const [bereich, setBereich] = useState<Bereich>('nutzer');
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(false);
   const [editUser, setEditUser] = useState<AdminUser | null>(null);
@@ -1378,336 +1723,458 @@ export default function AdminPage() {
       hour: '2-digit', minute: '2-digit',
     });
 
-  return (
-    <div className="admin-page min-h-screen">
-      {/* Delete confirm overlay */}
-      {deleteConfirm !== null && (
-        <div className={mobileSheetOverlayClass()}>
-          <div className="w-full max-w-sm rounded-t-2xl bg-surface p-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] text-center text-ink shadow-2xl lg:rounded-2xl md:p-8">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50">
-              <Trash2 size={24} className="text-red-500" />
-            </div>
-            <h3 className="mb-2 text-xl font-semibold uppercase tracking-tight text-ink">{t('admin.delete.title')}</h3>
-            <p className="mb-8 text-sm text-muted">
-              {t('admin.delete.body')}
-            </p>
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={() => setDeleteConfirm(null)}
-                className="min-h-[52px] flex-1 touch-manipulation rounded-xl border border-line py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:bg-surface-2 active:opacity-90 md:min-h-[48px]"
-              >
-                {t('admin.delete.cancel')}
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDelete(deleteConfirm)}
-                className="min-h-[52px] flex-1 touch-manipulation rounded-xl bg-red-500 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-red-600 active:opacity-90 md:min-h-[48px]"
-              >
-                {t('admin.delete.confirm')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+  const aktiv = users.filter((u) => u.is_active).length;
+  const mitPasswort = users.filter((u) => u.has_password).length;
+  const aktiverAnbieter: AnbieterId = aiConfig && aiConfig.active !== 'none' ? aiConfig.active : 'ollama';
+  const anbieterListe: Array<{ id: AnbieterId; label: string; konfiguriert: boolean; aktiv: boolean }> = [
+    {
+      id: 'ollama',
+      label: 'Ollama (lokal)',
+      konfiguriert: !!aiConfig?.ollamaConfigured,
+      aktiv: aiConfig?.active === 'ollama',
+    },
+    {
+      id: 'deepseek',
+      label: 'DeepSeek',
+      konfiguriert: !!aiConfig?.deepseekConfigured,
+      aktiv: aiConfig?.active === 'deepseek',
+    },
+    {
+      id: 'mistral',
+      label: 'Mistral',
+      konfiguriert: !!aiConfig?.mistralConfigured,
+      aktiv: aiConfig?.active === 'mistral',
+    },
+    {
+      id: 'gemini',
+      label: 'Gemini',
+      konfiguriert: !!aiConfig?.geminiConfigured,
+      aktiv: aiConfig?.active === 'gemini',
+    },
+  ];
+  const bereitAnzahl = anbieterListe.filter((a) => a.konfiguriert).length;
+  const coachBereiche = aiConfig
+    ? aiConfig.areas.filter((a) => a.id === 'coach_workout' || a.id === 'coach_nutrition')
+    : [];
 
-      
+  return (
+    <>
+      {/* Löschen bestätigen */}
+      {deleteConfirm !== null
+        ? overlayPortal(
+            <div className={mobileSheetOverlayClass()}>
+              <div
+                className="p-sheet"
+                style={{ maxWidth: 420, textAlign: 'center' }}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t('admin.delete.title')}
+              >
+                <div className="p-sheet__griff" aria-hidden />
+                <span
+                  aria-hidden
+                  style={{
+                    display: 'grid',
+                    placeItems: 'center',
+                    width: 52,
+                    height: 52,
+                    margin: '0 auto 12px',
+                    borderRadius: 'var(--radius-pill)',
+                    background: 'var(--danger-soft)',
+                    color: 'var(--danger)',
+                  }}
+                >
+                  <Trash2 size={22} />
+                </span>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 620, letterSpacing: '-0.03em' }}>
+                  {t('admin.delete.title')}
+                </h2>
+                <p style={{ margin: '8px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--muted)' }}>
+                  {t('admin.delete.body')}
+                </p>
+                <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
+                  <Knopf variante="rand" weit onClick={() => setDeleteConfirm(null)}>
+                    {t('admin.delete.cancel')}
+                  </Knopf>
+                  <Knopf variante="tinte" weit onClick={() => void handleDelete(deleteConfirm)}>
+                    {t('admin.delete.confirm')}
+                  </Knopf>
+                </div>
+              </div>
+            </div>,
+          )
+        : null}
 
       {/* KI-Wechsel: Test-Dialog */}
-      {aiSwitchModal && (
-        <div className={mobileSheetOverlayClass()}>
-          <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 text-ink shadow-2xl">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface-2">
-                {aiSwitchModal.phase === 'testing' ? (
-                  <Loader2 size={22} className="animate-spin text-ink" />
-                ) : aiSwitchModal.phase === 'ok' ? (
-                  <CheckCircle2 size={22} className="text-emerald-600" />
-                ) : (
-                  <AlertTriangle size={22} className="text-red-500" />
-                )}
-              </div>
-              <div>
-                <h3 className="text-sm font-semibold uppercase tracking-tight">
-                  {aiSwitchModal.phase === 'testing'
-                    ? `${aiSwitchModal.provider === 'ollama' ? 'Lokales Modell (Ollama)' : aiSwitchModal.provider === 'mistral' ? 'Mistral' : 'Gemini'} wird getestet…`
-                    : aiSwitchModal.phase === 'ok'
-                      ? 'KI-Wechsel erfolgreich'
-                      : 'KI-Wechsel abgebrochen'}
-                </h3>
-                <p className="text-[10px] text-muted font-medium mt-0.5">
-                  {aiSwitchModal.phase === 'testing'
-                    ? (aiSwitchModal.provider === 'ollama' ? 'Verbindung zum lokalen Ollama-Daemon auf dem NAS wird geprüft…' : 'Kurzer API-Test mit dem gespeicherten Key.')
-                    : aiSwitchModal.phase === 'ok'
-                      ? 'Der Provider ist aktiv und antwortet.'
-                      : 'Die vorherige Einstellung wurde wiederhergestellt.'}
-                </p>
-              </div>
-            </div>
-            {aiSwitchModal.message && (
-              <p
-                className={`text-xs font-bold p-3 rounded-xl mb-4 ${
-                  aiSwitchModal.phase === 'error'
-                    ? 'bg-red-50 text-red-600'
-                    : 'bg-emerald-50 text-emerald-700'
-                }`}
+      {aiSwitchModal
+        ? overlayPortal(
+            <div className={mobileSheetOverlayClass()}>
+              <div
+                className="p-sheet"
+                style={{ maxWidth: 420 }}
+                role="dialog"
+                aria-modal="true"
+                aria-label="KI-Wechsel"
               >
-                {aiSwitchModal.message}
-              </p>
-            )}
-            {aiSwitchModal.phase !== 'testing' && (
-              <button
-                type="button"
-                onClick={() => setAiSwitchModal(null)}
-                className="w-full min-h-[48px] rounded-xl bg-accent text-[var(--on-accent)] text-[10px] font-semibold uppercase tracking-[0.12em] hover:bg-[var(--accent-hover)]"
-              >
-                Schließen
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+                <div className="p-sheet__griff" aria-hidden />
+                <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                  <span
+                    aria-hidden
+                    style={{
+                      display: 'grid',
+                      placeItems: 'center',
+                      width: 44,
+                      height: 44,
+                      flexShrink: 0,
+                      borderRadius: 'var(--radius-sm)',
+                      background: 'var(--surface-2)',
+                      color:
+                        aiSwitchModal.phase === 'error'
+                          ? 'var(--danger)'
+                          : aiSwitchModal.phase === 'ok'
+                            ? 'var(--success)'
+                            : 'var(--muted)',
+                    }}
+                  >
+                    {aiSwitchModal.phase === 'testing' ? (
+                      <Loader2 size={20} className="animate-spin" />
+                    ) : aiSwitchModal.phase === 'ok' ? (
+                      <CheckCircle2 size={20} />
+                    ) : (
+                      <AlertTriangle size={20} />
+                    )}
+                  </span>
+                  <div style={{ minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 15, fontWeight: 620, letterSpacing: '-0.02em' }}>
+                      {aiSwitchModal.phase === 'testing'
+                        ? `${anbieterName(aiSwitchModal.provider)} wird getestet…`
+                        : aiSwitchModal.phase === 'ok'
+                          ? 'KI-Wechsel erfolgreich'
+                          : 'KI-Wechsel abgebrochen'}
+                    </p>
+                    <p style={{ margin: '4px 0 0', fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+                      {aiSwitchModal.phase === 'testing'
+                        ? aiSwitchModal.provider === 'ollama'
+                          ? 'Verbindung zum lokalen Ollama-Daemon auf dem NAS wird geprüft…'
+                          : 'Kurzer API-Test mit dem gespeicherten Key.'
+                        : aiSwitchModal.phase === 'ok'
+                          ? 'Der Anbieter ist aktiv und antwortet.'
+                          : 'Die vorherige Einstellung wurde wiederhergestellt.'}
+                    </p>
+                  </div>
+                </div>
 
-      {/* Edit modal */}
-      {editUser && (
+                {aiSwitchModal.message ? (
+                  <p
+                    style={{ ...meldung(aiSwitchModal.phase === 'error' ? 'fehler' : 'gut'), marginTop: 12 }}
+                    role="status"
+                  >
+                    {aiSwitchModal.message}
+                  </p>
+                ) : null}
+
+                {aiSwitchModal.phase !== 'testing' ? (
+                  <Knopf variante="voll" weit onClick={() => setAiSwitchModal(null)} style={{ marginTop: 14 }}>
+                    Schließen
+                  </Knopf>
+                ) : null}
+              </div>
+            </div>,
+          )
+        : null}
+
+      {/* Nutzer bearbeiten */}
+      {editUser ? (
         <EditModal
           user={editUser}
           authHeader={authHeader}
           onClose={() => setEditUser(null)}
           onSaved={fetchUsers}
         />
-      )}
+      ) : null}
 
-      {/* Top bar */}
-      <header className="bg-surface border-b border-line sticky top-0 z-40 text-ink">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 bg-accent rounded-xl flex items-center justify-center">
-              <ShieldCheck size={18} className="text-white" />
-            </div>
-            <div>
-              <h1 className="font-semibold uppercase tracking-tight text-lg leading-none text-ink">{t('admin.title')}</h1>
-              <p className="text-[9px] text-muted uppercase tracking-[0.12em] font-bold">{t('admin.controlPanel')}</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={fetchUsers}
-              className="p-2 rounded-xl hover:bg-surface-2 transition-colors text-muted hover:text-ink"
-              title={t('admin.header.refreshTitle')}
+      <VerwaltungsRahmen
+        unter={t('admin.controlPanel')}
+        titel="Verwaltung"
+        aktionen={
+          <>
+            {loading ? <Badge ton="warn">lädt…</Badge> : null}
+            <Knopf
+              variante="still"
+              onClick={() => void fetchUsers()}
+              aria-label={t('admin.header.refreshTitle')}
+              style={{ minHeight: 44, minWidth: 44, padding: 0 }}
             >
-              <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
-            </button>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 border border-line rounded-xl px-4 py-2 text-[10px] font-bold uppercase tracking-[0.12em] hover:bg-surface-2 transition-colors text-muted"
-            >
-              <LogOut size={14} />
+              <RefreshCw size={17} className={loading ? 'animate-spin' : ''} />
+            </Knopf>
+            <Knopf variante="rand" onClick={handleLogout} style={{ padding: '0 14px' }}>
+              <LogOut size={15} />
               {t('admin.header.logout')}
-            </button>
-          </div>
-        </div>
-      </header>
+            </Knopf>
+          </>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <Segmentleiste<Bereich>
+            ziele={BEREICHE}
+            aktiv={bereich}
+            onChange={setBereich}
+            label="Bereiche der Verwaltung"
+          />
 
-      {/* Content */}
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        <div className="mb-6" />
-
-        <div className="bg-surface rounded-2xl border border-line shadow-sm overflow-hidden text-ink mb-8">
-          <div className="overflow-x-auto">
-            <table className="w-full text-ink">
-              <thead>
-                <tr className="border-b border-line">
-                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.hash')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.firstName')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.lastName')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.email')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.password')}</th>
-                  <th className="text-left px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.registered')}</th>
-                  <th className="text-right px-6 py-4 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">{t('admin.table.actions')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading && users.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="text-center py-16 text-[10px] text-muted uppercase tracking-[0.12em] font-bold">
-                      {t('admin.table.loading')}
-                    </td>
-                  </tr>
-                ) : users.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="text-center py-16 text-[10px] text-muted uppercase tracking-[0.12em] font-bold">
-                      {t('admin.table.empty')}
-                    </td>
-                  </tr>
-                ) : (
-                  users.map((u) => {
-                    const names = adminUserNames(u);
-                    return (
-                      <tr key={u.id} className="border-b border-line hover:bg-surface-2 transition-colors">
-                        <td className="px-6 py-4 text-xs font-semibold text-muted">#{u.id}</td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm font-bold text-ink">{names.firstName || '—'}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm font-bold text-ink">{names.lastName || '—'}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm text-muted font-medium">{u.email}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          {u.has_password ? (
-                            <span className="font-mono text-sm text-muted tracking-[0.12em]">••••••••</span>
-                          ) : (
-                            <span className="text-[10px] text-muted uppercase tracking-[0.12em] font-bold">{t('admin.table.sso')}</span>
-                          )}
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-xs text-muted font-medium">{formatDate(u.created_at)}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => setEditUser(u)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line text-[9px] font-semibold uppercase tracking-[0.12em] text-muted hover:bg-surface-2 hover:border-line transition-all"
-                            >
-                              <Pencil size={12} />
-                              {t('admin.table.edit')}
-                            </button>
-                            <button
-                              onClick={() => void handleSuspend(u.id)}
-                              disabled={!u.is_active}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-800 hover:bg-amber-100 transition-all disabled:opacity-40"
-                            >
-                              <X size={12} />
-                              Sperren
-                            </button>
-                            <button
-                              onClick={() => setDeleteConfirm(u.id)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-100 text-[9px] font-semibold uppercase tracking-[0.12em] text-red-500 hover:bg-red-50 transition-all"
-                            >
-                              <Trash2 size={12} />
-                              {t('admin.table.delete')}
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {aiConfig && authHeader && (
-          <motion.div layout className="mb-8 rounded-2xl border border-line bg-surface p-4 text-ink">
-            <button
-              type="button"
-              onClick={() => setModelsCollapsed((v) => !v)}
-              className="flex w-full items-center justify-between gap-3 rounded-xl border border-transparent px-1 py-1 text-left hover:bg-surface-2"
-            >
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-tight text-ink">generell: KI-Modelle</p>
-                <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">Nur ausklappen wenn du etwas ändern willst</p>
+          {error ? (
+            <Karte variante="zwei" style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2, color: 'var(--danger)' }} aria-hidden />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620 }}>Aktion fehlgeschlagen</p>
+                <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--muted)' }}>{error}</p>
               </div>
-              <span className="rounded-xl border border-line px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
-                {modelsCollapsed ? 'Ausklappen' : 'Einklappen'}
-              </span>
-            </button>
-            {!modelsCollapsed && (
-              <div className="mt-4 space-y-4">
-                <div className="bg-surface rounded-2xl border border-line p-4 text-ink">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold tracking-tight uppercase text-ink">KI-Engine Steuerung</p>
-                      <p className="text-[9px] text-muted uppercase tracking-[0.12em] font-bold mt-0.5">Umschalten zwischen Ollama (Lokal), Gemini & Mistral</p>
-                    </div>
-                    <div className="flex gap-2 bg-surface-2 p-1 rounded-xl border border-line">
-                      <button
-                        onClick={() => toggleAiProvider('ollama')}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
-                          aiConfig.active === 'ollama'
-                            ? 'bg-accent text-on-accent shadow-md'
-                            : 'text-muted hover:text-ink hover:bg-surface'
-                        }`}
-                      >
-                        Ollama (Lokal)
-                      </button>
-                      <button
-                        onClick={() => toggleAiProvider('deepseek')}
-                        disabled={!aiConfig.deepseekConfigured}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
-                          aiConfig.active === 'deepseek'
-                            ? 'bg-accent text-[var(--ink)] shadow-md'
-                            : aiConfig.deepseekConfigured
-                              ? 'text-muted hover:text-ink hover:bg-surface'
-                              : 'text-muted cursor-not-allowed'
-                        }`}
-                      >
-                        DeepSeek {!aiConfig.deepseekConfigured && <KeyRound size={10} className="inline ml-1" />}
-                      </button>
-                      <button
-                        onClick={() => toggleAiProvider('mistral')}
-                        disabled={!aiConfig.mistralConfigured}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
-                          aiConfig.active === 'mistral'
-                            ? 'bg-accent text-[var(--ink)] shadow-md'
-                            : aiConfig.mistralConfigured
-                              ? 'text-muted hover:text-ink hover:bg-surface'
-                              : 'text-muted cursor-not-allowed'
-                        }`}
-                      >
-                        Mistral {!aiConfig.mistralConfigured && <KeyRound size={10} className="inline ml-1" />}
-                      </button>
-                      <button
-                        onClick={() => toggleAiProvider('gemini')}
-                        disabled={!aiConfig.geminiConfigured}
-                        className={`px-4 py-2 rounded-lg text-[10px] font-semibold uppercase tracking-[0.12em] transition-all ${
-                          aiConfig.active === 'gemini'
-                            ? 'bg-accent text-[var(--ink)] shadow-md'
-                            : aiConfig.geminiConfigured
-                              ? 'text-muted hover:text-ink hover:bg-surface'
-                              : 'text-muted cursor-not-allowed'
-                        }`}
-                      >
-                        Gemini {!aiConfig.geminiConfigured && <KeyRound size={10} className="inline ml-1" />}
-                      </button>
-                    </div>
-                  </div>
-                </div>
+              <Knopf
+                variante="still"
+                onClick={() => setError('')}
+                aria-label="Meldung schließen"
+                style={{ minHeight: 44, minWidth: 44, padding: 0 }}
+              >
+                <X size={16} />
+              </Knopf>
+            </Karte>
+          ) : null}
 
-                <div className="bg-surface rounded-2xl border border-line p-5 space-y-3 text-ink">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                        <p className="text-sm font-semibold tracking-tight uppercase text-ink">
-                          Lokales Modell (Ollama · Gemma 4 E2B)
-                        </p>
-                      </div>
-                      <p className="text-[10px] text-muted font-medium mt-1">
-                        Kein API-Key für Benutzer erforderlich. Läuft lokal und privat im Docker-Netzwerk auf deinem NAS.
+          {/* --- Nutzer -------------------------------------------------- */}
+          {bereich === 'nutzer' ? (
+            <>
+              <div className="p-raster p-raster--2">
+                <Karte>
+                  <Kennzahl label="Registriert" wert={users.length} fuss="Konten insgesamt" />
+                </Karte>
+                <Karte>
+                  <Kennzahl label="Aktiv" wert={aktiv} fuss={`${users.length - aktiv} gesperrt`} />
+                </Karte>
+                <Karte>
+                  <Kennzahl label="Passwort" wert={mitPasswort} fuss="lokale Anmeldung" />
+                </Karte>
+                <Karte>
+                  <Kennzahl label="Google SSO" wert={users.length - mitPasswort} fuss="ohne Passwort" />
+                </Karte>
+              </div>
+
+              <Abschnitt
+                titel="Nutzerliste"
+                aktion={
+                  <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    {users.length} Einträge
+                  </span>
+                }
+              />
+
+              {loading && users.length === 0 ? (
+                <div className="p-raster p-raster--2">
+                  <Skelett hoehe={164} radius={18} />
+                  <Skelett hoehe={164} radius={18} />
+                  <Skelett hoehe={164} radius={18} />
+                  <Skelett hoehe={164} radius={18} />
+                </div>
+              ) : users.length === 0 ? (
+                <Karte variante="gross">
+                  <Leer
+                    symbol={<Users size={20} />}
+                    titel="Keine Nutzer sichtbar"
+                    text={
+                      error
+                        ? 'Die Liste kam nicht vom Server. Deine Daten sind gespeichert — es fehlt die Verbindung.'
+                        : 'Sobald sich jemand registriert, erscheint das Konto hier.'
+                    }
+                    aktion={
+                      <Knopf variante="rand" onClick={() => void fetchUsers()}>
+                        <RefreshCw size={15} /> Erneut versuchen
+                      </Knopf>
+                    }
+                  />
+                </Karte>
+              ) : (
+                <div style={KARTENRASTER}>
+                  {users.map((u) => {
+                    const names = adminUserNames(u);
+                    const voll = `${names.firstName} ${names.lastName}`.trim();
+                    return (
+                      <Karte key={u.id} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'flex-start',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                          }}
+                        >
+                          <div style={{ minWidth: 0 }}>
+                            <p
+                              style={{
+                                margin: 0,
+                                fontSize: 15,
+                                fontWeight: 620,
+                                letterSpacing: '-0.02em',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {voll || u.name || '—'}
+                            </p>
+                            <p
+                              style={{
+                                margin: '2px 0 0',
+                                fontSize: 12.5,
+                                color: 'var(--muted)',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {u.email}
+                            </p>
+                          </div>
+                          <span className="tabular-nums" style={{ fontSize: 12, color: 'var(--muted)' }}>
+                            #{u.id}
+                          </span>
+                        </div>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                          <Badge ton={u.is_active ? 'gut' : 'schlecht'}>
+                            {u.is_active ? 'aktiv' : 'gesperrt'}
+                          </Badge>
+                          <Badge>{u.has_password ? t('admin.table.password') : t('admin.table.sso')}</Badge>
+                          <span className="p-badge tabular-nums">{formatDate(u.created_at)}</span>
+                        </div>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 'auto' }}>
+                          <Knopf variante="rand" onClick={() => setEditUser(u)} style={{ padding: '0 14px' }}>
+                            <Pencil size={14} /> {t('admin.table.edit')}
+                          </Knopf>
+                          <Knopf
+                            variante="still"
+                            onClick={() => void handleSuspend(u.id)}
+                            disabled={!u.is_active}
+                            style={{ padding: '0 12px' }}
+                          >
+                            <X size={14} /> Sperren
+                          </Knopf>
+                          <Knopf
+                            variante="tinte"
+                            onClick={() => setDeleteConfirm(u.id)}
+                            style={{ padding: '0 14px' }}
+                          >
+                            <Trash2 size={14} /> {t('admin.table.delete')}
+                          </Knopf>
+                        </div>
+                      </Karte>
+                    );
+                  })}
+                </div>
+              )}
+
+              <Karte variante="zwei">
+                <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+                  Anmeldung über E-Mail und Passwort oder Google. Gesperrte Konten können sich nicht anmelden,
+                  gelöschte sind endgültig entfernt.
+                </p>
+              </Karte>
+            </>
+          ) : null}
+
+          {/* --- KI-Modelle ---------------------------------------------- */}
+          {bereich === 'ki' ? (
+            aiConfig ? (
+              <>
+                <Abschnitt
+                  titel="KI-Engine"
+                  aktion={<Badge ton="akzent">{anbieterName(aiConfig.active)}</Badge>}
+                />
+                <Karte style={SPALTE}>
+                  <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>
+                    Ein Wechsel testet den Anbieter mit dem gespeicherten Schlüssel und wird bei Fehlern
+                    zurückgenommen.
+                  </p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {anbieterListe.map((a) => (
+                      <Knopf
+                        key={a.id}
+                        variante={a.aktiv ? 'voll' : 'rand'}
+                        onClick={() => void toggleAiProvider(a.id)}
+                        disabled={!a.konfiguriert || a.aktiv}
+                        aria-pressed={a.aktiv}
+                      >
+                        {a.aktiv ? <CheckCircle2 size={14} /> : null}
+                        {a.label}
+                        {!a.konfiguriert ? <KeyRound size={13} /> : null}
+                      </Knopf>
+                    ))}
+                  </div>
+                  {anbieterListe.some((a) => !a.konfiguriert) ? (
+                    <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>
+                      Anbieter ohne Schlüssel lassen sich nicht umschalten — Schlüssel unten eintragen.
+                    </p>
+                  ) : null}
+                </Karte>
+
+                <KiKarte>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      gap: 12,
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 10.5,
+                          fontWeight: 650,
+                          letterSpacing: '0.07em',
+                          textTransform: 'uppercase',
+                          color: 'var(--ki-muted)',
+                        }}
+                      >
+                        Lokales Modell
+                      </p>
+                      <p style={{ margin: '4px 0 0', fontSize: 17, fontWeight: 560, letterSpacing: '-0.02em' }}>
+                        Ollama · privat im Docker-Netz
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.12em] px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        {aiConfig.active === 'ollama' ? 'Aktiver Standard' : 'Bereit'}
-                      </span>
-                    </div>
+                    <Badge ton={aiConfig.active === 'ollama' ? 'gut' : 'akzent'}>
+                      {aiConfig.active === 'ollama' ? 'aktiver Standard' : 'bereit'}
+                    </Badge>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-surface-2 p-3.5 rounded-xl border border-line font-medium">
-                    <div>
-                      <span className="text-[9px] uppercase tracking-wider font-bold text-muted block">Ollama URL (Docker)</span>
-                      <span className="font-mono text-ink font-semibold">{aiConfig.ollama?.baseUrl || 'http://ollama:11434'}</span>
-                    </div>
-                    <div>
-                      <span className="text-[9px] uppercase tracking-wider font-bold text-muted block">Lokales Modell</span>
-                      <span className="font-mono text-ink font-semibold">{aiConfig.ollama?.model || 'gemma4:e2b'}</span>
-                    </div>
+                  <div className="p-raster p-raster--2" style={{ marginTop: 14 }}>
+                    <Kennzahl
+                      label="Server"
+                      wert={
+                        <span style={{ fontSize: 14, fontWeight: 600 }}>
+                          {aiConfig.ollama?.baseUrl || 'http://ollama:11434'}
+                        </span>
+                      }
+                    />
+                    <Kennzahl
+                      label="Modell"
+                      wert={
+                        <span style={{ fontSize: 14, fontWeight: 600 }}>
+                          {aiConfig.ollama?.model || 'gemma4:e2b'}
+                        </span>
+                      }
+                    />
                   </div>
-                </div>
-                <motion.div layout className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                  <p style={{ margin: '12px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--ki-muted)' }}>
+                    Kein Schlüssel nötig, keine Daten verlassen das NAS.
+                  </p>
+                </KiKarte>
+
+                <Abschnitt
+                  titel="API-Schlüssel"
+                  aktion={<span style={{ fontSize: 12, color: 'var(--muted)' }}>nur überschreiben</span>}
+                />
+                <div className="p-raster" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
                   <ApiKeyEditor
                     provider="deepseek"
                     label="DeepSeek API-Key"
@@ -1732,23 +2199,304 @@ export default function AdminPage() {
                     authHeader={authHeader}
                     onSaved={fetchAiConfig}
                   />
-                </motion.div>
-                <ModelConfigPanel aiConfig={aiConfig} authHeader={authHeader} onSaved={fetchAiConfig} />
+                </div>
+
+                <Abschnitt
+                  titel="Modell-Mapping"
+                  aktion={
+                    <Knopf
+                      variante="still"
+                      onClick={() => setModelsCollapsed((v) => !v)}
+                      aria-expanded={!modelsCollapsed}
+                      style={{ padding: '0 12px' }}
+                    >
+                      {modelsCollapsed ? 'Ausklappen' : 'Einklappen'}
+                    </Knopf>
+                  }
+                />
+                {modelsCollapsed ? (
+                  <Karte variante="zwei">
+                    <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+                      Pro Bereich ({aiConfig.areas.length}) ist ein Modell hinterlegt. Ausklappen, wenn du eines
+                      ändern willst — die Änderung landet in der .env.
+                    </p>
+                  </Karte>
+                ) : (
+                  <ModelConfigPanel aiConfig={aiConfig} authHeader={authHeader} onSaved={fetchAiConfig} />
+                )}
+              </>
+            ) : (
+              <Karte variante="gross">
+                <Leer
+                  symbol={<KeyRound size={20} />}
+                  titel="KI-Konfiguration nicht geladen"
+                  text="Der Server hat keine Modell- und Schlüsselangaben zurückgegeben."
+                  aktion={
+                    <Knopf variante="rand" onClick={() => void fetchAiConfig()}>
+                      <RefreshCw size={15} /> Erneut versuchen
+                    </Knopf>
+                  }
+                />
+              </Karte>
+            )
+          ) : null}
+
+          {/* --- Coach-Kennzahlen ---------------------------------------- */}
+          {bereich === 'coach' ? (
+            aiConfig ? (
+              <>
+                <div className="p-raster p-raster--3">
+                  <Karte>
+                    <Kennzahl label="Coach-Bereiche" wert={coachBereiche.length} fuss="Workout und Ernährung" />
+                  </Karte>
+                  <Karte>
+                    <Kennzahl label="Anbieter bereit" wert={`${bereitAnzahl}/4`} fuss="Schlüssel hinterlegt" />
+                  </Karte>
+                  <Karte>
+                    <Kennzahl
+                      label="Aktive Engine"
+                      wert={
+                        <span style={{ fontSize: 15, fontWeight: 600 }}>{anbieterName(aiConfig.active)}</span>
+                      }
+                    />
+                  </Karte>
+                </div>
+
+                <Abschnitt
+                  titel="Modelle im Coach"
+                  aktion={<Sparkles size={15} style={{ color: 'var(--muted)' }} aria-hidden />}
+                />
+
+                {coachBereiche.length === 0 ? (
+                  <Karte variante="gross">
+                    <Leer
+                      symbol={<Sparkles size={20} />}
+                      titel="Noch keine Coach-Bereiche"
+                      text="Der Server hat keine Coach-Bereiche gemeldet. Sobald sie konfiguriert sind, stehen hier die Modelle."
+                      aktion={
+                        <Knopf variante="rand" onClick={() => void fetchAiConfig()}>
+                          <RefreshCw size={15} /> Erneut laden
+                        </Knopf>
+                      }
+                    />
+                  </Karte>
+                ) : (
+                  <div className="p-raster p-raster--2">
+                    {coachBereiche.map((area) => (
+                      <Karte key={area.id} style={SPALTE}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'baseline',
+                            justifyContent: 'space-between',
+                            gap: 10,
+                          }}
+                        >
+                          <span style={{ fontSize: 15, fontWeight: 620, letterSpacing: '-0.02em' }}>
+                            {area.label}
+                          </span>
+                          <Badge ton="akzent">{anbieterName(aiConfig.active)}</Badge>
+                        </div>
+                        <div>
+                          {anbieterListe.map((a) => {
+                            const modell =
+                              aiConfig.models[a.id]?.[area.id] ?? area.recommended[a.id]?.model ?? '—';
+                            const passt = modell === area.recommended[a.id]?.model;
+                            return (
+                              <div className="p-zeile" key={a.id} style={{ minHeight: 44 }}>
+                                <span className="p-zeile__haupt">
+                                  <span className="p-zeile__titel">{a.label}</span>
+                                  <span
+                                    className="p-zeile__neben"
+                                    style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                                  >
+                                    {modell}
+                                  </span>
+                                </span>
+                                <Badge ton={passt ? 'gut' : 'warn'}>
+                                  {passt ? 'Empfehlung' : 'abweichend'}
+                                </Badge>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </Karte>
+                    ))}
+                  </div>
+                )}
+
+                <Karte variante="zwei">
+                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+                    Diese Werte sind gelesen, nicht geschätzt: Sie zeigen, welches Modell der Coach je Bereich
+                    benutzt und ob es der Empfehlung entspricht. Ändern lässt sich das unter KI-Modelle.
+                  </p>
+                </Karte>
+              </>
+            ) : (
+              <Karte variante="gross">
+                <Leer
+                  symbol={<Sparkles size={20} />}
+                  titel="Coach-Kennzahlen nicht geladen"
+                  text="Ohne Antwort vom Server gibt es hier nichts zu zeigen."
+                  aktion={
+                    <Knopf variante="rand" onClick={() => void fetchAiConfig()}>
+                      <RefreshCw size={15} /> Erneut versuchen
+                    </Knopf>
+                  }
+                />
+              </Karte>
+            )
+          ) : null}
+
+          {/* --- Systemwerte --------------------------------------------- */}
+          {bereich === 'system' ? (
+            aiConfig ? (
+              <>
+                <div className="p-raster p-raster--2">
+                  <Karte>
+                    <Kennzahl
+                      label="KI-Engine"
+                      wert={
+                        <span style={{ fontSize: 15, fontWeight: 600 }}>{anbieterName(aiConfig.active)}</span>
+                      }
+                      fuss={`${bereitAnzahl} von 4 Anbietern bereit`}
+                    />
+                  </Karte>
+                  <Karte>
+                    <Kennzahl
+                      label="Ollama"
+                      wert={
+                        <span style={{ fontSize: 14, fontWeight: 600 }}>
+                          {aiConfig.ollama?.baseUrl || 'http://ollama:11434'}
+                        </span>
+                      }
+                      fuss={aiConfig.ollama?.model || 'gemma4:e2b'}
+                    />
+                  </Karte>
+                </div>
+
+                <Abschnitt titel="Zugänge" />
+                <Karte>
+                  <Zeile
+                    titel="Ollama (lokal)"
+                    neben="kein Schlüssel nötig"
+                    wert={
+                      <Badge ton={aiConfig.ollamaConfigured ? 'gut' : 'warn'}>
+                        {aiConfig.ollamaConfigured ? 'bereit' : 'fehlt'}
+                      </Badge>
+                    }
+                  />
+                  {(['deepseek', 'mistral', 'gemini'] as const).map((id) => (
+                    <Zeile
+                      key={id}
+                      titel={anbieterName(id)}
+                      neben={aiConfig.keys[id]?.masked ?? 'kein Schlüssel hinterlegt'}
+                      wert={
+                        <Badge ton={aiConfig.keys[id]?.configured ? 'gut' : 'warn'}>
+                          {aiConfig.keys[id]?.configured ? 'gesetzt' : 'fehlt'}
+                        </Badge>
+                      }
+                    />
+                  ))}
+                </Karte>
+
+                <Abschnitt
+                  titel="Modelle je Bereich"
+                  aktion={
+                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      für {anbieterName(aiConfig.active)}
+                    </span>
+                  }
+                />
+                <Karte>
+                  {aiConfig.areas.map((area) => (
+                    <Zeile
+                      key={area.id}
+                      titel={area.label}
+                      neben={aiConfig.models[aktiverAnbieter]?.[area.id] ?? '—'}
+                      wert={
+                        aiConfig.models[aktiverAnbieter]?.[area.id] ===
+                        area.recommended[aktiverAnbieter]?.model ? (
+                          <Badge ton="gut">Empfehlung</Badge>
+                        ) : (
+                          <Badge ton="warn">abweichend</Badge>
+                        )
+                      }
+                    />
+                  ))}
+                </Karte>
+
+                <Karte variante="zwei">
+                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--muted)' }}>
+                    Schlüssel und Serveradressen stehen in der .env des Hosts. Änderungen brauchen einen Neustart
+                    des Containers.
+                  </p>
+                </Karte>
+              </>
+            ) : (
+              <Karte variante="gross">
+                <Leer
+                  symbol={<Database size={20} />}
+                  titel="Systemwerte nicht geladen"
+                  text="Der Server hat die Konfiguration nicht zurückgegeben."
+                  aktion={
+                    <Knopf variante="rand" onClick={() => void fetchAiConfig()}>
+                      <RefreshCw size={15} /> Erneut versuchen
+                    </Knopf>
+                  }
+                />
+              </Karte>
+            )
+          ) : null}
+
+          {/* --- Eingriffe ----------------------------------------------- */}
+          {bereich === 'eingriffe' ? (
+            <Karte variante="gross">
+              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <span
+                  aria-hidden
+                  style={{
+                    display: 'grid',
+                    placeItems: 'center',
+                    width: 44,
+                    height: 44,
+                    flexShrink: 0,
+                    borderRadius: 'var(--radius-sm)',
+                    background: 'var(--warn-soft)',
+                    color: 'var(--warn)',
+                  }}
+                >
+                  <AlertTriangle size={20} />
+                </span>
+                <div style={{ minWidth: 0 }}>
+                  <p style={{ margin: 0, fontSize: 15, fontWeight: 620, letterSpacing: '-0.02em' }}>
+                    Eingriffe wirken sofort
+                  </p>
+                  <p style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--muted)' }}>
+                    Löschen entfernt ein Konto samt Daten endgültig (mit Rückfrage), Sperren nimmt den Zugang,
+                    die Migration schreibt Datenbank-Inhalte um. Nichts davon lässt sich zurücknehmen.
+                  </p>
+                </div>
               </div>
-            )}
-          </motion.div>
-        )}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
+                <Knopf variante="rand" onClick={() => setBereich('nutzer')}>
+                  <Users size={15} /> Zu den Nutzern
+                </Knopf>
+                <Knopf variante="rand" onClick={() => setBereich('system')}>
+                  <Database size={15} /> Systemwerte prüfen
+                </Knopf>
+              </div>
+            </Karte>
+          ) : null}
 
-        {authHeader && <DataMigrationPanel authHeader={authHeader} />}
-
-        {error && (
-          <div className="text-red-500 text-xs font-bold bg-red-50 p-4 rounded-2xl mb-6 border border-red-100">
-            {error}
-          </div>
-        )}
-
-        
-      </main>
-    </div>
+          {/* Migration bleibt geladen, auch wenn der Bereich zu ist — die Statusabfrage läuft weiter. */}
+          {authHeader ? (
+            <div style={{ display: bereich === 'eingriffe' ? 'block' : 'none' }}>
+              <DataMigrationPanel authHeader={authHeader} />
+            </div>
+          ) : null}
+        </div>
+      </VerwaltungsRahmen>
+    </>
   );
 }

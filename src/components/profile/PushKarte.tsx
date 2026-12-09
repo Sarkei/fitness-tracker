@@ -11,7 +11,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Bell, BellOff, Check, Loader2, Smartphone } from 'lucide-react';
+import { AlertCircle, Bell, BellOff, Check, Loader2, Smartphone } from 'lucide-react';
+import { Badge, Knopf, Schalter } from '@/src/components/kit/kit';
 
 type Status = { angemeldet: number; konfiguriert: boolean };
 
@@ -35,18 +36,6 @@ const GRUND_TEXT: Record<string, string> = {
   ruhezeit: 'Ruhezeit (22–6 Uhr)',
   tageslimit: 'Tageslimit der Art erreicht',
   'kein-geraet': 'kein Gerät angemeldet',
-};
-
-/**
- * Überschrift in den Listen — als Inline-Stil, weil die Apps unterschiedliche
- * Tailwind-Farbnamen haben (`brand`, `leaf`, `accent`) oder gar keine.
- */
-const ueberschrift: React.CSSProperties = {
-  fontSize: 10,
-  fontWeight: 700,
-  textTransform: 'uppercase',
-  letterSpacing: '0.04em',
-  color: 'var(--muted, #55635c)',
 };
 
 /** Holt den Auth-Header der jeweiligen App (Token liegt in unterschiedlichen Schlüsseln). */
@@ -95,45 +84,6 @@ function schluesselAlsBytes(b64: string): BufferSource {
   for (let i = 0; i < roh.length; i += 1) arr[i] = roh.charCodeAt(i);
   return arr as unknown as BufferSource;
 }
-
-/*
- * Knopf-Stile als Konstanten statt Tailwind-Klassen.
- *
- * **Warum:** Die Apps haben unterschiedliche Farbnamen (`brand`, `leaf`,
- * `accent`) — oder wie Mitfahr gar keine Theme-Farben, nur Zinc-Klassen. Ein
- * Button mit `bg-accent` hat deshalb in mehreren Apps keinen Hintergrund und
- * ist praktisch unsichtbar.
- *
- * Diese Stile nutzen die CSS-Variablen, die in jeder App existieren, mit
- * Rückfallwerten. Damit sieht der Button überall gleich aus.
- */
-const knopfPrimaer: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  borderRadius: 8,
-  padding: '9px 14px',
-  fontSize: 11.5,
-  fontWeight: 600,
-  background: 'var(--accent, #2f7d5a)',
-  color: 'var(--on-accent, #ffffff)',
-  border: '1px solid var(--accent, #2f7d5a)',
-  cursor: 'pointer',
-};
-
-const knopfLeise: React.CSSProperties = {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 6,
-  borderRadius: 8,
-  padding: '9px 14px',
-  fontSize: 11.5,
-  fontWeight: 600,
-  background: 'transparent',
-  color: 'var(--muted, #55635c)',
-  border: '1px solid var(--line, #dde3df)',
-  cursor: 'pointer',
-};
 
 export default function PushKarte({
   basis = '/api/push',
@@ -297,77 +247,61 @@ export default function PushKarte({
   };
 
   return (
-    <div className="app-card">
-      <p className="app-label flex items-center justify-between">
-        <span className="flex items-center gap-1.5">
-          <Bell size={12} /> {titel}
+    <section className="p-karte" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 620 }}>
+          <Bell size={14} aria-hidden style={{ color: 'var(--accent)' }} /> {titel}
         </span>
         {diesesGeraet && (
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 4,
-              borderRadius: 999,
-              padding: '2px 8px',
-              fontSize: 9.5,
-              fontWeight: 700,
-              textTransform: 'none',
-              letterSpacing: 0,
-              background: 'var(--accent-soft, #e6f1eb)',
-              color: 'var(--accent-ink, #b9e8d0)',
-            }}
-          >
-            <Check size={9} /> aktiv
-          </span>
+          <Badge ton="gut">
+            <Check size={10} aria-hidden /> aktiv
+          </Badge>
         )}
-      </p>
+      </div>
 
-      <p className="mt-2 text-[12px] leading-relaxed text-muted">{beschreibung}</p>
+      <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: 'var(--muted)' }}>{beschreibung}</p>
 
       {!f.moeglich ? (
-        <p className="mt-3 flex items-start gap-2 rounded-lg bg-surface-2 px-2.5 py-2 text-[11.5px] text-muted">
-          <Smartphone size={13} className="mt-0.5 shrink-0" />
+        <p
+          style={{
+            margin: 0,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 8,
+            padding: '10px 12px',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--surface-2)',
+            fontSize: 12,
+            lineHeight: 1.5,
+            color: 'var(--muted)',
+          }}
+        >
+          <Smartphone size={14} aria-hidden style={{ marginTop: 2, flexShrink: 0 }} />
           {f.grund}
         </p>
       ) : (
         <>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {!diesesGeraet ? (
-              <button
-                type="button"
-                onClick={() => void anmelden()}
-                disabled={laeuft}
-                style={knopfPrimaer}
-              >
-                {laeuft ? <Loader2 size={12} className="animate-spin" /> : <Bell size={12} />}
+              <Knopf variante="voll" disabled={laeuft} onClick={() => void anmelden()}>
+                {laeuft ? <Loader2 size={14} aria-hidden /> : <Bell size={14} aria-hidden />}
                 Dieses Gerät anmelden
-              </button>
+              </Knopf>
             ) : (
               <>
-                <button
-                  type="button"
-                  onClick={() => void testen()}
-                  disabled={laeuft}
-                  style={knopfPrimaer}
-                >
-                  {laeuft ? <Loader2 size={12} className="animate-spin" /> : <Bell size={12} />}
+                <Knopf variante="voll" disabled={laeuft} onClick={() => void testen()}>
+                  {laeuft ? <Loader2 size={14} aria-hidden /> : <Bell size={14} aria-hidden />}
                   Testnachricht
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void abmelden()}
-                  disabled={laeuft}
-                  style={knopfLeise}
-                >
-                  <BellOff size={12} /> Abmelden
-                </button>
+                </Knopf>
+                <Knopf variante="rand" disabled={laeuft} onClick={() => void abmelden()}>
+                  <BellOff size={14} aria-hidden /> Abmelden
+                </Knopf>
               </>
             )}
           </div>
 
           {status && status.angemeldet > 0 && (
-            <p className="mt-2 text-[10.5px] text-muted">
+            <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
               {status.angemeldet} {status.angemeldet === 1 ? 'Gerät' : 'Geräte'} angemeldet.
             </p>
           )}
@@ -376,114 +310,109 @@ export default function PushKarte({
 
       {meldung && (
         <p
+          role="status"
           style={{
-            marginTop: 8,
-            borderRadius: 8,
-            padding: '6px 10px',
-            fontSize: 11,
-            background:
-              meldung.art === 'ok' ? 'var(--accent-soft, #e6f1eb)' : 'var(--danger-soft, #fbecea)',
-            color: meldung.art === 'ok' ? 'var(--accent-ink, #b9e8d0)' : 'var(--danger, #b4453a)',
+            margin: 0,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 6,
+            borderRadius: 'var(--radius-sm)',
+            padding: '8px 10px',
+            fontSize: 12,
+            lineHeight: 1.5,
+            background: meldung.art === 'ok' ? 'var(--success-soft)' : 'var(--danger-soft)',
+            color: meldung.art === 'ok' ? 'var(--success)' : 'var(--danger)',
           }}
         >
+          {meldung.art === 'ok' ? <Check size={13} aria-hidden style={{ marginTop: 2 }} /> : null}
           {meldung.text}
         </p>
       )}
 
       {/* ── Was benachrichtigt wird ─────────────────────────────────────── */}
       {kategorien.length > 0 && (
-        <div style={{ marginTop: 16, borderTop: '1px solid var(--line, #dde3df)', paddingTop: 12 }}>
-          <p style={ueberschrift}>Was du bekommst</p>
-          <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ marginTop: 4, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+          <p
+            style={{
+              margin: 0,
+              fontSize: 11,
+              fontWeight: 650,
+              letterSpacing: '.07em',
+              textTransform: 'uppercase',
+              color: 'var(--muted)',
+            }}
+          >
+            Was du bekommst
+          </p>
+          <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column' }}>
             {kategorien.map((k) => (
-              <label
+              <div
                 key={k.kategorie}
                 style={{
                   display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 10,
-                  padding: '8px 0',
-                  borderBottom: '1px solid var(--line, #dde3df)',
-                  cursor: 'pointer',
+                  alignItems: 'center',
+                  gap: 12,
+                  padding: '10px 0',
+                  borderBottom: '1px solid var(--line)',
                 }}
               >
-                <input
-                  type="checkbox"
-                  checked={k.aktiv}
-                  onChange={(e) => void umschalten(k.kategorie, e.target.checked)}
-                  style={{
-                    marginTop: 2,
-                    width: 16,
-                    height: 16,
-                    flexShrink: 0,
-                    accentColor: 'var(--accent, #2f7d5a)',
-                    cursor: 'pointer',
-                  }}
-                />
-                <span style={{ minWidth: 0 }}>
-                  <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--ink, #ededed)' }}>
+                <span style={{ minWidth: 0, flex: 1 }}>
+                  <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
                     {k.titel}
                   </span>
-                  <span style={{ display: 'block', fontSize: 10.5, lineHeight: 1.4, color: 'var(--muted, #55635c)' }}>
+                  <span style={{ display: 'block', fontSize: 11.5, lineHeight: 1.45, color: 'var(--muted)' }}>
                     {k.beschreibung}
                   </span>
                 </span>
-              </label>
+                <Schalter
+                  an={k.aktiv}
+                  onChange={(an) => void umschalten(k.kategorie, an)}
+                  label={k.titel}
+                />
+              </div>
             ))}
           </div>
-          <p style={{ marginTop: 8, fontSize: 10, lineHeight: 1.4, color: 'var(--muted, #55635c)' }}>
-            Ruhezeit 22–6 Uhr. Höchstens sechs Meldungen je Art und Tag. Dringendes (Tore, Anpfiff,
-            Freigaben) geht immer durch.
+          <p style={{ margin: '10px 0 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+            Ruhezeit 22–6 Uhr. Höchstens sechs Meldungen je Art und Tag.
           </p>
         </div>
       )}
 
       {/* ── Was zuletzt rausging ───────────────────────────────────────── */}
       {verlauf.length > 0 && (
-        <div style={{ marginTop: 12, borderTop: '1px solid var(--line, #dde3df)', paddingTop: 12 }}>
-          <button
-            type="button"
-            onClick={() => setVerlaufOffen((o) => !o)}
-            style={{
-              display: 'flex',
-              width: '100%',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              background: 'transparent',
-              border: 0,
-              padding: 0,
-              cursor: 'pointer',
-            }}
-          >
-            <span style={ueberschrift}>Zuletzt gesendet</span>
-            <span style={{ fontSize: 10.5, color: 'var(--muted, #55635c)' }}>
+        <div style={{ marginTop: 4, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+          <Knopf variante="still" weit onClick={() => setVerlaufOffen((o) => !o)}>
+            <span style={{ flex: 1, textAlign: 'left', fontSize: 12, fontWeight: 620 }}>Zuletzt gesendet</span>
+            <span style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>
               {verlaufOffen ? 'ausblenden' : `${verlauf.length} ansehen`}
             </span>
-          </button>
+          </Knopf>
 
           {verlaufOffen && (
-            <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
               {verlauf.map((v, i) => {
                 const angekommen = v.stand === 'gesendet';
                 return (
                   <div
                     key={`${v.zeit}-${v.ereignis}-${i}`}
                     style={{
-                      borderRadius: 8,
-                      padding: '7px 9px',
-                      background: 'var(--surface-2, #f4f6f5)',
-                      opacity: angekommen ? 1 : 0.72,
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '8px 10px',
+                      border: '1px solid var(--line)',
+                      background: 'var(--surface-2)',
+                      opacity: angekommen ? 1 : 0.8,
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                      <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink, #ededed)' }}>{v.titel}</span>
-                      <span style={{ flexShrink: 0, fontSize: 9.5, color: 'var(--muted, #55635c)' }}>{v.zeit}</span>
+                      <span style={{ fontSize: 12.5, fontWeight: 620, color: 'var(--ink)' }}>{v.titel}</span>
+                      <span style={{ flexShrink: 0, fontSize: 10.5, color: 'var(--muted)' }}>{v.zeit}</span>
                     </div>
-                    <p style={{ margin: '2px 0 0', fontSize: 10.5, lineHeight: 1.4, color: 'var(--muted, #55635c)' }}>
+                    <p style={{ margin: '2px 0 0', fontSize: 11.5, lineHeight: 1.45, color: 'var(--muted)' }}>
                       {v.text}
                     </p>
                     {!angekommen && (
-                      <p style={{ margin: '4px 0 0', fontSize: 9.5, fontWeight: 600, color: 'var(--danger, #b4453a)' }}>
+                      <p style={{ margin: '4px 0 0', display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, fontWeight: 600, color: 'var(--danger)' }}>
+                        <AlertCircle size={12} aria-hidden />
                         nicht zugestellt: {v.grund ? (GRUND_TEXT[v.grund] ?? v.grund) : 'unbekannt'}
                       </p>
                     )}
@@ -494,6 +423,6 @@ export default function PushKarte({
           )}
         </div>
       )}
-    </div>
+    </section>
   );
 }

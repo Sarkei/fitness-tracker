@@ -10,6 +10,7 @@
  * aus dem Verlauf sieht man, wo es hochging.
  */
 
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -24,6 +25,15 @@ import {
   Zap,
 } from 'lucide-react';
 import { api } from '@/src/lib/api';
+import {
+  Balken,
+  Karte,
+  Kennzahl,
+  Knopf,
+  Leer,
+  Seitenkopf,
+  Skelett,
+} from '@/src/components/kit/kit';
 import RouteKarte from './RouteKarte';
 
 type Punkt = {
@@ -152,7 +162,7 @@ function Linie({
   const echte = werte.filter((v): v is number => v != null && Number.isFinite(v));
   if (echte.length < 2) {
     return (
-      <p className="py-6 text-center text-[11.5px] text-[var(--text-muted)]">
+      <p className="py-6 text-center text-[11.5px] text-[var(--muted)]">
         Für dieses Diagramm liegen keine Werte vor.
       </p>
     );
@@ -241,7 +251,7 @@ function Linie({
             x2={w}
             y1={y(linie)}
             y2={y(linie)}
-            stroke="var(--border-muted)"
+            stroke="var(--line)"
             strokeWidth={1}
             strokeDasharray={i === 1 ? '2 3' : undefined}
             vectorEffect="non-scaling-stroke"
@@ -255,7 +265,7 @@ function Linie({
             x2={m.x}
             y1={0}
             y2={h}
-            stroke="var(--border-muted)"
+            stroke="var(--line)"
             strokeWidth={1}
             strokeDasharray="2 4"
             opacity={0.6}
@@ -294,7 +304,7 @@ function Linie({
               cy={y(aktiverWert)}
               r={3}
               fill={farbe}
-              stroke="var(--card-bg)"
+              stroke="var(--surface)"
               strokeWidth={1.5}
               vectorEffect="non-scaling-stroke"
             />
@@ -304,7 +314,7 @@ function Linie({
 
       {/* Achsenwerte rechts, damit nichts verdeckt wird */}
       <div
-        className="pointer-events-none absolute inset-y-0 right-0 flex flex-col justify-between pl-1 text-[9px] leading-none text-[var(--text-muted)]"
+        className="pointer-events-none absolute inset-y-0 right-0 flex flex-col justify-between pl-1 text-[9px] leading-none text-[var(--muted)]"
         style={{ height: h }}
       >
         <span>{zeige(hi)}{einheit ? ` ${einheit}` : ''}</span>
@@ -314,7 +324,7 @@ function Linie({
 
       {/* Wert und Zeitpunkt des angetippten Punkts */}
       {aktiverWert != null && Number.isFinite(aktiverWert) && (
-        <div className="pointer-events-none absolute left-0 top-0 rounded-md bg-[var(--card-bg)]/95 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums shadow-sm">
+        <div className="pointer-events-none absolute left-0 top-0 rounded-md bg-[var(--surface)]/95 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums shadow-sm">
           {zeige(aktiverWert)}
           {einheit ? ` ${einheit}` : ''}
           {hatZeiten ? ` · ${alsZeit(Number(zeiten![aktiverIdx!]) || 0)}` : ''}
@@ -323,7 +333,7 @@ function Linie({
 
       {/* Zeitachse: vier Marken, damit man weiss, wann was passiert ist */}
       {marken.length > 0 ? (
-        <div className="relative mt-1 h-3 text-[9px] tabular-nums text-[var(--text-muted)]">
+        <div className="relative mt-1 h-3 text-[9px] tabular-nums text-[var(--muted)]">
           {marken.map((m, i) => (
             <span
               key={i}
@@ -336,7 +346,7 @@ function Linie({
         </div>
       ) : (
         xLabels && (
-          <div className="mt-1 flex justify-between text-[9px] text-[var(--text-muted)]">
+          <div className="mt-1 flex justify-between text-[9px] text-[var(--muted)]">
             <span>{xLabels[0]}</span>
             <span>{xLabels[1]}</span>
           </div>
@@ -346,15 +356,42 @@ function Linie({
   );
 }
 
-/** Kachel für einen Kennwert. */
+/** Kachel für einen Kennwert — gleiche Sprache wie im Rest der App. */
 function Wert({ label, wert, einheit }: { label: string; wert: string; einheit?: string }) {
+  const [zahl, ...rest] = wert.split(' ');
+  return <Kennzahl label={label} wert={rest.length ? zahl : wert} einheit={einheit ?? (rest.length ? rest.join(' ') : undefined)} />;
+}
+
+/** Titelzeile innerhalb einer Karte. */
+function Blocktitel({
+  titel,
+  icon,
+  rechts,
+}: {
+  titel: string;
+  icon?: ReactNode;
+  rechts?: string;
+}) {
   return (
-    <div className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-3 py-3">
-      <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">{label}</p>
-      <p className="mt-1 text-[17px] font-semibold tabular-nums">
-        {wert}
-        {einheit && <span className="ml-0.5 text-[11px] font-normal text-[var(--text-muted)]">{einheit}</span>}
-      </p>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
+      {icon ? <span style={{ color: 'var(--accent)', display: 'inline-flex' }}>{icon}</span> : null}
+      <span
+        style={{
+          fontSize: 11.5,
+          fontWeight: 650,
+          letterSpacing: '0.06em',
+          textTransform: 'uppercase',
+          color: 'var(--muted)',
+        }}
+      >
+        {titel}
+      </span>
+      <span style={{ flex: 1 }} />
+      {rechts ? (
+        <span style={{ fontSize: 11.5, color: 'var(--muted)' }} className="tabular-nums">
+          {rechts}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -474,348 +511,303 @@ export default function EinheitPage() {
 
   if (laedt) {
     return (
-      <div className="flex items-center justify-center gap-2 py-20 text-sm text-[var(--text-muted)]">
-        <Loader2 className="h-4 w-4 animate-spin" /> Einheit wird geladen …
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Skelett hoehe={26} breite="55%" />
+        <Skelett hoehe={104} radius={22} />
+        <Skelett hoehe={220} radius={26} />
       </div>
     );
   }
 
   if (fehler || !einheit) {
     return (
-      <div className="space-y-4">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--simple-accent)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Zurück
-        </button>
-        <p className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 text-sm text-[var(--text-muted)]">
-          {fehler ?? 'Einheit nicht gefunden.'}
-        </p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <Knopf variante="still" onClick={() => navigate(-1)}>
+          <ArrowLeft size={16} /> Zurück
+        </Knopf>
+        <Karte>
+          <Leer
+            symbol={<Activity size={22} />}
+            titel="Einheit nicht gefunden"
+            text={fehler ?? 'Diese Einheit gibt es nicht mehr — vielleicht wurde sie auf der Uhr gelöscht.'}
+            aktion={
+              <Knopf variante="rand" onClick={() => navigate('/training')}>
+                Zum Training
+              </Knopf>
+            }
+          />
+        </Karte>
       </div>
     );
   }
 
+  const kopfzeile = `${typLabel(einheit.type)}${einheit.source === 'garmin' ? ' · von der Uhr' : ''}`;
+
   return (
-    <div className="space-y-4 lg:space-y-5">
-      {/* Kopf wie auf jeder anderen Seite */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
-            <Activity className="h-3 w-3" />
-            {typLabel(einheit.type)}
-            {einheit.source === 'garmin' && <span className="normal-case tracking-normal">· von der Uhr</span>}
-          </p>
-          <h1 className="mt-0.5 truncate text-[22px] font-semibold text-[var(--foreground)]">
-            {einheit.name || typLabel(einheit.type)}
-          </h1>
-          <p className="text-[12px] text-[var(--text-muted)]">{datumText}</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <Seitenkopf
+        augenbraue={kopfzeile}
+        titel={einheit.name || typLabel(einheit.type)}
+        hinweis={datumText}
+        aktion={
+          <Knopf variante="rand" onClick={() => navigate('/training')}>
+            <ArrowLeft size={15} /> Zum Training
+          </Knopf>
+        }
+      />
+
+      {/* Kennzahlen: die erste ist der Held, der Rest in zwei Spalten. */}
+      <Karte variante="gross">
+        <div className="p-raster p-raster--auto">
+          {distanzKm != null ? (
+            <Kennzahl label="Distanz" wert={distanzKm.toFixed(2)} einheit="km" held />
+          ) : (
+            <Kennzahl label="Dauer" wert={dauerText(dauerSek)} held />
+          )}
+          <Kennzahl label="Dauer" wert={dauerText(dauerSek)} />
+          {tempoWert && <Kennzahl label="Pace" wert={tempoWert.replace(' min/km', '')} einheit="min/km" />}
+          {einheit.avg_hr != null && (
+            <Kennzahl label="Puls Ø" wert={String(Math.round(einheit.avg_hr))} einheit="bpm" />
+          )}
+          {einheit.max_hr != null && (
+            <Kennzahl label="Puls max." wert={String(Math.round(einheit.max_hr))} einheit="bpm" />
+          )}
+          {einheit.calories != null && (
+            <Kennzahl label="Kalorien" wert={String(Math.round(einheit.calories))} einheit="kcal" />
+          )}
+          {einheit.total_elevation_gain != null && (
+            <Kennzahl label="Aufstieg" wert={String(Math.round(einheit.total_elevation_gain))} einheit="m" />
+          )}
         </div>
-        <Link
-          to="/training"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-muted)] px-3 py-1.5 text-[11.5px] font-semibold text-[var(--text-muted)] transition hover:text-[var(--foreground)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" /> Zurück zum Training
-        </Link>
-      </div>
+      </Karte>
 
-      {/* Kennzahlen */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-        {distanzKm != null && <Wert label="Distanz" wert={distanzKm.toFixed(2)} einheit="km" />}
-        <Wert label="Dauer" wert={dauerText(dauerSek)} />
-        {tempoWert && <Wert label="Pace" wert={tempoWert} />}
-        {einheit.avg_hr != null && <Wert label="Puls Ø" wert={String(Math.round(einheit.avg_hr))} einheit="bpm" />}
-        {einheit.max_hr != null && <Wert label="Puls max." wert={String(Math.round(einheit.max_hr))} einheit="bpm" />}
-        {einheit.calories != null && <Wert label="Kalorien" wert={String(Math.round(einheit.calories))} einheit="kcal" />}
-        {einheit.total_elevation_gain != null && (
-          <Wert label="Aufstieg" wert={String(Math.round(einheit.total_elevation_gain))} einheit="m" />
-        )}
-      </div>
-
-      {/*
-        * Route: die tatsächlich gelaufene/gefahrene Strecke aus den GPS-Punkten.
-        * Nur bei Einheiten mit GPS — im Studio gibt es keine Punkte, dann bleibt
-        * der Block weg. Start und Ende sind als Punkte markiert.
-        */}
-      {/*
-        * Route: Karte mit der tatsächlich gelaufenen Strecke.
-        *
-        * Vorher stand hier eine reine SVG-Grafik — Linie ohne Ortsbezug. Jetzt
-        * eine echte Karte, deren Kacheln dem Theme folgen (dunkel =
-        * Nachtansicht, hell = Tagansicht) und deren Ausschnitt per fitBounds
-        * auf die ganze Route gesetzt wird. Ein Tipp öffnet die große Ansicht.
-        */}
+      {/* Route: echte Karte mit der gelaufenen Strecke, nur bei GPS-Einheiten. */}
       {route.length >= 2 && (
-        <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="flex items-center gap-1.5 text-[12px] font-semibold">
-              <MapPin className="h-3.5 w-3.5 text-[var(--simple-accent)]" /> Route
-            </p>
-            <span className="text-[10.5px] tabular-nums text-[var(--text-muted)]">
-              {route.length} Punkte
-            </span>
-          </div>
+        <Karte variante="gross">
+          <Blocktitel icon={<MapPin size={14} />} titel="Route" rechts={`${route.length} Punkte`} />
           <RouteKarte
             route={route}
             einheitId={String(id ?? '')}
             titel={einheit.name || typLabel(einheit.type)}
           />
-        </section>
+        </Karte>
       )}
 
       {/* Zusatz-Auswertung von Garmin: Zonen, Effekt, Leistung, Runden */}
-      {detail && (() => {
-        const zonen = detail.zonenHerz ?? [];
-        const zonenSumme = zonen.reduce((a, z) => a + z.sekunden, 0);
-        const pZonen = detail.zonenLeistung ?? [];
-        const pSumme = pZonen.reduce((a, z) => a + z.sekunden, 0);
-        const runden = detail.runden ?? [];
-        const eff = detail.effekt;
-        const leist = detail.leistung;
-        const kennzahlen: Array<{ label: string; wert: string }> = [];
+      {detail &&
+        (() => {
+          const zonen = detail.zonenHerz ?? [];
+          const zonenSumme = zonen.reduce((a, z) => a + z.sekunden, 0);
+          const pZonen = detail.zonenLeistung ?? [];
+          const pSumme = pZonen.reduce((a, z) => a + z.sekunden, 0);
+          const runden = detail.runden ?? [];
+          const eff = detail.effekt;
+          const leist = detail.leistung;
+          const kennzahlen: Array<{ label: string; wert: string }> = [];
 
-        if (leist?.durchschnitt != null) kennzahlen.push({ label: 'Leistung Ø', wert: `${Math.round(leist.durchschnitt)} W` });
-        if (leist?.normalisiert != null) kennzahlen.push({ label: 'Normalisiert', wert: `${Math.round(leist.normalisiert)} W` });
-        if (leist?.maximum != null) kennzahlen.push({ label: 'Leistung max.', wert: `${Math.round(leist.maximum)} W` });
-        if (leist?.best20Min != null) kennzahlen.push({ label: 'Best 20 min', wert: `${Math.round(leist.best20Min)} W` });
-        if (leist?.arbeitKj != null) kennzahlen.push({ label: 'Arbeit', wert: `${Math.round(leist.arbeitKj)} kJ` });
-        if (detail.kadenz?.durchschnitt != null) kennzahlen.push({ label: 'Kadenz Ø', wert: `${Math.round(detail.kadenz.durchschnitt)} rpm` });
-        if (detail.tempo?.avgKmh != null) kennzahlen.push({ label: 'Tempo Ø', wert: `${detail.tempo.avgKmh} km/h` });
-        if (detail.tempo?.maxKmh != null) kennzahlen.push({ label: 'Tempo max.', wert: `${detail.tempo.maxKmh} km/h` });
-        if (detail.hoehe?.abstiegM != null) kennzahlen.push({ label: 'Abstieg', wert: `${Math.round(detail.hoehe.abstiegM)} m` });
-        if (detail.hoehe?.maxM != null) kennzahlen.push({ label: 'Höchster Punkt', wert: `${Math.round(detail.hoehe.maxM)} m` });
-        if (detail.material) kennzahlen.push({ label: 'Material', wert: detail.material });
-        if (detail.ort) kennzahlen.push({ label: 'Ort', wert: detail.ort });
+          if (leist?.durchschnitt != null) kennzahlen.push({ label: 'Leistung Ø', wert: `${Math.round(leist.durchschnitt)} W` });
+          if (leist?.normalisiert != null) kennzahlen.push({ label: 'Normalisiert', wert: `${Math.round(leist.normalisiert)} W` });
+          if (leist?.maximum != null) kennzahlen.push({ label: 'Leistung max.', wert: `${Math.round(leist.maximum)} W` });
+          if (leist?.best20Min != null) kennzahlen.push({ label: 'Best 20 min', wert: `${Math.round(leist.best20Min)} W` });
+          if (leist?.arbeitKj != null) kennzahlen.push({ label: 'Arbeit', wert: `${Math.round(leist.arbeitKj)} kJ` });
+          if (detail.kadenz?.durchschnitt != null) kennzahlen.push({ label: 'Kadenz Ø', wert: `${Math.round(detail.kadenz.durchschnitt)} rpm` });
+          if (detail.tempo?.avgKmh != null) kennzahlen.push({ label: 'Tempo Ø', wert: `${detail.tempo.avgKmh} km/h` });
+          if (detail.tempo?.maxKmh != null) kennzahlen.push({ label: 'Tempo max.', wert: `${detail.tempo.maxKmh} km/h` });
+          if (detail.hoehe?.abstiegM != null) kennzahlen.push({ label: 'Abstieg', wert: `${Math.round(detail.hoehe.abstiegM)} m` });
+          if (detail.hoehe?.maxM != null) kennzahlen.push({ label: 'Höchster Punkt', wert: `${Math.round(detail.hoehe.maxM)} m` });
+          if (detail.material) kennzahlen.push({ label: 'Material', wert: detail.material });
+          if (detail.ort) kennzahlen.push({ label: 'Ort', wert: detail.ort });
 
-        const zonenFarbe = ['var(--muted)', 'var(--success)', 'var(--success)', 'var(--warn)', 'var(--danger)', 'var(--makro-fett)', 'var(--muted)'];
+          const zonenFarbe = [
+            'var(--muted)',
+            'var(--success)',
+            'var(--akzent-flaeche)',
+            'var(--warn)',
+            'var(--danger)',
+            'var(--makro-fett)',
+            'var(--line-strong)',
+          ];
 
-        return (
-          <>
-            {eff && (eff.aerob != null || eff.anaerob != null) && (
-              <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-                  <TrendingUp className="h-3.5 w-3.5 text-[var(--simple-accent)]" /> Trainings-Effekt
-                </p>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  <div className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">Aerob</p>
-                    <p className="text-[15px] font-semibold tabular-nums">
-                      {eff.aerob != null ? eff.aerob.toFixed(1) : '—'}
-                      <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">/ 5</span>
-                    </p>
+          return (
+            <>
+              {eff && (eff.aerob != null || eff.anaerob != null) && (
+                <Karte variante="gross">
+                  <Blocktitel icon={<TrendingUp size={14} />} titel="Trainings-Effekt" />
+                  <div className="p-raster p-raster--auto">
+                    <Kennzahl label="Aerob" wert={eff.aerob != null ? eff.aerob.toFixed(1) : '—'} einheit="/ 5" />
+                    <Kennzahl
+                      label="Anaerob"
+                      wert={eff.anaerob != null ? eff.anaerob.toFixed(1) : '—'}
+                      einheit="/ 5"
+                    />
+                    {eff.belastung != null && (
+                      <Kennzahl label="Belastung" wert={Math.round(eff.belastung)} />
+                    )}
+                    {eff.intensitaetsMinuten && (
+                      <Kennzahl
+                        label="Intensiv"
+                        wert={Math.round((eff.intensitaetsMinuten.moderat ?? 0) + (eff.intensitaetsMinuten.intensiv ?? 0))}
+                        einheit="min"
+                      />
+                    )}
                   </div>
-                  <div className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                    <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">Anaerob</p>
-                    <p className="text-[15px] font-semibold tabular-nums">
-                      {eff.anaerob != null ? eff.anaerob.toFixed(1) : '—'}
-                      <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">/ 5</span>
+                  {eff.label && (
+                    <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                      Garmin stuft die Einheit als {eff.label} ein.
                     </p>
-                  </div>
-                  {eff.belastung != null && (
-                    <div className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">Belastung</p>
-                      <p className="text-[15px] font-semibold tabular-nums">{Math.round(eff.belastung)}</p>
-                    </div>
                   )}
-                  {eff.intensitaetsMinuten && (
-                    <div className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">Intensiv</p>
-                      <p className="text-[15px] font-semibold tabular-nums">
-                        {Math.round((eff.intensitaetsMinuten.moderat ?? 0) + (eff.intensitaetsMinuten.intensiv ?? 0))}
-                        <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">min</span>
-                      </p>
-                    </div>
-                  )}
-                </div>
-                {eff.label && (
-                  <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-                    Garmin stuft die Einheit als <b>{eff.label}</b> ein.
-                  </p>
-                )}
-              </section>
-            )}
+                </Karte>
+              )}
 
-            {zonen.length > 0 && zonenSumme > 0 && (
-              <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-                  <Heart className="h-3.5 w-3.5 text-[var(--danger)]" /> Herzfrequenz-Zonen
-                </p>
-                <div className="space-y-1.5">
-                  {zonen.map((z) => {
-                    const anteil = z.sekunden / zonenSumme;
-                    return (
-                      <div key={z.zone} className="flex items-center gap-2">
-                        <span className="w-8 shrink-0 text-[10px] font-semibold text-[var(--text-muted)]">Z{z.zone}</span>
-                        <span className="w-12 shrink-0 text-right text-[10px] tabular-nums text-[var(--text-muted)]">
+              {zonen.length > 0 && zonenSumme > 0 && (
+                <Karte variante="gross">
+                  <Blocktitel icon={<Heart size={14} />} titel="Herzfrequenz-Zonen" />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {zonen.map((z) => (
+                      <div key={z.zone} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span style={{ width: 24, fontSize: 12, fontWeight: 650, color: 'var(--muted)' }}>Z{z.zone}</span>
+                        <span style={{ width: 44, fontSize: 11.5, color: 'var(--muted)' }} className="tabular-nums">
                           {z.abBpm}
                         </span>
-                        <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--border-muted)]/60">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{
-                              width: `${Math.max(1, anteil * 100)}%`,
-                              background: zonenFarbe[(z.zone - 1) % zonenFarbe.length],
-                            }}
-                          />
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <Balken wert={z.sekunden} max={zonenSumme} farbe={zonenFarbe[(z.zone - 1) % zonenFarbe.length]} />
                         </span>
-                        <span className="w-14 shrink-0 text-right text-[10.5px] tabular-nums">
+                        <span style={{ width: 56, textAlign: 'right', fontSize: 12 }} className="tabular-nums">
                           {Math.floor(z.sekunden / 60)} min
                         </span>
                       </div>
-                    );
-                  })}
-                </div>
-                <p className="mt-2 text-[10px] text-[var(--text-muted)]">Balkenlänge = Anteil an der Gesamtzeit, Zahl links = Zonenbeginn in bpm.</p>
-              </section>
-            )}
+                    ))}
+                  </div>
+                  <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--muted)' }}>
+                    Balkenlänge = Anteil an der Gesamtzeit, Zahl links = Zonenbeginn in bpm.
+                  </p>
+                </Karte>
+              )}
 
-            {pZonen.length > 0 && pSumme > 0 && (
-              <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-                  <Zap className="h-3.5 w-3.5 text-[var(--warn)]" /> Leistungs-Zonen
-                </p>
-                <div className="space-y-1.5">
-                  {pZonen.map((z) => {
-                    const anteil = z.sekunden / pSumme;
-                    return (
-                      <div key={z.zone} className="flex items-center gap-2">
-                        <span className="w-8 shrink-0 text-[10px] font-semibold text-[var(--text-muted)]">Z{z.zone}</span>
-                        <span className="w-12 shrink-0 text-right text-[10px] tabular-nums text-[var(--text-muted)]">
+              {pZonen.length > 0 && pSumme > 0 && (
+                <Karte variante="gross">
+                  <Blocktitel icon={<Zap size={14} />} titel="Leistungs-Zonen" />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {pZonen.map((z) => (
+                      <div key={z.zone} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span style={{ width: 24, fontSize: 12, fontWeight: 650, color: 'var(--muted)' }}>Z{z.zone}</span>
+                        <span style={{ width: 52, fontSize: 11.5, color: 'var(--muted)' }} className="tabular-nums">
                           {z.abWatt} W
                         </span>
-                        <span className="h-2.5 min-w-0 flex-1 overflow-hidden rounded-full bg-[var(--border-muted)]/60">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{
-                              width: `${Math.max(1, anteil * 100)}%`,
-                              background: zonenFarbe[(z.zone - 1) % zonenFarbe.length],
-                            }}
-                          />
+                        <span style={{ flex: 1, minWidth: 0 }}>
+                          <Balken wert={z.sekunden} max={pSumme} farbe={zonenFarbe[(z.zone - 1) % zonenFarbe.length]} />
                         </span>
-                        <span className="w-14 shrink-0 text-right text-[10.5px] tabular-nums">
+                        <span style={{ width: 56, textAlign: 'right', fontSize: 12 }} className="tabular-nums">
                           {Math.floor(z.sekunden / 60)} min
                         </span>
                       </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
+                    ))}
+                  </div>
+                </Karte>
+              )}
 
-            {kennzahlen.length > 0 && (
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
-                {kennzahlen.map((k) => (
-                  <Wert key={k.label} label={k.label} wert={k.wert} />
-                ))}
-              </div>
-            )}
+              {kennzahlen.length > 0 && (
+                <Karte variante="gross">
+                  <Blocktitel titel="Weitere Werte" />
+                  <div className="p-raster p-raster--auto">
+                    {kennzahlen.map((k) => (
+                      <Wert key={k.label} label={k.label} wert={k.wert} />
+                    ))}
+                  </div>
+                </Karte>
+              )}
 
-            {runden.length > 1 && (
-              <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-                <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-                  <Activity className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Runden
-                </p>
-                <div className="overflow-x-auto">
-                  <table className="w-full text-[11.5px]">
-                    <thead className="text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                      <tr>
-                        <th className="py-1 text-left font-semibold">#</th>
-                        <th className="py-1 text-right font-semibold">km</th>
-                        <th className="py-1 text-right font-semibold">min</th>
-                        <th className="py-1 text-right font-semibold">Puls</th>
-                        <th className="py-1 text-right font-semibold">Watt</th>
-                        <th className="py-1 text-right font-semibold">↑ m</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-muted)]">
-                      {runden.map((r) => (
-                        <tr key={r.nummer}>
-                          <td className="py-1 text-[var(--text-muted)]">{r.nummer}</td>
-                          <td className="py-1 text-right tabular-nums">{r.distanzKm?.toFixed(2) ?? '—'}</td>
-                          <td className="py-1 text-right tabular-nums">{r.dauerMin ?? '—'}</td>
-                          <td className="py-1 text-right tabular-nums">{r.avgHr ?? '—'}</td>
-                          <td className="py-1 text-right tabular-nums">{r.avgPower ?? '—'}</td>
-                          <td className="py-1 text-right tabular-nums">{r.aufstiegM ?? '—'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
-          </>
-        );
-      })()}
+              {runden.length > 1 && (
+                <Karte variante="gross">
+                  <Blocktitel icon={<Activity size={14} />} titel="Runden" rechts={`${runden.length} Abschnitte`} />
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {runden.map((r) => (
+                      <div
+                        key={r.nummer}
+                        className="p-zeile"
+                        style={{ display: 'grid', gridTemplateColumns: '28px 1fr 1fr 1fr', alignItems: 'center', gap: 6 }}
+                      >
+                        <span style={{ fontSize: 12, color: 'var(--muted)' }} className="tabular-nums">
+                          {r.nummer}
+                        </span>
+                        <span style={{ fontSize: 13 }} className="tabular-nums">
+                          {r.distanzKm != null ? `${r.distanzKm.toFixed(2)} km` : '—'}
+                        </span>
+                        <span style={{ fontSize: 13, color: 'var(--muted)' }} className="tabular-nums">
+                          {r.dauerMin != null ? `${r.dauerMin} min` : '—'}
+                        </span>
+                        <span style={{ fontSize: 13, textAlign: 'right' }} className="tabular-nums">
+                          {r.avgHr != null ? `${r.avgHr} bpm` : '—'}
+                          {r.avgPower != null ? ` · ${r.avgPower} W` : ''}
+                          {r.aufstiegM != null ? ` · ↑${r.aufstiegM} m` : ''}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </Karte>
+              )}
+            </>
+          );
+        })()}
 
       {/* Diagramme */}
-      <div className="space-y-3">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {hat(puls) && (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Heart className="h-3.5 w-3.5 text-[var(--danger)]" /> Herzfrequenz
-            </p>
+          <Karte variante="gross">
+            <Blocktitel icon={<Heart size={14} />} titel="Herzfrequenz" />
             <Linie werte={puls} farbe="var(--danger)" einheit="bpm" xLabels={zeitraum} zeiten={zeiten} />
-          </section>
+          </Karte>
         )}
 
         {hat(pace) && (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <TrendingUp className="h-3.5 w-3.5 text-[var(--simple-accent)]" /> Pace
-            </p>
-            {/* Pace: kleinere Zahl ist schneller — deshalb umgekehrte Achse über formatWert */}
+          <Karte variante="gross">
+            <Blocktitel icon={<TrendingUp size={14} />} titel="Pace" />
             <Linie
               werte={pace}
-              farbe="var(--simple-accent)"
+              farbe="var(--accent)"
               einheit="min/km"
               xLabels={zeitraum}
               formatWert={(v) => `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, '0')}`}
             />
-          </section>
+          </Karte>
         )}
 
         {hat(hoehe) && (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Mountain className="h-3.5 w-3.5 text-[var(--muted)]" /> Höhenprofil
-            </p>
+          <Karte variante="gross">
+            <Blocktitel icon={<Mountain size={14} />} titel="Höhenprofil" />
             <Linie werte={hoehe} farbe="var(--muted)" einheit="m" xLabels={zeitraum} zeiten={zeiten} />
-          </section>
+          </Karte>
         )}
 
         {hat(kadenz) && (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Clock className="h-3.5 w-3.5 text-[var(--success)]" /> Kadenz
-            </p>
+          <Karte variante="gross">
+            <Blocktitel icon={<Clock size={14} />} titel="Kadenz" />
             <Linie werte={kadenz} farbe="var(--success)" einheit="spm" xLabels={zeitraum} zeiten={zeiten} />
-          </section>
+          </Karte>
         )}
 
         {hat(leistung) && (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Zap className="h-3.5 w-3.5 text-[var(--warn)]" /> Leistung
-            </p>
+          <Karte variante="gross">
+            <Blocktitel icon={<Zap size={14} />} titel="Leistung" />
             <Linie werte={leistung} farbe="var(--warn)" einheit="W" xLabels={zeitraum} zeiten={zeiten} />
-          </section>
+          </Karte>
         )}
 
         {hat(akku) && (
-          <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-            <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <MapPin className="h-3.5 w-3.5 text-[var(--text-muted)]" /> Body Battery
-            </p>
-            <Linie werte={akku} farbe="var(--text-muted)" einheit="%" xLabels={zeitraum} zeiten={zeiten} />
-          </section>
+          <Karte variante="gross">
+            <Blocktitel icon={<MapPin size={14} />} titel="Body Battery" />
+            <Linie werte={akku} farbe="var(--muted)" einheit="%" xLabels={zeitraum} zeiten={zeiten} />
+          </Karte>
         )}
 
         {!hat(puls) && !hat(pace) && (
-          <p className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 text-[12.5px] text-[var(--text-muted)]">
-            Für diese Einheit hat die Uhr keine Zeitreihen aufgezeichnet — Diagramme brauchen
-            Messwerte im Verlauf, nicht nur einen Durchschnitt.
-          </p>
+          <Karte>
+            <Leer
+              symbol={<Activity size={22} />}
+              titel="Keine Zeitreihen"
+              text="Für diese Einheit hat die Uhr keine Messwerte im Verlauf aufgezeichnet — Diagramme brauchen mehr als einen Durchschnitt."
+            />
+          </Karte>
         )}
       </div>
     </div>

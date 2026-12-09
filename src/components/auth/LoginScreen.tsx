@@ -244,9 +244,9 @@ export default function LoginScreen() {
                   key={i}
                   style={{
                     flex: 1,
-                    maxWidth: 16,
+                    maxWidth: 12,
                     height: `${Math.max(6, h)}%`,
-                    borderRadius: 999,
+                    borderRadius: 4,
                     background: i === 6 ? 'var(--akzent-flaeche)' : 'var(--surface-3)',
                   }}
                 />

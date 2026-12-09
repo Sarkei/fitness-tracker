@@ -4,15 +4,17 @@
  * Zeigt Verlauf, Kennzahlen (Schnitt, Min, Max, Trend) und die Tagesliste.
  * Bewusst generisch: dieselbe Ansicht dient für Schlaf, Schritte, HRV, Puls,
  * Etagen, Form und alles, was später dazukommt.
+ *
+ * Gestaltung: Schicht „Puls" — die Hülle ist das Kit-Sheet, innen Karten,
+ * Kennzahlen und Zeilen. Rechenwege und Auswahl-Logik sind unverändert.
  */
 
 import { useMemo } from 'react';
-import { createPortal } from 'react-dom';
-import { X, TrendingUp, TrendingDown, Minus } from 'lucide-react';
-import { Sparkline } from '@/src/simple/ui';
+import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
 import { regelnFuer, berechneBand, type KennzahlArt } from '@/src/lib/wellnessBewertung';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { Badge, Karte, Kennzahl, Leer, Sheet, Zeile } from '@/src/components/kit/kit';
 
 export type KennzahlPunkt = { datum: string; wert: number | null };
 
@@ -90,11 +92,11 @@ export function KennzahlSheet({
   const trendPfeil = (() => {
     if (!statistik || statistik.trend == null) return null;
     const t = statistik.trend;
-    if (Math.abs(t) < 0.01) return { icon: Minus, farbe: 'var(--text-muted)', text: 'unverändert' };
+    if (Math.abs(t) < 0.01) return { icon: Minus, farbe: 'var(--muted)', text: 'unverändert' };
     const besser = def.hoeherBesser === false ? t < 0 : t > 0;
     return {
       icon: t > 0 ? TrendingUp : TrendingDown,
-      farbe: besser ? 'var(--simple-accent)' : '#dc5a4a',
+      farbe: besser ? 'var(--success)' : 'var(--danger)',
       text: `${t > 0 ? '+' : ''}${fmt(t)} ${def.einheit ?? ''} zur Vorwoche`,
     };
   })();
@@ -128,164 +130,134 @@ export function KennzahlSheet({
   const sollBand = fachBand ?? (eigenes ? { von: eigenes.von, bis: eigenes.bis } : null);
   const bandHerkunft = fachBand ? null : eigenes ? `üblich ${eigenes.von}–${eigenes.bis} (${eigenes.tage} Tage)` : null;
 
-  const inhalt = (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[var(--vv-height,92dvh)] w-full max-w-2xl overflow-hidden rounded-t-[1.75rem] bg-[var(--card-bg)] shadow-2xl sm:rounded-[1.75rem]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--border-muted)] p-4">
-          <div>
-            <h2 className="text-lg font-semibold text-[var(--foreground)]">{def.titel}</h2>
-            {def.hinweis && (
-              <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--text-muted)]">{def.hinweis}</p>
-            )}
+  return (
+    <Sheet offen onClose={onClose} titel={def.titel} label={`Verlauf ${def.titel}`}>
+      {def.hinweis && (
+        <p style={{ margin: '0 0 16px', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>{def.hinweis}</p>
+      )}
+
+      {!statistik ? (
+        <Leer
+          symbol={<TrendingUp size={20} />}
+          titel="Keine Werte im Zeitraum"
+          text="Für diese Kennzahl liegt im gewählten Zeitraum kein Messwert vor."
+        />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="p-raster p-raster--2">
+            <Karte>
+              <Kennzahl label="Schnitt" wert={fmt(statistik.schnitt)} einheit={def.einheit} fuss="Zeitraum" />
+            </Karte>
+            <Karte>
+              <Kennzahl label="Niedrigster" wert={fmt(statistik.min)} einheit={def.einheit} fuss="Tiefpunkt" />
+            </Karte>
+            <Karte>
+              <Kennzahl label="Höchster" wert={fmt(statistik.max)} einheit={def.einheit} fuss="Höchstwert" />
+            </Karte>
+            <Karte>
+              <Kennzahl label="Tage mit Wert" wert={statistik.anzahl} einheit="Tage" fuss="gemessen" />
+            </Karte>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-[var(--text-muted)] transition hover:text-[var(--foreground)]"
-            aria-label="Schließen"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
-        <div className="max-h-[calc(92dvh-4rem)] overflow-y-auto p-4">
-          {!statistik ? (
-            <p className="py-8 text-center text-sm text-[var(--text-muted)]">
-              Für diesen Zeitraum liegen keine Werte vor.
-            </p>
-          ) : (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {[
-                  { label: 'Schnitt', wert: fmt(statistik.schnitt) },
-                  { label: 'Niedrigster', wert: fmt(statistik.min) },
-                  { label: 'Höchster', wert: fmt(statistik.max) },
-                  { label: 'Tage mit Wert', wert: String(statistik.anzahl) },
-                ].map((s) => (
-                  <div key={s.label} className="rounded-xl bg-[var(--surface-gray)] px-3 py-2">
-                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                      {s.label}
-                    </p>
-                    <p className="text-[15px] font-semibold tabular-nums text-[var(--foreground)]">
-                      {s.wert}
-                      {def.einheit ? (
-                        <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">{def.einheit}</span>
-                      ) : null}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {trendPfeil && (
-                <p className="flex items-center gap-1.5 text-[12px] font-semibold" style={{ color: trendPfeil.farbe }}>
-                  <trendPfeil.icon className="h-3.5 w-3.5" />
-                  {trendPfeil.text}
-                </p>
-              )}
-
-              <div className="rounded-xl border border-[var(--border-muted)] p-3">
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Verlauf
-                </p>
-                {reihe.length >= 2 ? (
-                  <VerlaufsDiagramm
-                    punkte={punkte.map((p) => ({ datum: p.datum, wert: p.wert }))}
-                    sollBand={sollBand}
-                    bewerten={
-                      def.art
-                        ? (wert) => regelnFuer(def.art!, statistik.schnitt).bewerten(wert, statistik.schnitt)
-                        : undefined
-                    }
-                    formatieren={fmt}
-                    hoehe={130}
-                    einheit={def.einheit}
-                    titel={def.titel}
-                    /*
-                     * Beim Gewicht die Punkte durchverbinden: Zwischen zwei
-                     * Wiegungen hat sich etwas getan, es wurde nur nicht
-                     * gemessen. Bei allen anderen Kennzahlen heißt „kein Wert"
-                     * dagegen „keine Messung" — dort bleibt die Linie offen.
-                     */
-                    verbinden={def.key === 'gewicht'}
-                    gleitendesBand={
-                      def.art && regelnFuer(def.art, null).gleitend
-                        ? { fenster: regelnFuer(def.art, null).gleitend! }
-                        : null
-                    }
-                  />
-                ) : (
-                  <p className="py-6 text-center text-[11.5px] leading-relaxed text-[var(--text-muted)]">
-                    {reihe.length === 1
-                      ? `Nur ein Messwert im Zeitraum (${fmt(reihe[0])}${def.einheit ? ` ${def.einheit}` : ''}) — für einen Verlauf wähle oben einen längeren Zeitraum.`
-                      : 'Keine Messwerte im Zeitraum.'}
-                  </p>
-                )}
-                {/*
-                  Herkunft des Bands benennen: Ein berechnetes Band (aus den
-                  eigenen 28 Tagen) ist keine Vorgabe von Garmin. Wer das nicht
-                  weiß, hält eine Abweichung für einen Verstoß gegen eine
-                  medizinische Norm.
-                */}
-                {bandHerkunft && (
-                  <p className="mt-1.5 text-[10px] leading-relaxed text-[var(--text-muted)]">
-                    Grauer Bereich: {bandHerkunft} — berechnet aus deinem Verlauf, keine Vorgabe.
-                  </p>
-                )}
-              </div>
-
-              <div className="rounded-xl border border-[var(--border-muted)]">
-                <table className="w-full text-[12px]">
-                  <thead className="text-[9.5px] uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                    <tr>
-                      <th className="px-3 py-2 text-left font-semibold">Tag</th>
-                      <th className="px-3 py-2 text-right font-semibold">{def.titel}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border-muted)]">
-                    {/*
-                      Nur Tage mit echtem Messwert.
-
-                      Tims Vorgabe: „in der Verlaufsliste darunter nur die Tage
-                      anzeigen, wo auch Daten vorhanden sind". Vorher standen
-                      alle Tage des Zeitraums drin, die meisten mit „—" — bei
-                      Gewicht (wenige Wiegungen) war die Liste fast leer.
-                    */}
-                    {[...punkte].reverse().filter((p) => p.wert != null).map((p) => (
-                      <tr
-                        key={p.datum}
-                        onClick={onTag ? () => onTag(p.datum) : undefined}
-                        className={onTag ? 'cursor-pointer transition hover:bg-[var(--surface-gray)]' : undefined}
-                      >
-                        <td className="px-3 py-1.5 text-[var(--text-muted)]">{datumLang(p.datum)}</td>
-                        <td className="px-3 py-1.5 text-right tabular-nums font-semibold">
-                          {p.wert == null ? '—' : `${fmt(p.wert)}${def.einheit ? ` ${def.einheit}` : ''}`}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+          {trendPfeil && (
+            <Badge ton={trendPfeil.farbe === 'var(--success)' ? 'gut' : trendPfeil.farbe === 'var(--danger)' ? 'schlecht' : 'neutral'}>
+              <trendPfeil.icon size={12} aria-hidden />
+              {trendPfeil.text}
+            </Badge>
           )}
-        </div>
-      </div>
-    </div>
-  );
 
-  // Portal statt Inline: der Sheet haengt an <body> und kann die Seite nicht mehr
-  // verschieben, wenn nach dem Eintragen neue Werte dazukommen.
-  return typeof document === "undefined" ? inhalt : createPortal(inhalt, document.body);
+          <Karte>
+            <p
+              style={{
+                margin: '0 0 10px',
+                fontSize: 10.5,
+                fontWeight: 650,
+                letterSpacing: '0.07em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+              }}
+            >
+              Verlauf
+            </p>
+            {reihe.length >= 2 ? (
+              <VerlaufsDiagramm
+                punkte={punkte.map((p) => ({ datum: p.datum, wert: p.wert }))}
+                sollBand={sollBand}
+                bewerten={
+                  def.art
+                    ? (wert) => regelnFuer(def.art!, statistik.schnitt).bewerten(wert, statistik.schnitt)
+                    : undefined
+                }
+                formatieren={fmt}
+                hoehe={130}
+                einheit={def.einheit}
+                titel={def.titel}
+                /*
+                 * Beim Gewicht die Punkte durchverbinden: Zwischen zwei
+                 * Wiegungen hat sich etwas getan, es wurde nur nicht
+                 * gemessen. Bei allen anderen Kennzahlen heißt „kein Wert"
+                 * dagegen „keine Messung" — dort bleibt die Linie offen.
+                 */
+                verbinden={def.key === 'gewicht'}
+                gleitendesBand={
+                  def.art && regelnFuer(def.art, null).gleitend
+                    ? { fenster: regelnFuer(def.art, null).gleitend! }
+                    : null
+                }
+              />
+            ) : (
+              <p style={{ margin: 0, padding: '18px 0', textAlign: 'center', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+                {reihe.length === 1
+                  ? `Nur ein Messwert im Zeitraum (${fmt(reihe[0])}${def.einheit ? ` ${def.einheit}` : ''}) — für einen Verlauf wähle einen längeren Zeitraum.`
+                  : 'Keine Messwerte im Zeitraum.'}
+              </p>
+            )}
+            {/*
+              Herkunft des Bands benennen: Ein berechnetes Band (aus den
+              eigenen 28 Tagen) ist keine Vorgabe von Garmin. Wer das nicht
+              weiß, hält eine Abweichung für einen Verstoß gegen eine
+              medizinische Norm.
+            */}
+            {bandHerkunft && (
+              <p style={{ margin: '10px 0 0', fontSize: 11, lineHeight: 1.5, color: 'var(--muted)' }}>
+                Grauer Bereich: {bandHerkunft} — berechnet aus deinem Verlauf, keine Vorgabe.
+              </p>
+            )}
+          </Karte>
+
+          <Karte>
+            {/*
+              Nur Tage mit echtem Messwert.
+
+              Tims Vorgabe: „in der Verlaufsliste darunter nur die Tage
+              anzeigen, wo auch Daten vorhanden sind". Vorher standen
+              alle Tage des Zeitraums drin, die meisten mit „—" — bei
+              Gewicht (wenige Wiegungen) war die Liste fast leer.
+            */}
+            {[...punkte].reverse().filter((p) => p.wert != null).map((p) => (
+              <Zeile
+                key={p.datum}
+                titel={datumLang(p.datum)}
+                neben={datumKurz(p.datum)}
+                wert={
+                  <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 3, fontVariantNumeric: 'tabular-nums' }}>
+                    {p.wert == null ? '—' : fmt(p.wert)}
+                    {def.einheit ? (
+                      <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--muted)' }}>{def.einheit}</span>
+                    ) : null}
+                  </span>
+                }
+                onClick={onTag ? () => onTag(p.datum) : undefined}
+              />
+            ))}
+          </Karte>
+        </div>
+      )}
+    </Sheet>
+  );
 }
 
-/** Klickbare Kachel: gleiche Optik wie StatTile, aber als Button. */
+/** Klickbare Kachel: gleiche Optik wie die Kennzahl-Karten, aber als Knopf. */
 export function KlickKachel({
   label,
   value,
@@ -314,22 +286,35 @@ export function KlickKachel({
     <button
       type="button"
       onClick={onClick}
-      className="group flex h-full min-w-0 flex-col rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-3 py-2.5 text-left transition hover:border-[var(--simple-accent)]"
+      className="p-karte"
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: 2,
+        minHeight: 44,
+        width: '100%',
+        textAlign: 'left',
+        font: 'inherit',
+        color: 'var(--ink)',
+        cursor: 'pointer',
+      }}
     >
-      <p
-        className="line-clamp-2 min-h-[2rem] text-[9.5px] font-semibold uppercase leading-4 tracking-[0.06em] text-[var(--text-muted)]"
+      <span
+        className="p-kennzahl__label"
+        style={{ minHeight: '2.2em', display: 'block', overflow: 'hidden' }}
         title={label}
       >
         {label}
-      </p>
-      <p className="text-[19px] font-semibold leading-none tabular-nums text-[var(--foreground)]">
+      </span>
+      <span className="p-kennzahl__wert" style={{ fontSize: 19 }}>
         {value}
-        {unit ? <span className="ml-1 text-[10.5px] font-normal text-[var(--text-muted)]">{unit}</span> : null}
-      </p>
+        {unit ? <small>{unit}</small> : null}
+      </span>
       {/* Immer vorhanden — sonst verschiebt sich der Wert gegenüber Kacheln ohne Hinweis. */}
-      <p className="mt-1 min-h-[0.875rem] truncate text-[10px] leading-[0.875rem] text-[var(--text-muted)]">
+      <span className="p-kennzahl__fuss" style={{ minHeight: '1em', display: 'block' }}>
         {hint ?? ''}
-      </p>
+      </span>
     </button>
   );
 }

@@ -9,17 +9,29 @@
  * Alle Zahlen kommen aus `/api/integrations/intervals/wellness` (Tabelle
  * `garmin_days`), also aus echten Uhr-Daten. Es wird nichts geschätzt: Fehlt ein
  * Wert, steht dort ein Strich.
+ *
+ * Gestaltung: Schicht „Puls". Daten, Ableitungen und Handler unverändert.
  */
 
 import { useState } from 'react';
-import { Activity, BatteryCharging, Brain, Wind } from 'lucide-react';
-import { Card, SectionTitle } from '@/src/simple/ui';
+import { useNavigate } from 'react-router-dom';
+import { Activity, AlertCircle, BatteryCharging, Brain, Wind } from 'lucide-react';
 import { useWellness, WellnessToolbar } from './WellnessProvider';
-import { Abschnitt, TagesHero, WerteGitter, WochenListe } from './HealthBausteine';
 import { Tagesdetail } from './Tagesdetail';
 import VerlaufsDiagramm from './VerlaufsDiagramm';
 import { regelnFuer, berechneBand } from '@/src/lib/wellnessBewertung';
 import { mittel } from '@/src/lib/wellness';
+import {
+  Abschnitt,
+  Badge,
+  Karte,
+  Kennzahl,
+  Knopf,
+  Leer,
+  Pille,
+  Skelett,
+  Zeile,
+} from '@/src/components/kit/kit';
 
 /** Stress in Worte fassen (Garmin: 0–25 Ruhe, 26–50 niedrig, 51–75 mittel, 76+ hoch). */
 function stressWort(wert: number): string {
@@ -39,8 +51,29 @@ function readinessText(level: string | null | undefined): string {
   return '—';
 }
 
+/** Stresswort als Badge-Tönung — das Wort steht immer daneben, nie nur die Farbe. */
+function stressTon(wert: number | null): 'gut' | 'warn' | 'schlecht' | 'neutral' {
+  if (wert == null) return 'neutral';
+  if (wert <= 50) return 'gut';
+  if (wert <= 75) return 'warn';
+  return 'schlecht';
+}
+
+/** „12.02." — kurzes Datum als Datenstand. */
+function kurzDatum(ymd?: string | null): string | null {
+  const [, m, d] = String(ymd ?? '').slice(0, 10).split('-');
+  return m && d ? `${d}.${m}.` : null;
+}
+
+function tagKurz(ymd: string): string {
+  const d = new Date(`${String(ymd).slice(0, 10)}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return String(ymd).slice(8, 10);
+  return d.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}
+
 export default function WellnessTagesform() {
-  const { daten, zeitraum } = useWellness();
+  const { daten, zeitraum, laedt, neuLaden } = useWellness();
+  const navigate = useNavigate();
   const tage = daten.tage;
   const trendTage = daten.trendTage ?? tage;
 
@@ -57,6 +90,7 @@ export default function WellnessTagesform() {
   const readinessLevel = letzter.find((t) => t.readinessLevel != null)?.readinessLevel ?? null;
   const readinessStufe = letzter.find((t) => t.readinessLevel)?.readinessLevel ?? null;
   const atmungJetzt = letzter.find((t) => t.respiration != null)?.respiration ?? null;
+  const batteryTag = letzter.find((t) => t.bodyBatteryMax != null)?.date ?? null;
 
   /*
    * Für Diagramme immer die Trendreihe (mindestens 7 Tage), nie den Filter.
@@ -81,14 +115,56 @@ export default function WellnessTagesform() {
   const hat = (reihe: Array<number | null>) => reihe.some((v) => v != null);
   const nichts = !hat(batteryReihe) && !hat(stressReihe) && !hat(readinessReihe) && !hat(atmungReihe);
 
+  const quelleText = daten.quelle === 'garmin' ? 'Uhr (Garmin)' : 'Intervals.icu';
+
+  /* Ladeform in der Gestalt der Seite. */
+  if (laedt && nichts) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Skelett hoehe={20} breite="30%" />
+        <Skelett hoehe={146} radius={26} />
+        <div className="p-raster p-raster--2">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skelett key={i} hoehe={78} />
+          ))}
+        </div>
+        <Skelett hoehe={150} />
+      </div>
+    );
+  }
+
   if (nichts) {
     return (
-      <Card className="p-5">
-        <p className="text-sm text-[var(--text-muted)]">
-          Für diesen Zeitraum liegen keine Tagesform-Werte vor. Body Battery, Stress, Readiness und
-          Atemfrequenz kommen aus der Garmin-App — verbinde sie unter „Daten & Sync“.
-        </p>
-      </Card>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <Abschnitt titel="Heute" aktion={<WellnessToolbar />} />
+        <Karte variante="gross">
+          {daten.lastError ? (
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <AlertCircle size={17} style={{ color: 'var(--danger)', flexShrink: 0, marginTop: 2 }} />
+              <div>
+                <p style={{ margin: 0, fontSize: 14, fontWeight: 620 }}>Tagesform nicht erreichbar</p>
+                <p style={{ margin: '4px 0 0', fontSize: 13, lineHeight: 1.5, color: 'var(--muted)' }}>
+                  {daten.lastError}
+                </p>
+                <Knopf variante="rand" onClick={neuLaden} style={{ marginTop: 12 }}>
+                  Erneut versuchen
+                </Knopf>
+              </div>
+            </div>
+          ) : (
+            <Leer
+              symbol={<BatteryCharging size={20} />}
+              titel="Noch keine Tagesform-Werte"
+              text="Body Battery, Stress, Readiness und Atemfrequenz kommen aus der Garmin-App — verbinde sie unter „Daten & Sync“."
+              aktion={
+                <Knopf variante="voll" onClick={() => navigate('/profile')}>
+                  Garmin verbinden
+                </Knopf>
+              }
+            />
+          )}
+        </Karte>
+      </div>
     );
   }
 
@@ -123,63 +199,86 @@ export default function WellnessTagesform() {
   const gewaehlt = detail ? detailKonfig[detail] : null;
 
   return (
-    <div className="space-y-6">
-      <WellnessToolbar />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <Abschnitt titel="Heute" aktion={<WellnessToolbar />} />
 
-      {/* 1 — Heute: Body Battery als wichtigster Wert */}
-      <TagesHero
-        titel="Body Battery"
-        icon={<BatteryCharging className="h-3.5 w-3.5" />}
-        wert={batteryJetzt != null ? String(Math.round(batteryJetzt)) : '—'}
-        einheit="von 100"
-        zusatz={
-          stressJetzt != null
-            ? `Stress ${Math.round(stressJetzt)}${batteryMin != null ? ` · Tief ${Math.round(batteryMin)}` : ''}`
-            : 'Noch keine Werte für heute'
-        }
-        farbe={batteryJetzt != null && batteryJetzt < 30 ? 'var(--warn)' : 'var(--accent)'}
-      />
+      {/* 1 — Heute: Body Battery als Held-Kennzahl */}
+      <Karte variante="gross">
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+          <Kennzahl
+            held
+            label="Body Battery · letzter Wert"
+            wert={batteryJetzt != null ? String(Math.round(batteryJetzt)) : '—'}
+            einheit="von 100"
+            fuss={
+              stressJetzt != null
+                ? `Stress ${Math.round(stressJetzt)}${batteryMin != null ? ` · Tief ${Math.round(batteryMin)}` : ''}`
+                : 'Noch keine Werte für heute'
+            }
+            farbe={batteryJetzt != null && batteryJetzt < 30 ? 'var(--warn)' : undefined}
+          />
+          <Badge ton={stressTon(stressJetzt)}>
+            <Brain size={11} aria-hidden />
+            {stressJetzt != null ? `Stress ${stressWort(Number(stressJetzt))}` : 'kein Stresswert'}
+          </Badge>
+        </div>
+        <p style={{ margin: '14px 0 0', fontSize: 12, color: 'var(--muted)' }}>
+          {quelleText} · Datenstand {kurzDatum(batteryTag) ?? 'unbekannt'} · {reiheTage.length} Tage im Verlauf
+        </p>
+      </Karte>
 
       {/* Die ganze Tagesform auf einen Blick, nicht nur die Battery */}
-      <WerteGitter
-        werte={[
-          {
-            label: 'Battery-Tief',
-            wert: batteryMin != null ? String(Math.round(batteryMin)) : '—',
-            hinweis: 'niedrigster Stand',
-            farbe: batteryMin != null && batteryMin < 20 ? 'var(--warn)' : undefined,
-          },
-          {
-            label: 'Stress',
-            wert: stressJetzt != null ? String(Math.round(stressJetzt)) : '—',
-            hinweis: stressJetzt != null ? stressWort(Number(stressJetzt)) : undefined,
-            farbe: stressJetzt != null && stressJetzt > 50 ? 'var(--warn)' : undefined,
-          },
-          {
-            label: 'Stress-Spitze',
-            wert: stressMax != null ? String(Math.round(stressMax)) : '—',
-            hinweis: 'höchster Wert',
-          },
-          {
-            label: 'Bereitschaft',
-            wert: readinessJetzt != null ? String(Math.round(readinessJetzt)) : '—',
-            hinweis: readinessText(readinessLevel),
-          },
-          {
-            label: 'Atmung',
-            wert: atmungJetzt != null ? atmungJetzt.toFixed(1) : '—',
-            einheit: '/min',
-            hinweis: 'im Schlaf',
-          },
-        ]}
-      />
+      <div className="p-raster p-raster--2">
+        <Karte>
+          <Kennzahl
+            label="Battery-Tief"
+            wert={batteryMin != null ? String(Math.round(batteryMin)) : '—'}
+            fuss={batteryMin != null && batteryMin < 20 ? 'sehr niedrig' : 'niedrigster Stand'}
+            farbe={batteryMin != null && batteryMin < 20 ? 'var(--warn)' : undefined}
+          />
+        </Karte>
+        <Karte>
+          <Kennzahl
+            label="Stress"
+            wert={stressJetzt != null ? String(Math.round(stressJetzt)) : '—'}
+            fuss={stressJetzt != null ? stressWort(Number(stressJetzt)) : 'kein Tageswert'}
+            farbe={stressJetzt != null && stressJetzt > 50 ? 'var(--warn)' : undefined}
+          />
+        </Karte>
+        <Karte>
+          <Kennzahl
+            label="Stress-Spitze"
+            wert={stressMax != null ? String(Math.round(stressMax)) : '—'}
+            fuss="höchster Wert"
+          />
+        </Karte>
+        <Karte>
+          <Kennzahl
+            label="Bereitschaft"
+            wert={readinessJetzt != null ? String(Math.round(readinessJetzt)) : '—'}
+            fuss={readinessText(readinessLevel)}
+          />
+        </Karte>
+        <Karte>
+          <Kennzahl
+            label="Atmung"
+            wert={atmungJetzt != null ? atmungJetzt.toFixed(1) : '—'}
+            einheit="/min"
+            fuss="im Schlaf"
+          />
+        </Karte>
+      </div>
 
       {/* 2 — Letzte 7 Tage: die vier Karten mit Verlauf */}
-      <Abschnitt titel="Letzte 7 Tage" hinweis="Tag antippen für Details">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <Abschnitt
+        titel="Letzte 7 Tage"
+        aktion={<span style={{ fontSize: 11.5, color: 'var(--muted)' }}>Tag antippen für Details</span>}
+      />
+
+      <div className="p-raster p-raster--2">
         {hat(batteryReihe) && (
-          <Karte
-            icon={<BatteryCharging className="h-3.5 w-3.5" />}
+          <TagesformKarte
+            icon={<BatteryCharging size={14} />}
             titel="Body Battery"
             wert={batteryJetzt != null ? String(Math.round(batteryJetzt)) : '—'}
             einheit="von 100"
@@ -201,8 +300,8 @@ export default function WellnessTagesform() {
         )}
 
         {hat(stressReihe) && (
-          <Karte
-            icon={<Brain className="h-3.5 w-3.5" />}
+          <TagesformKarte
+            icon={<Brain size={14} />}
             titel="Stress"
             wert={stressJetzt != null ? String(Math.round(stressJetzt)) : '—'}
             einheit="von 100"
@@ -220,8 +319,8 @@ export default function WellnessTagesform() {
         )}
 
         {hat(readinessReihe) && (
-          <Karte
-            icon={<Activity className="h-3.5 w-3.5" />}
+          <TagesformKarte
+            icon={<Activity size={14} />}
             titel="Trainingsbereitschaft"
             wert={readinessJetzt != null ? String(Math.round(readinessJetzt)) : '—'}
             einheit="von 100"
@@ -239,8 +338,8 @@ export default function WellnessTagesform() {
         )}
 
         {hat(atmungReihe) && (
-          <Karte
-            icon={<Wind className="h-3.5 w-3.5" />}
+          <TagesformKarte
+            icon={<Wind size={14} />}
             titel="Atemfrequenz"
             wert={atmungJetzt != null ? String(Math.round(atmungJetzt * 10) / 10) : '—'}
             einheit="Atemzüge/min"
@@ -258,83 +357,94 @@ export default function WellnessTagesform() {
         )}
       </div>
 
-        {/* 7 Tage als Liste — jede Zeile öffnet das Tagesdetail */}
-        <WochenListe
-          zeilen={[...letzte7].reverse().map((t) => ({ datum: t.date }))}
-          spalten={[
-            {
-              titel: 'Battery',
-              wert: (d) => {
-                const v = letzte7.find((x) => x.date === d)?.bodyBatteryMax;
-                return v != null ? String(Math.round(Number(v))) : '—';
-              },
-            },
-            {
-              titel: 'Stress',
-              wert: (d) => {
-                const v = letzte7.find((x) => x.date === d)?.stress;
-                return v != null ? String(Math.round(Number(v))) : '—';
-              },
-            },
-            {
-              titel: 'Bereit',
-              wert: (d) => {
-                const v = letzte7.find((x) => x.date === d)?.readiness;
-                return v != null ? String(Math.round(Number(v))) : '—';
-              },
-            },
-          ]}
-          onTag={setTagOffen}
-        />
-      </Abschnitt>
+      {/* 7 Tage als Liste — jede Zeile öffnet das Tagesdetail */}
+      <Karte>
+        {[...letzte7].reverse().map((t) => (
+          <Zeile
+            key={t.date}
+            titel={tagKurz(t.date)}
+            neben={[
+              `Battery ${t.bodyBatteryMax != null ? Math.round(Number(t.bodyBatteryMax)) : '—'}`,
+              `Stress ${t.stress != null ? Math.round(Number(t.stress)) : '—'}`,
+              `Bereit ${t.readiness != null ? Math.round(Number(t.readiness)) : '—'}`,
+            ].join(' · ')}
+            wert={
+              <Badge ton={stressTon(t.stress != null ? Number(t.stress) : null)}>
+                {t.stress != null ? stressWort(Number(t.stress)) : '—'}
+              </Badge>
+            }
+            onClick={() => setTagOffen(t.date)}
+          />
+        ))}
+      </Karte>
 
       {/* 3 — Letzte 30 Tage */}
-      <Abschnitt titel="Letzte 30 Tage">
-        <Card className="space-y-2 p-4">
-          <p className="text-[12px] font-semibold text-[var(--ink)]">Body Battery</p>
-          <VerlaufsDiagramm
-            punkte={reiheTage.map((t) => ({ datum: t.date, wert: t.bodyBatteryMax ?? null }))}
-            grenzen={{ von: 0, bis: 100 }}
-            gleitendesBand={{ fenster: regelnFuer('bodyBattery', null).gleitend ?? 7 }}
-            bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
-            formatieren={(v) => String(Math.round(v))}
-            hoehe={120}
-            titel="Body Battery"
-          />
-        </Card>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { label: 'Ø Battery', wert: oBattery != null ? String(Math.round(oBattery)) : '—' },
-            { label: 'Ø Stress', wert: oStress != null ? String(Math.round(oStress)) : '—' },
-            { label: 'Ø Bereit', wert: oReadiness != null ? String(Math.round(oReadiness)) : '—' },
-            { label: 'Ø Atmung', wert: oAtmung != null ? String(Math.round(oAtmung * 10) / 10) : '—' },
-          ].map((k) => (
-            <Card key={k.label} className="p-3">
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--muted)]">
-                {k.label}
-              </p>
-              <p className="mt-0.5 text-[16px] font-semibold tabular-nums text-[var(--ink)]">{k.wert}</p>
-            </Card>
-          ))}
-        </div>
-      </Abschnitt>
+      <Abschnitt titel="Letzte 30 Tage" />
 
-      {/* Großes Diagramm für die gewählte Kennzahl */}
-      {gewaehlt && (
-        <Card className="space-y-2 p-5">
-          <SectionTitle
-            action={
-              <button
-                type="button"
-                onClick={() => setDetail(null)}
-                className="text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--simple-accent)]"
-              >
-                Schließen
-              </button>
-            }
+      <Karte>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 620 }}>Body Battery</p>
+          <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>Tageshoch</span>
+        </div>
+        <VerlaufsDiagramm
+          punkte={reiheTage.map((t) => ({ datum: t.date, wert: t.bodyBatteryMax ?? null }))}
+          grenzen={{ von: 0, bis: 100 }}
+          gleitendesBand={{ fenster: regelnFuer('bodyBattery', null).gleitend ?? 7 }}
+          bewerten={(w) => regelnFuer('bodyBattery', null).bewerten(w, null)}
+          formatieren={(v) => String(Math.round(v))}
+          hoehe={120}
+          titel="Body Battery"
+        />
+      </Karte>
+
+      <div className="p-raster p-raster--2">
+        <Karte>
+          <Kennzahl label="Ø Battery" wert={oBattery != null ? String(Math.round(oBattery)) : '—'} fuss="von 100" />
+        </Karte>
+        <Karte>
+          <Kennzahl label="Ø Stress" wert={oStress != null ? String(Math.round(oStress)) : '—'} fuss="von 100" />
+        </Karte>
+        <Karte>
+          <Kennzahl label="Ø Bereit" wert={oReadiness != null ? String(Math.round(oReadiness)) : '—'} fuss="von 100" />
+        </Karte>
+        <Karte>
+          <Kennzahl
+            label="Ø Atmung"
+            wert={oAtmung != null ? String(Math.round(oAtmung * 10) / 10) : '—'}
+            einheit="/min"
+            fuss="im Schlaf"
+          />
+        </Karte>
+      </div>
+
+      {/* Kennzahlwahl als Pillen — dieselbe Auswahl wie über die Karten */}
+      <Abschnitt titel="Verlauf im Detail" />
+      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        {([
+          { id: 'battery', label: 'Body Battery' },
+          { id: 'stress', label: 'Stress' },
+          { id: 'readiness', label: 'Bereitschaft' },
+          { id: 'atmung', label: 'Atmung' },
+        ] as const).map((z) => (
+          <Pille
+            key={z.id}
+            aktiv={detail === z.id}
+            onClick={() => setDetail(detail === z.id ? null : z.id)}
+            style={{ minHeight: 44 }}
           >
-            {gewaehlt.titel} · Verlauf
-          </SectionTitle>
+            {z.label}
+          </Pille>
+        ))}
+      </div>
+
+      {gewaehlt && (
+        <Karte variante="gross">
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
+            <p style={{ margin: 0, fontSize: 13, fontWeight: 620 }}>{gewaehlt.titel} · Verlauf</p>
+            <Knopf variante="still" onClick={() => setDetail(null)} style={{ minHeight: 44, padding: '0 12px', fontSize: 12.5 }}>
+              Schließen
+            </Knopf>
+          </div>
           <VerlaufsDiagramm
             punkte={gewaehlt.reihe.map((wert, i) => ({
               datum: String(reiheTage[i]?.date ?? i),
@@ -363,35 +473,32 @@ export default function WellnessTagesform() {
             einheit={gewaehlt.einheit}
             titel={gewaehlt.titel}
           />
-          <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">
+          <p style={{ margin: '10px 0 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)' }}>
             Antippen oder mit dem Finger über das Diagramm fahren zeigt Datum und Wert. Der graue
             Streifen ist der empfohlene Bereich.
           </p>
-        </Card>
+        </Karte>
       )}
 
       {/* Tagesübersicht der Zeitraumwerte */}
-      <Card className="p-5">
-        <SectionTitle>Durchschnitt im Zeitraum</SectionTitle>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { label: 'Body Battery', wert: oBattery != null ? Math.round(oBattery) : '—', einheit: 'max' },
-            { label: 'Stress', wert: oStress != null ? Math.round(oStress) : '—', einheit: 'Ø' },
-            { label: 'Readiness', wert: oReadiness != null ? Math.round(oReadiness) : '—', einheit: 'Ø' },
-            { label: 'Atmung', wert: oAtmung != null ? Math.round(oAtmung * 10) / 10 : '—', einheit: '/min' },
-          ].map((k) => (
-            <div key={k.label} className="rounded-xl bg-[var(--surface-2)] px-3 py-2">
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[var(--text-muted)]">
-                {k.label}
-              </p>
-              <p className="text-[15px] font-semibold tabular-nums text-[var(--ink)]">
-                {k.wert}
-                <span className="ml-1 text-[10px] font-normal text-[var(--text-muted)]">{k.einheit}</span>
-              </p>
-            </div>
-          ))}
+      <Abschnitt titel="Durchschnitt im Zeitraum" />
+      <Karte>
+        <div className="p-raster p-raster--2">
+          <Kennzahl label="Body Battery" wert={oBattery != null ? String(Math.round(oBattery)) : '—'} einheit="max" fuss="Tageshoch" />
+          <Kennzahl label="Stress" wert={oStress != null ? String(Math.round(oStress)) : '—'} einheit="Ø" fuss="Tagesmittel" />
+          <Kennzahl label="Readiness" wert={oReadiness != null ? String(Math.round(oReadiness)) : '—'} einheit="Ø" fuss="morgens" />
+          <Kennzahl
+            label="Atmung"
+            wert={oAtmung != null ? String(Math.round(oAtmung * 10) / 10) : '—'}
+            einheit="/min"
+            fuss="nachts"
+          />
         </div>
-      </Card>
+        <p style={{ margin: '14px 0 0', fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+          {quelleText} · {zeitraum === 1 ? 'heute' : `${zeitraum} Tage`} · Datenstand{' '}
+          {kurzDatum(reiheTage[reiheTage.length - 1]?.date) ?? 'unbekannt'}
+        </p>
+      </Karte>
 
       {tagOffen && (() => {
         const t = reiheTage.find((x) => x.date === tagOffen);
@@ -411,10 +518,11 @@ export default function WellnessTagesform() {
 /**
  * Kennzahlen-Karte mit Mini-Verlauf im Garmin-Stil.
  *
- * Antippen öffnet den großen Verlauf darunter — dieselbe Bedienung wie in der
- * Garmin-App, wo man auf eine Kachel tippt und den Detailverlauf bekommt.
+ * Antippen des Knopfes öffnet den großen Verlauf darunter — dieselbe Bedienung
+ * wie in der Garmin-App, wo man auf eine Kachel tippt und den Detailverlauf
+ * bekommt.
  */
-function Karte({
+function TagesformKarte({
   icon,
   titel,
   wert,
@@ -449,28 +557,20 @@ function Karte({
   grenzen?: { von: number; bis: number };
 }) {
   return (
-    <Card className={`space-y-2 p-4 transition ${aktiv ? 'ring-1 ring-[var(--simple-accent)]' : ''}`}>
-      <button type="button" onClick={onOeffnen} className="w-full text-left">
-        <div className="flex items-center gap-2">
-          <span className="text-[var(--simple-accent)]">{icon}</span>
-          <p className="text-[12px] font-semibold text-[var(--ink)]">{titel}</p>
-          {zusatz && (
-            <span className="ml-auto text-[10.5px] tabular-nums text-[var(--text-muted)]">{zusatz}</span>
-          )}
-        </div>
-        <p className="mt-1 text-[26px] font-semibold leading-none tabular-nums text-[var(--ink)]">
-          {wert}
-          <span className="ml-1.5 text-[11px] font-normal text-[var(--text-muted)]">{einheit}</span>
-        </p>
-      </button>
+    <Karte variante={aktiv ? 'zwei' : 'flach'}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+        <span style={{ color: 'var(--accent)', flexShrink: 0, marginTop: 2 }} aria-hidden>
+          {icon}
+        </span>
+        <Kennzahl label={titel} wert={wert} einheit={einheit} fuss={zusatz} />
+      </div>
 
       {/*
         Mini-Verlauf mit Achse und Hover.
         Tims Vorgabe: auch in den Karten soll man drüberfahren können und
-        ungefähr sehen, wie hoch die Werte liegen. Vorher war der Bereich
-        `pointer-events-none` und ohne Achse.
+        ungefähr sehen, wie hoch die Werte liegen.
       */}
-      <div>
+      <div style={{ marginTop: 10 }}>
         <VerlaufsDiagramm
           punkte={reihe.map((w, i) => ({ datum: String(tage[i]?.date ?? i), wert: w }))}
           sollBand={sollBand}
@@ -486,7 +586,20 @@ function Karte({
         />
       </div>
 
-      <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">{hinweis}</p>
-    </Card>
+      <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 10, marginTop: 10 }}>
+        <p style={{ margin: 0, fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)', flex: 1 }}>
+          {hinweis}
+        </p>
+        <Knopf
+          variante="still"
+          onClick={onOeffnen}
+          aria-pressed={aktiv}
+          aria-label={`${titel}: Verlauf ${aktiv ? 'schließen' : 'öffnen'}`}
+          style={{ minHeight: 44, padding: '0 10px', fontSize: 12, flexShrink: 0 }}
+        >
+          {aktiv ? 'Schließen' : 'Verlauf'}
+        </Knopf>
+      </div>
+    </Karte>
   );
 }

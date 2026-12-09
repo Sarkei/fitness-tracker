@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, KeyRound, Loader2, LogIn, ShieldCheck, Trash2 } from 'lucide-react';
 import { api } from '@/src/lib/api';
+import { Badge, Feld, Knopf, Pille } from '@/src/components/kit/kit';
 
 type Status = {
   verbunden: boolean;
@@ -137,19 +138,19 @@ export default function GarminLogin() {
   const klebt = status?.verbunden;
 
   return (
-    <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4">
-      <div className="flex items-start gap-3">
-        <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-[var(--simple-accent)]" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[12px] font-semibold text-[var(--foreground)]">Garmin-Login</p>
+    <section className="p-karte" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+        <KeyRound size={16} aria-hidden style={{ marginTop: 2, flexShrink: 0, color: 'var(--accent)' }} />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 13.5, fontWeight: 620 }}>Garmin-Login</span>
             {klebt && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--simple-accent-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--simple-accent)]">
-                <CheckCircle2 className="h-3 w-3" /> verbunden
-              </span>
+              <Badge ton="gut">
+                <CheckCircle2 size={11} aria-hidden /> verbunden
+              </Badge>
             )}
           </div>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--muted)]">
+          <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
             {laedt
               ? 'Status wird geladen …'
               : klebt
@@ -157,124 +158,102 @@ export default function GarminLogin() {
                 : 'Zusätzlicher Weg zur Uhr: kein Tageslimit und alle Schlafwerte. E-Mail und Passwort werden verschlüsselt gespeichert.'}
           </p>
           {klebt && status?.fehler && (
-            <p className="mt-1 text-[10.5px] text-[#f08a7a]">{status.fehler}</p>
+            <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--danger)' }}>{status.fehler}</p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div style={{ display: 'flex', flexShrink: 0, alignItems: 'center', gap: 6 }}>
           {klebt ? (
             <>
-              <button
-                type="button"
-                onClick={() => setOffen((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-muted)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]"
-              >
+              <Pille onClick={() => setOffen((v) => !v)} style={{ minHeight: 44 }}>
                 Neu anmelden
-              </button>
-              <button
-                type="button"
-                onClick={() => void trennen()}
-                disabled={arbeitet}
+              </Pille>
+              <Knopf
+                variante="still"
                 aria-label="Garmin-Login trennen"
                 title="Zugangsdaten löschen"
-                className="rounded-lg p-1.5 text-[var(--muted)] transition hover:text-[#f87171]"
+                disabled={arbeitet}
+                onClick={() => void trennen()}
+                style={{ width: 44, height: 44, minHeight: 44, padding: 0 }}
               >
-                <Trash2 className="h-4 w-4" />
-              </button>
+                <Trash2 size={17} aria-hidden />
+              </Knopf>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={() => setOffen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-muted)] px-3 py-1.5 text-[11px] font-semibold text-[var(--muted)] transition hover:text-[var(--foreground)]"
-            >
-              <LogIn className="h-3.5 w-3.5" /> Anmelden
-            </button>
+            <Pille onClick={() => setOffen((v) => !v)} style={{ minHeight: 44 }}>
+              <LogIn size={14} aria-hidden /> Anmelden
+            </Pille>
           )}
         </div>
       </div>
 
       {offen && (
-        <div className="mt-3 space-y-2 border-t border-[var(--border-muted)] pt-3">
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            marginTop: 4,
+            paddingTop: 12,
+            borderTop: '1px solid var(--line)',
+          }}
+        >
           {!mfa ? (
             <>
-              <label className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                  E-Mail
-                </span>
-                <input
-                  type="email"
-                  autoComplete="username"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="deine@garmin-mail.de"
-                  className="mt-1 w-full rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-3 py-2 text-[12.5px] outline-none focus:border-[var(--simple-accent)]"
-                />
-              </label>
-              <label className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                  Passwort
-                </span>
-                <input
-                  type="password"
-                  autoComplete="current-password"
-                  value={passwort}
-                  onChange={(e) => setPasswort(e.target.value)}
-                  placeholder="Garmin-Passwort"
-                  className="mt-1 w-full rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-3 py-2 text-[12.5px] outline-none focus:border-[var(--simple-accent)]"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => void absenden()}
-                disabled={arbeitet || !email || !passwort}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--simple-accent)] px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-50"
-              >
-                {arbeitet ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              <Feld
+                label="E-Mail"
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="deine@garmin-mail.de"
+              />
+              <Feld
+                label="Passwort"
+                type="password"
+                autoComplete="current-password"
+                value={passwort}
+                onChange={(e) => setPasswort(e.target.value)}
+                placeholder="Garmin-Passwort"
+              />
+              <Knopf variante="voll" disabled={arbeitet || !email || !passwort} onClick={() => void absenden()}>
+                {arbeitet ? <Loader2 size={15} aria-hidden /> : <LogIn size={15} aria-hidden />}
                 Anmelden
-              </button>
+              </Knopf>
             </>
           ) : (
             <>
-              <p className="text-[11px] leading-relaxed text-[var(--simple-accent)]">{erfolg}</p>
-              <label className="block">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                  Bestätigungscode
-                </span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
-                  placeholder="123456"
-                  className="mt-1 w-full rounded-lg border border-[var(--border-muted)] bg-[var(--background)] px-3 py-2 font-mono text-[15px] tracking-[0.12em] outline-none focus:border-[var(--simple-accent)]"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => void codeAbsenden()}
-                disabled={arbeitet || code.length < 4}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[var(--simple-accent)] px-3 py-2 text-[11px] font-semibold text-white disabled:opacity-50"
-              >
-                {arbeitet ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--accent)' }}>{erfolg}</p>
+              <Feld
+                label="Bestätigungscode"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 8))}
+                placeholder="123456"
+              />
+              <Knopf variante="voll" disabled={arbeitet || code.length < 4} onClick={() => void codeAbsenden()}>
+                {arbeitet ? <Loader2 size={15} aria-hidden /> : <CheckCircle2 size={15} aria-hidden />}
                 Bestätigen
-              </button>
+              </Knopf>
             </>
           )}
 
-          {fehler && <p className="text-[10.5px] leading-relaxed text-[#f08a7a]">{fehler}</p>}
+          {fehler && (
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--danger)' }}>{fehler}</p>
+          )}
           {!mfa && erfolg && !fehler && (
-            <p className="text-[10.5px] leading-relaxed text-[var(--simple-accent)]">{erfolg}</p>
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--success)' }}>{erfolg}</p>
           )}
 
-          <p className="flex items-start gap-1.5 text-[10px] leading-relaxed text-[var(--muted)]">
-            <ShieldCheck className="mt-0.5 h-3 w-3 shrink-0" />
+          <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: 6, fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)' }}>
+            <ShieldCheck size={13} aria-hidden style={{ marginTop: 2, flexShrink: 0 }} />
             E-Mail und Passwort liegen verschlüsselt auf dem Server und gehen nie an den Browser
             zurück. Zwei-Faktor bleibt eingeschaltet — der Code wird einmalig abgefragt, danach
             laufen Tokens.
           </p>
         </div>
       )}
-    </div>
+    </section>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
 import { api } from '../../lib/api';
 import { syncProzent, syncStarten, useSyncStatus, type SyncStatus } from '../../lib/syncStatus';
+import { Knopf, Zeile } from '../kit/kit';
 
 /**
  * Ein Knopf fuer alles: stoesst den Abgleich aller verbundenen Quellen an.
@@ -195,59 +196,53 @@ export default function SyncKarte() {
   const feldStand = status.garmin?.felder ?? null;
 
   return (
-    <section className="app-card space-y-3 p-3.5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h3 className="text-[12.5px] font-semibold text-[var(--foreground)]">Alle Daten aktualisieren</h3>
-          <p className="mt-0.5 text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+    <section className="p-karte" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ minWidth: 0 }}>
+          <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620, color: 'var(--ink)' }}>Alle Daten aktualisieren</p>
+          <p style={{ margin: '3px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
             Stößt den Abgleich aller verbundenen Quellen an. Läuft im Hintergrund weiter — du kannst
             den Bereich wechseln und siehst beim Zurückkommen den Fortschritt.
           </p>
         </div>
-        <button
-          type="button"
+        <Knopf
+          variante="voll"
           onClick={() => void allesSyncen()}
           disabled={arbeitet || !verbunden.length}
-          className="app-btn app-btn--primary shrink-0"
-          style={{ minHeight: 36 }}
         >
-          {arbeitet ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <RefreshCw className="h-3.5 w-3.5" />
-          )}
+          {arbeitet ? <Loader2 size={15} aria-hidden /> : <RefreshCw size={15} aria-hidden />}
           {arbeitet ? 'Läuft …' : 'Aktualisieren'}
-        </button>
+        </Knopf>
       </div>
 
       {/* Statusleiste: Fortschritt mit Zahlen, solange der Lauf aktiv ist. */}
       {arbeitet && (
-        <div className="space-y-1.5">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           <div
-            className="h-1 w-full overflow-hidden rounded-full"
-            style={{ background: 'color-mix(in srgb, var(--text-muted) 20%, transparent)' }}
+            style={{ height: 4, width: '100%', overflow: 'hidden', borderRadius: 'var(--radius-pill)', background: 'var(--surface-3)' }}
             role="progressbar"
             aria-valuenow={prozent ?? undefined}
             aria-valuemin={0}
             aria-valuemax={100}
           >
             <div
-              className="h-full rounded-full transition-[width] duration-500"
               style={{
+                height: '100%',
                 width: prozent != null ? `${prozent}%` : '35%',
-                background: 'var(--simple-accent)',
-                animation: prozent == null ? 'pulse 1.4s ease-in-out infinite' : undefined,
+                borderRadius: 'inherit',
+                background: 'var(--akzent-flaeche)',
+                transition: 'width var(--dauer-lang) var(--kurve)',
               }}
             />
           </div>
-          <div className="flex items-center justify-between gap-2 text-[10.5px] font-semibold">
-            <span className="text-[var(--foreground)]">
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, fontSize: 12, fontWeight: 620 }}>
+            <span style={{ color: 'var(--ink)' }}>
               {sync.gesamt > 0 ? `${sync.schritt} / ${sync.gesamt} Tage` : 'Holt Daten …'}
             </span>
-            {dauer && <span className="text-[var(--text-muted)]">{dauer}</span>}
+            {dauer && <span style={{ color: 'var(--muted)' }}>{dauer}</span>}
           </div>
           {feldStand && feldStand.gesamt > 0 && (
-            <p className="text-[10px] text-[var(--text-muted)]">
+            <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>
               Felder heute: {feldStand.erfolgreich} / {feldStand.gesamt}
             </p>
           )}
@@ -257,20 +252,27 @@ export default function SyncKarte() {
       {/* Nach dem Lauf: Ergebnis in einer Zeile, kein Dialog noetig. */}
       {!arbeitet && sync.fertigAm && (sync.ergebnis || sync.fehler) && (
         <p
-          className="flex items-start gap-1.5 text-[10.5px]"
-          style={{ color: sync.fehler ? '#e06c75' : 'var(--foreground)' }}
+          style={{
+            margin: 0,
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: 6,
+            fontSize: 12,
+            lineHeight: 1.5,
+            color: sync.fehler ? 'var(--danger)' : 'var(--ink)',
+          }}
         >
           {sync.fehler ? (
-            <AlertCircle className="mt-px h-3 w-3 shrink-0" />
+            <AlertCircle size={13} aria-hidden style={{ marginTop: 2, flexShrink: 0 }} />
           ) : (
-            <CheckCircle2 className="mt-px h-3 w-3 shrink-0" style={{ color: 'var(--simple-accent)' }} />
+            <CheckCircle2 size={13} aria-hidden style={{ marginTop: 2, flexShrink: 0, color: 'var(--success)' }} />
           )}
           {sync.fehler ?? sync.ergebnis}
         </p>
       )}
 
       {/* Je Quelle eine Zeile: verbunden und zuletzt abgeglichen. */}
-      <dl className="space-y-1">
+      <div>
         {(Object.keys(LABEL) as Quelle[]).map((q) => {
           const s = status[q];
           const e = ergebnisse.find((x) => x.quelle === q);
@@ -279,35 +281,38 @@ export default function SyncKarte() {
             (q === 'intervals' && status.garmin?.quellen?.intervals === false) ||
             (q === 'garmin' && status.garmin?.quellen?.personalApi === false && !status.garmin?.connected);
           return (
-            <div key={q} className="flex items-center justify-between gap-3 text-[10.5px]">
-              <dt className="text-[var(--text-muted)]">
-                {LABEL[q]}
-                {aus && <span className="ml-1 opacity-70">(aus)</span>}
-              </dt>
-              <dd className="flex items-center gap-1.5 text-right font-semibold">
-                {e ? (
-                  e.ok ? (
-                    <CheckCircle2 className="h-3 w-3 shrink-0" style={{ color: 'var(--accent)' }} />
-                  ) : (
-                    <AlertCircle className="h-3 w-3 shrink-0" style={{ color: '#e06c75' }} />
-                  )
-                ) : null}
-                <span className={e && !e.ok ? '' : 'text-[var(--foreground)]'}>
-                  {e ? e.text : s?.connected ? fmtZeit(s.lastSync) : 'nicht verbunden'}
+            <Zeile
+              key={q}
+              titel={
+                <span>
+                  {LABEL[q]}
+                  {aus ? <span style={{ marginLeft: 4, color: 'var(--placeholder)' }}>(aus)</span> : null}
                 </span>
-              </dd>
-            </div>
+              }
+              wert={
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600 }}>
+                  {e ? (
+                    e.ok ? (
+                      <CheckCircle2 size={13} aria-label="erfolgreich" style={{ color: 'var(--success)' }} />
+                    ) : (
+                      <AlertCircle size={13} aria-label="fehlgeschlagen" style={{ color: 'var(--danger)' }} />
+                    )
+                  ) : null}
+                  <span style={{ color: e && !e.ok ? 'var(--danger)' : 'var(--ink)' }}>
+                    {e ? e.text : s?.connected ? fmtZeit(s.lastSync) : 'nicht verbunden'}
+                  </span>
+                </span>
+              }
+            />
           );
         })}
-      </dl>
+      </div>
 
       {zuletzt && !arbeitet && (
-        <p className="text-[10px] text-[var(--text-muted)]">Zuletzt manuell: {fmtZeit(zuletzt)}</p>
+        <p style={{ margin: 0, fontSize: 11.5, color: 'var(--muted)' }}>Zuletzt manuell: {fmtZeit(zuletzt)}</p>
       )}
       {fehler && (
-        <p className="text-[10.5px]" style={{ color: '#e06c75' }}>
-          {fehler}
-        </p>
+        <p style={{ margin: 0, fontSize: 12, color: 'var(--danger)' }}>{fehler}</p>
       )}
     </section>
   );

@@ -14,6 +14,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Moon } from 'lucide-react';
 import { useAuth } from '@/src/lib/AuthContext';
+import { Feld, Knopf, Pille, Schalter } from '@/src/components/kit/kit';
 import {
   FASTING_PRESETS,
   formatClock,
@@ -108,14 +109,14 @@ export default function FastingSettings() {
   };
 
   return (
-    <section className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
+    <section className="p-karte" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
       {/* Schalter */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <Moon size={16} className="text-[var(--simple-accent,var(--accent))]" />
-          <div>
-            <p className="text-[13px] font-semibold">Intervallfasten</p>
-            <p className="text-[10.5px] text-[var(--text-muted)]">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <Moon size={16} aria-hidden style={{ color: 'var(--accent)', flexShrink: 0 }} />
+          <div style={{ minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620 }}>Intervallfasten</p>
+            <p style={{ margin: '2px 0 0', fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
               {enabled
                 ? saved
                   ? `${planLabel(saved)} · Fastenstart ${saved.startTime}`
@@ -124,98 +125,97 @@ export default function FastingSettings() {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={enabled}
-          aria-label="Intervallfasten ein- oder ausschalten"
-          disabled={saving}
-          onClick={() => void schalte(!enabled)}
-          className="relative h-7 w-12 shrink-0 rounded-full border transition"
-          style={{
-            borderColor: enabled ? 'var(--simple-accent, var(--accent))' : 'var(--line)',
-            background: enabled ? 'var(--simple-accent, var(--accent))' : 'var(--surface-2, #eee)',
-          }}
-        >
-          <span
-            className="absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all"
-            style={{ left: enabled ? 24 : 3 }}
-          />
-        </button>
+        <Schalter
+          an={enabled}
+          onChange={(an) => void schalte(an)}
+          label="Intervallfasten ein- oder ausschalten"
+        />
       </div>
 
       {/* Plan-Auswahl nur bei aktivem Fasten */}
       {enabled && (
-        <div className="mt-4 space-y-3 border-t border-[var(--line)] pt-4">
-          <p className="text-[10.5px] leading-relaxed text-[var(--text-muted)]">
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 12,
+            marginTop: 2,
+            paddingTop: 12,
+            borderTop: '1px solid var(--line)',
+          }}
+        >
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
             Verhältnis wählen und die Startzeit der Fastenzeit einstellen — übernommen wird erst mit „Speichern".
           </p>
 
-          <div className="fast-card__presets" role="radiogroup" aria-label="Fastenverhältnis">
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} aria-label="Fastenverhältnis" role="group">
             {FASTING_PRESETS.map((preset) => {
               const ausgewaehlt = draftFast === preset.fastHours && draftEat === preset.eatHours;
               return (
-                <button
+                <Pille
                   key={planLabel(preset)}
-                  type="button"
-                  role="radio"
-                  aria-checked={ausgewaehlt}
-                  className={`fast-card__preset ${ausgewaehlt ? 'is-selected' : ''}`}
+                  aktiv={ausgewaehlt}
                   disabled={saving}
+                  style={{ minHeight: 48, height: 'auto', padding: '8px 14px', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}
                   onClick={() => {
                     setDraftFast(preset.fastHours);
                     setDraftEat(preset.eatHours);
                     setGespeichert(false);
                   }}
                 >
-                  {ausgewaehlt && <Check size={13} className="fast-card__check" aria-hidden />}
-                  <strong>{planLabel(preset)}</strong>
-                  <span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 650 }}>
+                    {ausgewaehlt ? <Check size={13} aria-hidden /> : null}
+                    {planLabel(preset)}
+                  </span>
+                  <span style={{ fontSize: 11.5, fontWeight: 500, opacity: 0.85 }}>
                     {preset.fastHours} h fasten · {preset.eatHours} h essen
                   </span>
-                </button>
+                </Pille>
               );
             })}
           </div>
 
-          <div className="fast-card__custom">
-            <label>
-              <span>Startzeit Fasten</span>
-              <input
-                type="time"
-                value={draftStart}
-                disabled={saving}
-                onChange={(e) => { setDraftStart(e.target.value || '20:00'); setGespeichert(false); }}
-              />
-            </label>
-            <span className="fast-card__preview">
-              {draftValid
-                ? `Essen ab ${formatClock(
-                    nextEatingStart({ fastHours: draftFast!, eatHours: draftEat!, startTime: draftStart }, new Date()),
-                  )}`
-                : 'Bitte ein Verhältnis wählen.'}
-            </span>
-          </div>
+          <Feld
+            label="Startzeit Fasten"
+            type="time"
+            value={draftStart}
+            disabled={saving}
+            onChange={(e) => {
+              setDraftStart(e.target.value || '20:00');
+              setGespeichert(false);
+            }}
+          />
 
-          <div className="fast-card__actions">
+          <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
+            {draftValid
+              ? `Essen ab ${formatClock(
+                  nextEatingStart({ fastHours: draftFast!, eatHours: draftEat!, startTime: draftStart }, new Date()),
+                )}`
+              : 'Bitte ein Verhältnis wählen.'}
+          </p>
+
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'flex-end' }}>
             {saved && (
-              <button type="button" className="fast-card__reset" disabled={saving} onClick={() => void speichere(null)}>
+              <Knopf variante="still" disabled={saving} onClick={() => void speichere(null)}>
                 Plan entfernen
-              </button>
+              </Knopf>
             )}
-            <button
-              type="button"
-              className="fast-card__save"
+            <Knopf
+              variante="voll"
               disabled={saving || !draftValid || unveraendert}
               onClick={uebernehmen}
             >
-              {saving ? '…' : <Check size={15} />}
+              {saving ? '…' : <Check size={15} aria-hidden />}
               Speichern
-            </button>
+            </Knopf>
           </div>
 
-          {fehler && <p className="fast-card__error">{fehler}</p>}
-          {gespeichert && !fehler && <p className="text-[10.5px] text-[var(--simple-accent,var(--accent))]">Gespeichert.</p>}
+          {fehler && (
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--danger)' }}>{fehler}</p>
+          )}
+          {gespeichert && !fehler && (
+            <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--success)' }}>Gespeichert.</p>
+          )}
         </div>
       )}
     </section>

@@ -1,4 +1,4 @@
-# Stand Fitness Tracker (VRTX) — 09.12.2026 · 1.1.0
+# Stand Fitness Tracker (VRTX) — 10.12.2026 · 2.1.0
 
 ## Läuft
 
@@ -10,6 +10,10 @@
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+
+- 10.12.2026 — Gestaltung 2.1.0: alle restlichen Seiten auf „Puls" (Plan, Workouts, Statistik,
+  Verlauf, Community, Verwaltung, Profil, Körper, Einheit, Coach-Chat). Keine Logik-, API- oder
+  Datenänderung. `garmin_days` jetzt per Migration. Ernährung läuft sichtbar nur noch über `/foods`.
 
 - 09.12.2026 — Gestaltung 1.1.0: Tokens (`src/styles/tokens-2026.css`), Seitenleiste ab 1024 px,
   mobile Tab-Leiste, „Mehr"-Sheet, Befehlssuche (Strg K), Anmeldung und Onboarding neu,
@@ -28,6 +32,10 @@
   (erwartet `estimated_fallback`, bekommt `chain_menu_data`),
   `test:heute-serien` (Serie ohne Plan zählt nicht: 0 statt 1).
 - `server.ts` liegt bei rund 11.000 Zeilen; der geplante Modulschnitt steht aus.
+- Zwei Altseiten sind nicht mehr verlinkt und noch im Stand von 1.1.0: `/nutrition`
+  (`NutritionPage` mit Vorlagen, Rezepten und KI-Review, die `/foods` nicht hat) und
+  `/coach?plans=1` (`CoachPage`). Beide erben Farben und Rahmen, ihr Innenlayout ist alt;
+  entweder in die neuen Seiten einarbeiten oder löschen.
 
 ## Nächste Schritte
 

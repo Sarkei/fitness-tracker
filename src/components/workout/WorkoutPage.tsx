@@ -12,10 +12,7 @@ import CoachPage from '@/src/components/coach/CoachPage';
 import { useWorkouts, useCoachPlans, useAppBootstrap } from '@/src/lib/AppDataContext';
 import { displayCoachExerciseName } from '@/src/lib/coachExerciseDisplay';
 import type { LibraryExercise } from '@/src/lib/exerciseLibrary';
-import PageBootstrap from '@/src/components/ui/PageBootstrap';
-import ErrorBanner from '@/src/components/ui/ErrorBanner';
 import { useAuth } from '@/src/lib/AuthContext';
-import { cn } from '@/src/lib/utils';
 import { format, addDays, startOfWeek, isSameDay, startOfDay, isAfter, type Locale as DateFnsLocale } from 'date-fns';
 import { dateInCoachWeek, toLocalYmd, weekMondayForWorkoutView } from '@/src/lib/coachWeekWindow';
 import {
@@ -77,8 +74,18 @@ import { formatCoachSessionType } from '@/src/lib/coachScheduleDisplay';
 import { estimateWorkoutCalories } from '@/src/lib/workoutAnalytics';
 import { buildWorkoutShareText } from '@/src/lib/workoutShare';
 import { buildRepeatSessionFromWorkout, getLastCompletedWorkout } from '@/src/lib/repeatLastWorkout';
-import Reiterleiste from '@/src/components/layout/Reiterleiste';
-import { PageHeader } from '@/src/simple/ui';
+import {
+  Abschnitt,
+  Badge,
+  Feld,
+  Karte,
+  Knopf,
+  Leer,
+  Segmentleiste,
+  Seitenkopf,
+  Skelett,
+  Zeile,
+} from '@/src/components/kit/kit';
 import {
   buildCoachSessionSourceKey,
   buildTemplateSourceKey,
@@ -165,84 +172,136 @@ function AITemplateGeneratorModal({
   const sheet = (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className={mobileSheetOverlayClass()}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
-      <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        className="relative w-full max-w-lg bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-2xl shadow-2xl z-10 flex flex-col border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]">
-        <div className="p-5 pb-4 md:p-7 md:pb-4 border-b border-[var(--border-muted)] flex items-start justify-between flex-shrink-0 pt-[max(1rem,env(safe-area-inset-top))] gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{t('work.aiGen.badge')}</p>
-            <h3 className="text-2xl font-semibold uppercase tracking-tight text-[var(--text-primary)] mt-0.5">{t('work.aiGen.title')}</h3>
+      <button
+        type="button"
+        className="p-sheet-schleier"
+        aria-label={t('profile.cancel')}
+        onClick={onClose}
+      />
+      <motion.div
+        initial={{ y: 40, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        className="relative z-10 w-full max-w-lg rounded-t-[var(--radius-xl)] lg:rounded-[var(--radius-xl)] flex flex-col overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
+        style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          boxShadow: 'var(--ds-shadow-lg)',
+        }}
+      >
+        <div
+          className="flex items-start justify-between gap-3 flex-shrink-0"
+          style={{ padding: '18px 18px 14px', borderBottom: '1px solid var(--line)' }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <Badge ton="akzent">{t('work.aiGen.badge')}</Badge>
+            <h3 style={{ margin: '8px 0 0', fontSize: 'var(--fs-h2)', fontWeight: 620, letterSpacing: '-0.03em' }}>
+              {t('work.aiGen.title')}
+            </h3>
           </div>
-          <button type="button" onClick={onClose} className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]" aria-label={t('profile.cancel')}><XIcon size={18} /></button>
+          <Knopf
+            variante="still"
+            onClick={onClose}
+            aria-label={t('profile.cancel')}
+            style={{ width: 44, height: 44, padding: 0, flexShrink: 0 }}
+          >
+            <XIcon size={18} />
+          </Knopf>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-5 md:p-7 space-y-6">
-          {/* Type */}
+        <div
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]"
+          style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 18 }}
+        >
+          {/* Typ */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.aiGen.workoutType')}</label>
-            <div className="grid grid-cols-3 gap-2">
+            <p className="p-feld-label">{t('work.aiGen.workoutType')}</p>
+            <div className="p-raster p-raster--3">
               {(['Strength', 'Cardio', 'Hybrid'] as const).map(wt => (
-                <button key={wt} type="button" onClick={() => setType(wt)}
-                  className={cn("min-h-[44px] py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation",
-                    type === wt ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]" : "bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand")}>
+                <Knopf
+                  key={wt}
+                  variante={type === wt ? 'voll' : 'rand'}
+                  aria-pressed={type === wt}
+                  onClick={() => setType(wt)}
+                  style={{ padding: '0 8px', fontSize: 12.5 }}
+                >
                   {workoutTypeUi(t, wt)}
-                </button>
+                </Knopf>
               ))}
             </div>
           </div>
 
-          {/* Duration */}
+          {/* Dauer */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.aiGen.duration')}</label>
-            <div className="flex gap-2 flex-wrap">
+            <p className="p-feld-label">{t('work.aiGen.duration')}</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {DURATION_OPTIONS.map(d => (
-                <button key={d} type="button" onClick={() => setDuration(d)}
-                  className={cn("min-h-[44px] px-4 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation",
-                    duration === d ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]" : "bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand")}>
+                <Knopf
+                  key={d}
+                  variante={duration === d ? 'voll' : 'rand'}
+                  aria-pressed={duration === d}
+                  onClick={() => setDuration(d)}
+                >
                   {d}m
-                </button>
+                </Knopf>
               ))}
             </div>
           </div>
 
           {/* Equipment */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.aiGen.equipment')}</label>
-            <div className="flex gap-2 flex-wrap">
+            <p className="p-feld-label">{t('work.aiGen.equipment')}</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {EQUIPMENT_IDS.map(eq => (
-                <button key={eq} type="button" onClick={() => toggleEquip(eq)}
-                  className={cn("min-h-[40px] px-3 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation",
-                    equipment.includes(eq) ? "border-2 border-brand bg-brand/15 text-[var(--text-primary)]" : "bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand")}>
+                <Knopf
+                  key={eq}
+                  variante={equipment.includes(eq) ? 'voll' : 'rand'}
+                  aria-pressed={equipment.includes(eq)}
+                  onClick={() => toggleEquip(eq)}
+                  style={{ padding: '0 14px', fontSize: 13 }}
+                >
                   {t('work.equip.' + eq)}
-                </button>
+                </Knopf>
               ))}
             </div>
           </div>
 
-          {/* Special requests */}
+          {/* Wünsche */}
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
+            <label className="p-feld-label" htmlFor="work-ai-gen-special">
               {t('work.aiGen.special')}
             </label>
             <textarea
+              id="work-ai-gen-special"
               value={special}
               onChange={e => setSpecial(e.target.value)}
               placeholder={t('work.aiGen.placeholder')}
-              className="w-full min-h-[96px] h-24 bg-[var(--background)] border border-[var(--border-muted)] rounded-xl p-4 text-base font-medium text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-brand resize-none"
+              className="p-feld"
+              style={{ minHeight: 96, resize: 'none' }}
             />
           </div>
 
           {error && (
-            <p className="text-xs text-red-500 font-bold bg-red-50 p-3 rounded-xl">{error}</p>
+            <p
+              style={{
+                margin: 0,
+                padding: '10px 12px',
+                borderRadius: 'var(--radius)',
+                background: 'var(--danger-soft)',
+                color: 'var(--danger)',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {error}
+            </p>
           )}
         </div>
 
-        <div className="p-5 pt-0 md:p-7 md:pt-0 flex-shrink-0 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <button type="button" onClick={handleGenerate} disabled={generating}
-            className="w-full min-h-[52px] ui-btn-brand rounded-xl py-4 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-brand/20 touch-manipulation">
+        <div className="flex-shrink-0" style={{ padding: '0 18px 18px' }}>
+          <Knopf variante="voll" gross weit onClick={handleGenerate} disabled={generating}>
             {generating ? <Loader2 className="animate-spin" size={16} /> : <Wand2 size={16} />}
             {generating ? t('work.aiGen.generating') : t('work.aiGen.generate')}
-          </button>
+          </Knopf>
         </div>
       </motion.div>
     </motion.div>
@@ -273,69 +332,72 @@ function DayAssignModal({
   const sheet = (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className={mobileSheetOverlayClass()}>
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <button
+        type="button"
+        className="p-sheet-schleier"
+        aria-label={t('profile.cancel')}
+        onClick={onClose}
+      />
       <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
-        className="relative w-full max-w-sm bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-2xl shadow-2xl z-10 border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]">
-        <div className="p-5 pb-4 md:p-7 md:pb-4 border-b border-[var(--border-muted)] flex justify-between items-center gap-3 shrink-0 pt-[max(1rem,env(safe-area-inset-top))]">
-          <h3 className="text-lg font-semibold uppercase tracking-tight text-[var(--text-primary)] min-w-0">{heading}</h3>
-          <button type="button" onClick={onClose} className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]" aria-label={t('profile.cancel')}><XIcon size={16} /></button>
+        className="relative z-10 w-full max-w-sm rounded-t-[var(--radius-xl)] lg:rounded-[var(--radius-xl)] flex flex-col overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
+        style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          boxShadow: 'var(--ds-shadow-lg)',
+        }}>
+        <div
+          className="flex items-center justify-between gap-3 flex-shrink-0"
+          style={{ padding: '18px 18px 14px', borderBottom: '1px solid var(--line)' }}
+        >
+          <h3 style={{ margin: 0, minWidth: 0, fontSize: 'var(--fs-h3)', fontWeight: 620, letterSpacing: '-0.02em' }}>
+            {heading}
+          </h3>
+          <Knopf
+            variante="still"
+            onClick={onClose}
+            aria-label={t('profile.cancel')}
+            style={{ width: 44, height: 44, padding: 0, flexShrink: 0 }}
+          >
+            <XIcon size={16} />
+          </Knopf>
         </div>
-        <div className="p-4 space-y-2 flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {/* Rest Day */}
-          <button
-            type="button"
+        <div
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]"
+          style={{ padding: '10px 16px 18px' }}
+        >
+          {/* Ruhetag */}
+          <Zeile
+            titel={t('work.assign.restTitle')}
+            neben={t('work.assign.restSub')}
+            icon={<Moon size={17} />}
             onClick={() => onAssign({ type: 'rest' })}
-            className="w-full min-h-[52px] flex items-center gap-3 p-4 rounded-2xl border border-[var(--border-muted)] hover:border-brand hover:bg-brand/5 transition-all text-left group touch-manipulation"
-          >
-            <div className="w-10 h-10 bg-[var(--background)] rounded-xl border border-transparent flex items-center justify-center text-[var(--text-muted)] group-hover:border-brand/40 group-hover:bg-brand/10 group-hover:text-brand transition-all">
-              <Moon size={18} />
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase">{t('work.assign.restTitle')}</p>
-              <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('work.assign.restSub')}</p>
-            </div>
-          </button>
+          />
 
-          {/* Clear assignment */}
-          <button
-            type="button"
+          {/* Zuweisung entfernen */}
+          <Zeile
+            titel={t('work.assign.clearTitle')}
+            neben={t('work.assign.clearSub')}
+            icon={<RotateCcw size={17} />}
             onClick={() => onAssign(null)}
-            className="w-full min-h-[52px] flex items-center gap-3 p-4 rounded-2xl border border-[var(--border-muted)] hover:border-[var(--text-muted)] transition-all text-left group touch-manipulation"
-          >
-            <div className="w-10 h-10 bg-[var(--background)] rounded-xl flex items-center justify-center text-[var(--text-muted)] group-hover:text-red-500 transition-all">
-              <RotateCcw size={18} />
-            </div>
-            <div>
-              <p className="text-sm font-semibold uppercase text-[var(--text-muted)]">{t('work.assign.clearTitle')}</p>
-              <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">{t('work.assign.clearSub')}</p>
-            </div>
-          </button>
+          />
 
-          {workoutTemplates.length > 0 && (
-            <div className="pt-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1 mb-2">{t('work.assign.templates')}</p>
+          {workoutTemplates.length > 0 ? (
+            <div style={{ marginTop: 14 }}>
+              <p className="p-feld-label" style={{ padding: '0 2px' }}>
+                {t('work.assign.templates')}
+              </p>
               {workoutTemplates.map(tpl => (
-                <button key={tpl.id}
-                  type="button"
+                <Zeile
+                  key={tpl.id}
+                  titel={tpl.name}
+                  neben={t('work.assign.meta', { type: workoutTypeUi(t, tpl.type), n: tpl.exercises.length })}
+                  icon={<Dumbbell size={17} />}
                   onClick={() => onAssign({ type: 'template', templateId: tpl.id, templateName: tpl.name })}
-                  className="w-full min-h-[52px] flex items-center gap-3 p-4 rounded-2xl border border-[var(--border-muted)] hover:border-brand hover:bg-brand/5 transition-all text-left group mb-2 touch-manipulation">
-                  <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center text-white flex-shrink-0",
-                    tpl.type === 'Strength' ? 'bg-blue-500' : tpl.type === 'Cardio' ? 'bg-orange-500' : 'bg-brand')}>
-                    <Dumbbell size={16} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold uppercase truncate">{tpl.name}</p>
-                    <p className="text-[11px] font-semibold uppercase text-[var(--text-muted)] tracking-[0.12em]">
-                      {t('work.assign.meta', { type: workoutTypeUi(t, tpl.type), n: tpl.exercises.length })}
-                    </p>
-                  </div>
-                </button>
+                />
               ))}
             </div>
-          )}
-
-          {workoutTemplates.length === 0 && (
-            <p className="text-center text-[11px] text-[var(--text-muted)] font-semibold uppercase py-4">{t('work.assign.noTemplates')}</p>
+          ) : (
+            <Leer symbol={<Dumbbell size={20} />} titel={t('work.assign.noTemplates')} />
           )}
         </div>
       </motion.div>
@@ -400,124 +462,130 @@ function SpontaneousWorkoutModal({
       exit={{ opacity: 0 }}
       className={mobileSheetOverlayClass()}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
+      <button
+        type="button"
+        className="p-sheet-schleier"
+        aria-label={t('work.spon.closeAria')}
+        onClick={onClose}
+      />
       <motion.div
         initial={{ y: 30, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="relative w-full max-w-sm bg-[var(--card-bg)] rounded-t-[2rem] lg:rounded-2xl shadow-2xl z-10 border border-[var(--border-muted)] overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] flex flex-col max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
+        className="relative z-10 w-full max-w-sm rounded-t-[var(--radius-xl)] lg:rounded-[var(--radius-xl)] flex flex-col overflow-hidden max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] max-lg:max-h-[min(85dvh,calc(100dvh-5.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))]"
+        style={{
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          boxShadow: 'var(--ds-shadow-lg)',
+        }}
       >
-        <div className="p-5 pb-4 md:p-7 md:pb-4 border-b border-[var(--border-muted)] flex justify-between items-start flex-shrink-0 gap-3 pt-[max(1rem,env(safe-area-inset-top))]">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">{t('work.spon.kicker')}</p>
-            <h3 className="text-lg font-semibold uppercase tracking-tight text-[var(--text-primary)] mt-0.5">
+        <div
+          className="flex items-start justify-between gap-3 flex-shrink-0"
+          style={{ padding: '18px 18px 14px', borderBottom: '1px solid var(--line)' }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <Badge ton="akzent">{t('work.spon.kicker')}</Badge>
+            <h3 style={{ margin: '8px 0 0', fontSize: 'var(--fs-h3)', fontWeight: 620, letterSpacing: '-0.02em' }}>
               {t('work.spon.title')}
             </h3>
-            <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em] mt-1">
+            <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--muted)' }}>
               {dateShown}
             </p>
           </div>
-          <button
-            type="button"
+          <Knopf
+            variante="still"
             onClick={onClose}
-            className="shrink-0 min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[var(--background)] text-[var(--text-muted)]"
             aria-label={t('work.spon.closeAria')}
+            style={{ width: 44, height: 44, padding: 0, flexShrink: 0 }}
           >
             <XIcon size={16} />
-          </button>
+          </Knopf>
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch] p-5 md:p-7 space-y-5">
-          <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
-              {t('work.spon.activity')}
-            </label>
-            <input
-              type="text"
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder={t('work.spon.activityPh')}
-              className="w-full min-h-[52px] bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-3 text-base font-medium text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-brand"
-            />
-          </div>
+        <div
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain [-webkit-overflow-scrolling:touch]"
+          style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 16 }}
+        >
+          <Feld
+            label={t('work.spon.activity')}
+            type="text"
+            value={label}
+            onChange={(e) => setLabel(e.target.value)}
+            placeholder={t('work.spon.activityPh')}
+          />
 
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">{t('work.spon.type')}</label>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="p-feld-label">{t('work.spon.type')}</p>
+            <div className="p-raster p-raster--2">
               {(['Cardio', 'Strength', 'Hybrid', 'Other'] as const).map((wt) => (
-                <button
+                <Knopf
                   key={wt}
-                  type="button"
+                  variante={type === wt ? 'voll' : 'rand'}
+                  aria-pressed={type === wt}
                   onClick={() => setType(wt)}
-                  className={cn(
-                    'min-h-[44px] py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation',
-                    type === wt
-                      ? 'border-2 border-brand bg-brand/15 text-[var(--text-primary)]'
-                      : 'bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand',
-                  )}
+                  style={{ padding: '0 10px', fontSize: 13 }}
                 >
                   {workoutTypeUi(t, wt)}
-                </button>
+                </Knopf>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-3 block">
-              {t('work.spon.duration')}
-            </label>
-            <div className="flex gap-2 flex-wrap">
+            <p className="p-feld-label">{t('work.spon.duration')}</p>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {[15, 30, 45, 60, 90].map((m) => (
-                <button
+                <Knopf
                   key={m}
-                  type="button"
+                  variante={duration === m ? 'voll' : 'rand'}
+                  aria-pressed={duration === m}
                   onClick={() => setDuration(m)}
-                  className={cn(
-                    'min-h-[44px] px-4 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] transition-all border touch-manipulation',
-                    duration === m
-                      ? 'border-2 border-brand bg-brand/15 text-[var(--text-primary)]'
-                      : 'bg-[var(--background)] border-[var(--border-muted)] text-[var(--text-muted)] hover:border-brand',
-                  )}
                 >
                   {m}m
-                </button>
+                </Knopf>
               ))}
             </div>
           </div>
 
-          <div>
-            <label className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] mb-2 block">
-              {t('work.spon.kcal')}
-            </label>
-            <input
-              type="number"
-              inputMode="numeric"
-              min={0}
-              value={Number.isNaN(calories) ? '' : calories}
-              onChange={(e) => setCalories(parseInt(e.target.value, 10) || 0)}
-              className="w-full min-h-[52px] bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-3 text-base font-medium text-[var(--text-primary)] focus:outline-none focus:ring-1 focus:ring-brand"
-            />
-          </div>
+          <Feld
+            label={t('work.spon.kcal')}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={Number.isNaN(calories) ? '' : calories}
+            onChange={(e) => setCalories(parseInt(e.target.value, 10) || 0)}
+          />
 
-          {error && <p className="text-xs text-red-500 font-bold bg-red-50 p-3 rounded-xl">{error}</p>}
+          {error && (
+            <p
+              style={{
+                margin: 0,
+                padding: '10px 12px',
+                borderRadius: 'var(--radius)',
+                background: 'var(--danger-soft)',
+                color: 'var(--danger)',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {error}
+            </p>
+          )}
         </div>
 
-        <div className="p-5 pt-0 md:p-7 md:pt-0 flex-shrink-0 flex flex-col gap-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <button
-            type="button"
+        <div className="flex-shrink-0" style={{ padding: '0 18px 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Knopf
+            variante="voll"
+            gross
+            weit
             onClick={handleSubmit}
             disabled={saving}
-            className="w-full min-h-[52px] ui-btn-brand rounded-xl py-4 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg shadow-brand/20 touch-manipulation"
           >
             {saving ? <Loader2 className="animate-spin" size={16} /> : <CheckCircle2 size={16} />}
             {saving ? t('work.spon.saving') : t('work.spon.save')}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full min-h-[48px] py-3 text-[var(--text-muted)] font-semibold uppercase tracking-[0.12em] text-[11px] touch-manipulation"
-          >
+          </Knopf>
+          <Knopf variante="still" weit onClick={onClose}>
             {t('work.spon.cancel')}
-          </button>
+          </Knopf>
         </div>
       </motion.div>
     </motion.div>
@@ -1270,42 +1338,53 @@ export default function WorkoutPage() {
     };
 
     return (
-      <motion.div
+      <Karte
         key={day.name}
-        initial={false}
-        className={cn(
-          'p-4 sm:p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 transition-all',
-          isRest
-            ? 'bg-[var(--background)] border-dashed border-[var(--border-muted)] opacity-55 grayscale-[0.4]'
-            : 'bg-[var(--card-bg)] border-[var(--border-muted)]',
-          isToday && !isRest && 'border-brand shadow-lg shadow-brand/10',
-          isToday && isRest && 'ring-1 ring-brand/30',
-        )}
+        variante={isRest ? 'zwei' : 'flach'}
+        className="flex flex-col gap-3 sm:flex-row sm:items-start"
+        style={{
+          padding: 14,
+          opacity: isRest ? 0.72 : 1,
+          borderStyle: isRest ? 'dashed' : 'solid',
+          borderColor: isToday ? 'var(--accent)' : 'var(--kante)',
+        }}
       >
-        <div className="flex items-start gap-3 sm:gap-4 flex-shrink-0">
-          <div className="text-center w-11 sm:w-12 flex-shrink-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flexShrink: 0 }}>
+          <div style={{ textAlign: 'center', width: 44, flexShrink: 0 }}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 10.5,
+                fontWeight: 650,
+                letterSpacing: '.07em',
+                textTransform: 'uppercase',
+                color: 'var(--muted)',
+              }}
+            >
               {format(day.date, 'EEE', { locale: dfLoc })}
             </p>
-            <p className={cn('text-xl sm:text-2xl font-semibold leading-none', isToday && 'text-brand')}>
+            <p
+              style={{
+                margin: 0,
+                fontSize: 22,
+                fontWeight: 600,
+                letterSpacing: '-0.03em',
+                lineHeight: 1.1,
+                color: isToday ? 'var(--accent)' : 'var(--ink)',
+              }}
+            >
               {format(day.date, 'dd')}
             </p>
           </div>
-          {isToday && (
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] ui-btn-brand px-2 py-0.5 rounded-full h-fit">
-              {t('work.day.today')}
-            </span>
-          )}
-          {isCatchUp && (
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] border border-brand/40 text-brand px-2 py-0.5 rounded-full h-fit">
-              {t('coach.day.catchUp')}
-            </span>
-          )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {isToday ? <Badge ton="akzent">{t('work.day.today')}</Badge> : null}
+            {isCatchUp ? <Badge ton="warn">{t('coach.day.catchUp')}</Badge> : null}
+          </div>
         </div>
 
         <div className="flex-1 min-w-0 flex flex-col gap-2">
           {isRest ? (
-            <p className="text-sm font-semibold uppercase tracking-tight text-[var(--text-muted)] py-1">
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>
               {t('work.day.rest')}
             </p>
           ) : chipSessions.length > 0 ? (
@@ -1358,75 +1437,209 @@ export default function WorkoutPage() {
               );
             })
           ) : isFreeMode ? (
-            <button
-              type="button"
+            <Knopf
+              variante="rand"
+              weit
               onClick={() => setAssigningDay({ name: day.name, date: day.date })}
-              className="text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-brand py-2 border border-dashed border-[var(--border-muted)] rounded-xl px-3 py-3 w-full"
+              style={{ justifyContent: 'flex-start', borderStyle: 'dashed' }}
             >
               {t('work.day.assign')}
-            </button>
+            </Knopf>
           ) : null}
 
           {isCoachPlan && activePlanId && primary?.day && !isRest ? (
-            <button
-              type="button"
+            <Knopf
+              variante="still"
               onClick={() => {
                 setDeepLinkToCoach({ planId: activePlanId, day: String(primary.day) });
                 setView('coach');
               }}
-              className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:underline flex items-center gap-0.5 w-fit"
+              style={{ alignSelf: 'flex-start', padding: 0, color: 'var(--accent)', fontSize: 13 }}
             >
-              {t('work.plan.viewCoach')} <ChevronRight size={11} />
-            </button>
+              {t('work.plan.viewCoach')} <ChevronRight size={13} />
+            </Knopf>
           ) : null}
         </div>
 
-        <div className="flex items-center gap-2 flex-shrink-0 sm:flex-col sm:items-end">
-          {canStartDay && !isRest && (
-            <button
-              type="button"
-              title={t('work.extra.tooltip')}
+        <div className="flex items-center gap-2 sm:flex-col sm:items-end" style={{ flexShrink: 0 }}>
+          {canStartDay && !isRest ? (
+            <Knopf
+              variante="rand"
               onClick={() => setSpontaneousLogForDate(day.date)}
-              className={cn(
-                'px-3 py-2 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center gap-1.5 transition-all min-h-[44px]',
-                'bg-[var(--background)] border border-[var(--border-muted)] text-[var(--text-primary)] hover:border-brand hover:bg-brand/5',
-              )}
+              title={t('work.extra.tooltip')}
+              aria-label={t('work.extra.tooltip')}
             >
-              <Plus size={13} />
-              <span className="sm:hidden">{t('work.extra.short')}</span>
-            </button>
-          )}
-          {isFreeMode && (
-            <button
-              type="button"
+              <Plus size={15} /> {t('work.extra.short')}
+            </Knopf>
+          ) : null}
+          {isFreeMode ? (
+            <Knopf
+              variante="still"
               onClick={() => setAssigningDay({ name: day.name, date: day.date })}
-              className="p-2 text-[var(--text-muted)] hover:text-brand rounded-xl hover:bg-[var(--background)] transition-all min-h-[44px] min-w-[44px] flex items-center justify-center"
               aria-label={t('work.day.assign')}
+              style={{ width: 44, height: 44, padding: 0 }}
             >
-              <Settings size={14} />
-            </button>
-          )}
+              <Settings size={16} />
+            </Knopf>
+          ) : null}
         </div>
-      </motion.div>
+      </Karte>
     );
   };
 
+  const startBlankTemplate = (mode: 'plan' | 'workout') => {
+    setView('templates');
+    setEditingTemplate({
+      name: '',
+      type: 'Strength',
+      exercises: [],
+      userId: profile?.uid || '',
+      templateMode: mode,
+    });
+  };
+
+  const templateIcon = (type: WorkoutTemplate['type']) => (
+    <span
+      style={{
+        display: 'grid',
+        placeItems: 'center',
+        width: 38,
+        height: 38,
+        flexShrink: 0,
+        borderRadius: 12,
+        background: 'var(--surface-2)',
+        color: 'var(--muted)',
+      }}
+    >
+      {type === 'Strength' ? <Dumbbell size={18} /> : type === 'Cardio' ? <Zap size={18} /> : <Activity size={18} />}
+    </span>
+  );
+
+  const exportTemplate = (template: WorkoutTemplate) =>
+    downloadCsv(
+      `${template.name.replace(/[^\w\-]+/g, '_')}.csv`,
+      workoutTemplateToCsv(template),
+    );
+
+  /** Einzel-Workout-Vorlage: Loggen, Export, Löschen. */
+  const renderWorkoutTemplateKarte = (template: WorkoutTemplate) => (
+    <Karte key={template.id} className="flex flex-col gap-3" style={{ padding: 16 }}>
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-3" style={{ minWidth: 0 }}>
+          {templateIcon(template.type)}
+          <div style={{ minWidth: 0 }}>
+            <h3 style={{ margin: 0, fontSize: 'var(--fs-h3)', fontWeight: 620, letterSpacing: '-0.02em' }}>
+              {template.name}
+            </h3>
+            <div className="flex flex-wrap items-center gap-2" style={{ marginTop: 6 }}>
+              <Badge ton="akzent">{workoutTypeUi(t, template.type)}</Badge>
+              <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                {t('work.tpl.units', { n: template.exercises.length })}
+              </span>
+            </div>
+          </div>
+        </div>
+        <Knopf
+          variante="still"
+          onClick={() => setEditingTemplate(template)}
+          aria-label={t('nut.day.editAria', { name: template.name })}
+          style={{ width: 44, height: 44, padding: 0, flexShrink: 0 }}
+        >
+          <Settings size={16} />
+        </Knopf>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Knopf
+          variante="voll"
+          onClick={() => {
+            const templateKey = buildTemplateSourceKey(template.id);
+            openSessionForSourceKey(templateKey, () =>
+              beginWorkoutSession({
+                ...template,
+                exercises: prepareExercisesForSession(template.exercises),
+                date: new Date().toISOString(),
+                sessionSourceKey: templateKey,
+              }),
+            );
+          }}
+          style={{ flex: 1, minWidth: 140 }}
+        >
+          {t('work.tpl.logNow')}
+        </Knopf>
+        <Knopf
+          variante="rand"
+          onClick={() => exportTemplate(template)}
+          title={t('tpl.exportCsvTitle')}
+          aria-label={t('tpl.exportCsvTitle')}
+          style={{ width: 44, height: 44, padding: 0 }}
+        >
+          <Download size={16} />
+        </Knopf>
+        <Knopf
+          variante="rand"
+          onClick={() => deleteTemplate(template.id)}
+          aria-label={t('work.history.deleteAria')}
+          style={{ width: 44, height: 44, padding: 0, color: 'var(--danger)' }}
+        >
+          <Trash2 size={16} />
+        </Knopf>
+      </div>
+    </Karte>
+  );
+
+  const viewZiele: Array<{ id: typeof view; label: string }> = [
+    { id: 'thisweek', label: t('work.tab.thisWeek') },
+    { id: 'history', label: t('work.tab.history') },
+    { id: 'templates', label: t('work.tab.templates') },
+    { id: 'coach', label: t('work.tab.coach') },
+  ];
+
+  const planStand = isCoachPlan
+    ? t('work.plan.aiCoach', { plan: activePlanName?.replace(/_/g, ' ') ?? '—' })
+    : hasActivePlan
+      ? t('work.plan.manual', { name: activePlanName ?? '—' })
+      : t('work.plan.freeSchedule');
+
   if (bootstrapLoading) {
-    return <PageBootstrap label={t('work.loading')} />;
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }} aria-busy="true">
+        <Skelett hoehe={28} breite="42%" />
+        <Skelett hoehe={56} radius={999} />
+        <Karte variante="gross" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <Skelett hoehe={16} breite="38%" />
+          <Skelett hoehe={44} radius={999} />
+        </Karte>
+        {[0, 1, 2, 3].map((i) => (
+          <Karte key={i} style={{ padding: 14 }}>
+            <Skelett hoehe={62} radius={14} />
+          </Karte>
+        ))}
+        <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', textAlign: 'center' }}>
+          {t('work.loading')}
+        </p>
+      </div>
+    );
   }
 
   if (bootstrapError) {
     return (
-      <ErrorBanner
-        message={t('common.error.bootstrap')}
-        onRetry={() => void retryBootstrap()}
-        retryLabel={t('common.retry')}
-      />
+      <Karte variante="gross">
+        <Leer
+          symbol={<Activity size={22} />}
+          titel={t('common.error.bootstrap')}
+          aktion={
+            <Knopf variante="voll" onClick={() => void retryBootstrap()}>
+              {t('common.retry')}
+            </Knopf>
+          }
+        />
+      </Karte>
     );
   }
 
   return (
-    <div className="relative isolate overflow-x-hidden space-y-8 pb-6">
+    <div className="relative isolate overflow-x-hidden" style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 8 }}>
       <AnimatePresence>
         {activeSession && (
           <WorkoutSessionPlayer
@@ -1449,130 +1662,130 @@ export default function WorkoutPage() {
           isPosting={isPosting}
         />
       </AnimatePresence>
-      <div className="flex flex-col gap-6 md:gap-8">
       <RecoverSessionDraftBanner />
-      {/*
-        Seitenkopf nach dem Designsystem (Serif-Titel, Badge, ein Satz) statt der
-        alten Großbuchstaben-Zeile. Die Starteinheit steht darunter als Aktion.
-      */}
-      <PageHeader
-        eyebrow={format(new Date(), 'PPPP', { locale: dfLoc })}
-        title={t('work.header.title')}
-        hint={t('work.header.hint')}
-        action={
-          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-            {!(todayHasResumeDraft && barOwnsResume) ? (
-              <button
-                type="button"
-                disabled={(!todayPlan.canStart && !todayShowResumeCta) || !!activeSession}
-                onClick={startTodayWorkout}
-                className={cn(
-                  'min-h-[44px] px-5 py-2.5 rounded-full font-semibold text-sm flex items-center justify-center gap-2 touch-manipulation transition-all',
-                  (todayPlan.canStart || todayShowResumeCta) && !activeSession
-                    ? 'ui-btn-brand'
-                    : 'border border-[var(--border-muted)] text-[var(--text-muted)] cursor-not-allowed opacity-70',
-                )}
-              >
-                {todayShowResumeCta ? <RotateCcw size={15} /> : <PlayCircle size={15} />}
-                {todayShowResumeCta
-                  ? t('work.today.resume')
-                  : todayPlan.canStart
-                    ? t('work.today.start')
-                    : t('work.today.rest')}
-              </button>
-            ) : null}
 
-            {lastCompletedWorkout && !activeSession && (
-              <button
-                type="button"
-                onClick={startRepeatLastWorkout}
-                className="min-h-[44px] px-5 py-2.5 rounded-full border border-[var(--line)] text-sm font-semibold flex items-center justify-center gap-2 transition-colors hover:border-[var(--accent)]"
-              >
-                <RotateCcw size={14} />
-                {t('work.repeat.title')}
-              </button>
-            )}
-          </div>
+      <Seitenkopf
+        augenbraue="Training"
+        titel="Workouts"
+        hinweis={planStand}
+        aktion={
+          <Knopf variante="voll" onClick={() => startBlankTemplate('workout')}>
+            <Plus size={16} /> Neues Workout
+          </Knopf>
         }
       />
 
-      <Reiterleiste
+      <Segmentleiste
         label={t('work.header.title')}
-        tabs={[
-          { id: 'thisweek', label: t('work.tab.thisWeek'), icon: Dumbbell },
-          { id: 'history', label: t('work.tab.history'), icon: Activity },
-          { id: 'templates', label: t('work.tab.templates'), icon: Settings },
-          {
-            id: 'coach',
-            label: t('work.tab.coach'),
-            icon: Brain,
-            disabled: coachTabDisabled,
-            disabledTitle: t('work.ai.notConfigured'),
-          },
-        ]}
-        activeId={view}
-        onChange={id => setView(id as typeof view)}
+        ziele={viewZiele}
+        aktiv={view}
+        onChange={id => {
+          if (id === 'coach' && coachTabDisabled) return;
+          setView(id);
+        }}
       />
-      </div>
+
+      {coachTabDisabled ? (
+        <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+          {t('work.ai.notConfigured')}
+        </p>
+      ) : null}
 
       {view === 'thisweek' && (
-        <div className="space-y-4">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           {coachSwapToast ? (
-            <p
-              className={cn(
-                'rounded-xl px-4 py-3 text-sm font-bold',
-                coachSwapToast.startsWith('✅')
-                  ? 'bg-green-500/10 text-green-600 dark:text-green-400'
-                  : 'bg-red-500/10 text-red-600 dark:text-red-400',
-              )}
-            >
-              {coachSwapToast}
-            </p>
+            <Karte variante="zwei" style={{ padding: '10px 14px' }}>
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: coachSwapToast.startsWith('✅') ? 'var(--success)' : 'var(--danger)',
+                }}
+              >
+                {coachSwapToast}
+              </p>
+            </Karte>
           ) : null}
-          {/* Header row */}
-          <div className="flex items-center justify-between">
-            <div>
-              {isCoachPlan && (
-                <div className="flex items-center gap-2">
-                  <Brain size={14} className="text-brand" />
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
-                    {t('work.plan.aiCoach', { plan: activePlanName?.replace(/_/g, ' ') ?? '—' })}
-                  </p>
-                  <button type="button" onClick={() => setView('coach')} className="ml-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] hover:text-brand flex items-center gap-0.5">
-                    {t('work.plan.viewCoach')} <ChevronRight size={11} />
-                  </button>
-                </div>
-              )}
-              {!isCoachPlan && hasActivePlan && (
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  {t('work.plan.manual', { name: activePlanName ?? '—' })}
+
+          <Abschnitt
+            titel={t('work.tab.thisWeek')}
+            aktion={
+              isCoachPlan ? (
+                <Knopf
+                  variante="still"
+                  onClick={() => setView('coach')}
+                  style={{ padding: 0, minHeight: 44, fontSize: 13, color: 'var(--accent)' }}
+                >
+                  {t('work.plan.viewCoach')} <ChevronRight size={13} />
+                </Knopf>
+              ) : !hasActivePlan ? (
+                <Knopf
+                  variante="still"
+                  title={!aiCaps.loading && !aiCaps.enabled ? t('work.ai.notConfigured') : undefined}
+                  onClick={() => aiCaps.enabled && setView('coach')}
+                  disabled={aiCaps.loading || !aiCaps.enabled}
+                  style={{ padding: 0, minHeight: 44, fontSize: 13 }}
+                >
+                  <Brain size={13} /> {t('work.ai.getPlan')}
+                </Knopf>
+              ) : undefined
+            }
+          />
+
+          {/* Heute: starten oder fortsetzen, zuletzt Gemachtes wiederholen */}
+          <Karte variante="gross" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="flex items-start justify-between gap-3">
+              <div style={{ minWidth: 0 }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 10.5,
+                    fontWeight: 650,
+                    letterSpacing: '.07em',
+                    textTransform: 'uppercase',
+                    color: 'var(--muted)',
+                  }}
+                >
+                  {format(new Date(), 'EEEE, d. MMMM', { locale: dfLoc })}
                 </p>
-              )}
-              {!hasActivePlan && (
-                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  {t('work.plan.freeSchedule')}
-                </p>
+                <h2 style={{ margin: '4px 0 0', fontSize: 'var(--fs-h2)', fontWeight: 620, letterSpacing: '-0.03em' }}>
+                  {todayPlan.title || t('work.day.rest')}
+                </h2>
+              </div>
+              {todayPlan.isRest ? (
+                <Badge>{t('work.day.rest')}</Badge>
+              ) : (
+                <Badge ton="akzent">{t('work.day.today')}</Badge>
               )}
             </div>
-            {!hasActivePlan && (
-              <button
-                type="button"
-                title={
-                  !aiCaps.loading && !aiCaps.enabled
-                    ? t('work.ai.notConfigured')
-                    : undefined
-                }
-                onClick={() => aiCaps.enabled && setView('coach')}
-                disabled={aiCaps.loading || !aiCaps.enabled}
-                className={cn(
-                  'text-[11px] font-semibold uppercase tracking-[0.12em] text-brand hover:underline flex items-center gap-1',
-                  (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:no-underline',
-                )}
-              >
-                <Brain size={12} /> {t('work.ai.getPlan')}
-              </button>
-            )}
-          </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {!(todayHasResumeDraft && barOwnsResume) ? (
+                <Knopf
+                  variante="voll"
+                  gross
+                  weit
+                  disabled={(!todayPlan.canStart && !todayShowResumeCta) || !!activeSession}
+                  onClick={startTodayWorkout}
+                >
+                  {todayShowResumeCta ? <RotateCcw size={16} /> : <PlayCircle size={16} />}
+                  {todayShowResumeCta
+                    ? t('work.today.resume')
+                    : todayPlan.canStart
+                      ? t('work.today.start')
+                      : t('work.today.rest')}
+                </Knopf>
+              ) : null}
+
+              {lastCompletedWorkout && !activeSession ? (
+                <Knopf variante="rand" onClick={startRepeatLastWorkout}>
+                  <RotateCcw size={15} />
+                  {t('work.repeat.title')}
+                </Knopf>
+              ) : null}
+            </div>
+          </Karte>
 
           {thisWeekScheduleReady && hasActivePlan && (
             <CoachWeekTypeLegend
@@ -1589,8 +1802,9 @@ export default function WorkoutPage() {
             const canBack = weekOffset > -8;
             const canForward = weekOffset < 8;
             return (
-              <div
-                className="mb-3 flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-muted)] bg-[var(--background)] px-2 py-1.5 select-none"
+              <Karte
+                className="flex items-center justify-between gap-2 select-none"
+                style={{ padding: '6px 8px' }}
                 onTouchStart={(e) => {
                   const t = e.touches[0];
                   setSwipeStart({ x: t.clientX, y: t.clientY });
@@ -1608,209 +1822,238 @@ export default function WorkoutPage() {
                 role="group"
                 aria-label={t('work.week.navLabel')}
               >
-                <button
-                  type="button"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-muted)] text-[var(--text-muted)] disabled:opacity-30"
+                <Knopf
+                  variante="still"
                   onClick={() => setWeekOffset((prev) => clampWeekOffset(prev - 1))}
                   disabled={!canBack}
                   aria-label={t('work.week.prev')}
+                  style={{ width: 44, height: 44, padding: 0, flexShrink: 0 }}
                 >
-                  <ChevronRight size={16} className="rotate-180" />
-                </button>
-                <div className="min-w-0 text-center">
-                  <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                  <ChevronRight size={17} style={{ transform: 'rotate(180deg)' }} />
+                </Knopf>
+                <div style={{ minWidth: 0, textAlign: 'center' }}>
+                  <p
+                    className="truncate"
+                    style={{
+                      margin: 0,
+                      fontSize: 10.5,
+                      fontWeight: 650,
+                      letterSpacing: '.07em',
+                      textTransform: 'uppercase',
+                      color: 'var(--muted)',
+                    }}
+                  >
                     {weekRelationLabel(shownMonday, new Date(), locale === 'de' ? 'de' : 'en')}
                   </p>
-                  <p className="truncate text-xs font-bold text-[var(--text-primary)]">
+                  <p className="truncate" style={{ margin: 0, fontSize: 13, fontWeight: 620 }}>
                     {weekRangeLabel(shownMonday, locale === 'de' ? 'de' : 'en')}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  {weekOffset !== 0 && (
-                    <button
-                      type="button"
-                      className="h-9 rounded-xl px-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent)]"
+                  {weekOffset !== 0 ? (
+                    <Knopf
+                      variante="still"
                       onClick={() => setWeekOffset(0)}
+                      style={{ minHeight: 44, fontSize: 13, color: 'var(--accent)' }}
                     >
                       {t('work.week.today')}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-muted)] text-[var(--text-muted)] disabled:opacity-30"
+                    </Knopf>
+                  ) : null}
+                  <Knopf
+                    variante="still"
                     onClick={() => setWeekOffset((prev) => clampWeekOffset(prev + 1))}
                     disabled={!canForward}
                     aria-label={t('work.week.next')}
+                    style={{ width: 44, height: 44, padding: 0, flexShrink: 0 }}
                   >
-                    <ChevronRight size={16} />
-                  </button>
+                    <ChevronRight size={17} />
+                  </Knopf>
                 </div>
-              </div>
+              </Karte>
             );
           })()}
 
           {/* Week days — immer Montag → Sonntag (auch mobil) */}
           {!thisWeekScheduleReady ? (
-            <div className="space-y-4">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               {WEEKDAYS.map(name => (
-                <div
-                  key={name}
-                  className="h-[88px] rounded-2xl bg-[var(--background)] border border-[var(--border-muted)] animate-pulse"
-                  aria-hidden
-                />
+                <Karte key={name} style={{ padding: 14 }}>
+                  <Skelett hoehe={62} radius={14} />
+                </Karte>
               ))}
             </div>
           ) : (
-            <>
-              <div className="space-y-4">{thisWeekDays.map(renderThisWeekDayRow)}</div>
-            </>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {thisWeekDays.map(renderThisWeekDayRow)}
+            </div>
           )}
         </div>
       )}
 
       {view === 'history' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="p-raster md:grid-cols-2 xl:grid-cols-3">
           {workouts.length === 0 ? (
-            <div className="col-span-full py-24 text-center bg-[var(--card-bg)] rounded-2xl border border-dashed border-[var(--border-muted)]">
-              <Dumbbell className="mx-auto text-[var(--text-muted)] opacity-30 mb-4" size={48} />
-              <p className="text-[var(--text-muted)] font-bold uppercase tracking-[0.12em] text-xs">{t('work.history.empty')}</p>
+            <div className="md:col-span-2 xl:col-span-3">
+              <Karte>
+                <Leer
+                  symbol={<Dumbbell size={22} />}
+                  titel={t('work.history.empty')}
+                  aktion={
+                    <Knopf variante="rand" onClick={() => setView('templates')}>
+                      {t('work.tab.templates')}
+                    </Knopf>
+                  }
+                />
+              </Karte>
             </div>
           ) : (
             workouts.map((workout) => (
-              <motion.div
+              <Karte
                 key={workout.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="bg-[var(--card-bg)] p-8 rounded-3xl border border-[var(--border-muted)] shadow-sm relative group hover:border-brand transition-all flex flex-col justify-between"
+                className="flex flex-col gap-3"
+                style={{ padding: 16 }}
               >
-                <button 
-                  onClick={() => deleteWorkout(workout.id)}
-                  className="absolute top-5 right-5 sm:top-6 sm:right-6 p-2 text-[var(--text-muted)] hover:text-red-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all min-h-[44px] min-w-[44px]"
-                  type="button"
-                  aria-label={t('work.history.deleteAria')}
-                >
-                  <Trash2 size={16} />
-                </button>
-                
-                <div>
-                  <div className="flex justify-between items-start mb-6">
-                    <div>
-                      <p className="text-[11px] uppercase font-semibold tracking-[0.12em] text-[var(--text-muted)] mb-1">
-                        {workoutTypeUi(t, workout.type)} • {format(new Date(workout.date), 'd. MMM yyyy', { locale: dfLoc })}
-                      </p>
-                      <h4 className="text-lg font-bold uppercase tracking-tight text-[var(--text-primary)]">{workout.name}</h4>
-                      {/* Uebungen einzeln antippbar: Erklaerung, Video, eigener Verlauf */}
-                      {Array.isArray(workout.exercises) && workout.exercises.length > 0 && (
-                        <ul className="mt-3 space-y-1">
-                          {(workout.exercises as unknown as Array<Record<string, unknown>>).slice(0, 12).map((ue, i) => {
-                            const saetze = Array.isArray(ue.sets) ? (ue.sets as Array<Record<string, unknown>>) : [];
-                            const zusammenfassung = saetze
-                              .map((x) => `${x.weight ?? 0}×${x.reps ?? 0}`)
-                              .filter((x) => !x.startsWith('0×'))
-                              .join(' · ');
-                            return (
-                              <li key={`${String(ue.name)}-${i}`}>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    openExerciseDetail({
-                                      exerciseKey: String(ue.exerciseKey ?? '') || undefined,
-                                      name: String(ue.name ?? ''),
-                                    })
-                                  }
-                                  className="flex w-full items-baseline justify-between gap-2 rounded-lg px-1.5 py-1 text-left text-[11.5px] transition hover:bg-[var(--background)] hover:text-brand"
-                                >
-                                  <span className="min-w-0 flex-1 truncate">{String(ue.name ?? 'Übung')}</span>
-                                  {zusammenfassung && (
-                                    <span className="shrink-0 tabular-nums text-[10.5px] text-[var(--text-muted)]">
-                                      {zusammenfassung}
-                                    </span>
-                                  )}
-                                </button>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
-                    </div>
-                    <div className="w-10 h-10 rounded-xl bg-[var(--background)] flex items-center justify-center text-[var(--text-muted)]">
-                      {workout.type === 'Cardio' ? <Zap size={18} /> : <Dumbbell size={18} />}
-                    </div>
+                <div className="flex items-start justify-between gap-2" style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0 }}>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: 10.5,
+                        fontWeight: 650,
+                        letterSpacing: '.07em',
+                        textTransform: 'uppercase',
+                        color: 'var(--muted)',
+                      }}
+                    >
+                      {workoutTypeUi(t, workout.type)} · {format(new Date(workout.date), 'd. MMM yyyy', { locale: dfLoc })}
+                    </p>
+                    <h3
+                      style={{
+                        margin: '4px 0 0',
+                        fontSize: 'var(--fs-h3)',
+                        fontWeight: 620,
+                        letterSpacing: '-0.02em',
+                      }}
+                    >
+                      {workout.name}
+                    </h3>
                   </div>
-
-                  <div className="flex gap-8">
-                    <div className="flex items-center gap-2">
-                      <Clock size={14} className="text-[var(--text-muted)]" />
-                      <span className="font-bold text-sm tracking-tight text-[var(--text-primary)]">{workout.duration}m</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Flame size={14} className="text-[var(--text-muted)]" />
-                      <span className="font-bold text-sm tracking-tight text-[var(--text-primary)]">
-                        {workout.caloriesBurned} {t('dash.unit.kcal')}
-                      </span>
-                    </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+                    <span style={{ color: 'var(--muted)', padding: '0 6px' }}>
+                      {workout.type === 'Cardio' ? <Zap size={17} /> : <Dumbbell size={17} />}
+                    </span>
+                    <Knopf
+                      variante="still"
+                      onClick={() => deleteWorkout(workout.id)}
+                      aria-label={t('work.history.deleteAria')}
+                      style={{ width: 44, height: 44, padding: 0, color: 'var(--danger)' }}
+                    >
+                      <Trash2 size={16} />
+                    </Knopf>
                   </div>
                 </div>
-              </motion.div>
+
+                {/* Uebungen einzeln antippbar: Erklaerung, Video, eigener Verlauf */}
+                {Array.isArray(workout.exercises) && workout.exercises.length > 0 ? (
+                  <div>
+                    {(workout.exercises as unknown as Array<Record<string, unknown>>).slice(0, 12).map((ue, i) => {
+                      const saetze = Array.isArray(ue.sets) ? (ue.sets as Array<Record<string, unknown>>) : [];
+                      const zusammenfassung = saetze
+                        .map((x) => `${x.weight ?? 0}×${x.reps ?? 0}`)
+                        .filter((x) => !x.startsWith('0×'))
+                        .join(' · ');
+                      return (
+                        <Zeile
+                          key={`${String(ue.name)}-${i}`}
+                          titel={String(ue.name ?? 'Übung')}
+                          wert={zusammenfassung || undefined}
+                          onClick={() =>
+                            openExerciseDetail({
+                              exerciseKey: String(ue.exerciseKey ?? '') || undefined,
+                              name: String(ue.name ?? ''),
+                            })
+                          }
+                        />
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                <div
+                  className="flex flex-wrap items-center gap-4"
+                  style={{ borderTop: '1px solid var(--line)', paddingTop: 10 }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    <Clock size={14} style={{ color: 'var(--muted)' }} />
+                    {workout.duration}m
+                  </span>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
+                    <Flame size={14} style={{ color: 'var(--muted)' }} />
+                    {workout.caloriesBurned} {t('dash.unit.kcal')}
+                  </span>
+                </div>
+              </Karte>
             ))
           )}
         </div>
       )}
 
       {view === 'templates' && (
-        <div className="space-y-10">
-          {/* Plan Templates */}
-          <div className="space-y-4">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-lg font-semibold uppercase tracking-tight">{t('work.tpl.plansTitle')}</h3>
-                <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em]">{t('work.tpl.plansSub')}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setEditingTemplate({ name: '', type: 'Strength', exercises: [], userId: profile?.uid || '', templateMode: 'plan' })}
-                className="flex items-center justify-center gap-2 ui-btn-brand px-4 py-2.5 text-[11px] shrink-0">
-                <Plus size={14} /> {t('work.tpl.newPlan')}
-              </button>
-            </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+          {/* Trainingspläne */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Abschnitt
+              titel={t('work.tpl.plansTitle')}
+              aktion={
+                <Knopf variante="voll" onClick={() => startBlankTemplate('plan')}>
+                  <Plus size={15} /> {t('work.tpl.newPlan')}
+                </Knopf>
+              }
+            />
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>{t('work.tpl.plansSub')}</p>
 
             {templates.filter(tpl => tpl.templateMode === 'plan').length === 0 ? (
-              <div className="bg-[var(--card-bg)] border-2 border-dashed border-[var(--border-muted)] rounded-2xl p-10 text-center">
-                <Calendar size={32} className="mx-auto text-[var(--text-muted)] opacity-30 mb-3" />
-                <p className="text-xs font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.noPlans')}</p>
-                <p className="text-[11px] text-[var(--text-muted)] mt-1">{t('work.tpl.noPlansHint')}</p>
-              </div>
+              <Karte>
+                <Leer
+                  symbol={<Calendar size={22} />}
+                  titel={t('work.tpl.noPlans')}
+                  text={t('work.tpl.noPlansHint')}
+                  aktion={
+                    <Knopf variante="voll" onClick={() => startBlankTemplate('plan')}>
+                      <Plus size={15} /> {t('work.tpl.newPlan')}
+                    </Knopf>
+                  }
+                />
+              </Karte>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-raster md:grid-cols-2">
                 {templates.filter(tpl => tpl.templateMode === 'plan').map(template => {
                   const trainingDays = template.weekPlan?.filter(d => !d.isRest).length ?? 0;
                   const isActivePlan = profile?.workoutPlan?.name === template.name;
                   return (
-                    <motion.div key={template.id}
-                      initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                      className={cn("bg-[var(--card-bg)] p-6 rounded-[2rem] border flex flex-col justify-between group shadow-sm relative",
-                        isActivePlan ? "border-brand" : "border-[var(--border-muted)] hover:border-brand transition-all")}>
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center text-white",
-                            template.type === 'Strength' ? "bg-blue-500" : template.type === 'Cardio' ? "bg-orange-500" : "bg-brand")}>
-                            {template.type === 'Strength' ? <Dumbbell size={18} /> : template.type === 'Cardio' ? <Zap size={18} /> : <Activity size={18} />}
-                          </div>
-                          <div>
-                            <h4 className="text-base font-semibold uppercase tracking-tight">{template.name}</h4>
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+                    <Karte
+                      key={template.id}
+                      className="flex flex-col gap-3"
+                      style={{ padding: 16, borderColor: isActivePlan ? 'var(--accent)' : 'var(--kante)' }}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-3" style={{ minWidth: 0 }}>
+                          {templateIcon(template.type)}
+                          <div style={{ minWidth: 0 }}>
+                            <h3 style={{ margin: 0, fontSize: 'var(--fs-h3)', fontWeight: 620, letterSpacing: '-0.02em' }}>
+                              {template.name}
+                            </h3>
+                            <p style={{ margin: '4px 0 0', fontSize: 12, color: 'var(--muted)' }}>
                               {t('work.tpl.perWeek', { n: trainingDays, type: workoutTypeUi(t, template.type) })}
                             </p>
                           </div>
                         </div>
-                        {isActivePlan && (
-                          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] bg-green-100 text-green-700 px-2 py-1 rounded-full">{t('work.tpl.activePill')}</span>
-                        )}
+                        {isActivePlan ? <Badge ton="gut">{t('work.tpl.activePill')}</Badge> : null}
                       </div>
 
-                      <div className="flex gap-2 mt-2">
-                        <button
-                          type="button"
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Knopf
+                          variante={isActivePlan ? 'rand' : 'voll'}
                           onClick={async () => {
                             if (!template.weekPlan) return;
                             const schedule = template.weekPlan
@@ -1824,216 +2067,101 @@ export default function WorkoutPage() {
                               }));
                             await updateProfile({ workoutPlan: { name: template.name, schedule } } as any);
                           }}
-                          className={cn("flex-1 py-3 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center justify-center gap-1.5 transition-all",
-                            isActivePlan
-                              ? "bg-green-50 text-green-700 border border-green-200"
-                              : "ui-btn-brand hover:scale-105 shadow-lg shadow-brand/20")}>
-                          <PlayCircle size={14} /> {isActivePlan ? t('work.tpl.activePill') : t('work.tpl.activate')}
-                        </button>
-                        <button
-                          type="button"
-                          title={t('tpl.exportCsvTitle')}
-                          onClick={() =>
-                            downloadCsv(
-                              `${template.name.replace(/[^\w\-]+/g, '_')}.csv`,
-                              workoutTemplateToCsv(template)
-                            )
-                          }
-                          className="p-3 text-[var(--text-muted)] hover:text-brand hover:bg-brand/10 rounded-xl transition-all"
+                          style={isActivePlan ? { flex: 1, minWidth: 140, color: 'var(--success)' } : { flex: 1, minWidth: 140 }}
                         >
-                          <Download size={15} />
-                        </button>
-                        <button onClick={() => setEditingTemplate(template)}
-                          className="p-3 text-[var(--text-muted)] hover:text-brand hover:bg-brand/10 rounded-xl transition-all">
-                          <Settings size={15} />
-                        </button>
-                        <button onClick={() => deleteTemplate(template.id)}
-                          className="p-3 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
-                          <Trash2 size={15} />
-                        </button>
+                          <PlayCircle size={15} /> {isActivePlan ? t('work.tpl.activePill') : t('work.tpl.activate')}
+                        </Knopf>
+                        <Knopf
+                          variante="rand"
+                          onClick={() => exportTemplate(template)}
+                          title={t('tpl.exportCsvTitle')}
+                          aria-label={t('tpl.exportCsvTitle')}
+                          style={{ width: 44, height: 44, padding: 0 }}
+                        >
+                          <Download size={16} />
+                        </Knopf>
+                        <Knopf
+                          variante="rand"
+                          onClick={() => setEditingTemplate(template)}
+                          aria-label={t('nut.day.editAria', { name: template.name })}
+                          style={{ width: 44, height: 44, padding: 0 }}
+                        >
+                          <Settings size={16} />
+                        </Knopf>
+                        <Knopf
+                          variante="rand"
+                          onClick={() => deleteTemplate(template.id)}
+                          aria-label={t('work.history.deleteAria')}
+                          style={{ width: 44, height: 44, padding: 0, color: 'var(--danger)' }}
+                        >
+                          <Trash2 size={16} />
+                        </Knopf>
                       </div>
-                    </motion.div>
+                    </Karte>
                   );
                 })}
               </div>
             )}
           </div>
 
-          {/* Single Workout Templates */}
-          <div className="space-y-4">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <h3 className="text-lg font-semibold uppercase tracking-tight">{t('work.tpl.workoutsTitle')}</h3>
-                <p className="text-[11px] text-[var(--text-muted)] font-bold uppercase tracking-[0.12em]">{t('work.tpl.workoutsSub')}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  title={
-                    !aiCaps.loading && !aiCaps.enabled
-                      ? t('work.ai.notConfigured')
-                      : undefined
-                  }
-                  onClick={() => aiCaps.enabled && setShowAIGenerator(true)}
-                  disabled={aiCaps.loading || !aiCaps.enabled}
-                  className={cn(
-                    'flex items-center gap-2 ui-btn-brand px-4 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:scale-105 transition-all shadow-lg shadow-brand/20',
-                    (!aiCaps.enabled || aiCaps.loading) && 'opacity-40 cursor-not-allowed hover:scale-100',
-                  )}
-                >
-                  <Wand2 size={14} /> {t('work.tpl.aiGen')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setEditingTemplate({ name: '', type: 'Strength', exercises: [], userId: profile?.uid || '', templateMode: 'workout' })}
-                  className="flex items-center gap-2 bg-[var(--card-bg)] border border-[var(--border-muted)] text-[var(--text-primary)] px-4 py-2.5 rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:border-brand hover:text-brand transition-all">
-                  <Plus size={14} /> {t('work.tpl.manual')}
-                </button>
-              </div>
-            </div>
+          {/* Workout-Vorlagen */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Abschnitt
+              titel={t('work.tpl.workoutsTitle')}
+              aktion={
+                <div className="flex flex-wrap gap-2">
+                  <Knopf
+                    variante="rand"
+                    title={!aiCaps.loading && !aiCaps.enabled ? t('work.ai.notConfigured') : undefined}
+                    onClick={() => aiCaps.enabled && setShowAIGenerator(true)}
+                    disabled={aiCaps.loading || !aiCaps.enabled}
+                  >
+                    <Wand2 size={15} /> {t('work.tpl.aiGen')}
+                  </Knopf>
+                  <Knopf variante="voll" onClick={() => startBlankTemplate('workout')}>
+                    <Plus size={15} /> {t('work.tpl.manual')}
+                  </Knopf>
+                </div>
+              }
+            />
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>{t('work.tpl.workoutsSub')}</p>
 
             {singleWorkoutTemplates.length === 0 ? (
-              <div className="bg-[var(--card-bg)] border-2 border-dashed border-[var(--border-muted)] rounded-2xl p-8 text-center">
-                <Dumbbell size={28} className="mx-auto text-[var(--text-muted)] opacity-30 mb-2" />
-                <p className="text-xs font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.noWorkouts')}</p>
-              </div>
+              <Karte>
+                <Leer
+                  symbol={<Dumbbell size={22} />}
+                  titel={t('work.tpl.noWorkouts')}
+                  aktion={
+                    <Knopf variante="voll" onClick={() => startBlankTemplate('workout')}>
+                      <Plus size={15} /> {t('work.tpl.manual')}
+                    </Knopf>
+                  }
+                />
+              </Karte>
             ) : (
-              <div className="space-y-8">
-                <div className="space-y-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
                     {t('work.tpl.sectionStrength')}
                   </p>
                   {strengthWorkoutTemplates.length === 0 ? (
-                    <p className="text-xs font-semibold uppercase text-[var(--text-muted)] px-1">{t('work.tpl.noStrength')}</p>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{t('work.tpl.noStrength')}</p>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                      {strengthWorkoutTemplates.map(template => (
-                        <motion.div key={template.id}
-                          initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                          className="bg-[var(--card-bg)] p-6 rounded-2xl border border-[var(--border-muted)] flex flex-col justify-between group hover:border-brand transition-all shadow-sm relative">
-                          <button type="button" onClick={() => setEditingTemplate(template)}
-                            className="absolute top-5 right-5 p-2 text-[var(--text-muted)] hover:text-brand transition-colors">
-                            <Settings size={15} />
-                          </button>
-
-                          <div>
-                            <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center mb-4 shadow-sm text-white",
-                              template.type === 'Strength' ? "bg-blue-500" : template.type === 'Cardio' ? "bg-orange-500" : "bg-brand")}>
-                              {template.type === 'Strength' ? <Dumbbell size={18} /> : template.type === 'Cardio' ? <Zap size={18} /> : <Activity size={18} />}
-                            </div>
-                            <h4 className="text-base font-semibold uppercase tracking-tight mb-1">{template.name}</h4>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand bg-brand/10 px-2 py-1 rounded-md">{workoutTypeUi(t, template.type)}</span>
-                              <span className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.units', { n: template.exercises.length })}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex gap-2 mt-6">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const templateKey = buildTemplateSourceKey(template.id);
-                                openSessionForSourceKey(templateKey, () =>
-                                  beginWorkoutSession({
-                                    ...template,
-                                    exercises: prepareExercisesForSession(template.exercises),
-                                    date: new Date().toISOString(),
-                                    sessionSourceKey: templateKey,
-                                  }),
-                                );
-                              }}
-                              className="flex-1 py-3 ui-btn-brand rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:scale-[1.02] transition-all shadow-lg shadow-brand/20">
-                              {t('work.tpl.logNow')}
-                            </button>
-                            <button
-                              type="button"
-                              title={t('tpl.exportCsvTitle')}
-                              onClick={() =>
-                                downloadCsv(
-                                  `${template.name.replace(/[^\w\-]+/g, '_')}.csv`,
-                                  workoutTemplateToCsv(template)
-                                )
-                              }
-                              className="p-3 text-[var(--text-muted)] hover:text-brand hover:bg-brand/10 rounded-xl transition-all"
-                            >
-                              <Download size={15} />
-                            </button>
-                            <button onClick={() => deleteTemplate(template.id)}
-                              className="p-3 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        </motion.div>
-                      ))}
+                    <div className="p-raster md:grid-cols-2 xl:grid-cols-3">
+                      {strengthWorkoutTemplates.map(renderWorkoutTemplateKarte)}
                     </div>
                   )}
                 </div>
 
-                <div className="space-y-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)] px-1">
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
                     {t('work.tpl.sectionCardio')}
                   </p>
                   {cardioWorkoutTemplates.length === 0 ? (
-                    <p className="text-xs font-semibold uppercase text-[var(--text-muted)] px-1">{t('work.tpl.noCardio')}</p>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{t('work.tpl.noCardio')}</p>
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                      {cardioWorkoutTemplates.map(template => (
-                        <motion.div key={template.id}
-                          initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
-                          className="bg-[var(--card-bg)] p-6 rounded-2xl border border-[var(--border-muted)] flex flex-col justify-between group hover:border-brand transition-all shadow-sm relative">
-                          <button type="button" onClick={() => setEditingTemplate(template)}
-                            className="absolute top-5 right-5 p-2 text-[var(--text-muted)] hover:text-brand transition-colors">
-                            <Settings size={15} />
-                          </button>
-
-                          <div>
-                            <div className="w-11 h-11 rounded-xl flex items-center justify-center mb-4 shadow-sm text-white bg-orange-500">
-                              <Zap size={18} />
-                            </div>
-                            <h4 className="text-base font-semibold uppercase tracking-tight mb-1">{template.name}</h4>
-                            <div className="flex items-center gap-2">
-                              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand bg-brand/10 px-2 py-1 rounded-md">{workoutTypeUi(t, template.type)}</span>
-                              <span className="text-[11px] font-semibold uppercase text-[var(--text-muted)]">{t('work.tpl.units', { n: template.exercises.length })}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex gap-2 mt-6">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const templateKey = buildTemplateSourceKey(template.id);
-                                openSessionForSourceKey(templateKey, () =>
-                                  beginWorkoutSession({
-                                    ...template,
-                                    exercises: prepareExercisesForSession(template.exercises),
-                                    date: new Date().toISOString(),
-                                    sessionSourceKey: templateKey,
-                                  }),
-                                );
-                              }}
-                              className="flex-1 py-3 ui-btn-brand rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] hover:scale-[1.02] transition-all shadow-lg shadow-brand/20">
-                              {t('work.tpl.logNow')}
-                            </button>
-                            <button
-                              type="button"
-                              title={t('tpl.exportCsvTitle')}
-                              onClick={() =>
-                                downloadCsv(
-                                  `${template.name.replace(/[^\w\-]+/g, '_')}.csv`,
-                                  workoutTemplateToCsv(template)
-                                )
-                              }
-                              className="p-3 text-[var(--text-muted)] hover:text-brand hover:bg-brand/10 rounded-xl transition-all"
-                            >
-                              <Download size={15} />
-                            </button>
-                            <button onClick={() => deleteTemplate(template.id)}
-                              className="p-3 text-[var(--text-muted)] hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
-                              <Trash2 size={15} />
-                            </button>
-                          </div>
-                        </motion.div>
-                      ))}
+                    <div className="p-raster md:grid-cols-2 xl:grid-cols-3">
+                      {cardioWorkoutTemplates.map(renderWorkoutTemplateKarte)}
                     </div>
                   )}
                 </div>
@@ -2107,24 +2235,34 @@ export default function WorkoutPage() {
           <button
             type="button"
             aria-label={t('common.dismiss')}
-            className="absolute inset-0 bg-black/60"
+            className="p-sheet-schleier"
             onClick={() => setDraftConflict(null)}
           />
           <div
             role="dialog"
             aria-modal="true"
-            className="relative z-10 w-full max-w-md rounded-t-[1.75rem] lg:rounded-[1.75rem] border border-[var(--border-muted)] bg-[var(--card-bg)] p-6 sm:p-8 space-y-4"
+            className="relative z-10 w-full max-w-md rounded-t-[var(--radius-xl)] lg:rounded-[var(--radius-xl)]"
+            style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--line)',
+              boxShadow: 'var(--ds-shadow-lg)',
+              padding: 20,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
           >
-            <h3 className="text-lg font-semibold uppercase tracking-tight">
+            <h3 style={{ margin: 0, fontSize: 'var(--fs-h3)', fontWeight: 620, letterSpacing: '-0.02em' }}>
               {t('work.draftConflict.title')}
             </h3>
-            <p className="text-sm text-[var(--text-muted)] font-medium leading-relaxed">
+            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--muted)' }}>
               {t('work.draftConflict.body', { name: draftConflict?.draftName ?? '' })}
             </p>
-            <div className="flex flex-col gap-2 pt-1">
-              <button
-                type="button"
-                className="min-h-[48px] rounded-xl ui-btn-brand text-[11px] font-semibold uppercase tracking-[0.12em]"
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Knopf
+                variante="voll"
+                gross
+                weit
                 onClick={() => {
                   setDraftConflict(null);
                   const draft = loadSessionDraft();
@@ -2134,10 +2272,10 @@ export default function WorkoutPage() {
                 }}
               >
                 {t('work.draftConflict.resume')}
-              </button>
-              <button
-                type="button"
-                className="min-h-[48px] rounded-xl border-2 border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-300 text-[11px] font-semibold uppercase tracking-[0.12em]"
+              </Knopf>
+              <Knopf
+                variante="rand"
+                weit
                 onClick={() => {
                   const next = draftConflict?.proceed;
                   clearSessionDraft();
@@ -2145,16 +2283,13 @@ export default function WorkoutPage() {
                   setDraftConflict(null);
                   next?.();
                 }}
+                style={{ color: 'var(--danger)', borderColor: 'var(--danger)' }}
               >
                 {t('work.draftConflict.discardStart')}
-              </button>
-              <button
-                type="button"
-                className="min-h-[44px] rounded-xl text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]"
-                onClick={() => setDraftConflict(null)}
-              >
+              </Knopf>
+              <Knopf variante="still" weit onClick={() => setDraftConflict(null)}>
                 {t('profile.cancel')}
-              </button>
+              </Knopf>
             </div>
           </div>
         </div>

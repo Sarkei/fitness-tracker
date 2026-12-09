@@ -266,6 +266,58 @@ async function initDb(): Promise<void> {
 
   // Idempotent migrations – safe to run every startup
   const migrations = [
+    /*
+     * Tageswerte von Garmin und Handy.
+     *
+     * Bis 2.0 stand diese Tabelle nur in der Produktionsdatenbank — sie war
+     * von Hand angelegt und tauchte in keiner Migration auf. Eine frische
+     * Installation lief deshalb bei jedem ALTER TABLE darunter ins Leere.
+     * Die Spaltenliste ist der Stand, den die App schreibt und liest; die
+     * ALTER-Zeilen weiter unten bleiben als Nachzug fuer aeltere Staende.
+     */
+    `CREATE TABLE IF NOT EXISTS garmin_days (
+       user_id           INTEGER NOT NULL,
+       date              DATE    NOT NULL,
+       steps             INTEGER,
+       distance_m        DOUBLE PRECISION,
+       active_kcal       INTEGER,
+       total_kcal        INTEGER,
+       resting_hr        INTEGER,
+       min_hr            INTEGER,
+       max_hr            INTEGER,
+       sleep_secs        INTEGER,
+       sleep_score       INTEGER,
+       sleep_quality     INTEGER,
+       hrv               INTEGER,
+       hrv_status        TEXT,
+       deep_secs         INTEGER,
+       light_secs        INTEGER,
+       rem_secs          INTEGER,
+       awake_secs        INTEGER,
+       sleep_stress      INTEGER,
+       sleep_hr          INTEGER,
+       spo2_avg          DOUBLE PRECISION,
+       spo2_night        DOUBLE PRECISION,
+       respiration       INTEGER,
+       respiration_night DOUBLE PRECISION,
+       readiness         INTEGER,
+       readiness_level   TEXT,
+       training_status   TEXT,
+       floors            INTEGER,
+       stress_avg        INTEGER,
+       stress_max        INTEGER,
+       bb_min            INTEGER,
+       bb_max            INTEGER,
+       vo2max            DOUBLE PRECISION,
+       fitness_age       INTEGER,
+       weight_kg         DOUBLE PRECISION,
+       body_fat          DOUBLE PRECISION,
+       daten_bis         TEXT,
+       feld_stand        JSONB NOT NULL DEFAULT '{}'::jsonb,
+       quelle            TEXT,
+       updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+       PRIMARY KEY (user_id, date)
+     )`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name   VARCHAR(100)`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url      TEXT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS bio            TEXT`,
