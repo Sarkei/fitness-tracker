@@ -60,6 +60,19 @@ jobs:
           "$SDKM" --sdk_root="$SDK" "platform-tools" "build-tools;35.0.0" > /dev/null
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          # Ohne diese Datei fragt bubblewrap beim Build interactiv nach JDK und
+          # SDK-Pfad und bricht im CI mit Exit 130 ab.
+          mkdir -p "$HOME/.bubblewrap"
+          python3 - <<'PYCFG'
+          import json, os
+          cfg = os.path.expanduser("~/.bubblewrap/config.json")
+          with open(cfg, "w") as f:
+              json.dump({
+                  "jdkPath": os.environ["JAVA_HOME"],
+                  "androidSdkPath": os.path.expanduser("~/android-sdk"),
+              }, f)
+          print(open(cfg).read())
+          PYCFG
           ls "$SDK" "$SDK/build-tools"
 
       - name: Signaturschlüssel bereitstellen
