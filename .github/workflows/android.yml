@@ -143,13 +143,20 @@ jobs:
           VCODE=$(python3 -c "import json;print(json.load(open('twa-manifest.json'))['appVersionCode'])")
           # Reihenfolge der Rueckfragen beim Regenerieren: erst die Bestaetigung,
           # dann versionName, dann versionCode.
-          { printf 'yes\n%s\n%s\n' "$VERSION" "$VCODE"; printf 'yes\n%.0s' {1..10}; } | bubblewrap build \
+          # bubblewrap fragt beim Erzeugen nach Bestaetigung, versionName und
+          # versionCode. Inquirer liest nur von einem Terminal, deshalb laeuft
+          # der Build unter `script` (Pseudo-TTY) und die Antworten kommen
+          # vorab durch die Pipe.
+          {
+            printf 'yes\n%s\n%s\n' "$VERSION" "$VCODE"
+            printf 'yes\n%.0s' {1..10}
+          } | script -qec "bubblewrap build \
             --skipPwaValidation \
-            --signingKeyPath "$HOME/keys/app.keystore" \
-            --signingKeyAlias "$KS_ALIAS" \
-            --keystorePassword "$PASS" \
-            --keyPassword "$PASS" \
-            --versionName "$VERSION"
+            --signingKeyPath \"$HOME/keys/app.keystore\" \
+            --signingKeyAlias \"$KS_ALIAS\" \
+            --keystorePassword \"$PASS\" \
+            --keyPassword \"$PASS\" \
+            --versionName \"$VERSION\"" /dev/null
           status=${PIPESTATUS[1]}
           if [ "$status" -ne 0 ]; then
             echo "bubblewrap build fehlgeschlagen (Code $status)"
