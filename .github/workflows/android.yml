@@ -55,9 +55,15 @@ jobs:
           # python -m zipfile verliert die Ausfuehrungsbits, sdkmanager waere
           # sonst "Permission denied".
           chmod -R +x "$SDK/cmdline-tools/latest/bin"
-          # bubblewrap prueft den SDK-Pfad auf "tools/" oder "bin/" — bei einem
-          # frisch entpackten cmdline-tools-Paket fehlen beide.
-          mkdir -p "$SDK/bin" "$SDK/tools"
+          # bubblewrap erwartet sdkmanager unter tools/bin oder bin (aeltere
+          # SDK-Layouts) und prueft den Pfad genau darauf. Ein frisches
+          # cmdline-tools-Paket hat keins von beiden — deshalb ein Wrapper,
+          # kein Symlink: das Original loest seine lib/ relativ zu $0 auf.
+          mkdir -p "$SDK/tools/bin"
+          printf '#!/bin/sh\nexec "%s" "$@"\n' "$SDK/cmdline-tools/latest/bin/sdkmanager" \
+            > "$SDK/tools/bin/sdkmanager"
+          chmod +x "$SDK/tools/bin/sdkmanager"
+          "$SDK/tools/bin/sdkmanager" --version
           SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
           "$SDKM" --sdk_root="$SDK" "platform-tools" "build-tools;35.0.0" > /dev/null
