@@ -1,4 +1,4 @@
-# Stand Fitness Tracker (VRTX) — 09.12.2026
+# Stand Fitness Tracker (VRTX) — 09.12.2026 · 1.1.0
 
 ## Läuft
 
@@ -11,6 +11,9 @@
 
 ## Zuletzt geändert
 
+- 09.12.2026 — Gestaltung 1.1.0: Tokens (`src/styles/tokens-2026.css`), Seitenleiste ab 1024 px,
+  mobile Tab-Leiste, „Mehr"-Sheet, Befehlssuche (Strg K), Anmeldung und Onboarding neu,
+  Seiten-Grundbausteine neu. Keine Datenbank- oder API-Änderung.
 - 09.12.2026 — Sicherheits-Härtung (Pflicht-Secrets, Rate-Limit, Header),
   `/api/ping` und `/api/version`, Update-Hinweis im Client, Backup- und Deploy-Skript,
   Selbsttests laufen in der CI
