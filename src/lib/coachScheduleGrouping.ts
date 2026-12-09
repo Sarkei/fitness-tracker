@@ -17,9 +17,14 @@ export function coachSessionDisplayKind(row: Record<string, unknown>): CoachDisp
   return 'strength';
 }
 
+/*
+ * Farben je Einheit kommen aus der Gestaltungsschicht, nicht aus Tailwind.
+ * Kraft = Minze (Akzent), Cardio = Kohlenhydrat-Blau. Vorher waren es
+ * Violett und Türkis — beides gibt es in „Puls" nicht.
+ */
 export function coachDisplayCardClasses(kind: CoachDisplayKind): string {
-  if (kind === 'cardio') return 'border-cyan-500/50 bg-cyan-500/10';
-  return 'border-violet-500/50 bg-violet-500/10';
+  if (kind === 'cardio') return 'coach-karte coach-karte--cardio';
+  return 'coach-karte coach-karte--kraft';
 }
 
 export function coachSessionKind(row: { sessionType?: string; title?: string }): CoachSessionKind {
@@ -35,10 +40,9 @@ export function coachSessionKind(row: { sessionType?: string; title?: string }):
 }
 
 export function coachSessionCardClasses(kind: CoachSessionKind): string {
-  if (kind === 'cardio') return 'border-cyan-500/45 bg-cyan-500/10';
-  if (kind === 'strength') return 'border-violet-500/45 bg-violet-500/10';
-  if (kind === 'hybrid') return 'border-brand/45 bg-brand/10';
-  return 'border-[var(--border-muted)] bg-[var(--background)]';
+  if (kind === 'cardio') return 'coach-karte coach-karte--cardio';
+  if (kind === 'strength' || kind === 'hybrid') return 'coach-karte coach-karte--kraft';
+  return 'coach-karte coach-karte--neutral';
 }
 
 export function coachSessionExpandKey(

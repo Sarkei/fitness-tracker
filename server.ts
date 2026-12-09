@@ -318,6 +318,49 @@ async function initDb(): Promise<void> {
        updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
        PRIMARY KEY (user_id, date)
      )`,
+    /*
+     * Aktivitaeten von der Uhr. Gleiche Geschichte wie garmin_days: die Tabelle
+     * wuchs in der Produktion, in den Migrationen fehlte sie. Jede frische
+     * Installation bekam beim Wellness-Abruf einen 500er.
+     */
+    `CREATE TABLE IF NOT EXISTS garmin_activities (
+       user_id     INTEGER NOT NULL,
+       activity_id BIGINT  NOT NULL,
+       date        DATE,
+       name        TEXT,
+       type        TEXT,
+       distance_m  DOUBLE PRECISION,
+       duration_s  INTEGER,
+       moving_s    INTEGER,
+       avg_hr      INTEGER,
+       max_hr      INTEGER,
+       calories    INTEGER,
+       elevation_m DOUBLE PRECISION,
+       updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+       PRIMARY KEY (user_id, activity_id)
+     )`,
+    /* Bestandteile einer Mahlzeit (Nutrition v3). */
+    `CREATE TABLE IF NOT EXISTS nutrition_log_components (
+       id               BIGSERIAL PRIMARY KEY,
+       nutrition_id     UUID    NOT NULL,
+       component_id     TEXT,
+       food_name        TEXT,
+       openfoodfacts_id TEXT,
+       product_name     TEXT,
+       brand            TEXT,
+       grams            DOUBLE PRECISION NOT NULL DEFAULT 0,
+       kcal             DOUBLE PRECISION NOT NULL DEFAULT 0,
+       protein_g        DOUBLE PRECISION NOT NULL DEFAULT 0,
+       carbs_g          DOUBLE PRECISION NOT NULL DEFAULT 0,
+       fat_g            DOUBLE PRECISION NOT NULL DEFAULT 0,
+       fiber_g          DOUBLE PRECISION,
+       data_source      TEXT,
+       confidence_score DOUBLE PRECISION NOT NULL DEFAULT 0,
+       user_modified    BOOLEAN NOT NULL DEFAULT FALSE,
+       created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     )`,
+    `CREATE INDEX IF NOT EXISTS nutrition_log_components_nutrition_idx
+       ON nutrition_log_components (nutrition_id)`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name   VARCHAR(100)`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url      TEXT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS bio            TEXT`,

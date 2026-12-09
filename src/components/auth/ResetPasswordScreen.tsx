@@ -4,11 +4,12 @@ import { Loader2 } from 'lucide-react';
 import { api } from '@/src/lib/api';
 import { useI18n } from '@/src/lib/i18n';
 import { formatUserError } from '@/src/lib/formatUserError';
-import { cn } from '@/src/lib/utils';
+import { Feld, Karte, Knopf } from '@/src/components/kit/kit';
 
-const inputClass =
-  'w-full text-sm font-medium bg-[var(--background)] border border-[var(--border-muted)] rounded-xl px-4 py-3 focus:outline-none focus:ring-1 focus:ring-brand transition-shadow text-[var(--text-primary)]';
-
+/**
+ * Passwort zurücksetzen — gleiche Bühne wie die Anmeldung, nur eine Karte,
+ * weil hier nichts zu erklären ist. Der Token kommt aus der URL.
+ */
 export default function ResetPasswordScreen() {
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
@@ -50,60 +51,107 @@ export default function ResetPasswordScreen() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
-      <div className="w-full max-w-sm bg-[var(--card-bg)] p-8 rounded-2xl border border-[var(--border-muted)] shadow-sm">
-        <h1 className="text-xl font-semibold  uppercase tracking-tight text-[var(--text-primary)] mb-2">
+    <div
+      style={{
+        minHeight: '100dvh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16,
+        background: 'var(--bg)',
+      }}
+    >
+      <Karte variante="gross" style={{ width: '100%', maxWidth: 420 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
+          <img src="/icon-192.png?v=3" alt="" width={34} height={34} style={{ borderRadius: 10 }} />
+          <span style={{ fontSize: 13, fontWeight: 650, letterSpacing: '0.04em' }}>Fitness</span>
+        </div>
+
+        <h1 style={{ margin: 0, fontSize: 'var(--fs-h1)', letterSpacing: '-0.03em', fontWeight: 620 }}>
           {t('auth.resetTitle')}
         </h1>
-        <p className="text-sm text-[var(--text-muted)] font-medium mb-6">{t('auth.resetSubtitle')}</p>
+        <p style={{ margin: '6px 0 20px', fontSize: 14, lineHeight: 1.5, color: 'var(--muted)' }}>
+          {t('auth.resetSubtitle')}
+        </p>
 
         {done ? (
-          <div className="space-y-4">
-            <p className="text-sm font-bold text-brand">{t('auth.resetSuccess')}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <p
+              style={{
+                margin: 0,
+                padding: '12px 14px',
+                borderRadius: 'var(--radius-sm)',
+                background: 'var(--success-soft)',
+                color: 'var(--success)',
+                fontSize: 13.5,
+                fontWeight: 600,
+              }}
+            >
+              {t('auth.resetSuccess')}
+            </p>
             <Link
               to="/"
-              className="block w-full text-center ui-btn-brand rounded-xl py-3 text-[10px] font-bold uppercase tracking-[0.12em]"
+              className="p-knopf p-knopf--voll p-knopf--weit"
+              style={{ textDecoration: 'none' }}
             >
               {t('auth.submitSignIn')}
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <input
+          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Feld
+              label={t('auth.newPassword')}
               type="password"
               autoComplete="new-password"
               required
               minLength={8}
-              className={inputClass}
-              placeholder={t('auth.newPassword')}
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={(e) => setPassword(e.target.value)}
             />
-            <input
+            <Feld
+              label={t('auth.confirmPassword')}
               type="password"
               autoComplete="new-password"
               required
-              className={inputClass}
-              placeholder={t('auth.confirmPassword')}
               value={confirm}
-              onChange={e => setConfirm(e.target.value)}
+              onChange={(e) => setConfirm(e.target.value)}
             />
-            {error && (
-              <p className="text-xs font-bold text-red-600 bg-red-50 dark:bg-red-950/30 p-3 rounded-xl">{error}</p>
-            )}
-            <button
-              type="submit"
-              disabled={busy || !token}
-              className={cn(
-                'w-full ui-btn-brand rounded-xl py-3 text-[10px] font-bold uppercase tracking-[0.12em] disabled:opacity-50 flex items-center justify-center gap-2',
-              )}
-            >
-              {busy && <Loader2 size={14} className="animate-spin" />}
+            {error ? (
+              <p
+                role="alert"
+                style={{
+                  margin: 0,
+                  padding: '10px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: 'var(--danger-soft)',
+                  color: 'var(--danger)',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                }}
+              >
+                {error}
+              </p>
+            ) : null}
+            <Knopf type="submit" variante="voll" gross weit disabled={busy || !token}>
+              {busy ? <Loader2 size={16} className="animate-spin" /> : null}
               {t('auth.resetSubmit')}
-            </button>
+            </Knopf>
+            <Link
+              to="/"
+              style={{
+                textAlign: 'center',
+                fontSize: 13,
+                fontWeight: 600,
+                color: 'var(--muted)',
+                textDecoration: 'none',
+                padding: '10px 0',
+              }}
+            >
+              {t('auth.backToSignIn')}
+            </Link>
           </form>
         )}
-      </div>
+      </Karte>
     </div>
   );
 }

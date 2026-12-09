@@ -416,7 +416,7 @@ export default function TrainingsplanPage() {
 
   const kopf = (
     <Seitenkopf
-      augenbraue={`Kalenderwoche ${kwVon(woche)}`}
+      augenbraue={`KW ${kwVon(woche)}`}
       titel="Trainingsplan"
       hinweis={`${tagKurz(tageDerWoche[0])} – ${tagKurz(tageDerWoche[6])} · ${plan.length} ${
         plan.length === 1 ? 'Einheit' : 'Einheiten'
@@ -512,7 +512,13 @@ export default function TrainingsplanPage() {
             </span>
           }
         />
-        <div className="p-raster" style={{ gap: 10 }}>
+        <div
+          style={{
+            display: 'grid',
+            gap: 10,
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 420px), 1fr))',
+          }}
+        >
           {tageDerWoche.map((datum, i) => {
             const eintraege = plan.filter((p) => p.datum === datum);
             const istHeute = datum === heute;
