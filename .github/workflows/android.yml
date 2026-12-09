@@ -136,9 +136,11 @@ jobs:
             echo "::error::Keystore-Passwort fehlt (ANDROID_KEYSTORE_PASS)."
             exit 1
           fi
-          # "no" beantwortet die Frage nach dem Neuerzeugen des Projekts; genau
-          # dieses Wort ist dort erlaubt. Mehrere Zeilen, falls noch etwas fragt.
-          printf 'no\n%.0s' {1..20} | bubblewrap build \
+          # Das Repo enthaelt nur twa-manifest.json, kein generiertes
+          # Android-Projekt. bubblewrap muss es also erzeugen — ohne das bricht
+          # der Build mit "Cannot read properties of undefined" ab. Die
+          # Regenerierungsfrage bekommt deshalb "yes".
+          printf 'yes\n%.0s' {1..20} | bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath "$HOME/keys/app.keystore" \
             --signingKeyAlias "$KS_ALIAS" \
