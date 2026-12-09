@@ -39,31 +39,20 @@ jobs:
       - name: Bubblewrap installieren
         run: npm install -g @bubblewrap/cli@1.28.0
 
-      - name: Android-SDK bereitstellen
+      - uses: android-actions/setup-android@v3
+
+      - name: Android-Lizenzen und Build-Werkzeuge
         run: |
           set -euo pipefail
-          # Bubblewrap fragt beim ersten Lauf nach dem SDK-Pfad; die Pipe
-          # bestätigt Rückfragen, ohne dass der Lauf hängen bleibt.
-          yes | bubblewrap doctor || true
-          SDK="$HOME/.bubblewrap/android_sdk"
-          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$SDK/tools/bin/sdkmanager"
-          fi
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "SDK nicht gefunden unter $SDK"; ls -la "$HOME/.bubblewrap" || true; exit 1
-          fi
-          # Ohne akzeptierte Lizenzen fehlen die Build-Tools und der Build bricht ab.
-          # sdkmanager --licenses allein reicht hier nicht zuverlaessig, deshalb
-          # liegen die bekannten Lizenz-Hashes direkt als Dateien.
-          mkdir -p "$SDK/licenses"
-          printf '24333f8a63b6825ea9c5514f83c2829b004d1fee\n' > "$SDK/licenses/android-sdk-license"
-          printf '84831b9409646a918e30573bab4c9c91346d8abd\n' > "$SDK/licenses/android-sdk-preview-license"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          ls "$SDK/licenses"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          ls "$SDK/build-tools" || true
+          # bubblewrap doctor ist hier unbrauchbar: es laedt sein eigenes JDK
+          # und SDK nach und bricht in der Pipe ab. Das SDK kommt deshalb von
+          # setup-android, die Lizenzen werden direkt akzeptiert, damit
+          # bubblewrap die Build-Tools ohne Rueckfrage nachinstalliert.
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "build-tools;35.0.0" > /dev/null || true
+          echo "ANDROID_HOME=${ANDROID_HOME:-$ANDROID_SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" >> "$GITHUB_ENV"
+          ls "${ANDROID_HOME:-$ANDROID_SDK_ROOT}" | head -20
 
       - name: Signaturschlüssel bereitstellen
         id: key
