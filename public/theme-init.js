@@ -9,18 +9,14 @@
 (function () {
   try {
     var gespeichert = localStorage.getItem('vrtx_theme');
-    var dunkel =
-      gespeichert === 'dark' ||
-      (gespeichert !== 'light' &&
-        window.matchMedia &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches) ||
-      !gespeichert;
+    /* Hell ist der Start. Dunkel nur, wenn Tim es ausdruecklich gewaehlt hat. */
+    var dunkel = gespeichert === 'dark';
     document.documentElement.classList.toggle('dark', dunkel);
     /* farben.css wertet zusätzlich data-theme aus — ohne das Attribut
        blitzt beim Hell-Start kurz das dunkle Design durch. */
     document.documentElement.setAttribute('data-theme', dunkel ? 'dark' : 'light');
   } catch (e) {
-    document.documentElement.classList.add('dark');
-    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.classList.remove('dark');
+    document.documentElement.setAttribute('data-theme', 'light');
   }
 })();

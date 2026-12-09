@@ -146,12 +146,7 @@ export default function CoachChatPage() {
     // Hoehe folgt dem sichtbaren Bereich (visualViewport). Auf dem Handy schrumpft
     // --vv-height, sobald die Tastatur aufgeht - dadurch bleibt die Eingabezeile sichtbar.
     // Ohne JavaScript-Wert greift dvh als Rueckfall.
-    <div
-      className="flex w-full flex-col gap-3"
-      style={{
-        height: `calc(${sichtbareHoehe ? `${sichtbareHoehe}px` : 'var(--vv-height, 100dvh)'} - var(--app-header-h) - env(safe-area-inset-top, 0px) - 5.5rem)`,
-      }}
-    >
+    <div className="p-chat">
       <PageHeader
         eyebrow="Coach"
         title="Dein Coach"
@@ -161,11 +156,7 @@ export default function CoachChatPage() {
             <button
               type="button"
               onClick={() => setZeitplaeneOffen((v) => !v)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition ${
-                zeitplaeneOffen
-                  ? 'border-[var(--simple-accent)] text-[var(--simple-accent)]'
-                  : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:text-[var(--foreground)]'
-              }`}
+              className={`p-pille${zeitplaeneOffen ? ' is-active' : ''}`}
             >
               <AlarmClock className="h-3.5 w-3.5" /> Zeitpläne
             </button>
@@ -173,7 +164,7 @@ export default function CoachChatPage() {
               <button
                 type="button"
                 onClick={() => void verlaufLoeschen()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-muted)] px-3 py-2 text-[11px] font-semibold text-[var(--text-muted)] transition hover:text-[var(--foreground)]"
+                className="p-pille"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Verlauf löschen
               </button>
@@ -197,24 +188,41 @@ export default function CoachChatPage() {
 
           {leer && (
             <div className="w-full space-y-4 py-2">
-              <div className="flex items-start gap-3 rounded-2xl bg-[var(--simple-accent-soft)] p-4">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--simple-accent)]" />
-                <p className="text-sm leading-relaxed text-[var(--simple-accent)]">
+              <div className="p-karte p-karte--ki" style={{ padding: 22 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                  <span style={{ display: 'grid', placeItems: 'center', width: 30, height: 30, borderRadius: 999, background: 'rgb(255 255 255 / .1)', color: 'var(--akzent-flaeche)' }}>
+                    <Sparkles size={16} />
+                  </span>
+                  <span style={{ fontSize: 11, fontWeight: 650, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ki-muted)' }}>
+                    Coach
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.5, letterSpacing: '-0.01em' }}>
                   Ich kenne deine Ziele, dein Gewicht, deine Trainings und deine letzten Mahlzeiten.
                   Sag mir, was du ändern willst — ich passe es direkt an.
                 </p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {VORSCHLAEGE.map((v) => (
-                  <button
-                    key={v}
-                    type="button"
-                    onClick={() => void senden(v)}
-                    className="rounded-full border border-[var(--border-muted)] px-3 py-1.5 text-left text-[12px] text-[var(--text-muted)] transition hover:border-[var(--simple-accent)] hover:text-[var(--simple-accent)]"
-                  >
-                    {v}
-                  </button>
-                ))}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+                  {VORSCHLAEGE.map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => void senden(v)}
+                      style={{
+                        border: '1px solid rgb(255 255 255 / .16)',
+                        background: 'rgb(255 255 255 / .06)',
+                        color: 'var(--ki-ink)',
+                        borderRadius: 999,
+                        padding: '8px 13px',
+                        fontSize: 12.5,
+                        fontWeight: 560,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -328,7 +336,8 @@ export default function CoachChatPage() {
           <button
             type="submit"
             disabled={sendet || !eingabe.trim()}
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--simple-accent)] text-[var(--simple-accent-ink)] transition hover:bg-[var(--simple-accent-strong)] disabled:opacity-40"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition disabled:opacity-40"
+            style={{ background: 'var(--akzent-flaeche)', color: 'var(--auf-akzent)' }}
             aria-label="Senden"
           >
             {sendet ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowUp className="h-4 w-4" />}

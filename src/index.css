@@ -3,7 +3,6 @@
 /* Farben kommen ab hier aus knowledge/design-system/kit/paletten.json.
    Das Gerüst (geruest.css) bleibt bewusst draußen — diese App hat eigene Komponenten. */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
 /* ============================================================

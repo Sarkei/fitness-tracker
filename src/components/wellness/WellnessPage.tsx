@@ -11,8 +11,8 @@
  */
 
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, BarChart3, BatteryCharging, ChevronLeft, Flame, Footprints, Heart, LayoutGrid, Moon } from 'lucide-react';
-import { PageHeader } from '@/src/simple/ui';
+import { Activity, BatteryCharging, Footprints, Heart, LayoutGrid, Moon } from 'lucide-react';
+import { Seitenkopf, Segmentleiste } from '@/src/components/kit/kit';
 import { WellnessProvider } from './WellnessProvider';
 import WellnessUebersicht from './WellnessUebersicht';
 import WellnessSchlaf from './WellnessSchlaf';
@@ -29,8 +29,8 @@ import WellnessTagesform from './WellnessTagesform';
  */
 const BEREICHE: Record<string, { titel: string; text: string }> = {
   '/health': {
-    titel: 'Health',
-    text: 'Schlaf, Bewegung, Herz und Garmin-Werte — automatisch von deiner Uhr.',
+    titel: 'Körper',
+    text: 'Schlaf, Herz, Tagesform und Aktivitäten — alles von der Uhr, an einem Ort.',
   },
   '/health/schlaf': {
     titel: 'Schlaf',
@@ -41,7 +41,7 @@ const BEREICHE: Record<string, { titel: string; text: string }> = {
     text: 'Schritte, Etagen und Strecke aus dem Alltag.',
   },
   '/health/koerper': {
-    titel: 'Herz & Körper',
+    titel: 'Herz',
     text: 'Ruhepuls, HRV, Blutsauerstoff, Atmung und Körperzusammensetzung.',
   },
   '/health/form': {
@@ -65,13 +65,12 @@ const BEREICHE: Record<string, { titel: string; text: string }> = {
 const UNTERSEITEN = [
   { pfad: '/health', label: 'Übersicht', icon: LayoutGrid },
   { pfad: '/health/schlaf', label: 'Schlaf', icon: Moon },
-  { pfad: '/health/bewegung', label: 'Bewegung', icon: Footprints },
-  { pfad: '/health/koerper', label: 'Herz & Körper', icon: Heart },
+  { pfad: '/health/koerper', label: 'Herz', icon: Heart },
   { pfad: '/health/tagesform', label: 'Tagesform', icon: BatteryCharging },
-
-
-
+  { pfad: '/health/aktivitaeten', label: 'Aktivitäten', icon: Activity },
 ];
+
+const SEGMENTE = UNTERSEITEN.map((u) => ({ id: u.pfad, label: u.label }));
 
 export default function WellnessPage() {
   const location = useLocation();
@@ -79,40 +78,18 @@ export default function WellnessPage() {
 
   return (
     <div className="flex flex-col gap-5 pb-10">
-      <PageHeader
-        eyebrow="Health"
-        title={(BEREICHE[location.pathname] ?? BEREICHE['/health']).titel}
-        hint={(BEREICHE[location.pathname] ?? BEREICHE['/health']).text}
+      <Seitenkopf
+        augenbraue="Körper"
+        titel={(BEREICHE[location.pathname] ?? BEREICHE['/health']).titel}
+        hinweis={(BEREICHE[location.pathname] ?? BEREICHE['/health']).text}
       />
 
-      {/*
-        Bereichsleiste — auf jeder Wellness-Seite sichtbar.
-
-        Vorher stand hier nur ein "Zurueck"-Knopf; die Bereiche waren allein ueber
-        die Kacheln der Uebersicht erreichbar. Kalorien, Schlaf und die anderen
-        Unterseiten waren damit praktisch versteckt.
-      */}
-      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {UNTERSEITEN.map(({ pfad, label, icon: Icon }) => {
-          const aktiv = location.pathname === pfad;
-          return (
-            <button
-              key={pfad}
-              type="button"
-              onClick={() => navigate(pfad)}
-              aria-current={aktiv ? 'page' : undefined}
-              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[11.5px] font-semibold transition ${
-                aktiv
-                  ? 'border-[var(--simple-accent)] bg-[var(--simple-accent)] text-white'
-                  : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-[var(--simple-accent)] hover:text-[var(--simple-accent)]'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <Segmentleiste
+        ziele={SEGMENTE}
+        aktiv={(BEREICHE[location.pathname] ? location.pathname : '/health') as string}
+        onChange={(id) => navigate(id)}
+        label="Körper-Bereiche"
+      />
 
       <WellnessProvider>
         <Routes>
@@ -128,7 +105,7 @@ export default function WellnessPage() {
             und Lesezeichen nicht ins Leere laufen.
           */}
           <Route path="form" element={<Navigate to="/health" replace />} />
-          <Route path="aktivitaeten" element={<Navigate to="/health" replace />} />
+          <Route path="aktivitaeten" element={<WellnessAktivitaeten />} />
           <Route path="kalorien" element={<Navigate to="/health" replace />} />
           <Route path="*" element={<Navigate to="/health" replace />} />
         </Routes>

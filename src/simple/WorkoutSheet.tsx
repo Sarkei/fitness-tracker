@@ -1,30 +1,58 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronDown, ChevronUp, Minus, Plus, Timer, X } from 'lucide-react';
-import { PrimaryButton } from './ui';
-import { saveWorkout, type PlanDay, type PlanExercise } from './simpleApi';
+import { ChevronLeft, ChevronRight, Dumbbell, Pause, SkipForward, Timer, X } from 'lucide-react';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { Knopf, Pille, Ring, Sheet, Stepper } from '@/src/components/kit/kit';
+import { saveWorkout, type PlanDay, type PlanExercise, type SaveSet } from './simpleApi';
+import { vorratWorkouts } from '@/src/lib/vorladen';
+import { toYmd } from './analytics';
 
-type SetRow = { weight: number; reps: number; done: boolean };
-type Exercise = { name: string; plan: string; rows: SetRow[] };
+type Art = 'normal' | 'warmup' | 'drop' | 'failure';
 
-function parseNumber(value: unknown, fallback: number): number {
+type Satz = { weight: number; reps: number; erledigt: boolean; art: Art; rpe?: number };
+type Uebung = { name: string; plan: string; saetze: Satz[]; rest: number; letztesMal: number | null };
+
+const ARTEN: Array<{ id: Art; label: string }> = [
+  { id: 'normal', label: 'Arbeitssatz' },
+  { id: 'warmup', label: 'Aufwärmen' },
+  { id: 'drop', label: 'Dropsatz' },
+  { id: 'failure', label: 'Bis Versagen' },
+];
+
+function zahlWert(value: unknown, fallback: number): number {
   const parsed = Number(String(value ?? '').replace(/[^0-9.,]/g, '').replace(',', '.'));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
-function toExercise(entry: PlanExercise): Exercise {
-  const sets = Math.min(8, Math.max(1, parseNumber(entry.sets, 3)));
-  const reps = parseNumber(entry.reps, 10);
-  const weight = parseNumber(entry.weight, 0);
-  return {
-    name: entry.name,
-    plan: `${sets} × ${reps}${weight ? ` · ${weight} kg` : ''}`,
-    rows: Array.from({ length: sets }, () => ({ weight, reps, done: false })),
-  };
+function saetzeAusPlan(entry: PlanExercise): Satz[] {
+  const anzahl = Math.min(10, Math.max(1, Math.round(zahlWert(entry.sets, 3))));
+  const reps = zahlWert(entry.reps, 10);
+  const gewicht = Number(String(entry.weight ?? '').replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
+  return Array.from({ length: anzahl }, () => ({ weight: gewicht, reps, erledigt: false, art: 'normal' as Art }));
 }
 
-/** Trainingsbildschirm im Stil von openGym: Übung für Übung, Satz für Satz, mit Pausentimer. */
+function restSekunden(entry: PlanExercise): number {
+  const roh = String(entry.rest ?? '');
+  const treffer = roh.match(/(\d+)/);
+  if (!treffer) return 90;
+  const wert = Number(treffer[1]);
+  return /min/i.test(roh) ? wert * 60 : wert;
+}
+
+function mmss(sekunden: number): string {
+  const s = Math.max(0, Math.round(sekunden));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Satz-Player: eine Übung, ein Satz, eine Entscheidung.
+ *
+ * Vollbild, damit während des Satzes nichts anderes ablenkt. Oben der
+ * Fortschritt über die ganze Einheit, in der Mitte die Held-Zahl (Satz von
+ * gesamt) im Ring, darunter Gewicht und Wiederholungen als große Stepper.
+ * Jeder abgeschlossene Satz landet sofort im Entwurf (localStorage) — ein
+ * Absturz oder ein Anruf kostet keinen Satz.
+ */
 export default function WorkoutSheet({
   day,
   name,
@@ -38,310 +66,493 @@ export default function WorkoutSheet({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  /* Hintergrund sperren, solange das Sheet offen ist. */
   useMobileOverlaySheet(true);
-  const [exercises, setExercises] = useState<Exercise[]>(() =>
-    (day?.exercises ?? []).map(toExercise).length
-      ? (day?.exercises ?? []).map(toExercise)
-      : [{ name: 'Erste Übung', plan: '3 × 10', rows: Array.from({ length: 3 }, () => ({ weight: 0, reps: 10, done: false })) }],
-  );
-  const [active, setActive] = useState(0);
-  const [rest, setRest] = useState(0);
-  const [restTotal, setRestTotal] = useState(90);
-  const [startedAt] = useState(() => Date.now());
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [elapsed, setElapsed] = useState(0);
 
+  const entwurfKey = `vrtx_spieler_${date}_${name}`;
+
+  const [uebungen, setUebungen] = useState<Uebung[]>(() => {
+    const ausPlan = (day?.exercises ?? []).map((e) => ({
+      name: e.name,
+      plan: `${e.sets ?? 3} × ${e.reps ?? 10}`,
+      saetze: saetzeAusPlan(e),
+      rest: restSekunden(e),
+      letztesMal: null as number | null,
+    }));
+    if (ausPlan.length) return ausPlan;
+
+    try {
+      const roh = localStorage.getItem(entwurfKey);
+      if (roh) {
+        const gespeichert = JSON.parse(roh) as Uebung[];
+        if (Array.isArray(gespeichert) && gespeichert.length) return gespeichert;
+      }
+    } catch {
+      /* Entwurf unlesbar — dann leer starten */
+    }
+    return [
+      {
+        name: 'Erste Übung',
+        plan: '3 × 10',
+        saetze: Array.from({ length: 3 }, () => ({ weight: 0, reps: 10, erledigt: false, art: 'normal' as Art })),
+        rest: 90,
+        letztesMal: null,
+      },
+    ];
+  });
+
+  const [aktiv, setAktiv] = useState(0);
+  const [satzIndex, setSatzIndex] = useState(0);
+  const [pause, setPause] = useState(0);
+  const [pausenLaenge, setPausenLaenge] = useState(90);
+  const [pausenOffen, setPausenOffen] = useState(false);
+  const [start] = useState(() => Date.now());
+  const [elapsed, setElapsed] = useState(0);
+  const [fertigOffen, setFertigOffen] = useState(false);
+  const [sessionRpe, setSessionRpe] = useState<number | null>(null);
+  const [speichert, setSpeichert] = useState(false);
+  const [fehler, setFehler] = useState<string | null>(null);
+
+  const uebung = uebungen[aktiv] ?? uebungen[0];
+  const satz = uebung?.saetze[satzIndex] ?? uebung?.saetze[0];
+
+  /* Letztes Mal: schwerster Satz dieser Übung aus den letzten Einheiten. */
+  useEffect(() => {
+    let ab = false;
+    void vorratWorkouts()
+      .then((liste) => {
+        if (ab) return;
+        setUebungen((prev) =>
+          prev.map((u) => {
+            const treffer = liste
+              .filter((w) => toYmd(w.date) < date && w.source !== 'garmin')
+              .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+              .flatMap((w) => (w.exercises ?? []).filter((e) => e.name === u.name))
+              .flatMap((e) => (Array.isArray((e as { sets?: unknown[] }).sets) ? (e as { sets?: Array<{ weight?: number }> }).sets! : []))
+              .map((s) => Number(s.weight) || 0)
+              .filter((v) => v > 0);
+            return { ...u, letztesMal: treffer.length ? Math.max(...treffer) : null };
+          }),
+        );
+      })
+      .catch(() => {});
+    return () => {
+      ab = true;
+    };
+  }, [date]);
+
+  /* Takt: Einheiten-Zeit und Pause. */
   useEffect(() => {
     const id = window.setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startedAt) / 1000));
-      setRest((value) => (value > 0 ? value - 1 : 0));
+      setElapsed(Math.floor((Date.now() - start) / 1000));
+      setPause((p) => (p > 0 ? p - 1 : 0));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [startedAt]);
+  }, [start]);
 
-  const doneSets = exercises.reduce((sum, exercise) => sum + exercise.rows.filter((row) => row.done).length, 0);
-  const totalSets = exercises.reduce((sum, exercise) => sum + exercise.rows.length, 0);
-  const volume = exercises.reduce(
-    (sum, exercise) => sum + exercise.rows.filter((row) => row.done).reduce((s, row) => s + row.weight * row.reps, 0),
+  /* Entwurf sichern — jeder Satz sofort. */
+  useEffect(() => {
+    try {
+      localStorage.setItem(entwurfKey, JSON.stringify(uebungen));
+    } catch {
+      /* Speicher voll oder gesperrt — die Einheit läuft weiter */
+    }
+  }, [uebungen, entwurfKey]);
+
+  const erledigt = uebungen.reduce((a, u) => a + u.saetze.filter((s) => s.erledigt).length, 0);
+  const gesamt = uebungen.reduce((a, u) => a + u.saetze.length, 0);
+  const volumen = uebungen.reduce(
+    (a, u) => a + u.saetze.filter((s) => s.erledigt && s.art !== 'warmup').reduce((b, s) => b + s.weight * s.reps, 0),
     0,
   );
+  const saetzeAktiv = uebung?.saetze.filter((s) => s.erledigt).length ?? 0;
+  const alleFertig = erledigt === gesamt;
 
-  const change = (exerciseIndex: number, rowIndex: number, patch: Partial<SetRow>) => {
-    setExercises((prev) =>
-      prev.map((exercise, index) =>
-        index === exerciseIndex
-          ? { ...exercise, rows: exercise.rows.map((row, i) => (i === rowIndex ? { ...row, ...patch } : row)) }
-          : exercise,
+  const aendern = (patch: Partial<Satz>) => {
+    setUebungen((prev) =>
+      prev.map((u, i) =>
+        i === aktiv
+          ? { ...u, saetze: u.saetze.map((s, j) => (j === satzIndex ? { ...s, ...patch } : s)) }
+          : u,
       ),
     );
   };
 
-  const toggleDone = (exerciseIndex: number, rowIndex: number) => {
-    const row = exercises[exerciseIndex].rows[rowIndex];
-    change(exerciseIndex, rowIndex, { done: !row.done });
-    if (!row.done) {
-      setRest(restTotal);
-      const nextFree = exercises[exerciseIndex].rows.findIndex((r, i) => i > rowIndex && !r.done);
-      if (nextFree === -1 && exerciseIndex < exercises.length - 1) setActive(exerciseIndex + 1);
+  const satzAbschliessen = () => {
+    if (!satz) return;
+    aendern({ erledigt: true });
+    setPausenLaenge(uebung.rest);
+    setPause(uebung.rest);
+    setPausenOffen(true);
+
+    const naechster = uebung.saetze.findIndex((s, i) => i > satzIndex && !s.erledigt);
+    if (naechster >= 0) {
+      setSatzIndex(naechster);
+    } else if (aktiv < uebungen.length - 1) {
+      setAktiv(aktiv + 1);
+      setSatzIndex(0);
+    } else {
+      setPausenOffen(false);
+      setFertigOffen(true);
     }
   };
 
-  const minutes = useMemo(() => Math.max(1, Math.round(elapsed / 60)), [elapsed]);
+  const speichern = async () => {
+    const details = uebungen
+      .map((u) => ({
+        name: u.name,
+        saetze: u.saetze
+          .filter((s) => s.erledigt)
+          .map<SaveSet>((s) => ({
+            reps: s.reps,
+            weight: s.weight,
+            type: s.art === 'warmup' ? 'warmup' : s.art === 'drop' ? 'drop' : s.art === 'failure' ? 'failure' : 'normal',
+            rpe: s.rpe,
+          })),
+      }))
+      .filter((u) => u.saetze.length > 0);
 
-  const finish = async () => {
-    const payload = exercises
-      .map((exercise) => {
-        const done = exercise.rows.filter((row) => row.done);
-        if (!done.length) return null;
-        return {
-          name: exercise.name,
-          sets: done.length,
-          reps: Math.round(done.reduce((sum, row) => sum + row.reps, 0) / done.length),
-          weight: done[0].weight,
-        };
-      })
-      .filter((value): value is { name: string; sets: number; reps: number; weight: number } => Boolean(value));
-
-    if (!payload.length) {
-      setError('Noch kein Satz abgehakt.');
+    if (!details.length) {
+      setFehler('Noch kein Satz abgeschlossen.');
       return;
     }
-    setSaving(true);
-    setError(null);
+
+    setSpeichert(true);
+    setFehler(null);
     try {
-      await saveWorkout({ name, date, duration: minutes, exercises: payload });
+      await saveWorkout({
+        name,
+        date,
+        duration: Math.max(1, Math.round(elapsed / 60)),
+        exercises: [],
+        details,
+        sessionRpe: sessionRpe ?? undefined,
+      });
+      try {
+        localStorage.removeItem(entwurfKey);
+      } catch {
+        /* egal */
+      }
       onSaved();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Training konnte nicht gespeichert werden.');
-      setSaving(false);
+      setFehler(e instanceof Error ? e.message : 'Training konnte nicht gespeichert werden.');
+      setSpeichert(false);
     }
   };
 
-  const clock = (seconds: number) =>
-    `${Math.floor(seconds / 60)}:${String(Math.max(0, seconds % 60)).padStart(2, '0')}`;
-
   const inhalt = (
-    <div className="fixed inset-0 z-50 flex flex-col bg-[var(--background)]">
-      <div className="mx-auto flex w-full max-w-3xl items-center gap-3 px-4 py-3">
-        <button className="rounded-full border border-[var(--border-muted)] p-2 text-[var(--text-muted)]" onClick={onClose} aria-label="Schließen">
-          <X className="h-4 w-4" />
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 90,
+        background: 'var(--bg)',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Training: ${name}`}
+    >
+      {/* Kopf */}
+      <header
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: 'calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px',
+          maxWidth: 760,
+          width: '100%',
+          margin: '0 auto',
+        }}
+      >
+        <button type="button" className="p-ikonknopf" onClick={onClose} aria-label="Training schließen">
+          <X size={20} />
         </button>
-        <div className="min-w-0 flex-1 text-center">
-          <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="text-[11px] text-[var(--text-muted)]">
-            {clock(elapsed)} · {doneSets}/{totalSets} Sätze
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ margin: 0, fontSize: 11, fontWeight: 650, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--muted)' }}>
+            Übung {aktiv + 1} von {uebungen.length}
+          </p>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {name}
           </p>
         </div>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 13, fontWeight: 600, color: 'var(--muted)' }}>
+          <Timer size={15} /> {mmss(elapsed)}
+        </span>
+      </header>
+
+      {/* Fortschritt über alle Sätze */}
+      <div
+        style={{
+          display: 'flex',
+          gap: 3,
+          padding: '0 16px',
+          maxWidth: 760,
+          width: '100%',
+          margin: '0 auto 10px',
+        }}
+        aria-hidden
+      >
+        {uebungen.flatMap((u, ui) =>
+          u.saetze.map((s, si) => (
+            <span
+              key={`${ui}-${si}`}
+              style={{
+                flex: 1,
+                height: 4,
+                borderRadius: 999,
+                background: s.erledigt ? 'var(--akzent-flaeche)' : ui === aktiv && si === satzIndex ? 'var(--accent)' : 'var(--surface-3)',
+                opacity: s.erledigt ? 1 : ui === aktiv && si === satzIndex ? 0.6 : 1,
+              }}
+            />
+          )),
+        )}
+      </div>
+
+      {/* Mitte */}
+      <div
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 20,
+          padding: '8px 16px 24px',
+          maxWidth: 760,
+          width: '100%',
+          margin: '0 auto',
+        }}
+      >
+        <div>
+          <h1 style={{ margin: 0, fontSize: 26, fontWeight: 620, letterSpacing: '-0.035em' }}>{uebung.name}</h1>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--muted)' }}>
+            {uebung.plan}
+            {uebung.letztesMal ? ` · letztes Mal ${uebung.letztesMal} kg` : ''}
+            {aktiv < uebungen.length - 1 ? ` · danach ${uebungen[aktiv + 1].name}` : ' · letzte Übung'}
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }} role="group" aria-label="Satzart">
+          {ARTEN.map((a) => (
+            <Pille key={a.id} aktiv={(satz?.art ?? 'normal') === a.id} onClick={() => aendern({ art: a.id })}>
+              {a.label}
+            </Pille>
+          ))}
+        </div>
+
+        <div style={{ display: 'grid', placeItems: 'center', padding: '4px 0 0' }}>
+          <Ring wert={saetzeAktiv} max={uebung.saetze.length} groesse={190} dicke={12}>
+            <span className="p-ring__zahl" style={{ fontSize: 48 }}>
+              {Math.min(satzIndex + 1, uebung.saetze.length)}/{uebung.saetze.length}
+            </span>
+            <span className="p-ring__einheit">Satz</span>
+          </Ring>
+        </div>
+
+        <div className="p-raster p-raster--2" style={{ gap: 10 }}>
+          <div className="p-karte" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 14 }}>
+            <span className="p-kennzahl__label">Gewicht</span>
+            <Stepper
+              wert={satz?.weight ?? 0}
+              einheit="kg"
+              schritt={2.5}
+              min={0}
+              max={500}
+              onChange={(v) => aendern({ weight: v })}
+              label="Gewicht"
+              gross
+            />
+          </div>
+          <div className="p-karte" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 14 }}>
+            <span className="p-kennzahl__label">Wiederholungen</span>
+            <Stepper
+              wert={satz?.reps ?? 10}
+              schritt={1}
+              min={1}
+              max={100}
+              onChange={(v) => aendern({ reps: v })}
+              label="Wiederholungen"
+              gross
+            />
+          </div>
+        </div>
+
+        {alleFertig ? (
+          <div className="p-karte" style={{ background: 'var(--accent-soft)', borderColor: 'transparent' }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--accent-ink)' }}>
+              Alle Sätze stehen. Einheit abschließen und speichern.
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      {/* Fuß */}
+      <footer
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '10px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
+          borderTop: '1px solid var(--line)',
+          background: 'var(--surface)',
+          maxWidth: 760,
+          width: '100%',
+          margin: '0 auto',
+          borderRadius: '20px 20px 0 0',
+        }}
+      >
         <button
-          className="rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-40"
-          style={{ background: 'var(--simple-accent)', color: 'var(--simple-accent-ink)' }}
-          onClick={() => void finish()}
-          disabled={saving}
+          type="button"
+          className="p-knopf p-knopf--rand"
+          onClick={() => {
+            setPausenLaenge(uebung.rest);
+            setPause(uebung.rest);
+            setPausenOffen(true);
+          }}
+          style={{ minWidth: 96 }}
         >
-          {saving ? '…' : 'Fertig'}
+          <Pause size={16} /> {pause > 0 ? mmss(pause) : 'Pause'}
         </button>
-      </div>
 
-      <div className="mx-auto w-full max-w-3xl px-4">
-        <div className="h-1.5 overflow-hidden rounded-full bg-[var(--border-muted)]">
-          <div
-            className="h-full rounded-full transition-[width] duration-300"
-            style={{ width: `${(doneSets / Math.max(1, totalSets)) * 100}%`, background: 'var(--simple-accent)' }}
-          />
-        </div>
-        <div className="mt-1 flex justify-between text-[11px] text-[var(--text-muted)]">
-          <span>{Math.round(volume).toLocaleString('de-DE')} kg bewegt</span>
-          <span>{exercises.length} Übungen</span>
-        </div>
-      </div>
+        <Knopf
+          variante="tinte"
+          gross
+          style={{ flex: 1 }}
+          onClick={alleFertig ? () => setFertigOffen(true) : satzAbschliessen}
+        >
+          {alleFertig ? 'Einheit abschließen' : `Satz ${satzIndex + 1} abschließen`}
+        </Knopf>
 
-      <div className="mx-auto mt-3 flex w-full max-w-3xl gap-1.5 overflow-x-auto px-4 pb-2">
-        {exercises.map((exercise, index) => {
-          const complete = exercise.rows.every((row) => row.done);
-          return (
-            <button
-              key={`${exercise.name}-${index}`}
-              onClick={() => setActive(index)}
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition ${
-                index === active
-                  ? 'border-[var(--simple-accent)] bg-[var(--simple-accent-soft)] text-[var(--simple-accent)]'
-                  : complete
-                    ? 'border-[var(--simple-accent)]/40 text-[var(--simple-accent)]'
-                    : 'border-[var(--border-muted)] text-[var(--text-muted)]'
-              }`}
-            >
-              {index + 1}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto px-4 pb-40">
-        <div className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold leading-tight">{exercises[active].name}</h2>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">Plan: {exercises[active].plan}</p>
-            </div>
-            <div className="flex gap-1">
-              <button
-                className="rounded-lg border border-[var(--border-muted)] p-1.5 text-[var(--text-muted)] disabled:opacity-30"
-                onClick={() => setActive((index) => Math.max(0, index - 1))}
-                disabled={active === 0}
-                aria-label="Vorherige Übung"
-              >
-                <ChevronUp className="h-4 w-4" />
-              </button>
-              <button
-                className="rounded-lg border border-[var(--border-muted)] p-1.5 text-[var(--text-muted)] disabled:opacity-30"
-                onClick={() => setActive((index) => Math.min(exercises.length - 1, index + 1))}
-                disabled={active === exercises.length - 1}
-                aria-label="Nächste Übung"
-              >
-                <ChevronDown className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3 grid grid-cols-[36px_1fr_1fr_44px] items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            <span>Satz</span>
-            <span className="text-center">Gewicht</span>
-            <span className="text-center">Wdh</span>
-            <span />
-          </div>
-
-          <div className="mt-1 space-y-1.5">
-            {exercises[active].rows.map((row, rowIndex) => (
-              <div
-                key={rowIndex}
-                className={`grid grid-cols-[36px_1fr_1fr_44px] items-center gap-2 rounded-xl border px-1.5 py-1.5 transition ${
-                  row.done ? 'border-[var(--simple-accent)]/50 bg-[var(--simple-accent-soft)]' : 'border-[var(--border-muted)]'
-                }`}
-              >
-                <span className="text-center text-xs font-semibold text-[var(--text-muted)]">{rowIndex + 1}</span>
-                <div className="flex items-center justify-between gap-1">
-                  <button
-                    className="rounded-md p-1 text-[var(--text-muted)]"
-                    onClick={() => change(active, rowIndex, { weight: Math.max(0, row.weight - 2.5) })}
-                    aria-label="Gewicht kleiner"
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-[38px] text-center text-sm font-semibold tabular-nums">{row.weight}</span>
-                  <button
-                    className="rounded-md p-1 text-[var(--text-muted)]"
-                    onClick={() => change(active, rowIndex, { weight: row.weight + 2.5 })}
-                    aria-label="Gewicht größer"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="flex items-center justify-between gap-1">
-                  <button
-                    className="rounded-md p-1 text-[var(--text-muted)]"
-                    onClick={() => change(active, rowIndex, { reps: Math.max(1, row.reps - 1) })}
-                    aria-label="Wiederholungen kleiner"
-                  >
-                    <Minus className="h-3.5 w-3.5" />
-                  </button>
-                  <span className="min-w-[26px] text-center text-sm font-semibold tabular-nums">{row.reps}</span>
-                  <button
-                    className="rounded-md p-1 text-[var(--text-muted)]"
-                    onClick={() => change(active, rowIndex, { reps: row.reps + 1 })}
-                    aria-label="Wiederholungen größer"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <button
-                  className={`flex h-8 w-8 items-center justify-center rounded-full transition ${
-                    row.done ? 'bg-[var(--simple-accent)]' : 'border border-[var(--border-muted)] text-[var(--text-muted)]'
-                  }`}
-                  style={row.done ? { color: 'var(--simple-accent-ink)' } : undefined}
-                  onClick={() => toggleDone(active, rowIndex)}
-                  aria-label="Satz abhaken"
-                >
-                  <Check className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-
-          <button
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-[var(--border-muted)] py-2 text-xs font-semibold text-[var(--text-muted)]"
-            onClick={() =>
-              setExercises((prev) =>
-                prev.map((exercise, index) =>
-                  index === active
-                    ? {
-                        ...exercise,
-                        rows: [
-                          ...exercise.rows,
-                          { ...exercise.rows[exercise.rows.length - 1], done: false },
-                        ],
-                      }
-                    : exercise,
-                ),
-              )
+        <button
+          type="button"
+          className="p-ikonknopf"
+          onClick={() => {
+            if (aktiv < uebungen.length - 1) {
+              setAktiv(aktiv + 1);
+              setSatzIndex(0);
+            } else {
+              setFertigOffen(true);
             }
+          }}
+          aria-label="Nächste Übung"
+        >
+          <ChevronRight size={20} />
+        </button>
+      </footer>
+
+      {/* Pause */}
+      {pausenOffen ? (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'rgb(10 14 11 / 0.5)',
+            backdropFilter: 'blur(3px)',
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'center',
+            zIndex: 5,
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: 560,
+              margin: '0 12px 12px',
+              borderRadius: 26,
+              padding: 22,
+              background: 'var(--surface)',
+              boxShadow: 'var(--ds-shadow-lg)',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 16,
+            }}
           >
-            <Plus className="h-3.5 w-3.5" /> Satz hinzufügen
-          </button>
-        </div>
-
-        {error && <p className="mt-3 rounded-xl bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-600">{error}</p>}
-      </div>
-
-      {rest > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[var(--border-muted)] bg-[var(--card-bg)]/95 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
-            <Timer className="h-5 w-5 text-[var(--simple-accent)]" />
-            <span className="text-2xl font-semibold tabular-nums">{clock(rest)}</span>
-            <span className="text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">Pause</span>
-            <div className="ml-auto flex gap-1.5">
-              <button
-                className="rounded-lg border border-[var(--border-muted)] px-2.5 py-1.5 text-xs font-semibold"
-                onClick={() => setRest((value) => Math.max(0, value - 15))}
-              >
-                −15s
-              </button>
-              <button
-                className="rounded-lg border border-[var(--border-muted)] px-2.5 py-1.5 text-xs font-semibold"
-                onClick={() => {
-                  setRestTotal((value) => value + 15);
-                  setRest((value) => value + 15);
-                }}
-              >
-                +15s
-              </button>
-              <button
-                className="rounded-lg px-3 py-1.5 text-xs font-semibold"
-                style={{ background: 'var(--simple-accent)', color: 'var(--simple-accent-ink)' }}
-                onClick={() => setRest(0)}
-              >
-                Weiter
-              </button>
+            <p style={{ margin: 0, fontSize: 12, fontWeight: 650, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--muted)' }}>
+              Pause
+            </p>
+            <Ring wert={pause} max={pausenLaenge} groesse={148} dicke={10}>
+              <span className="p-ring__zahl" style={{ fontSize: 36 }}>{mmss(pause)}</span>
+            </Ring>
+            <div style={{ display: 'flex', gap: 8, width: '100%' }}>
+              <Knopf variante="rand" style={{ flex: 1 }} onClick={() => setPause((p) => p + 15)}>
+                +15 s
+              </Knopf>
+              <Knopf variante="rand" style={{ flex: 1 }} onClick={() => setPause((p) => Math.max(0, p - 15))}>
+                −15 s
+              </Knopf>
+              <Knopf variante="voll" style={{ flex: 1.4 }} onClick={() => setPausenOffen(false)}>
+                <SkipForward size={16} /> Weiter
+              </Knopf>
             </div>
+            <button
+              type="button"
+              className="p-knopf p-knopf--still"
+              onClick={() => {
+                setPausenOffen(false);
+                setPause(0);
+              }}
+            >
+              Pause überspringen
+            </button>
           </div>
         </div>
-      )}
-
-      {!rest && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-muted)] bg-[var(--card-bg)]/95 px-4 py-3 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl gap-2">
-            <PrimaryButton full onClick={() => void finish()} disabled={saving}>
-              Training speichern
-            </PrimaryButton>
-          </div>
-        </div>
-      )}
+      ) : null}
     </div>
   );
 
-  // Portal statt Inline: der Sheet haengt an <body> und kann die Seitenhoehe
-  // nach dem Speichern nicht mehr verschieben.
-  return typeof document === 'undefined' ? inhalt : createPortal(inhalt, document.body);
+  return (
+    <>
+      {createPortal(inhalt, document.body)}
+
+      <Sheet offen={fertigOffen} onClose={() => setFertigOffen(false)} titel="Einheit abschließen">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div className="p-raster p-raster--3">
+            <div>
+              <span className="p-kennzahl__label">Dauer</span>
+              <p style={{ margin: '2px 0 0', fontSize: 22, fontWeight: 600 }}>{Math.max(1, Math.round(elapsed / 60))} min</p>
+            </div>
+            <div>
+              <span className="p-kennzahl__label">Sätze</span>
+              <p style={{ margin: '2px 0 0', fontSize: 22, fontWeight: 600 }}>{erledigt}</p>
+            </div>
+            <div>
+              <span className="p-kennzahl__label">Volumen</span>
+              <p style={{ margin: '2px 0 0', fontSize: 22, fontWeight: 600 }}>
+                {Math.round(volumen).toLocaleString('de-DE')} kg
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <p className="p-feld-label">Wie anstrengend war die Einheit?</p>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((r) => (
+                <Pille key={r} aktiv={sessionRpe === r} onClick={() => setSessionRpe(r)}>
+                  {r}
+                </Pille>
+              ))}
+            </div>
+          </div>
+
+          {fehler ? (
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--danger)' }} role="alert">
+              {fehler}
+            </p>
+          ) : null}
+
+          <div style={{ display: 'flex', gap: 8 }}>
+            <Knopf variante="rand" style={{ flex: 1 }} onClick={() => setFertigOffen(false)}>
+              <ChevronLeft size={16} /> Zurück
+            </Knopf>
+            <Knopf variante="voll" style={{ flex: 1.6 }} disabled={speichert} onClick={() => void speichern()}>
+              <Dumbbell size={16} /> {speichert ? 'Speichert …' : 'Einheit speichern'}
+            </Knopf>
+          </div>
+        </div>
+      </Sheet>
+    </>
+  );
 }

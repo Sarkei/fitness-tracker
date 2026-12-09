@@ -271,7 +271,7 @@ async function initDb(): Promise<void> {
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS bio            TEXT`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS onboarded      BOOLEAN NOT NULL DEFAULT FALSE`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS membership     VARCHAR(20) NOT NULL DEFAULT 'pro'`,
-    `ALTER TABLE users ADD COLUMN IF NOT EXISTS theme_preference VARCHAR(10) NOT NULL DEFAULT 'dark'`,
+    `ALTER TABLE users ADD COLUMN IF NOT EXISTS theme_preference VARCHAR(10) NOT NULL DEFAULT 'light'`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS goals          JSONB NOT NULL DEFAULT '{"type":"maintain","dailySteps":10000,"dailyCalories":2500}'::jsonb`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS measurements   JSONB`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS workout_plan   JSONB`,
@@ -281,9 +281,6 @@ async function initDb(): Promise<void> {
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS profile_extras JSONB NOT NULL DEFAULT '{}'::jsonb`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS first_name VARCHAR(100)`,
     `ALTER TABLE users ADD COLUMN IF NOT EXISTS last_name VARCHAR(100)`,
-    `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS intervals_event_id TEXT`,
-    `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS intervals_hash TEXT`,
-    `ALTER TABLE workouts ADD COLUMN IF NOT EXISTS intervals_synced_at TIMESTAMPTZ`,
     /*
      * Zusatzfelder aus dem Garmin-Login: Schlafphasen, Schlaf-Stress,
      * naechtlicher SpO2/Atmung, Training Readiness und Trainingsstatus.
@@ -363,8 +360,23 @@ async function initDb(): Promise<void> {
        PRIMARY KEY (user_id, art, schluessel)
      )`,
   ];
+  /*
+   * Einzelne Migrationen greifen auf Tabellen zu, die erst später angelegt
+   * werden (z. B. ALTER TABLE garmin_days vor dem CREATE). Auf einer
+   * bestehenden Datenbank faellt das nicht auf, auf einer frischen schon.
+   * Deshalb: undefined_table merken und nach allen CREATEs erneut versuchen.
+   */
+  const spaeterNochmal: string[] = [];
   for (const sql of migrations) {
-    await pool.query(sql);
+    try {
+      await pool.query(sql);
+    } catch (e) {
+      if ((e as { code?: string }).code === '42P01') {
+        spaeterNochmal.push(sql);
+        continue;
+      }
+      throw e;
+    }
   }
 
   const legacyNames = await pool.query(
@@ -405,6 +417,10 @@ async function initDb(): Promise<void> {
   await pool.query(`ALTER TABLE workouts ADD COLUMN IF NOT EXISTS coach_session_meta JSONB`);
   await pool.query(`ALTER TABLE workouts ADD COLUMN IF NOT EXISTS coach_session_feedback VARCHAR(12)`);
   await pool.query(`ALTER TABLE workouts ADD COLUMN IF NOT EXISTS cardio_session_feedback JSONB`);
+  /* Nach dem CREATE: auf einer frischen Datenbank gibt es die Tabelle vorher nicht. */
+  await pool.query(`ALTER TABLE workouts ADD COLUMN IF NOT EXISTS intervals_event_id TEXT`);
+  await pool.query(`ALTER TABLE workouts ADD COLUMN IF NOT EXISTS intervals_hash TEXT`);
+  await pool.query(`ALTER TABLE workouts ADD COLUMN IF NOT EXISTS intervals_synced_at TIMESTAMPTZ`);
 
   await pool.query(`
     CREATE TABLE IF NOT EXISTS workout_templates (
@@ -777,6 +793,28 @@ async function initDb(): Promise<void> {
   await pool.query(
     `ALTER TABLE meal_templates ADD COLUMN IF NOT EXISTS nutrients_computed_coverage NUMERIC NOT NULL DEFAULT 0`,
   );
+
+  /*
+   * Einmalig: Bis 1.1 war Dunkel der Standard und stand deshalb bei fast allen
+   * Konten, ohne dass jemand ihn gewählt hat. 2.0 startet hell — die Umstellung
+   * läuft genau einmal, danach zählt wieder die Wahl des Nutzers.
+   */
+  await pool.query(
+    `CREATE TABLE IF NOT EXISTS app_migrationen (name TEXT PRIMARY KEY, ausgefuehrt_am TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
+  );
+  const hellMigration = await pool.query(`SELECT 1 FROM app_migrationen WHERE name='theme-hell-2.0'`);
+  if (hellMigration.rowCount === 0) {
+    await pool.query(`UPDATE users SET theme_preference='light' WHERE theme_preference='dark' OR theme_preference IS NULL`);
+    await pool.query(`INSERT INTO app_migrationen (name) VALUES ('theme-hell-2.0')`);
+  }
+
+  for (const sql of spaeterNochmal) {
+    try {
+      await pool.query(sql);
+    } catch (e) {
+      console.warn("[db] Migration übersprungen:", (e as Error).message);
+    }
+  }
   await pool.query(`ALTER TABLE meal_templates ADD COLUMN IF NOT EXISTS source VARCHAR(40) NOT NULL DEFAULT 'manual'`);
 
   await ensureNutritionSchema(pool);
@@ -836,7 +874,7 @@ function mapUser(row: any) {
     typeof row.profile_extras === "string"
       ? JSON.parse(row.profile_extras || "{}")
       : row.profile_extras || {};
-  const pref = row.theme_preference === "light" || row.theme_preference === "dark" ? row.theme_preference : "dark";
+  const pref = row.theme_preference === "light" || row.theme_preference === "dark" ? row.theme_preference : "light";
   const names = resolveUserNameFields(row);
   return {
     uid: row.id.toString(),
@@ -2045,7 +2083,7 @@ ${exerciseCatalog}
         themePreference?: string;
       };
       const themePref =
-        themePreference === "light" || themePreference === "dark" ? themePreference : "dark";
+        themePreference === "light" || themePreference === "dark" ? themePreference : "light";
       const first = String(firstName ?? "").trim();
       const last = String(lastName ?? "").trim();
       const displayName = (name?.trim() || `${first} ${last}`.trim()).trim();

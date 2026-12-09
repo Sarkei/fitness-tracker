@@ -194,12 +194,26 @@ export function totals(entries: FoodEntry[]): Macro {
 
 export type SaveExercise = { name: string; sets: number; reps: number; weight: number };
 
+/** Einzelner Satz mit Art und Anstrengung — für den Satz-Player. */
+export type SaveSet = {
+  reps: number;
+  weight: number;
+  type?: 'normal' | 'warmup' | 'drop' | 'failure';
+  rpe?: number;
+};
+
+export type SaveExerciseDetail = { name: string; saetze: SaveSet[] };
+
 export async function saveWorkout(input: {
   name: string;
   date: string;
   duration: number;
   exercises: SaveExercise[];
+  /** Sätze mit Art und RPE. Hat Vorrang vor `exercises`, wenn gesetzt. */
+  details?: SaveExerciseDetail[];
   notes?: string;
+  /** Anstrengung der ganzen Einheit, 1–10. */
+  sessionRpe?: number;
 }): Promise<void> {
   await api('/api/workouts', {
     method: 'POST',
@@ -210,17 +224,31 @@ export async function saveWorkout(input: {
       duration: Math.max(0, Math.round(input.duration)),
       caloriesBurned: 0,
       notes: input.notes ?? '',
-      exercises: input.exercises
-        .filter((e) => e.name.trim())
-        .map((e) => ({
-          name: e.name,
-          sets: Array.from({ length: Math.max(1, Math.min(12, e.sets)) }, () => ({
-            reps: Math.max(0, Math.round(e.reps)),
-            weight: Math.max(0, e.weight),
-            completed: true,
-            type: 'normal',
-          })),
-      })),
+      sessionRpe: input.sessionRpe ?? null,
+      exercises: input.details?.length
+        ? input.details
+            .filter((e) => e.name.trim() && e.saetze.length)
+            .map((e) => ({
+              name: e.name,
+              sets: e.saetze.map((satz) => ({
+                reps: Math.max(0, Math.round(satz.reps)),
+                weight: Math.max(0, satz.weight),
+                completed: true,
+                type: satz.type ?? 'normal',
+                ...(satz.rpe ? { rpe: satz.rpe } : {}),
+              })),
+            }))
+        : input.exercises
+            .filter((e) => e.name.trim())
+            .map((e) => ({
+              name: e.name,
+              sets: Array.from({ length: Math.max(1, Math.min(12, e.sets)) }, () => ({
+                reps: Math.max(0, Math.round(e.reps)),
+                weight: Math.max(0, e.weight),
+                completed: true,
+                type: 'normal',
+              })),
+            })),
     }),
   });
 }

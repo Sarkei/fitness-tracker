@@ -17,8 +17,8 @@ interface ShellProps {
   children: ReactNode;
 }
 
-/** Seiten mit eigenem Vollbreite-Aufbau bringen ihren Container selbst mit. */
-const FULL_BLEED_ROUTES = new Set<string>();
+/** Seiten ohne Seitenrahmen: der Satz-Player bringt seine eigene Bühne mit. */
+const VOLLBILD = ['/einheit/'];
 
 export default function Shell({ children }: ShellProps) {
   const location = useLocation();
@@ -38,26 +38,25 @@ export default function Shell({ children }: ShellProps) {
     }
   }, [profile?.themePreference]);
 
-  const fullBleed = FULL_BLEED_ROUTES.has(location.pathname);
+  const vollbild = VOLLBILD.some((p) => location.pathname.startsWith(p));
 
   return (
     <ExerciseDetailProvider>
-      <div className="app">
+      <div className="p-app">
         <a className="skip-link" href="#inhalt">
           Zum Inhalt springen
         </a>
 
         <AppHeader />
 
-        <main id="inhalt" className="app-main">
-          {/* Herunterziehen aktualisiert überall — auf dem Desktop wirkungslos. */}
-          <PullToRefresh>
-            {fullBleed ? (
-              children
-            ) : (
-              <div className="shell-page">{children}</div>
-            )}
-          </PullToRefresh>
+        <main id="inhalt" className="p-main" style={vollbild ? { padding: 0 } : undefined}>
+          {vollbild ? (
+            children
+          ) : (
+            <PullToRefresh>
+              <div className="p-seite">{children}</div>
+            </PullToRefresh>
+          )}
         </main>
       </div>
     </ExerciseDetailProvider>

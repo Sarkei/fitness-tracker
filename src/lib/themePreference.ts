@@ -1,5 +1,6 @@
 /**
- * Theme für Login (ohne Profil) und App (mit Profil) — Standard: Dark.
+ * Theme für Login (ohne Profil) und App (mit Profil) — Standard: Hell.
+ * Dunkel ist eine bewusste Wahl in den Einstellungen und liegt im Profil.
  */
 
 export type ThemeMode = 'light' | 'dark';
@@ -13,7 +14,7 @@ export function getStoredTheme(): ThemeMode {
   } catch {
     /* ignore */
   }
-  return 'dark';
+  return 'light';
 }
 
 export function setStoredTheme(mode: ThemeMode): void {

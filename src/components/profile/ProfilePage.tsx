@@ -468,12 +468,8 @@ export default function ProfilePage() {
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={cn(
-              'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-2 text-[12px] font-semibold transition',
-              tab === id
-                ? 'border-[var(--simple-accent)] bg-[var(--simple-accent)] text-white'
-                : 'border-[var(--line)] text-[var(--text-muted)] hover:border-[var(--simple-accent)] hover:text-[var(--simple-accent)]',
-            )}
+            className={`p-pille${tab === id ? ' is-active' : ''}`}
+            aria-pressed={tab === id}
           >
             <Icon className="h-3.5 w-3.5" />
             {label}
@@ -1031,6 +1027,38 @@ export default function ProfilePage() {
 
       {tab === 'account' && (
         <div className="space-y-6">
+      {/* ── Darstellung ── */}
+      <div className="space-y-6">
+        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">Darstellung</h3>
+        <div className="p-karte" style={{ padding: 18 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
+            <div style={{ minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Erscheinungsbild</p>
+              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                Hell ist der Start. Dunkel gilt sofort und wird im Profil gespeichert.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: 4 }}>
+              <button
+                type="button"
+                className="p-pille"
+                aria-pressed={profile?.themePreference !== 'dark'}
+                onClick={() => void setThemeMode('light')}
+              >
+                <Sun size={14} /> Hell
+              </button>
+              <button
+                type="button"
+                className="p-pille"
+                aria-pressed={profile?.themePreference === 'dark'}
+                onClick={() => void setThemeMode('dark')}
+              >
+                <Moon size={14} /> Dunkel
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
       {/* ── Konto ── */}
       <div className="space-y-6">
         <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)] px-4">{t('profile.account')}</h3>

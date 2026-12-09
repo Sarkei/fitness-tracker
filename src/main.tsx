@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import AppRoot from './AppRoot.tsx';
 import './index.css';
-import './styles/tokens-2026.css';
+import './styles/puls.css';
+/* Bestandsklassen (Onboarding, Sheets, Karten) — folgen den neuen Tokens. */
 import './styles/shell.css';
 import './styles/fasting.css';
 import './styles/auth.css';
@@ -33,7 +34,7 @@ if ('serviceWorker' in navigator && !location.hostname.startsWith('localhost')) 
  */
 function syncStatusBarColor(): void {
   const dunkel = document.documentElement.classList.contains('dark');
-  const farbe = dunkel ? '#0a0e0c' : '#f4f6f4';
+  const farbe = dunkel ? '#0b0f0c' : '#f4f2ee';
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');
@@ -86,14 +87,14 @@ function startUpdateWatcher(): void {
       'position:fixed',
       'left:50%',
       'transform:translateX(-50%)',
-      'bottom:calc(env(safe-area-inset-bottom, 0px) + 74px)',
+      'bottom:calc(env(safe-area-inset-bottom, 0px) + 92px)',
       'z-index:9999',
       'padding:10px 16px',
       'border-radius:999px',
-      'font:600 13px/1.2 system-ui, sans-serif',
-      'color:#101312',
-      'background:#b9f27c',
-      'box-shadow:0 6px 24px rgba(0,0,0,.28)',
+      'font:600 13px/1.3 Inter, system-ui, sans-serif',
+      'color:#062119',
+      'background:#5ac697',
+      'box-shadow:0 10px 30px -12px rgba(60,50,40,.45)',
       'cursor:pointer',
     ].join(';');
     hinweis.addEventListener('click', () => {

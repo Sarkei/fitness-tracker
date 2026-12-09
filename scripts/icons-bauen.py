@@ -16,9 +16,9 @@ PUBLIC = WURZEL / "public"
 DESKTOP = WURZEL / "desktop"
 
 # Marke: Minzverlauf als Fläche, Hantel in Fast-Schwarz (--on-accent der App).
-OBEN = (0x8E, 0xEF, 0xBB)
-UNTEN = (0x2F, 0xA6, 0x72)
-TINTE = (0x05, 0x13, 0x0C)
+OBEN = (0x7C, 0xDA, 0xB0)
+UNTEN = (0x1F, 0x8A, 0x5C)
+TINTE = (0x06, 0x21, 0x19)
 
 SS = 4  # Supersampling: 4x zeichnen, einmal sauber runterskalieren.
 
