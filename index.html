@@ -22,23 +22,10 @@
     <!--
       Theme vor dem ersten Bild setzen. Vorher kam die Klasse erst aus React,
       dadurch blitzte die Seite 300 ms lang hell/durchsichtig auf und wurde erst
-      danach „solid". Muss inline und synchron im Kopf stehen.
+      danach „solid". Render-blockierend im Kopf, aber als eigene Datei, weil die
+      CSP nur Skripte von der eigenen Domain zulaesst.
     -->
-    <script>
-      (function () {
-        try {
-          var gespeichert = localStorage.getItem('vrtx_theme');
-          var dunkel = gespeichert === 'dark' || (gespeichert !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) || !gespeichert;
-          document.documentElement.classList.toggle('dark', dunkel);
-          /* farben.css wertet zusätzlich data-theme aus — ohne das Attribut
-             blitzt beim Hell-Start kurz das dunkle Design durch. */
-          document.documentElement.setAttribute('data-theme', dunkel ? 'dark' : 'light');
-        } catch (e) {
-          document.documentElement.classList.add('dark');
-          document.documentElement.setAttribute('data-theme', 'dark');
-        }
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
