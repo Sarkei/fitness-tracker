@@ -2,15 +2,28 @@ name: Android-APK
 
 # Baut bei jedem Tag v* eine installierbare APK und hängt sie ans Release.
 # Manuell über "Run workflow" ebenfalls möglich (ohne Release, nur Artifact).
+#
+# Zwei Dinge, die den Lauf vorher zuverlässig rot gemacht haben:
+# 1. Die Android-SDK-Lizenzen waren nicht akzeptiert, deshalb fehlten die
+#    Build-Tools und bubblewrap brach ab.
+# 2. bubblewrap fragt interaktiv, ob es das Projekt neu erzeugen soll. Im CI
+#    gibt es keine Eingabe, also antwortet der Lauf jetzt vorab mit "n".
+# Fehlt der Signaturschlüssel als Secret, wird mit einem Wegwerfschlüssel
+# gebaut und das Artefakt als "unsigniert" gekennzeichnet, statt den Lauf
+# scheitern zu lassen.
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -26,41 +39,107 @@ jobs:
       - name: Bubblewrap installieren
         run: npm install -g @bubblewrap/cli@1.28.0
 
-      - name: Android SDK bereitstellen
+      - name: Android-SDK bereitstellen
         run: |
-          # Bubblewrap fragt beim ersten Lauf nach dem SDK-Pfad; die Umgebungs-
-          # variable ersetzt die Rückfrage.
+          set -euo pipefail
+          # Bubblewrap fragt beim ersten Lauf nach dem SDK-Pfad; die Pipe
+          # bestätigt Rückfragen, ohne dass der Lauf hängen bleibt.
           yes | bubblewrap doctor || true
+          SDK="$HOME/.bubblewrap/android_sdk"
+          SDKMANAGER="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$SDK/tools/bin/sdkmanager"
+          fi
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "SDK nicht gefunden unter $SDK"; ls -la "$HOME/.bubblewrap" || true; exit 1
+          fi
+          # Ohne akzeptierte Lizenzen fehlen die Build-Tools und der Build bricht ab.
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          ls "$SDK/build-tools" || true
 
-      - name: Signaturschlüssel wiederherstellen
+      - name: Signaturschlüssel bereitstellen
+        id: key
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         run: |
+          set -euo pipefail
           mkdir -p "$HOME/keys"
-          echo "$KEYSTORE_B64" | base64 -d > "$HOME/keys/app.keystore"
+          if [ -n "${KEYSTORE_B64:-}" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$HOME/keys/app.keystore"
+            if [ ! -s "$HOME/keys/app.keystore" ]; then
+              echo "::error::ANDROID_KEYSTORE_BASE64 ist gesetzt, ergibt aber eine leere Datei."
+              exit 1
+            fi
+            echo "alias=sarkei" >> "$GITHUB_OUTPUT"
+            echo "signiert=true" >> "$GITHUB_OUTPUT"
+            echo "Echter Signaturschlüssel geladen."
+          else
+            # Kein Release-Schlüssel im Repo: mit Wegwerfschlüssel bauen, damit
+            # das Artefakt zum Testen da ist. Updates darüber sind nicht möglich.
+            PASS=$(openssl rand -hex 12)
+            keytool -genkeypair \
+              -keystore "$HOME/keys/app.keystore" \
+              -alias debug \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$PASS" -keypass "$PASS" \
+              -dname "CN=Fitness Debug, O=Sarkei, C=DE" > /dev/null 2>&1
+            echo "KEYSTORE_PASS=$PASS" >> "$GITHUB_ENV"
+            echo "alias=debug" >> "$GITHUB_OUTPUT"
+            echo "signiert=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Kein ANDROID_KEYSTORE_BASE64 hinterlegt - APK nur mit Wegwerfschlüssel, nicht update-fähig."
+          fi
           ls -la "$HOME/keys"
 
       - name: APK bauen
         env:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ steps.key.outputs.alias }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           cd twa
-          bubblewrap build \
+          if [ -n "${GITHUB_REF_NAME:-}" ] && [ "${GITHUB_REF_TYPE:-}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION=$(python3 -c "import json;print(json.load(open('twa-manifest.json'))['appVersionName'])")
+          fi
+          PASS="${KS_PASS:-${KEYSTORE_PASS:-}}"
+          if [ -z "$PASS" ]; then
+            echo "::error::Keystore-Passwort fehlt (ANDROID_KEYSTORE_PASS)."
+            exit 1
+          fi
+          # "n" beantwortet die Frage nach dem Neuerzeugen des Projekts; "no"
+          # ist dort die ausdrücklich erlaubte Antwort.
+          printf 'n\nn\n' | bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath "$HOME/keys/app.keystore" \
-            --signingKeyAlias sarkei \
-            --keystorePassword "$KS_PASS" \
-            --keyPassword "$KS_PASS" \
-            --versionName "${GITHUB_REF_NAME#v}" || {
-              echo "Erster Versuch fehlgeschlagen - Log siehe oben"; exit 1; }
+            --signingKeyAlias "$KS_ALIAS" \
+            --keystorePassword "$PASS" \
+            --keyPassword "$PASS" \
+            --versionName "$VERSION"
+          status=${PIPESTATUS[1]}
+          if [ "$status" -ne 0 ]; then
+            echo "bubblewrap build fehlgeschlagen (Code $status)"
+            exit 1
+          fi
+          ls -la *.apk
 
       - name: APK umbenennen
         id: benennen
         run: |
+          set -euo pipefail
           cd twa
           APK=$(ls -t *.apk | head -1)
-          ZIEL="Fitness-${GITHUB_REF_NAME:-manuell}.apk"
+          BASIS="Fitness-${GITHUB_REF_TYPE:-manuell}-${GITHUB_REF_NAME:-manuell}"
+          if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+            BASIS="Fitness-${GITHUB_REF_NAME:-manuell}-$(date +%Y%m%d)"
+          fi
+          if [ "${{ steps.key.outputs.signiert }}" != "true" ]; then
+            BASIS="$BASIS-unsigniert"
+          fi
+          ZIEL="$BASIS.apk"
           mv "$APK" "$ZIEL"
           echo "datei=$ZIEL" >> "$GITHUB_OUTPUT"
           echo "APK: $ZIEL ($(stat -c%s "$ZIEL") Bytes)"
@@ -69,9 +148,10 @@ jobs:
         with:
           name: apk
           path: twa/${{ steps.benennen.outputs.datei }}
+          if-no-files-found: error
 
       - name: Ans Release hängen
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && steps.key.outputs.signiert == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: twa/${{ steps.benennen.outputs.datei }}
@@ -85,3 +165,20 @@ jobs:
 
             Nach jedem Update dieselbe APK neu installieren — der Signaturschlüssel
             bleibt gleich, deshalb funktioniert das ohne Deinstallation.
+
+      - name: Zusammenfassung
+        if: always()
+        run: |
+          {
+            echo "### Android-APK"
+            echo ""
+            if [ "${{ steps.key.outputs.signiert }}" = "true" ]; then
+              echo "Signiert mit dem Release-Schlüssel."
+            else
+              echo "Nur Wegwerfschlüssel: Diese APK lässt sich installieren und testen,"
+              echo "aber nicht über eine ältere Installation legen. Dafür muss"
+              echo "\`ANDROID_KEYSTORE_BASE64\` (und \`ANDROID_KEYSTORE_PASS\`) im Repo liegen."
+            fi
+            echo ""
+            echo "Artefakt: \`${{ steps.benennen.outputs.datei }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
