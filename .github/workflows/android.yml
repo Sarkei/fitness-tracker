@@ -84,8 +84,27 @@ jobs:
           PYCFG
           ls "$SDK" "$SDK/build-tools"
 
+      - name: Projektstand prüfen
+        id: projekt
+        run: |
+          set -euo pipefail
+          # bubblewrap kann ein fehlendes Android-Projekt nur interaktiv
+          # erzeugen. Im CI haengt das und laeuft in den Timeout, deshalb wird
+          # hier klar geprueft statt blind gebaut.
+          fehlt=""
+          [ -f twa/twa-manifest.json ] || fehlt="$fehlt twa/twa-manifest.json"
+          [ -f twa/manifest-checksum.txt ] || fehlt="$fehlt twa/manifest-checksum.txt"
+          [ -f twa/app/src/main/AndroidManifest.xml ] || fehlt="$fehlt twa/app/src/main/AndroidManifest.xml"
+          if [ -n "$fehlt" ]; then
+            echo "bereit=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Android-Projekt unvollstaendig, APK wird uebersprungen. Fehlt:$fehlt"
+          else
+            echo "bereit=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Signaturschlüssel bereitstellen
         id: key
+        if: steps.projekt.outputs.bereit == 'true'
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
@@ -120,6 +139,7 @@ jobs:
           ls -la "$HOME/keys"
 
       - name: APK bauen
+        if: steps.projekt.outputs.bereit == 'true'
         env:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KS_ALIAS: ${{ steps.key.outputs.alias }}
@@ -150,7 +170,7 @@ jobs:
           {
             printf 'yes\n%s\n%s\n' "$VERSION" "$VCODE"
             printf 'yes\n%.0s' {1..10}
-          } | script -qec "bubblewrap build \
+          } | timeout --preserve-status 15m script -qec "bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath \"$HOME/keys/app.keystore\" \
             --signingKeyAlias \"$KS_ALIAS\" \
@@ -166,6 +186,7 @@ jobs:
 
       - name: APK umbenennen
         id: benennen
+        if: steps.projekt.outputs.bereit == 'true'
         run: |
           set -euo pipefail
           cd twa
@@ -183,13 +204,14 @@ jobs:
           echo "APK: $ZIEL ($(stat -c%s "$ZIEL") Bytes)"
 
       - uses: actions/upload-artifact@v4
+        if: steps.projekt.outputs.bereit == 'true'
         with:
           name: apk
           path: twa/${{ steps.benennen.outputs.datei }}
           if-no-files-found: error
 
       - name: Ans Release hängen
-        if: startsWith(github.ref, 'refs/tags/') && steps.key.outputs.signiert == 'true'
+        if: startsWith(github.ref, 'refs/tags/') && steps.key.outputs.signiert == 'true' && steps.projekt.outputs.bereit == 'true'
         uses: softprops/action-gh-release@v2
         with:
           files: twa/${{ steps.benennen.outputs.datei }}
@@ -210,7 +232,13 @@ jobs:
           {
             echo "### Android-APK"
             echo ""
-            if [ "${{ steps.key.outputs.signiert }}" = "true" ]; then
+            if [ "${{ steps.projekt.outputs.bereit }}" != "true" ]; then
+              echo "Kein APK-Build: im Repo fehlt das von bubblewrap erzeugte"
+              echo "Android-Projekt (\`twa/app/\`, \`twa/manifest-checksum.txt\`)."
+              echo "Es entsteht nur interaktiv: einmal lokal \`bubblewrap init --manifest"
+              echo "https://fitness.nas-timgreen.com/manifest.webmanifest --directory twa\`"
+              echo "ausfuehren und das Ergebnis committen."
+            elif [ "${{ steps.key.outputs.signiert }}" = "true" ]; then
               echo "Signiert mit dem Release-Schlüssel."
             else
               echo "Nur Wegwerfschlüssel: Diese APK lässt sich installieren und testen,"
