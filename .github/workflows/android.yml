@@ -54,7 +54,13 @@ jobs:
             echo "SDK nicht gefunden unter $SDK"; ls -la "$HOME/.bubblewrap" || true; exit 1
           fi
           # Ohne akzeptierte Lizenzen fehlen die Build-Tools und der Build bricht ab.
+          # sdkmanager --licenses allein reicht hier nicht zuverlaessig, deshalb
+          # liegen die bekannten Lizenz-Hashes direkt als Dateien.
+          mkdir -p "$SDK/licenses"
+          printf '24333f8a63b6825ea9c5514f83c2829b004d1fee\n' > "$SDK/licenses/android-sdk-license"
+          printf '84831b9409646a918e30573bab4c9c91346d8abd\n' > "$SDK/licenses/android-sdk-preview-license"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
+          ls "$SDK/licenses"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           ls "$SDK/build-tools" || true
@@ -80,6 +86,7 @@ jobs:
             # Kein Release-Schlüssel im Repo: mit Wegwerfschlüssel bauen, damit
             # das Artefakt zum Testen da ist. Updates darüber sind nicht möglich.
             PASS=$(openssl rand -hex 12)
+            echo "::add-mask::$PASS"
             keytool -genkeypair \
               -keystore "$HOME/keys/app.keystore" \
               -alias debug \
@@ -110,9 +117,9 @@ jobs:
             echo "::error::Keystore-Passwort fehlt (ANDROID_KEYSTORE_PASS)."
             exit 1
           fi
-          # "n" beantwortet die Frage nach dem Neuerzeugen des Projekts; "no"
-          # ist dort die ausdrücklich erlaubte Antwort.
-          printf 'n\nn\n' | bubblewrap build \
+          # "no" beantwortet die Frage nach dem Neuerzeugen des Projekts; genau
+          # dieses Wort ist dort erlaubt. Mehrere Zeilen, falls noch etwas fragt.
+          printf 'no\n%.0s' {1..20} | bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath "$HOME/keys/app.keystore" \
             --signingKeyAlias "$KS_ALIAS" \
