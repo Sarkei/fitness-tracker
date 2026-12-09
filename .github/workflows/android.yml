@@ -140,7 +140,10 @@ jobs:
           # Android-Projekt. bubblewrap muss es also erzeugen — ohne das bricht
           # der Build mit "Cannot read properties of undefined" ab. Die
           # Regenerierungsfrage bekommt deshalb "yes".
-          printf 'yes\n%.0s' {1..20} | bubblewrap build \
+          VCODE=$(python3 -c "import json;print(json.load(open('twa-manifest.json'))['appVersionCode'])")
+          # Reihenfolge der Rueckfragen beim Regenerieren: erst die Bestaetigung,
+          # dann versionName, dann versionCode.
+          { printf 'yes\n%s\n%s\n' "$VERSION" "$VCODE"; printf 'yes\n%.0s' {1..10}; } | bubblewrap build \
             --skipPwaValidation \
             --signingKeyPath "$HOME/keys/app.keystore" \
             --signingKeyAlias "$KS_ALIAS" \
