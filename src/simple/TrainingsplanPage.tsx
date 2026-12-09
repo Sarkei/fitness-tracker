@@ -416,7 +416,7 @@ export default function TrainingsplanPage() {
 
   const kopf = (
     <Seitenkopf
-      augenbraue={`KW ${kwVon(woche)} · ${tagKurz(tageDerWoche[0])}–${tagKurz(tageDerWoche[6])}`}
+      augenbraue={`KW ${kwVon(woche)}`}
       titel="Trainingsplan"
       hinweis={`${plan.length} ${plan.length === 1 ? 'Einheit' : 'Einheiten'} geplant`}
       aktion={
@@ -506,7 +506,8 @@ export default function TrainingsplanPage() {
           titel="Woche"
           aktion={
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--muted)' }}>
-              <CalendarDays size={14} /> {summe.minuten > 0 ? `${summe.minuten} min geplant` : 'ohne Dauer'}
+              <CalendarDays size={14} /> {`${tagKurz(tageDerWoche[0])}–${tagKurz(tageDerWoche[6])}`}
+              {summe.minuten > 0 ? ` · ${summe.minuten} min` : ''}
             </span>
           }
         />
