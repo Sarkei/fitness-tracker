@@ -11041,18 +11041,25 @@ function berlinTeile(d: Date = new Date()): { stunde: number; minute: number; hh
      * Jetzt:
      *  - `/assets/*` (gehashte Dateien): ein Jahr, sie aendern sich nie unter
      *    demselben Namen.
-     *  - `index.html` und Service Worker: immer neu pruefen, damit ein Deploy
-     *    sofort greift.
+     *  - `index.html`, Service Worker und Manifest: immer neu pruefen, damit
+     *    ein Deploy sofort greift.
+     *  - alles andere (`/icon-*.png`, `/favicon*`, `/apple-touch-icon.png`):
+     *    eine Stunde. Diese Namen sind NICHT gehasht, ein Jahr immutable hielt
+     *    alte Symbole fest — auch hinter dem Cloudflare-Cache.
      */
     app.use(
       express.static(distPath, {
         setHeaders: (res, dateiPfad) => {
           const name = path.basename(dateiPfad);
-          if (name === "index.html" || name === "sw.js") {
+          if (name === "index.html" || name === "sw.js" || name === "manifest.webmanifest") {
             res.setHeader("Cache-Control", "no-cache, must-revalidate");
             return;
           }
-          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          if (dateiPfad.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+            return;
+          }
+          res.setHeader("Cache-Control", "public, max-age=3600, must-revalidate");
         },
       }),
     );
