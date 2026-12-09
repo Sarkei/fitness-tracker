@@ -509,7 +509,7 @@ export default function TodayPage() {
           : hrvHoch && (tagesform.schlafScore ?? 0) >= 70
             ? 'Gute Basis für eine harte Einheit.'
             : 'Normale Belastung passt heute.';
-        const farbe = schlecht ? 'var(--warn, #e8b25f)' : hrvHoch ? 'var(--simple-accent)' : 'var(--text-muted)';
+        const farbe = schlecht ? 'var(--warn)' : hrvHoch ? 'var(--simple-accent)' : 'var(--text-muted)';
         return (
           <Card className="p-4">
             {/*
@@ -639,7 +639,7 @@ export default function TodayPage() {
                   </p>
                   <p
                     className="text-2xl font-semibold leading-tight tabular-nums"
-                    style={{ color: ueber ? '#ef4444' : 'var(--text-primary)' }}
+                    style={{ color: ueber ? 'var(--danger)' : 'var(--text-primary)' }}
                   >
                     {Math.abs(offen).toLocaleString('de-DE')}
                     <span className="ml-1 text-xs font-bold text-[var(--text-muted)]">kcal</span>

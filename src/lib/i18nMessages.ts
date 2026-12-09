@@ -146,6 +146,12 @@ export const MESSAGES: Record<string, { de: string; en: string }> = {
   'nav.openMenu': { de: 'Menü öffnen', en: 'Open menu' },
   'nav.closeMenu': { de: 'Menü schließen', en: 'Close menu' },
   'app.name': { de: 'Fitness', en: 'Fitness' },
+  'app.claim': { de: 'Training · Ernährung · Fortschritt', en: 'Training · Nutrition · Progress' },
+  'nav.groupDaily': { de: 'Alltag', en: 'Daily' },
+  'nav.groupMore': { de: 'Mehr', en: 'More' },
+  'nav.search': { de: 'Suche', en: 'Search' },
+  'nav.searchPlaceholder': { de: 'Wohin? Seite suchen …', en: 'Go to page …' },
+  'nav.searchEmpty': { de: 'Keine Seite gefunden', en: 'No page found' },
   'app.footer': {
     de: 'Training und Ernährung an einem Ort.',
     en: 'Training and nutrition in one place.',

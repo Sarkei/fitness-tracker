@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { wochentagKurz, type BilanzTag } from './serien';
 
 /** Defizit: Balken wächst nach unten. */
-const DEFIZIT = '#2f7d5a';
+const DEFIZIT = 'var(--accent)';
 /** Überschuss: Balken wächst nach oben. */
-const UEBERSCHUSS = '#d9534f';
+const UEBERSCHUSS = 'var(--danger)';
 
 /**
  * Energiegehalt von einem Kilo Körperfett.

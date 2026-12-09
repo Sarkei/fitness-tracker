@@ -6,6 +6,25 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.1.0] — 09.12.2026
+
+### Gestaltung (UI/UX-Neubau)
+- Eigene Gestaltungsschicht `src/styles/tokens-2026.css`: Farben, Typografie, Abstandsraster,
+  Radien, drei Schattenstufen und Bewegung als Tokens, hell und dunkel gleichwertig.
+  Die erzeugte Palette (`design/farben.css`) bleibt unangetastet.
+- Neuer Rahmen: ab 1024 px feste Seitenleiste mit Gruppen und Kontomenü, darunter schlanke
+  Kopfzeile plus Navigationsleiste unten. „Mehr" liegt als Sheet von unten über der Leiste.
+- Befehlssuche mit Strg K / ⌘K: Sprung zu jeder Seite, Pfeiltasten und Enter.
+- Anmeldung und Registrierung neu aufgebaut (Bühne mit Nutzenpunkten, Vorschaukarte,
+  48-px-Felder, Passwortstärke, Sprach- und Darstellungswahl).
+- Onboarding: Fortschritt als Segmentleiste, Schrittnummer, ruhigere Auswahlflächen,
+  Fusszeile mit klarer Hauptaktion.
+- Grundbausteine der Seiten (`src/simple/ui.tsx`) neu: flache Karten, Zahlen in tabellarischen
+  Ziffern, größere Kennzahlen, neue Leerzustände. Serifenschrift aus der Oberfläche entfernt.
+- Alle festen Farbwerte in Diagrammen, Zonen und Kartenansicht auf Tokens umgestellt;
+  Kartenroute liest die Farben zur Laufzeit aus dem Theme.
+- Manifest- und Statusleistenfarbe an die neue Palette angeglichen.
+
 ## [1.0.3] — 09.12.2026
 
 ### Sicherheit

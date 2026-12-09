@@ -423,7 +423,7 @@ export default function FoodPage() {
               </p>
               <p
                 className="text-[22px] font-semibold leading-none tabular-nums"
-                style={{ color: ueber ? '#f87171' : undefined }}
+                style={{ color: ueber ? 'var(--danger)' : undefined }}
               >
                 {Math.abs(remaining).toLocaleString('de-DE')}
                 <span className="ml-1 text-[11px] font-normal text-[var(--text-muted)]">kcal</span>
@@ -733,21 +733,21 @@ export default function FoodPage() {
             <Card
               key={meal.id}
               className={`flex flex-col p-5 ${
-                gesperrt ? 'border-[#f87171]/40 bg-[#f87171]/5' : ''
+                gesperrt ? 'border-[var(--danger)] bg-[var(--danger-soft)]' : ''
               }`}
             >
               <div className="flex items-center gap-2.5">
                 <span
                   className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                     gesperrt
-                      ? 'bg-[#f87171]/15 text-[#f87171]'
+                      ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
                       : 'bg-[var(--simple-accent-soft)] text-[var(--simple-accent)]'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${gesperrt ? 'text-[#f87171]' : ''}`}>
+                  <p className={`text-sm font-semibold ${gesperrt ? 'text-[var(--danger)]' : ''}`}>
                     {meal.label}
                   </p>
                   <p className="text-[10.5px] text-[var(--text-muted)]">

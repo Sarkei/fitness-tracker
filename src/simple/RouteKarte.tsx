@@ -28,11 +28,24 @@ import { KACHEL_STRASSE, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
 
 export type RoutePunkt = [number, number];
 
-/** Farben der Spur — hell auf dunkler Karte, dunkel auf heller Karte. */
+/**
+ * Farben der Spur — aus den Design-Tokens, nicht fest verdrahtet. So bleibt
+ * die Route in jeder Palette und in beiden Modi dieselbe Marke.
+ */
+function token(name: string, ersatz: string): string {
+  if (typeof document === 'undefined') return ersatz;
+  const wert = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return wert || ersatz;
+}
+
 function farben(dunkel: boolean) {
-  return dunkel
-    ? { huelle: 'rgba(0, 0, 0, 0.55)', linie: '#7dd3a8', rand: '#0e1512' }
-    : { huelle: 'rgba(255, 255, 255, 0.92)', linie: '#2f7d5a', rand: '#ffffff' };
+  return {
+    huelle: dunkel ? 'rgba(0, 0, 0, 0.55)' : 'rgba(255, 255, 255, 0.92)',
+    linie: token('--accent', dunkel ? '#6fe3a5' : '#0e7c52'),
+    rand: token('--surface', dunkel ? '#111613' : '#ffffff'),
+    start: token('--success', '#63d6a1'),
+    ziel: token('--makro-carbs', '#6aa8dd'),
+  };
 }
 
 /**
@@ -108,8 +121,8 @@ function Karte({
   const ende = route[route.length - 1];
   const mitte = route[Math.floor(route.length / 2)] ?? ([51.16, 10.45] as RoutePunkt);
 
-  const startIcon = useMemo(() => punktIcon('#3f9c6d', f.rand), [f.rand]);
-  const endeIcon = useMemo(() => punktIcon('#2b5c8a', f.rand), [f.rand]);
+  const startIcon = useMemo(() => punktIcon(f.start, f.rand), [f.start, f.rand]);
+  const endeIcon = useMemo(() => punktIcon(f.ziel, f.rand), [f.ziel, f.rand]);
 
   return (
     <MapContainer

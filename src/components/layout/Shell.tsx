@@ -6,7 +6,6 @@
 import { ReactNode, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/src/lib/AuthContext';
-import { useI18n } from '@/src/lib/i18n';
 import { initMobileViewportInsets, resetMobileChromeAfterRouteChange } from '@/src/lib/mobileViewport';
 import PullToRefresh from './PullToRefresh';
 
@@ -24,7 +23,6 @@ const FULL_BLEED_ROUTES = new Set<string>();
 export default function Shell({ children }: ShellProps) {
   const location = useLocation();
   const { profile } = useAuth();
-  const { t } = useI18n();
 
   useEffect(() => {
     resetMobileChromeAfterRouteChange();
@@ -45,17 +43,19 @@ export default function Shell({ children }: ShellProps) {
   return (
     <ExerciseDetailProvider>
       <div className="app">
+        <a className="skip-link" href="#inhalt">
+          Zum Inhalt springen
+        </a>
+
         <AppHeader />
 
-        <main>
+        <main id="inhalt" className="app-main">
           {/* Herunterziehen aktualisiert überall — auf dem Desktop wirkungslos. */}
           <PullToRefresh>
             {fullBleed ? (
               children
             ) : (
-              <div className="shell-page mx-auto max-w-[1360px] px-4 pt-4 pb-16 sm:px-5 sm:pt-6 lg:px-5 lg:pt-8 lg:pb-20">
-                {children}
-              </div>
+              <div className="shell-page">{children}</div>
             )}
           </PullToRefresh>
         </main>

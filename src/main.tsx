@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import AppRoot from './AppRoot.tsx';
 import './index.css';
+import './styles/tokens-2026.css';
 import './styles/shell.css';
 import './styles/fasting.css';
 import './styles/auth.css';
@@ -32,7 +33,7 @@ if ('serviceWorker' in navigator && !location.hostname.startsWith('localhost')) 
  */
 function syncStatusBarColor(): void {
   const dunkel = document.documentElement.classList.contains('dark');
-  const farbe = dunkel ? '#101312' : '#f6f7f5';
+  const farbe = dunkel ? '#0a0e0c' : '#f4f6f4';
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');

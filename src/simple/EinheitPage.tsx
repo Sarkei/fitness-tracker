@@ -588,7 +588,7 @@ export default function EinheitPage() {
         if (detail.material) kennzahlen.push({ label: 'Material', wert: detail.material });
         if (detail.ort) kennzahlen.push({ label: 'Ort', wert: detail.ort });
 
-        const zonenFarbe = ['#8ab4a8', '#5fa88c', '#4d9f6b', '#d98a2b', '#dc5a4a', '#a855f7', '#6b7280'];
+        const zonenFarbe = ['var(--muted)', 'var(--success)', 'var(--success)', 'var(--warn)', 'var(--danger)', 'var(--makro-fett)', 'var(--muted)'];
 
         return (
           <>
@@ -639,7 +639,7 @@ export default function EinheitPage() {
             {zonen.length > 0 && zonenSumme > 0 && (
               <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
                 <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-                  <Heart className="h-3.5 w-3.5 text-[#dc5a4a]" /> Herzfrequenz-Zonen
+                  <Heart className="h-3.5 w-3.5 text-[var(--danger)]" /> Herzfrequenz-Zonen
                 </p>
                 <div className="space-y-1.5">
                   {zonen.map((z) => {
@@ -673,7 +673,7 @@ export default function EinheitPage() {
             {pZonen.length > 0 && pSumme > 0 && (
               <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
                 <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-                  <Zap className="h-3.5 w-3.5 text-[#d98a2b]" /> Leistungs-Zonen
+                  <Zap className="h-3.5 w-3.5 text-[var(--warn)]" /> Leistungs-Zonen
                 </p>
                 <div className="space-y-1.5">
                   {pZonen.map((z) => {
@@ -753,9 +753,9 @@ export default function EinheitPage() {
         {hat(puls) && (
           <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
             <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Heart className="h-3.5 w-3.5 text-[#dc5a4a]" /> Herzfrequenz
+              <Heart className="h-3.5 w-3.5 text-[var(--danger)]" /> Herzfrequenz
             </p>
-            <Linie werte={puls} farbe="#dc5a4a" einheit="bpm" xLabels={zeitraum} zeiten={zeiten} />
+            <Linie werte={puls} farbe="var(--danger)" einheit="bpm" xLabels={zeitraum} zeiten={zeiten} />
           </section>
         )}
 
@@ -778,27 +778,27 @@ export default function EinheitPage() {
         {hat(hoehe) && (
           <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
             <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Mountain className="h-3.5 w-3.5 text-[#9cc7ae]" /> Höhenprofil
+              <Mountain className="h-3.5 w-3.5 text-[var(--muted)]" /> Höhenprofil
             </p>
-            <Linie werte={hoehe} farbe="#9cc7ae" einheit="m" xLabels={zeitraum} zeiten={zeiten} />
+            <Linie werte={hoehe} farbe="var(--muted)" einheit="m" xLabels={zeitraum} zeiten={zeiten} />
           </section>
         )}
 
         {hat(kadenz) && (
           <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
             <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Clock className="h-3.5 w-3.5 text-[#4d9f6b]" /> Kadenz
+              <Clock className="h-3.5 w-3.5 text-[var(--success)]" /> Kadenz
             </p>
-            <Linie werte={kadenz} farbe="#4d9f6b" einheit="spm" xLabels={zeitraum} zeiten={zeiten} />
+            <Linie werte={kadenz} farbe="var(--success)" einheit="spm" xLabels={zeitraum} zeiten={zeiten} />
           </section>
         )}
 
         {hat(leistung) && (
           <section className="rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] p-4">
             <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold">
-              <Zap className="h-3.5 w-3.5 text-[#d98a2b]" /> Leistung
+              <Zap className="h-3.5 w-3.5 text-[var(--warn)]" /> Leistung
             </p>
-            <Linie werte={leistung} farbe="#d98a2b" einheit="W" xLabels={zeitraum} zeiten={zeiten} />
+            <Linie werte={leistung} farbe="var(--warn)" einheit="W" xLabels={zeitraum} zeiten={zeiten} />
           </section>
         )}
 

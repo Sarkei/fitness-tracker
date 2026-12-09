@@ -461,24 +461,23 @@ export default function OnboardingFlow() {
       und der Ueberlauf nicht scrollbar war. Jetzt `items-start` plus `my-auto`:
       kurze Schritte stehen mittig, lange scrollen normal.
     */
-    <div className="flex min-h-[100dvh] items-start justify-center overflow-y-auto bg-[var(--background)] p-3 text-[var(--text-primary)] transition-colors duration-300 sm:items-center sm:p-4">
-      <div className="my-auto w-full max-w-xl rounded-[1.75rem] border border-[var(--border-muted)] bg-[var(--card-bg)] p-5 shadow-2xl sm:rounded-2xl sm:p-8 md:p-12">
-        <div className="mb-6 sm:mb-12">
-          <div className="mb-5 flex gap-1.5 sm:mb-8 sm:gap-2">
+    <div className="onb-seite">
+      <div className="onb-karte">
+        <div className="onb-kopf">
+          <div className="onb-schritte">
             {progressSteps.map((s, i) => (
               <div
                 key={s}
-                className={cn(
-                  'h-1.5 flex-1 rounded-full transition-colors duration-300',
-                  i <= step ? 'bg-brand' : 'bg-[var(--border-muted)]',
-                )}
+                className={cn('onb-schritt', i <= step && 'is-aktiv', i < step && 'is-fertig')}
+                aria-hidden
               />
             ))}
           </div>
-          <h1 className="mb-2 text-[26px] font-semibold uppercase leading-tight tracking-tight text-[var(--text-primary)] sm:text-3xl">
-            {titles[stepId]}
-          </h1>
-          {subs[stepId] ? <p className="text-[var(--text-muted)] font-medium">{subs[stepId]}</p> : null}
+          <p className="onb-zaehler">
+            {step + 1} / {progressSteps.length}
+          </p>
+          <h1 className="onb-titel">{titles[stepId]}</h1>
+          {subs[stepId] ? <p className="onb-untertitel">{subs[stepId]}</p> : null}
         </div>
 
         <div className="sm:min-h-[300px]">
@@ -883,13 +882,13 @@ export default function OnboardingFlow() {
           </div>
         )}
 
-        <div className="mt-8 flex items-center justify-between gap-2 sm:mt-12">
+        <div className="onb-fuss">
           {step > 0 ? (
             <button
               type="button"
               onClick={handleBack}
               disabled={completing || creatingPlan}
-              className="flex items-center gap-2 rounded-2xl px-3 py-3.5 font-bold text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50 sm:px-6 sm:py-4"
+              className="onb-zurueck"
             >
               <ArrowLeft size={20} />
               {t('onb.back')}
@@ -899,7 +898,7 @@ export default function OnboardingFlow() {
               type="button"
               onClick={handleCancelRegistration}
               disabled={completing || creatingPlan}
-              className="flex items-center gap-2 rounded-2xl px-3 py-3.5 font-bold text-[var(--text-muted)] transition-colors hover:text-red-500 disabled:opacity-50 sm:px-6 sm:py-4 dark:hover:text-red-400"
+              className="onb-zurueck onb-zurueck--abbruch"
               aria-label={t('onb.cancel')}
             >
               <X size={20} />
@@ -912,7 +911,7 @@ export default function OnboardingFlow() {
             disabled={completing || !canProceed()}
             className={cn(
               uiBtnPrimary,
-              'whitespace-nowrap px-5 py-3.5 text-[13px] hover:translate-x-0.5 disabled:opacity-50 sm:px-10 sm:py-4 sm:text-sm',
+              'onb-weiter whitespace-nowrap',
             )}
           >
             {completing

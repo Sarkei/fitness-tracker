@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
-/** Ruhige Karte: weisse Flaeche, feine Kante, kaum Schatten. */
+/**
+ * Grundbausteine der einfachen Ansichten.
+ *
+ * Gestaltungsregeln dieser Datei (gelten für alle Apps):
+ * - Karten sind flach: Fläche plus hauchfeine Kante, kein Schatten.
+ *   Schatten bleiben schwebenden Ebenen vorbehalten (Sheet, Dialog).
+ * - Zahlen stehen in tabellarischen Ziffern, damit Spalten bündig laufen.
+ * - Eine Hierarchie pro Karte: Eyebrow (11 px, gesperrt), Wert (24–28 px),
+ *   Erläuterung (12–13 px, gedämpft). Nichts anderes.
+ * - Keine Hex-Werte. Alles über var(--…), damit Hell und Dunkel mitziehen.
+ */
+
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
     <section
@@ -10,7 +21,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
        * schrumpfen. Breite Inhalte (28-Tage-Leiste, Makro-Balken) ziehen die
        * Spalte dann auf mehrere hundert Pixel und die Mobilansicht läuft über.
        */
-      className={`min-w-0 rounded-2xl border border-[var(--border-muted)] bg-[var(--card-bg)] shadow-[0_1px_2px_rgb(15_23_42/0.04)] ${className}`}
+      className={`min-w-0 rounded-[var(--radius-lg)] border border-[var(--kante)] bg-[var(--card-bg)] shadow-[var(--ds-shadow-sm)] ${className}`}
     >
       {children}
     </section>
@@ -29,18 +40,17 @@ export function PageHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-3">
-      <div>
+    <header className="flex flex-wrap items-end justify-between gap-3 pb-1">
+      <div className="min-w-0">
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">{eyebrow}</p>
+          <p className="text-[length:var(--fs-label)] font-semibold uppercase tracking-[var(--tr-label)] text-[var(--text-muted)]">
+            {eyebrow}
+          </p>
         )}
-        <h1
-          className="mt-0.5 text-[26px] leading-tight text-[var(--foreground)] sm:text-3xl"
-          style={{ fontFamily: 'var(--simple-serif)' }}
-        >
+        <h1 className="mt-1 text-[length:var(--fs-h1)] font-semibold leading-[1.1] tracking-[-0.03em] text-[var(--foreground)]">
           {title}
         </h1>
-        {hint && <p className="mt-1 text-sm text-[var(--text-muted)]">{hint}</p>}
+        {hint && <p className="mt-1.5 max-w-[52ch] text-[length:var(--fs-sm)] text-[var(--text-muted)]">{hint}</p>}
       </div>
       {action}
     </header>
@@ -49,8 +59,10 @@ export function PageHeader({
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-2 flex items-baseline justify-between gap-3">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-muted)]">{children}</h2>
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="text-[length:var(--fs-label)] font-semibold uppercase tracking-[var(--tr-label)] text-[var(--text-muted)]">
+        {children}
+      </h2>
       {action}
     </div>
   );
@@ -70,14 +82,14 @@ export function Ring({
   size?: number;
 }) {
   const ratio = max > 0 ? Math.min(1, value / max) : 0;
-  const stroke = 8;
+  const stroke = 9;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const style: CSSProperties = { width: size, height: size };
   return (
     <div className="relative shrink-0" style={style}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border-muted)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -91,11 +103,13 @@ export function Ring({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-xl font-semibold tabular-nums tracking-tight">{Math.round(value)}</span>
-        <span className="text-[11px] text-[var(--text-muted)]">
+        <span className="text-[26px] font-semibold leading-none tabular-nums tracking-[-0.03em]">
+          {Math.round(value)}
+        </span>
+        <span className="mt-1 text-[11px] text-[var(--text-muted)]">
           von {Math.round(max)} {unit}
         </span>
-        <span className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
+        <span className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
           {label}
         </span>
       </div>
@@ -122,31 +136,31 @@ export function MacroBar({
   const over = value > max && max > 0;
   return (
     <div>
-      <div className="mb-1 flex justify-between text-[11px] font-medium">
-        <span className="text-[var(--text-muted)]">{label}</span>
-        <span className="tabular-nums">
+      <div className="mb-1.5 flex items-baseline justify-between gap-2 text-[12px]">
+        <span className="font-medium text-[var(--text-muted)]">{label}</span>
+        <span className="font-semibold tabular-nums">
           {Math.round(value)}
-          <span className="text-[var(--text-muted)]">
+          <span className="font-normal text-[var(--text-muted)]">
             /{Math.round(max)}
             {unit}
           </span>
         </span>
       </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--border-muted)]">
+      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--line)]">
         <div
           className="h-full rounded-full transition-[width] duration-500"
-          style={{ width: `${ratio * 100}%`, background: over ? '#f87171' : (color ?? 'var(--simple-accent)') }}
+          style={{ width: `${ratio * 100}%`, background: over ? 'var(--danger)' : (color ?? 'var(--simple-accent)') }}
         />
       </div>
     </div>
   );
 }
 
-/** Farben der drei Makros in der Heute-Ansicht (Amber / Blau / Violett). */
+/** Farben der drei Makros — über Tokens, damit sie im Hellmodus mitgehen. */
 export const MAKRO_FARBEN = {
-  protein: '#c2831f',
-  carbs: '#3d7fb8',
-  fat: '#8a6bb5',
+  protein: 'var(--makro-protein)',
+  carbs: 'var(--makro-carbs)',
+  fat: 'var(--makro-fett)',
 } as const;
 
 export function PrimaryButton({
@@ -167,7 +181,7 @@ export function PrimaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:opacity-40 ${full ? 'w-full' : ''} ${className}`}
+      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-pill)] px-5 text-[13.5px] font-semibold transition active:scale-[0.99] disabled:opacity-40 ${full ? 'w-full' : ''} ${className}`}
       style={{ background: 'var(--simple-accent)', color: 'var(--simple-accent-ink)' }}
     >
       {children}
@@ -191,10 +205,10 @@ export function GhostButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-40 ${
+      className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-[var(--radius-pill)] border px-3.5 text-[12.5px] font-semibold transition disabled:opacity-40 ${
         active
           ? 'border-[var(--simple-accent)] text-[var(--foreground)]'
-          : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:text-[var(--foreground)]'
+          : 'border-[var(--border-muted)] text-[var(--text-muted)] hover:border-[var(--line-strong)] hover:text-[var(--foreground)]'
       }`}
       style={active ? { background: 'color-mix(in srgb, var(--simple-accent) 12%, transparent)' } : undefined}
     >
@@ -223,24 +237,27 @@ export function StatTile({
     tone === 'accent'
       ? 'var(--simple-accent)'
       : tone === 'warn'
-        ? '#f87171'
+        ? 'var(--danger)'
         : tone === 'muted'
           ? 'var(--text-muted)'
           : 'var(--foreground)';
 
   return (
-    <div className="rounded-xl border border-[var(--border-muted)] bg-[var(--card-bg)] px-3.5 py-3">
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">{label}</span>
+    <div className="rounded-[var(--radius)] border border-[var(--kante)] bg-[var(--card-bg)] px-4 py-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">{label}</span>
         {icon && <span className="text-[var(--text-muted)]">{icon}</span>}
       </div>
-      <div className="mt-1.5 flex items-baseline gap-1">
-        <span className="text-[22px] font-semibold leading-none tabular-nums" style={{ color: toneColor }}>
+      <div className="mt-2 flex items-baseline gap-1">
+        <span
+          className="text-[24px] font-semibold leading-none tabular-nums tracking-[-0.03em]"
+          style={{ color: toneColor }}
+        >
           {value}
         </span>
-        {unit && <span className="text-[11px] font-medium text-[var(--text-muted)]">{unit}</span>}
+        {unit && <span className="text-[11.5px] font-medium text-[var(--text-muted)]">{unit}</span>}
       </div>
-      {hint && <p className="mt-1 text-[11px] text-[var(--text-muted)]">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[11.5px] leading-snug text-[var(--text-muted)]">{hint}</p>}
     </div>
   );
 }
@@ -529,6 +546,7 @@ export function Sparkline({
 }
 
 /** Fortschrittsring klein, für Karten. */
+/** Fortschrittsring klein, für Karten. */
 export function MiniRing({ value, max, size = 44 }: { value: number; max: number; size?: number }) {
   const ratio = max > 0 ? Math.min(1, value / max) : 0;
   const stroke = 5;
@@ -536,7 +554,7 @@ export function MiniRing({ value, max, size = 44 }: { value: number; max: number
   const c = 2 * Math.PI * r;
   return (
     <svg width={size} height={size} className="-rotate-90 shrink-0">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border-muted)" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -568,12 +586,12 @@ export function ProgressBar({
   return (
     <div>
       {(label || right) && (
-        <div className="mb-1 flex justify-between text-[11px] font-medium">
+        <div className="mb-1.5 flex justify-between text-[11.5px] font-medium">
           <span className="text-[var(--text-muted)]">{label}</span>
           <span className="tabular-nums text-[var(--text-muted)]">{right}</span>
         </div>
       )}
-      <div className="h-2 overflow-hidden rounded-full bg-[var(--border-muted)]">
+      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--line)]">
         <div
           className="h-full rounded-full transition-[width] duration-500"
           style={{ width: `${ratio * 100}%`, background: 'var(--simple-accent)' }}
@@ -596,11 +614,15 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 px-6 py-10 text-center">
-      {icon && <div className="text-[var(--text-muted)] opacity-60">{icon}</div>}
-      <p className="text-sm font-medium text-[var(--foreground)]">{title}</p>
-      {hint && <p className="max-w-sm text-[12.5px] text-[var(--text-muted)]">{hint}</p>}
-      {action && <div className="mt-2">{action}</div>}
+    <div className="flex flex-col items-center justify-center gap-2 px-6 py-12 text-center">
+      {icon && (
+        <div className="mb-1 grid h-14 w-14 place-items-center rounded-full bg-[var(--surface-2,#f1f1f1)] text-[var(--text-muted)]">
+          {icon}
+        </div>
+      )}
+      <p className="text-[15px] font-semibold text-[var(--foreground)]">{title}</p>
+      {hint && <p className="max-w-[38ch] text-[13px] leading-relaxed text-[var(--text-muted)]">{hint}</p>}
+      {action && <div className="mt-3">{action}</div>}
     </div>
   );
 }

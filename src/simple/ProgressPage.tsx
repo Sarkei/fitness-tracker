@@ -63,7 +63,7 @@ function Entwicklung({
   const besser = hoeherIstBesser ? delta > 0 : delta < 0;
 
   const Icon = gleich ? ArrowRight : delta > 0 ? ArrowUp : ArrowDown;
-  const farbe = gleich ? 'var(--text-muted)' : besser ? 'var(--simple-accent)' : '#f87171';
+  const farbe = gleich ? 'var(--text-muted)' : besser ? 'var(--simple-accent)' : 'var(--danger)';
 
   return (
     <div className="flex items-baseline gap-1.5">

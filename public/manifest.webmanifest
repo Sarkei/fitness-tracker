@@ -4,8 +4,8 @@
   "description": "Fitness — eigene App.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0e1211",
-  "theme_color": "#101312",
+  "background_color": "#0a0e0c",
+  "theme_color": "#0a0e0c",
   "lang": "de",
   "icons": [
     {

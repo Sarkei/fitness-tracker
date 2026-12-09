@@ -1,0 +1,258 @@
+/* ==========================================================================
+   tokens-2026.css — Gestaltungsschicht über der Palette aus design/farben.css.
+
+   Warum eine eigene Datei: farben.css wird aus dem Kit erzeugt und bleibt
+   unangetastet. Diese Datei setzt dieselben Variablennamen neu und ergänzt
+   Typografie, Abstände, Radien, Schatten und Bewegung. Damit folgt die ganze
+   App einer Sprache, ohne dass eine einzige Komponente angefasst werden muss.
+
+   Regeln für diese Schicht:
+   - Nur Tokens, keine Komponenten.
+   - Keine Hex-Werte in Komponenten; alles hier oder in var(--…).
+   - Hell und Dunkel gleichwertig: jeder Wert existiert in beiden Modi.
+   ========================================================================== */
+
+/* --- Dunkel: Standard ------------------------------------------------- */
+:root,
+[data-theme='dark'],
+.dark,
+:root:not([data-theme='light']) {
+  /* Flächen: grünlich getöntes Schwarz statt reinem Grau */
+  --bg: #0a0e0c;
+  --surface: #111613;
+  --surface-2: #171d19;
+  --surface-3: #202822;
+
+  /* Text */
+  --ink: #eff3f0;
+  --muted: #a4b1aa;
+  --placeholder: #7b8881;
+
+  /* Linien */
+  --line: #232b26;
+  --line-strong: #333d36;
+
+  /* Akzent: Minze. Eine Farbe, überall dieselbe Bedeutung. */
+  --accent: #6fe3a5;
+  --accent-hover: #8eefbb;
+  --accent-soft: rgb(111 227 165 / 0.12);
+  --accent-ink: #c9f7de;
+  --on-accent: #05130c;
+
+  /* Status */
+  --danger: #ff8a7a;
+  --danger-soft: rgb(255 138 122 / 0.14);
+  --warn: #f2c36b;
+  --warn-soft: rgb(242 195 107 / 0.14);
+  --success: #63d6a1;
+  --success-soft: rgb(99 214 161 / 0.14);
+
+  /* Schatten: drei Stufen, im Dunkeln über Schwarz statt über Grün */
+  --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --ds-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -20px rgb(0 0 0 / 0.9);
+  --ds-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 32px 64px -28px rgb(0 0 0 / 0.95);
+
+  /* Karten im Dunkeln: minimale Kante, Fläche trägt die Trennung */
+  --kante: rgb(255 255 255 / 0.055);
+  --kante-stark: rgb(255 255 255 / 0.11);
+  --glas: rgb(10 14 12 / 0.72);
+
+  /* Makros: drei unterscheidbare Töne auf dunklem Grund */
+  --makro-protein: #d3a35f;
+  --makro-carbs: #6aa8dd;
+  --makro-fett: #b295e0;
+
+  color-scheme: dark;
+}
+
+/* --- Hell ------------------------------------------------------------ */
+[data-theme='light'],
+.light:not(.dark) {
+  --bg: #f4f6f4;
+  --surface: #ffffff;
+  --surface-2: #edf0ed;
+  --surface-3: #e2e7e3;
+
+  --ink: #0d1310;
+  --muted: #57655d;
+  --placeholder: #7a8880;
+
+  --line: #e1e6e2;
+  --line-strong: #cbd3ce;
+
+  --accent: #0e7c52;
+  --accent-hover: #0a6643;
+  --accent-soft: #e4f2ea;
+  --accent-ink: #0a3a27;
+  --on-accent: #ffffff;
+
+  --danger: #c2402f;
+  --danger-soft: #fbeae7;
+  --warn: #9a6a10;
+  --warn-soft: #fbf0d9;
+  --success: #0b7a4f;
+  --success-soft: #e4f2ea;
+
+  --ds-shadow-sm: 0 1px 2px rgb(9 14 11 / 0.06);
+  --ds-shadow: 0 1px 2px rgb(9 14 11 / 0.05), 0 10px 28px -18px rgb(9 14 11 / 0.35);
+  --ds-shadow-lg: 0 2px 4px rgb(9 14 11 / 0.06), 0 30px 60px -30px rgb(9 14 11 / 0.4);
+
+  --kante: rgb(9 14 11 / 0.055);
+  --kante-stark: rgb(9 14 11 / 0.1);
+  --glas: rgb(244 246 244 / 0.78);
+
+  --makro-protein: #a8721c;
+  --makro-carbs: #2f6f9f;
+  --makro-fett: #6b4b93;
+
+  color-scheme: light;
+}
+
+/* --- Form, Tiefe, Bewegung (in beiden Modi gleich) -------------------- */
+:root {
+  --radius-xs: 8px;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Alte Namen weiter bedienen, damit Bestandskomponenten mitziehen */
+  --ds-radius-sm: 10px;
+  --ds-radius: 14px;
+  --ds-radius-lg: 20px;
+  --ds-radius-pill: 999px;
+
+  /* 4-px-Raster */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+
+  /* Typografie */
+  --fs-display: clamp(30px, 4.2vw, 44px);
+  --fs-h1: clamp(24px, 2.4vw, 32px);
+  --fs-h2: 21px;
+  --fs-h3: 16px;
+  --fs-body: 15px;
+  --fs-sm: 13.5px;
+  --fs-xs: 12px;
+  --fs-label: 11px;
+
+  --lh-tight: 1.1;
+  --lh-snug: 1.3;
+  --lh-body: 1.55;
+
+  --tr-display: -0.03em;
+  --tr-heading: -0.02em;
+  --tr-label: 0.09em;
+
+  /* Bewegung: kurz, ruhig, abschaltbar */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+
+  /* Layout */
+  --rail-w: 264px;
+  --content-max: 1180px;
+  --topbar-h: 58px;
+  --tabbar-h: 64px;
+}
+
+/* --- Grundtypografie ------------------------------------------------- */
+body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  letter-spacing: var(--tr-heading);
+  line-height: var(--lh-snug);
+  font-weight: 600;
+}
+
+/* Zahlen in Datenansichten stehen untereinander bündig */
+.tabular-nums,
+[data-zahl] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'cv05' 1;
+}
+
+/* --- Abschaltbare Bewegung ------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Feine Details: Scrollbar, Auswahl, Fokus ------------------------ */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: var(--radius-pill);
+  border: 3px solid var(--bg);
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--ink);
+}
+
+:where(a, button, input, select, textarea, summary, [role='button'], [tabindex]):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Sprungmarke für Tastaturnutzer */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  transform: translateY(-200%);
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
