@@ -101,6 +101,10 @@ services:
       - OLLAMA_NUM_CTX=${OLLAMA_NUM_CTX:-8192}
       - EXERCISEDB_RAPIDAPI_KEY=${EXERCISEDB_RAPIDAPI_KEY:-}
       - EXERCISEDB_RAPIDAPI_HOST=${EXERCISEDB_RAPIDAPI_HOST:-edb-with-videos-and-images-by-ascendapi.p.rapidapi.com}
+      # Produktion setzt diese drei zusätzlich; Defaults halten Dev gleich.
+      - APP_NAME=${APP_NAME:-VRTX}
+      - APP_PUBLIC_URL=${APP_PUBLIC_URL:-}
+      - ALLOW_DEV_RESET_LINK=${ALLOW_DEV_RESET_LINK:-0}
     depends_on:
       postgres:
         condition: service_healthy

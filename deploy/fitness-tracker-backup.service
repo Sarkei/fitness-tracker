@@ -5,7 +5,7 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
-ExecStart=/volume1/docker/compose_files/fitness_tracker/scripts/backup-postgres.sh
+ExecStart=/usr/local/sbin/fitness-tracker-backup.sh
 Nice=10
 IOSchedulingClass=best-effort
 IOSchedulingPriority=7
