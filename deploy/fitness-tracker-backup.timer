@@ -1,0 +1,11 @@
+[Unit]
+Description=Fitness Tracker: tägliche Postgres-Sicherung (03:30)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=15m
+Persistent=true
+Unit=fitness-tracker-backup.service
+
+[Install]
+WantedBy=timers.target

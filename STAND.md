@@ -1,4 +1,4 @@
-# Stand Fitness Tracker (VRTX) — 03.12.2026
+# Stand Fitness Tracker (VRTX) — 09.12.2026
 
 ## Läuft
 
@@ -11,11 +11,20 @@
 
 ## Zuletzt geändert
 
+- 09.12.2026 — Sicherheits-Härtung (Pflicht-Secrets, Rate-Limit, Header),
+  `/api/ping` und `/api/version`, Update-Hinweis im Client, Backup- und Deploy-Skript,
+  Selbsttests laufen in der CI
 - 03.12.2026 — Kontrastkorrektur und Doku auf den neuen Standard umgestellt
 
 ## Bekannte Fehler
 
-- Keine bekannt (Stand 03.12.2026).
+- Vier Selbsttests rot, seit vor dem 09.12.2026 unverändert (Aufruf über
+  `npm run test:known-red`):
+  `test:coach-warmup` (Mobility-Hinweise), `test:nutrition-log-golden`
+  (syn_huhn → generic_haehnchenbrust), `test:nutrition-v3-off`
+  (erwartet `estimated_fallback`, bekommt `chain_menu_data`),
+  `test:heute-serien` (Serie ohne Plan zählt nicht: 0 statt 1).
+- `server.ts` liegt bei rund 11.000 Zeilen; der geplante Modulschnitt steht aus.
 
 ## Nächste Schritte
 
@@ -31,12 +40,16 @@
 | Domain | `fitness.nas-timgreen.com` |
 | Datenbank | PostgreSQL im Container `fitness-tracker-db` |
 | Build | `npm run build` (Vite) + esbuild für `server.ts` |
-| Deploy | `docker cp dist/. fitness-tracker:/app/dist/` + `docker cp server.js` + Restart |
-| Rollback | vorheriger Container-Build |
+| Deploy | `scripts/deploy.sh` (Image bauen, Tag `<datum>-<sha>`, `compose up -d`, `/api/ping` prüfen) |
+| Rollback | `fitness_tracker-fitness-tracker:rollback-<datum>-<sha>` auf `:latest` taggen, `compose up -d fitness-tracker` |
+| Version | `/api/version` liefert Version und Git-Sha, Client zeigt bei Abweichung „Neue Version verfügbar" |
+| Health | `/api/ping` (nur Postgres-Check) — `/api/health` rechnet Coach- und Nutrition-Kennzahlen |
+| Backup | `scripts/backup-postgres.sh`, Timer `deploy/fitness-tracker-backup.timer` (03:30, 14 Tage) |
+| Secrets | `.env` im Compose-Verzeichnis; `JWT_SECRET` ≥32, `ADMIN_PASSWORD` ≥12, `POSTGRES_PASSWORD` ≥16 Zeichen, sonst Startabbruch |
 
 ## Fallstricke
 
-- **`server.ts` hat ~5.500 Zeilen** — Änderungen dort nur an einer Stelle und mit Build-Pflicht.
+- **`server.ts` hat ~11.000 Zeilen** — Änderungen dort nur an einer Stelle und mit Build-Pflicht.
 - **ExerciseDB braucht `EXERCISEDB_RAPIDAPI_KEY`**, sonst antwortet `/api/exercises/search` mit 503.
 - **`ALLOW_DEV_RESET_LINK=1`** gibt ohne SMTP einen Link in der API-Antwort aus — nie in Produktion.
 - **Offline-Queue** fängt fehlgeschlagene Workout-Speicherungen ab.

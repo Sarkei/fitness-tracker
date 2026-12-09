@@ -61,6 +61,76 @@ async function bootstrapDemo(): Promise<void> {
   }
 }
 
+/**
+ * Update-Hinweis.
+ *
+ * Das Bundle kennt seine eigene Version (__APP_VERSION__, beim Build gesetzt).
+ * Der Server liefert in /api/version, welche Fassung laeuft. Weichen beide ab,
+ * erscheint ein Streifen "Neue Version verfuegbar". Ein Tippen loescht den
+ * Service-Worker-Cache und laedt neu — sonst zeigt die installierte App weiter
+ * das alte Bundle, weil der Worker die Shell aus dem Cache beantwortet.
+ */
+const BUILD_VERSION = typeof __APP_VERSION__ === 'undefined' ? '' : __APP_VERSION__;
+
+function startUpdateWatcher(): void {
+  if (!BUILD_VERSION || BUILD_VERSION === '0.0.0') return;
+  let hinweis: HTMLDivElement | null = null;
+
+  const anzeigen = (): void => {
+    if (hinweis) return;
+    hinweis = document.createElement('div');
+    hinweis.setAttribute('role', 'status');
+    hinweis.textContent = 'Neue Version verfuegbar — hier tippen zum Neuladen';
+    hinweis.style.cssText = [
+      'position:fixed',
+      'left:50%',
+      'transform:translateX(-50%)',
+      'bottom:calc(env(safe-area-inset-bottom, 0px) + 74px)',
+      'z-index:9999',
+      'padding:10px 16px',
+      'border-radius:999px',
+      'font:600 13px/1.2 system-ui, sans-serif',
+      'color:#101312',
+      'background:#b9f27c',
+      'box-shadow:0 6px 24px rgba(0,0,0,.28)',
+      'cursor:pointer',
+    ].join(';');
+    hinweis.addEventListener('click', () => {
+      void (async () => {
+        try {
+          if ('caches' in window) {
+            const namen = await caches.keys();
+            await Promise.all(namen.map((n) => caches.delete(n)));
+          }
+          const reg = await navigator.serviceWorker?.getRegistration();
+          await reg?.unregister();
+        } catch {
+          /* ohne Cache-Zugriff bleibt der harte Reload */
+        }
+        location.reload();
+      })();
+    });
+    document.body.appendChild(hinweis);
+  };
+
+  const pruefen = async (): Promise<void> => {
+    try {
+      const res = await fetch('/api/version', { cache: 'no-store' });
+      if (!res.ok) return;
+      const daten = (await res.json()) as { version?: string };
+      if (daten.version && daten.version !== BUILD_VERSION) anzeigen();
+    } catch {
+      /* offline oder Server weg — beim naechsten Fokus erneut */
+    }
+  };
+
+  void pruefen();
+  window.addEventListener('focus', () => void pruefen());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void pruefen();
+  });
+}
+
 const root = createRoot(document.getElementById('root')!);
 
 void bootstrapDemo().finally(() => {
@@ -71,4 +141,5 @@ void bootstrapDemo().finally(() => {
       </AiCapabilitiesProvider>
     </StrictMode>
   );
+  startUpdateWatcher();
 });

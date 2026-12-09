@@ -1,0 +1,11 @@
+[Unit]
+Description=Fitness Tracker: Postgres-Dump nach /volume1/docker/backups
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/volume1/docker/compose_files/fitness_tracker/scripts/backup-postgres.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -211,6 +211,33 @@ const { Pool } = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// ─── Konfiguration ───────────────────────────────────────────────────────────
+
+/**
+ * Pflicht-Geheimnis aus der Umgebung. In Produktion bricht der Start ab, statt
+ * still mit einem Repo-Default zu laufen — sonst könnte jeder mit Repo-Kenntnis
+ * Tokens fälschen oder sich als Admin anmelden. Außerhalb von Produktion
+ * (Dev, E2E, Selbsttests) greift ein sichtbarer Fallback, damit Testläufe ohne
+ * .env laufen.
+ */
+function requireEnv(name: string, minLen: number, devFallback?: string): string {
+  const value = (process.env[name] ?? "").trim();
+  if (value.length >= minLen) return value;
+  if (devFallback && process.env.NODE_ENV !== "production") {
+    console.warn(
+      `[warn] ${name} fehlt oder ist kürzer als ${minLen} Zeichen — Entwicklungs-Fallback aktiv (NODE_ENV=${process.env.NODE_ENV ?? "unset"}).`,
+    );
+    return devFallback;
+  }
+  console.error(
+    `[fatal] ${name} fehlt oder ist kürzer als ${minLen} Zeichen (${value.length}). Start abgebrochen.`,
+  );
+  process.exit(1);
+}
+
+const APP_VERSION = process.env.APP_VERSION || "0.0.0";
+const GIT_SHA = process.env.GIT_SHA || "unknown";
+
 // ─── Database ────────────────────────────────────────────────────────────────
 
 const pool = new Pool({
@@ -218,7 +245,7 @@ const pool = new Pool({
   port: parseInt(process.env.POSTGRES_PORT || "5432"),
   database: process.env.POSTGRES_DB || "fitness_tracker",
   user: process.env.POSTGRES_USER || "vrtx",
-  password: process.env.POSTGRES_PASSWORD || "vrtx_secret",
+  password: requireEnv("POSTGRES_PASSWORD", 16),
 });
 
 const exerciseNameLocalizationStore = createPgExerciseNameLocalizationStore(pool);
@@ -990,9 +1017,9 @@ function mapPost(row: any) {
 
 // ─── Auth Middleware ──────────────────────────────────────────────────────────
 
-const JWT_SECRET = process.env.JWT_SECRET || "vrtx-dev-secret-change-me";
-const ADMIN_USER = process.env.ADMIN_USERNAME || "admin";
-const ADMIN_PASS = process.env.ADMIN_PASSWORD || "admin";
+const JWT_SECRET = requireEnv("JWT_SECRET", 32);
+const ADMIN_USER = (process.env.ADMIN_USERNAME ?? "").trim() || "admin";
+const ADMIN_PASS = requireEnv("ADMIN_PASSWORD", 12);
 
 interface AuthRequest extends Request {
   userId?: number;
@@ -1088,6 +1115,33 @@ function createAdminMigrationJob(force: boolean): AdminMigrationJob {
 async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: "10mb" }));
+
+  /*
+   * Sicherheits-Header. Die App lädt nur eigene Assets; Bilder kommen zusätzlich
+   * als data:-URL (Barcode-Scans, Offline-Fotos) und von https-Quellen.
+   * 'unsafe-inline' gilt nur für Styles, weil React und Leaflet style-Attribute setzen.
+   */
+  app.use((_req, res, next) => {
+    res.setHeader(
+      "Content-Security-Policy",
+      [
+        "default-src 'self'",
+        "img-src 'self' data: blob: https:",
+        "media-src 'self' blob:",
+        "style-src 'self' 'unsafe-inline'",
+        "script-src 'self'",
+        "connect-src 'self' https:",
+        "font-src 'self' data:",
+        "frame-ancestors 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+      ].join("; "),
+    );
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "same-origin");
+    res.setHeader("X-Frame-Options", "DENY");
+    next();
+  });
   /*
    * Web Push: Gerät anmelden, abmelden, testen.
    * Einziger Benachrichtigungsweg — kein Drittanbieter dazwischen.
@@ -1106,6 +1160,31 @@ async function startServer(): Promise<void> {
   );
 
   // ── Health ────────────────────────────────────────────────────────────────
+  /*
+   * Leichter Liveness-/Readiness-Endpunkt: nur ein SELECT 1 und die Version.
+   * /api/health rechnet Coach- und Nutrition-Kennzahlen und ist für einen
+   * Docker-Healthcheck zu teuer.
+   */
+  app.get("/api/ping", async (_req, res) => {
+    try {
+      await pool.query("SELECT 1");
+      res.json({ status: "ok", version: APP_VERSION, sha: GIT_SHA });
+    } catch (err: unknown) {
+      res.status(503).json({
+        status: "error",
+        version: APP_VERSION,
+        sha: GIT_SHA,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  });
+
+  /* Welche Fassung läuft? Der Client vergleicht damit seine eigene Build-Version. */
+  app.get("/api/version", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ version: APP_VERSION, sha: GIT_SHA });
+  });
+
   app.get("/api/health", async (_req, res) => {
     try {
       const coachWindowHours = Math.max(
@@ -1912,7 +1991,48 @@ ${exerciseCatalog}
   });
 
   // ── Auth ──────────────────────────────────────────────────────────────────
-  app.post("/api/auth/register", async (req, res) => {
+  /*
+   * Brute-Force-Bremse für die Auth-Routen. Bewusst ohne Zusatzpaket: ein
+   * Map-Zähler je IP und E-Mail reicht, läuft im Prozess und kostet nichts.
+   * Für den Login zählt zusätzlich die E-Mail, damit verteilte Versuche gegen
+   * dasselbe Konto nicht durchrutschen.
+   */
+  const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+  function rateLimit(options: { windowMs: number; limit: number; byBody?: boolean }) {
+    return (req: Request, res: Response, next: NextFunction): void => {
+      const now = Date.now();
+      const email = options.byBody ? String((req.body as { email?: unknown })?.email ?? "").toLowerCase() : "";
+      const key = `${req.path}|${req.ip ?? "?"}|${email}`;
+      const bucket = rateBuckets.get(key);
+      if (!bucket || bucket.resetAt <= now) {
+        if (rateBuckets.size > 5000) {
+          for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);
+        }
+        rateBuckets.set(key, { count: 1, resetAt: now + options.windowMs });
+        next();
+        return;
+      }
+      bucket.count += 1;
+      if (bucket.count > options.limit) {
+        const retryAfter = Math.ceil((bucket.resetAt - now) / 1000);
+        res.setHeader("Retry-After", String(retryAfter));
+        res.status(429).json({
+          error: "Zu viele Versuche. Bitte später erneut versuchen.",
+          retryAfterSeconds: retryAfter,
+        });
+        return;
+      }
+      next();
+    };
+  }
+
+  const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 8, byBody: true });
+  const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5 });
+  const forgotLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 3, byBody: true });
+  const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10 });
+
+  app.post("/api/auth/register", registerLimiter, async (req, res) => {
     try {
       const { name, firstName, lastName, email, password, age, gender, themePreference } = req.body as {
         name?: string;
@@ -1965,7 +2085,7 @@ ${exerciseCatalog}
         user.measurements = initialMeasurements;
       }
 
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "30d" });
+      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
       res.json({ token, profile: mapUser(user) });
     } catch (err) {
       console.error("register error:", err);
@@ -1973,7 +2093,7 @@ ${exerciseCatalog}
     }
   });
 
-  app.post("/api/auth/forgot-password", async (req, res) => {
+  app.post("/api/auth/forgot-password", forgotLimiter, async (req, res) => {
     try {
       const { email } = req.body as { email?: string };
       const normalized = String(email ?? "").trim().toLowerCase();
@@ -2031,7 +2151,7 @@ ${exerciseCatalog}
     }
   });
 
-  app.post("/api/auth/reset-password", async (req, res) => {
+  app.post("/api/auth/reset-password", resetLimiter, async (req, res) => {
     try {
       const { token, password } = req.body as { token?: string; password?: string };
       if (!token || typeof password !== "string" || password.length < 8) {
@@ -2097,7 +2217,7 @@ ${exerciseCatalog}
     }
   });
 
-  app.post("/api/auth/login", async (req, res) => {
+  app.post("/api/auth/login", loginLimiter, async (req, res) => {
     try {
       const { email, password } = req.body as { email: string; password: string };
       const result = await pool.query("SELECT * FROM users WHERE email=$1 AND is_active=true", [email]);
@@ -2106,7 +2226,7 @@ ${exerciseCatalog}
       if (!user.password_hash) { res.status(401).json({ error: "Use Google sign-in" }); return; }
       const valid = await bcrypt.compare(password, user.password_hash);
       if (!valid) { res.status(401).json({ error: "Invalid credentials" }); return; }
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "30d" });
+      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
       res.json({ token, profile: mapUser(user) });
     } catch (err) {
       console.error("login error:", err);
@@ -2127,7 +2247,7 @@ ${exerciseCatalog}
       );
       if (!result.rows.length) { res.status(404).json({ error: "Demo ist nicht eingerichtet" }); return; }
       const user = result.rows[0];
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "30d" });
+      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
       res.json({ token, profile: mapUser(user) });
     } catch (err) {
       console.error("demo login error:", err);

@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: fitness_tracker
       POSTGRES_USER: vrtx
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vrtx_secret}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt (.env im Compose-Verzeichnis setzen)}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -19,7 +19,7 @@ services:
 
   # Optionaler lokaler LLM-Stack — nur mit `docker compose --profile ollama up` starten.
   ollama:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.12.6
     container_name: fitness-tracker-ollama
     restart: unless-stopped
     profiles: ["ollama"]
@@ -37,7 +37,7 @@ services:
       start_period: 10s
 
   ollama-pull:
-    image: ollama/ollama:latest
+    image: ollama/ollama:0.12.6
     container_name: fitness-tracker-ollama-pull
     restart: "no"
     profiles: ["ollama"]
@@ -64,6 +64,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-unknown}
+        APP_VERSION: ${APP_VERSION:-0.0.0}
     image: fitness_tracker-fitness-tracker:latest
     container_name: fitness-tracker
     restart: unless-stopped
@@ -82,10 +85,10 @@ services:
       - POSTGRES_PORT=5432
       - POSTGRES_DB=fitness_tracker
       - POSTGRES_USER=vrtx
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-vrtx_secret}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
       - ADMIN_USERNAME=${ADMIN_USERNAME:-admin}
-      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin}
-      - JWT_SECRET=${JWT_SECRET:-vrtx-docker-secret-change-in-production}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:?ADMIN_PASSWORD fehlt}
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET fehlt}
       # KI-Provider: deepseek (Standard), ollama (nur mit --profile ollama), mistral, gemini
       - AI_ACTIVE_PROVIDER=${AI_ACTIVE_PROVIDER:-deepseek}
       - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
@@ -105,11 +108,11 @@ services:
       - default
       - cloudflare
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/ping"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 15s
+      start_period: 20s
 
 volumes:
   postgres_data:

@@ -27,11 +27,14 @@ jobs:
       - name: Typen
         run: npx tsc --noEmit
 
-      - name: Build
+      - name: Build (Frontend)
         run: npm run build
 
-      - name: Pruefskripte
-        run: npm run test --if-present
+      - name: Build (Server-Bundle)
+        run: npm run build:server
+
+      - name: Selbsttests
+        run: npm test
 
   doku:
     runs-on: ubuntu-latest

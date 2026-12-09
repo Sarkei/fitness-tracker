@@ -6,6 +6,39 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [1.0.3] — 09.12.2026
+
+### Sicherheit
+- Pflicht-Geheimnisse: `JWT_SECRET`, `ADMIN_PASSWORD` und `POSTGRES_PASSWORD` haben
+  keine Code-Defaults mehr. In Produktion bricht der Start mit klarer Meldung ab,
+  statt still mit `admin/admin` oder einem Repo-Secret zu laufen.
+- Rate-Limit auf Anmeldung, Registrierung, Passwort-vergessen und Passwort-zurücksetzen.
+- Sicherheits-Header: Content-Security-Policy, `X-Content-Type-Options`,
+  `Referrer-Policy`, `X-Frame-Options`.
+- Sitzungstoken gilt 7 statt 30 Tage.
+- `docker-compose.yaml`: Secrets als Pflichtfelder (`${VAR:?}`), damit ein fehlendes
+  `.env` nicht mehr unbemerkt einen schwachen Default startet.
+
+### Hinzugefügt
+- `/api/ping` — leichtes Postgres-Lebenszeichen für Docker-Healthcheck und Deploy.
+- `/api/version` — Version und Git-Sha der laufenden Instanz.
+- Update-Hinweis im Client: weicht die Build-Version von der Server-Version ab,
+  erscheint ein Streifen „Neue Version verfügbar" mit Cache-löschendem Reload.
+- `npm test` führt 29 Selbsttests aus (vorher liefen in der CI keine).
+- `scripts/backup-postgres.sh` plus systemd-Timer für tägliche Dumps (03:30).
+- `scripts/deploy.sh` — Image bauen, mit Datum-und-Sha taggen, Compose neu starten,
+  Healthcheck prüfen, Rollback-Tag behalten.
+
+### Geändert
+- Dockerfile: Healthcheck gegen `/api/ping`, `GIT_SHA`/`APP_VERSION` als Build-Args.
+- Vite-Define für `GEMINI_API_KEY` entfernt (schrieb den Key ungenutzt ins Bundle).
+- Ollama-Images auf `0.12.6` gepinnt statt `latest`.
+
+### Bekannt
+- Vier Selbsttests sind rot und waren es vor dieser Änderung schon:
+  `test:coach-warmup`, `test:nutrition-log-golden`, `test:nutrition-v3-off`,
+  `test:heute-serien` (Serien-Logik ohne Plan). Sie laufen über `npm run test:known-red`.
+
 ### Geändert
 - Dokumentation auf den gemeinsamen Standard umgestellt (STAND.md, CHANGELOG.md,
   CONTRIBUTING.md).
