@@ -52,6 +52,9 @@ jobs:
           python3 -m zipfile -e /tmp/cmdline.zip "$SDK/cmdline-tools"
           rm -rf "$SDK/cmdline-tools/latest"
           mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          # python -m zipfile verliert die Ausfuehrungsbits, sdkmanager waere
+          # sonst "Permission denied".
+          chmod -R +x "$SDK/cmdline-tools/latest/bin"
           SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
           "$SDKM" --sdk_root="$SDK" "platform-tools" "build-tools;35.0.0" > /dev/null
