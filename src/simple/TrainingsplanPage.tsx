@@ -416,11 +416,9 @@ export default function TrainingsplanPage() {
 
   const kopf = (
     <Seitenkopf
-      augenbraue={`KW ${kwVon(woche)}`}
+      augenbraue={`KW ${kwVon(woche)} · ${tagKurz(tageDerWoche[0])}–${tagKurz(tageDerWoche[6])}`}
       titel="Trainingsplan"
-      hinweis={`${tagKurz(tageDerWoche[0])} – ${tagKurz(tageDerWoche[6])} · ${plan.length} ${
-        plan.length === 1 ? 'Einheit' : 'Einheiten'
-      } geplant`}
+      hinweis={`${plan.length} ${plan.length === 1 ? 'Einheit' : 'Einheiten'} geplant`}
       aktion={
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <IkonKnopf label="Vorige Woche" onClick={() => setWoche(plusTage(woche, -7))}>

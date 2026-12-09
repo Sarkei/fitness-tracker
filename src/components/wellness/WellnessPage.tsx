@@ -67,7 +67,7 @@ const UNTERSEITEN = [
   { pfad: '/health/schlaf', label: 'Schlaf', icon: Moon },
   { pfad: '/health/koerper', label: 'Herz', icon: Heart },
   { pfad: '/health/tagesform', label: 'Tagesform', icon: BatteryCharging },
-  { pfad: '/health/aktivitaeten', label: 'Aktivitäten', icon: Activity },
+  { pfad: '/health/aktivitaeten', label: 'Aktiv', icon: Activity },
 ];
 
 const SEGMENTE = UNTERSEITEN.map((u) => ({ id: u.pfad, label: u.label }));

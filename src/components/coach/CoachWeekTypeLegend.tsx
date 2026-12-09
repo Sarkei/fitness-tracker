@@ -1,5 +1,5 @@
 /**
- * Legende: nur Kraft (violett) und Cardio (cyan) für die Wochenübersicht.
+ * Legende: Kraft (Minze) und Cardio (Kohlenhydrat-Blau) für die Wochenübersicht.
  */
 
 import { cn } from '@/src/lib/utils';
@@ -19,11 +19,11 @@ export default function CoachWeekTypeLegend({ strengthLabel, cardioLabel, classN
         className,
       )}
     >
-      <span className="inline-flex items-center gap-2 text-violet-700 dark:text-violet-300">
+      <span className="inline-flex items-center gap-2" style={{ color: 'var(--accent)' }}>
         <span className={cn('w-4 h-4 rounded-md border', coachDisplayCardClasses('strength'))} aria-hidden />
         {strengthLabel}
       </span>
-      <span className="inline-flex items-center gap-2 text-cyan-700 dark:text-cyan-300">
+      <span className="inline-flex items-center gap-2" style={{ color: 'var(--makro-carbs)' }}>
         <span className={cn('w-4 h-4 rounded-md border', coachDisplayCardClasses('cardio'))} aria-hidden />
         {cardioLabel}
       </span>

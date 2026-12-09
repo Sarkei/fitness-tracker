@@ -1053,7 +1053,9 @@ button.p-zeile:hover, a.p-zeile:hover { background: var(--surface-2); }
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  margin: 4px 2px -6px;
+  /* Kein negativer Abstand: direkt darunter liegende Raster deckten die
+     Ueberschrift halb zu. */
+  margin: 4px 2px 2px;
 }
 .p-abschnitt h2 {
   margin: 0;
@@ -1074,8 +1076,8 @@ button.p-zeile:hover, a.p-zeile:hover { background: var(--surface-2); }
   .p-raster--2 { gap: 16px; }
 }
 
-@media (max-width: 420px) {
-  .p-segment__ziel { padding: 0 10px; font-size: 12px; }
+@media (max-width: 430px) {
+  .p-segment__ziel { padding: 0 9px; font-size: 11.5px; }
 }
 
 /* ======================================================================
