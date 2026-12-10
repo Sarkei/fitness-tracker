@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grundfläche des Adaptive Icon: derselbe Glut-Sonne-Verlauf wie im Web-Symbol
+     (Quelle: scripts/icons-bauen.py). Der Launcher beschneidet sie auf seine
+     Form, deshalb randlos. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:type="linear"
+        android:angle="315"
+        android:startColor="#ff8a5c"
+        android:centerColor="#ff6a3d"
+        android:endColor="#ffb03a" />
+</shape>

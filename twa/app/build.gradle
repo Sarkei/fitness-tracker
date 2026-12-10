@@ -26,13 +26,13 @@ def twaManifest = [
     launchUrl: '/', // The start path for the TWA. Must be relative to the domain.
     name: 'Fitness', // The application name.
     launcherName: 'Fitness', // The name shown on the Android Launcher.
-    themeColor: '#0A0E0C', // The color used for the status bar.
-    themeColorDark: '#0A0E0C', // The color used for the dark status bar.
-    navigationColor: '#101312', // The color used for the navigation bar.
-    navigationColorDark: '#101312', // The color used for the dark navbar.
-    navigationDividerColor: '#000000', // The navbar divider color.
+    themeColor: '#fbf7f2', // The color used for the status bar.
+    themeColorDark: '#0c0a10', // The color used for the dark status bar.
+    navigationColor: '#fbf7f2', // The color used for the navigation bar.
+    navigationColorDark: '#0c0a10', // The color used for the dark navbar.
+    navigationDividerColor: '#e6ded3', // The navbar divider color.
     navigationDividerColorDark: '#000000', // The dark navbar divider color.
-    backgroundColor: '#0A0E0C', // The color used for the splash screen background.
+    backgroundColor: '#fbf7f2', // The color used for the splash screen background.
     enableNotifications: true, // Set to true to enable notification delegation.
     // Every shortcut must include the following fields:
     // - name: String that will show up in the shortcut.
@@ -57,8 +57,8 @@ android {
         applicationId "com.sarkei.fitness"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 40002
-        versionName "4.0.1"
+        versionCode 40003
+        versionName "4.0.3"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name

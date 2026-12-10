@@ -6,6 +6,24 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [4.0.3] — 10.12.2026
+
+### Behoben
+- **App-Symbol war noch minzgrün.** Launcher, Splash, Benachrichtigung und das
+  Windows-Symbol stammten aus der Zeit vor „Solar" — das Web-Favicon ebenfalls. Alle Symbole
+  entstehen jetzt aus einer Quelle, `scripts/icons-bauen.py`, und zwar mit dem Glut-Sonne-Verlauf
+  und der Hantel in Tinte. Das Skript schreibt zusätzlich die Android-Dichten
+  (`mipmap-*`, `drawable-*`), `twa/store_icon.png` und `desktop/icon.png` — vorher lagen dort
+  handgemachte Altbestände, die niemand nachzog.
+
+### Geändert
+- **Adaptive Icon neu aufgebaut:** Verlauf als Hintergrund (`drawable/icon_background.xml`),
+  Hantel als Vordergrund, dazu eine einfarbige Fassung für Themen-Symbole ab Android 13. Vorher
+  lag der Verlauf als Bild auf weißem Grund mit 8,5 dp Rand.
+- **Systemfarben der Android-App auf Solar:** Statusleiste hell `#fbf7f2` / dunkel `#0c0a10`,
+  Navigationsleiste ebenso, Splash-Hintergrund warmes Papier statt Graphit.
+- Icon-Adressen im Web auf `?v=4` gehoben, damit kein alter Cache das grüne Symbol zeigt.
+
 ## [4.0.2] — 10.12.2026
 
 ### Hinzugefügt
