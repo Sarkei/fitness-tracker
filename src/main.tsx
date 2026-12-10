@@ -12,8 +12,12 @@ import './styles/solar.css';
 import { applyTheme, getStoredTheme } from './lib/themePreference.ts';
 import { AiCapabilitiesProvider } from './lib/AiCapabilitiesContext.tsx';
 import { isDemoMode, markDemoMode } from './lib/demoMode.ts';
+import { merkeApkVersion } from './lib/apkVersion.ts';
 
 applyTheme(getStoredTheme());
+/* Die APK haengt ihre Fassung als ?apk= an — vor dem ersten Rendern sichern,
+   weil der Router die Adresse danach aufraeumt. */
+merkeApkVersion();
 
 /**
  * Service Worker registrieren: macht die App installierbar (echtes Vollbild, kein

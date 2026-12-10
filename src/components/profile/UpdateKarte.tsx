@@ -16,9 +16,9 @@
 
 import { useEffect, useState } from 'react';
 import { Badge, Knopf } from '@/src/components/kit/kit';
+import { installierteApkVersion } from '@/src/lib/apkVersion';
 import { ArrowUpRight, RefreshCw, Smartphone } from 'lucide-react';
 
-const SCHLUESSEL = 'fitness_apk_version';
 const RELEASES = 'https://github.com/Sarkei/fitness-tracker/releases/latest';
 /** Fassung dieses Bundles; beim Build gesetzt (siehe vite.config.ts). */
 const BUNDLE = typeof __APP_VERSION__ === 'undefined' ? '' : __APP_VERSION__;
@@ -43,30 +43,19 @@ function neuer(rechts: string, links: string): boolean {
   return false;
 }
 
-function gespeichert(): string | null {
-  try {
-    return localStorage.getItem(SCHLUESSEL);
-  } catch {
-    return null;
-  }
-}
-
 export default function UpdateKarte() {
-  const [apk, setApk] = useState<string | null>(gespeichert);
+  const [apk, setApk] = useState<string | null>(installierteApkVersion);
   /* In der installierten App (auch als Custom Tab) gibt es keine Adresszeile. */
   const [imApp, setImApp] = useState(false);
 
   useEffect(() => {
     try {
       setImApp(window.matchMedia('(display-mode: standalone)').matches);
-      const ausAdresse = new URLSearchParams(window.location.search).get('apk');
-      if (ausAdresse) {
-        localStorage.setItem(SCHLUESSEL, ausAdresse);
-        setApk(ausAdresse);
-      }
     } catch {
-      /* ohne localStorage bleibt es beim Zustand von vorher */
+      /* ohne matchMedia bleibt es beim Browser-Zustand */
     }
+    /* Beim Start abgelegt (siehe apkVersion.ts) — hier nur nachlesen. */
+    setApk(installierteApkVersion());
   }, []);
 
   const installiert = apk?.trim() || null;
