@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Thema des Kopplungs-Fensters, dunkel: Graphit mit Glut. -->
+<resources>
+    <style name="WidgetKonfig" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/widget_konfig_grund</item>
+        <item name="android:colorAccent">@color/widget_glut</item>
+        <item name="android:textColorPrimary">@color/widget_tinte</item>
+        <item name="android:textColorHint">@color/widget_leise</item>
+        <item name="android:statusBarColor">@color/widget_konfig_grund</item>
+        <item name="android:navigationBarColor">@color/widget_konfig_grund</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

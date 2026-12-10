@@ -24,6 +24,10 @@
 
     
         <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     
 
     
@@ -196,5 +200,79 @@
         
 
         
+        <!--
+            Widgets, dauerhafte Fasten-Anzeige und das Kopplungs-Fenster.
+            Eigener Code neben der Trusted Web Activity: ein Widget läuft, wenn
+            die App geschlossen ist, und kann deshalb nicht aus dem Web kommen.
+        -->
+        <receiver
+            android:name=".widget.FastenWidget"
+            android:exported="false"
+            android:label="@string/widget_fasten_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_fasten_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.HeuteWidget"
+            android:exported="false"
+            android:label="@string/widget_heute_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_heute_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WasserWidget"
+            android:exported="false"
+            android:label="@string/widget_wasser_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_wasser_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WidgetAktion"
+            android:exported="false" />
+
+        <receiver
+            android:name=".widget.StartEmpfaenger"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".widget.FastenDienst"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Dauerhafte Fasten-Anzeige mit Restzeit in der Benachrichtigungsleiste" />
+        </service>
+
+        <activity
+            android:name=".widget.WidgetKonfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/widget_fasten_name"
+            android:theme="@style/WidgetKonfig">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
     </application>
 </manifest>

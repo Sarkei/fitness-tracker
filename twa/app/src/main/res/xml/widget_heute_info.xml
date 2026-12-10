@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heute-Widget: eine Zelle hoch, vier bis fünf breit. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.sarkei.fitness.widget.WidgetKonfigActivity"
+    android:description="@string/widget_heute_beschreibung"
+    android:initialLayout="@layout/widget_heute"
+    android:maxResizeWidth="420dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_heute_vorschau"
+    android:previewLayout="@layout/widget_heute"
+    android:resizeMode="horizontal"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wasser-Widget: eine Zelle hoch, vier bis fünf breit. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.sarkei.fitness.widget.WidgetKonfigActivity"
+    android:description="@string/widget_wasser_beschreibung"
+    android:initialLayout="@layout/widget_wasser"
+    android:maxResizeWidth="420dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_wasser_vorschau"
+    android:previewLayout="@layout/widget_wasser"
+    android:resizeMode="horizontal"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

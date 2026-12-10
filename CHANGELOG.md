@@ -4,6 +4,28 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.1.0] — 10.12.2026
+
+### Neu
+- **Drei Widgets für den Homescreen, jeweils 4x1** (eine Zelle hoch, vier bis fünf breit,
+  Breite frei ziehbar): Fasten mit Restzeit und Phasenknopf, Heute mit Kalorien/Protein/
+  Schritten, Wasser mit +250/+500. Sie laufen ohne geöffnete App.
+- **Dauerhafte Fasten-Anzeige** in der Benachrichtigungsleiste (Vordergrunddienst): laufende
+  Restzeit als Chronometer, Phasenfortschritt, Serie und ein Knopf zum Umschalten. Auf dem
+  Sperrbildschirm sichtbar, überlebt Neustart und App-Update.
+- **Geräte-Kopplung ohne Passwort:** sechsstelliger Code in Profil → Widgets & Sperrbildschirm,
+  im Widget eintippen, fertig. Das Token steckt nur als SHA-256 in der Datenbank und ist in der
+  App widerrufbar.
+- **`/api/widget`** als eigener Datenweg: `kopplung`, `paar`, `status`, `fasten`, `wasser`,
+  `geraete` (`server/widget-route.ts`, Tabellen `widget_geraete`, `widget_kodes`).
+
+### Geändert
+- Die App ist nicht mehr nur Trusted Web Activity: unter `twa/app/src/main/java/…/widget` liegt
+  eigener Android-Code für Widgets, Dienst, Kopplung. Gleiches Paket, gleiche Signatur, Version
+  weiter aus dem Tag.
+- Fastenstand wird serverseitig in Berliner Wandzeit gerechnet (Server läuft in UTC), damit
+  Widget und App dieselbe Phase zeigen.
+
 ## [Unreleased]
 
 ## [4.0.3] — 10.12.2026

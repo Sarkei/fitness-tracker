@@ -207,6 +207,7 @@ import {
 import type { BatchMigrationResult } from "./src/lib/server/migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "./server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "./server/benachrichtigungen";
+import { ensureWidgetSchema, widgetRouter } from "./server/widget-route";
 const { Pool } = pg;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -913,6 +914,7 @@ async function initDb(): Promise<void> {
   await pool.query(`ALTER TABLE meal_templates ADD COLUMN IF NOT EXISTS source VARCHAR(40) NOT NULL DEFAULT 'manual'`);
 
   await ensureNutritionSchema(pool);
+  await ensureWidgetSchema(pool as never);
 
   console.log("✅ Database schema ready");
 }
@@ -1290,6 +1292,16 @@ async function startServer(): Promise<void> {
     "/api/benachrichtigungen",
     requireAuth,
     benachrichtigungsRouter(pool as never, (req: Request) => (req as AuthRequest).userId ?? null),
+  );
+
+  /*
+   * Widgets und dauerhafte Benachrichtigung auf Android.
+   * Angemeldete Routen (Kopplungscode, Geräteliste) prüfen das JWT selbst,
+   * die Widget-Routen prüfen stattdessen das Geräte-Token.
+   */
+  app.use(
+    "/api/widget",
+    widgetRouter(pool as never, requireAuth as never, (req: Request) => (req as AuthRequest).userId ?? null),
   );
 
   // ── Health ────────────────────────────────────────────────────────────────

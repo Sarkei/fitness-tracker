@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Fasten-Widget, 4x1 (eine Zelle hoch, vier bis fünf breit).
+
+    Die Höhe ist der Engpass: eine Zelle sind rund 40 dp, deshalb genau eine
+    Textzeile plus 3-dp-Balken. Der Countdown ist ein Chronometer, das ohne
+    Rechenlast herunterzählt — kein Sekundentakt im Hintergrund.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_fasten_wurzel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_flaeche"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingStart="10dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="4dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/w_fasten_kopf"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/widget_fasten_leer"
+            android:textColor="@color/widget_leise"
+            android:textSize="10.5sp" />
+
+        <Chronometer
+            android:id="@+id/w_fasten_uhr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:countDown="true"
+            android:format="%s"
+            android:textColor="@color/widget_tinte"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_fasten_knopf"
+            android:layout_width="wrap_content"
+            android:layout_height="24dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/widget_knopf"
+            android:gravity="center"
+            android:minWidth="44dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="@string/widget_fasten_umschalten"
+            android:textColor="@color/widget_auf_akzent"
+            android:textSize="10.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ProgressBar
+        android:id="@+id/w_fasten_balken_fast"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="3dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressBackgroundTint="@color/widget_spur"
+        android:progressTint="@color/widget_glut" />
+
+    <ProgressBar
+        android:id="@+id/w_fasten_balken_essen"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_marginTop="3dp"
+        android:max="1000"
+        android:progress="0"
+        android:progressBackgroundTint="@color/widget_spur"
+        android:progressTint="@color/widget_lagune"
+        android:visibility="gone" />
+</LinearLayout>

@@ -56,6 +56,7 @@ import { persistTheme } from '@/src/lib/themePreference';
 import { resolveUserNameFields, validateNameParts } from '@/src/lib/userName';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import PushKarte from './PushKarte';
+import WidgetKarte from './WidgetKarte';
 import FastingSettings from './FastingSettings';
 
 // ─── TDEE Calculator (Mifflin-St-Jeor) ───────────────────────────────────────
@@ -1048,6 +1049,7 @@ export default function ProfilePage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
           <Abschnitt titel="Benachrichtigungen" />
           <PushKarte beschreibung="Nachrichten aufs Handy, auch wenn die App geschlossen ist." />
+          <WidgetKarte />
         </div>
 
         {/* ── Darstellung ───────────────────────────────────────────────── */}

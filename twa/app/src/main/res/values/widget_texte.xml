@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Texte der Widgets, der Kopplung und der Fasten-Benachrichtigung.
+    Eigene Datei, damit ein erneutes Erzeugen der bubblewrap-Dateien sie nicht
+    überschreibt.
+-->
+<resources>
+    <!-- Widget-Auswahl im Launcher -->
+    <string name="widget_fasten_name">Fasten</string>
+    <string name="widget_fasten_beschreibung">Fastenzeit, Restzeit und Phasenwechsel — eine Zeile hoch</string>
+    <string name="widget_heute_name">Heute</string>
+    <string name="widget_heute_beschreibung">Kalorien, Protein und Schritte des Tages</string>
+    <string name="widget_wasser_name">Wasser</string>
+    <string name="widget_wasser_beschreibung">Tagesstand und zwei Knöpfe zum Nachtragen</string>
+
+    <!-- Anzeigezustände -->
+    <string name="widget_fasten_leer">Kein Fastenplan</string>
+    <string name="widget_fasten_umschalten">Essen</string>
+    <string name="widget_fasten_starten">Fasten</string>
+    <string name="widget_fasten_einrichten">Einrichten</string>
+    <string name="widget_heute_leer">Keine Daten</string>
+    <string name="widget_heute_protein">P –</string>
+    <string name="widget_heute_schritte">– Schritte</string>
+    <string name="widget_wasser_leer">Noch nichts getrunken</string>
+    <string name="widget_wasser_250">+250</string>
+    <string name="widget_wasser_500">+500</string>
+    <string name="widget_nicht_gekoppelt">Nicht gekoppelt — Profil öffnen</string>
+
+    <!-- Kopplungs-Fenster -->
+    <string name="konfig_titel">Fitness verbinden</string>
+    <string name="konfig_erklaerung">Widgets und die Fasten-Anzeige laufen ohne geöffnete App. Dafür brauchen sie einen Code aus der App: Profil → Widgets &amp; Sperrbildschirm → Kopplungscode erzeugen.</string>
+    <string name="konfig_code_feld">Sechsstelliger Code</string>
+    <string name="konfig_verbinden">Verbinden</string>
+    <string name="konfig_fertig">Fertig</string>
+    <string name="konfig_trennen">Trennen</string>
+    <string name="konfig_verbunden">Verbunden als %1$s</string>
+    <string name="konfig_code_falsch">Code unbekannt oder abgelaufen. In der App neu erzeugen.</string>
+    <string name="konfig_netz_fehler">Keine Verbindung zum Server.</string>
+    <string name="konfig_berechtigung_fehler">Ohne Erlaubnis für Benachrichtigungen bleibt die Anzeige aus. Nachholbar in den Android-Einstellungen unter Benachrichtigungen.</string>
+    <string name="konfig_benachrichtigung">Dauerhafte Fasten-Anzeige in der Benachrichtigungsleiste</string>
+    <string name="konfig_benachrichtigung_hinweis">Läuft ohne geöffnete App: Restzeit, Phasenfortschritt und ein Knopf zum Umschalten. Akku-Last ist vernachlässigbar, die Uhr rechnet im System.</string>
+
+    <!-- Benachrichtigung -->
+    <string name="kanal_fasten">Fasten-Anzeige</string>
+    <string name="kanal_fasten_beschreibung">Dauerhafte Anzeige der Fastenzeit mit Restzeit</string>
+    <string name="benachrichtigung_titel_fasten">Fastenzeit</string>
+    <string name="benachrichtigung_titel_essen">Essensfenster</string>
+    <string name="benachrichtigung_umschalten_essen">Essen einleiten</string>
+    <string name="benachrichtigung_umschalten_fasten">Fasten starten</string>
+    <string name="benachrichtigung_bis">bis %1$s</string>
+    <string name="benachrichtigung_serie">bis %1$s · Tag %2$d</string>
+    <string name="benachrichtigung_oeffnen">Öffnen</string>
+    <string name="benachrichtigung_kein_plan">Kein Fastenplan im Profil hinterlegt</string>
+</resources>
