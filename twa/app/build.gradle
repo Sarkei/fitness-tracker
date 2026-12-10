@@ -57,8 +57,8 @@ android {
         applicationId "com.sarkei.fitness"
         minSdkVersion 24
         targetSdkVersion 36
-        versionCode 40405
-        versionName "4.4.5"
+        versionCode 40406
+        versionName "4.4.6"
 
         // The name for the application
         resValue "string", "appName", twaManifest.name

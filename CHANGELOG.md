@@ -4,6 +4,23 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.6] — 10.12.2026
+
+### Neu
+- **Die App aktualisiert sich selbst.** Bisher war jede neue Fassung ein Handarbeits-Schritt: der
+  Streifen „Neue Version verfügbar" lädt nur das Web-Bundle neu, Widgets, Benachrichtigungen und
+  das Erfassungs-Fenster hängen aber in der APK und blieben auf dem Stand der Installation. Jetzt
+  sieht die App beim Start (höchstens einmal pro Stunde) in den GitHub-Releases nach und meldet
+  sich mit einer Benachrichtigung, wenn eine neue Fassung bereitliegt. Ein Tipp lädt die APK und
+  übergibt sie dem System-Installer. Ein Bestätigungstipp bleibt — Android erlaubt keiner App, sich
+  selbst zu ersetzen. Gleiche Signatur, deshalb installiert Android drüber und alle Daten bleiben.
+- **Profil → App zeigt beide Fassungen:** „Installiert 4.2.0" (APK) neben „Unterwegs 4.4.6" (Web)
+  mit Etikett „Update da" oder „aktuell". Die APK gibt ihre Fassung beim Start als `?apk=` an die
+  Seite weiter — damit ist ohne Suchen in den Android-Einstellungen klar, was auf dem Handy läuft.
+- **Ein Knopf für den ganzen Weg:** „Auf 4.4.6 aktualisieren" öffnet über `fitness://update` ein
+  natives Fenster, das die neueste APK holt, den Fortschritt zeigt und den Installer startet. Fehlt
+  noch „Unbekannte Apps installieren", führt derselbe Knopf in die Einstellung dafür.
+
 ## [4.4.5] — 10.12.2026
 
 ### Geändert

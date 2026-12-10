@@ -20,6 +20,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 
+import com.sarkei.fitness.update.Aktualisierung;
+import com.sarkei.fitness.update.UpdateHinweis;
 
 
 public class LauncherActivity
@@ -47,8 +49,25 @@ public class LauncherActivity
         // Get the original launch Url.
         Uri uri = super.getLaunchingUrl();
 
-        
+        /*
+         * Das Web-Bundle kennt seine eigene Fassung, die installierte APK
+         * nicht. Deshalb kommt sie als Parameter mit — nur so kann das Profil
+         * "App 4.2.0 · Web 4.4.5" schreiben und das Update anbieten.
+         */
+        String version = Aktualisierung.eigeneVersion(this);
+        if (version == null || version.isEmpty()) {
+            return uri;
+        }
+        return uri.buildUpon()
+                .appendQueryParameter("apk", version)
+                .appendQueryParameter("apkc", String.valueOf(Aktualisierung.eigenerCode(this)))
+                .build();
+    }
 
-        return uri;
+    @Override
+    protected void onStart() {
+        super.onStart();
+        /* Einmal still nachsehen, ob auf GitHub eine neuere Fassung liegt. */
+        UpdateHinweis.pruefeLeise(this);
     }
 }

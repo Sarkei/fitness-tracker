@@ -63,6 +63,7 @@ import { persistTheme } from '@/src/lib/themePreference';
 import { resolveUserNameFields, validateNameParts } from '@/src/lib/userName';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import PushKarte from './PushKarte';
+import UpdateKarte from './UpdateKarte';
 import WidgetKarte from './WidgetKarte';
 import FastingSettings from './FastingSettings';
 
@@ -915,6 +916,7 @@ export default function ProfilePage() {
       {/* ── App ───────────────────────────────────────────────────────────── */}
       <section id="profil-app" style={ABSCHNITT}>
         <Abschnitt titel="App" aktion={<Palette size={15} style={{ color: 'var(--muted)' }} aria-hidden />} />
+        <UpdateKarte />
         <Karte>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Palette size={16} style={{ color: 'var(--accent)' }} aria-hidden />
