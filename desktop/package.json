@@ -1,11 +1,12 @@
 {
   "name": "fitness",
   "productName": "Fitness",
-  "version": "1.0.0",
+  "version": "4.0.1",
   "description": "Fitness als Windows-Anwendung",
   "main": "main.js",
   "author": {
-    "name": "Sarkei"
+    "name": "Sarkei",
+    "email": "sarkei@users.noreply.github.com"
   },
   "license": "UNLICENSED",
   "private": true,
