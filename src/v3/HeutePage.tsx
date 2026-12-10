@@ -510,7 +510,7 @@ export default function HeutePage() {
               max={budget}
               groesse={74}
               dicke={8}
-              verlauf="violett"
+              verlauf="sonne"
               ariaLabel={`${zahl(sum.kcal)} von ${zahl(budget)} Kilokalorien`}
             >
               <span className="a-ring__zahl" style={{ fontSize: 16 }}>

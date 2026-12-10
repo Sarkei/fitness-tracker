@@ -196,7 +196,7 @@ export function Ring({
   groesse = 140,
   dicke = 12,
   farbe,
-  verlauf = 'mint',
+  verlauf = 'glut',
   children,
   ariaLabel,
 }: {
@@ -205,7 +205,7 @@ export function Ring({
   groesse?: number;
   dicke?: number;
   farbe?: string;
-  verlauf?: 'mint' | 'cyan' | 'violett' | 'warm' | 'still';
+  verlauf?: 'glut' | 'iris' | 'lagune' | 'sonne' | 'still' | 'mint' | 'cyan' | 'violett' | 'warm';
   children?: ReactNode;
   ariaLabel?: string;
 }) {
@@ -215,14 +215,19 @@ export function Ring({
   const radius = (groesse - dicke) / 2;
   const umfang = 2 * Math.PI * radius;
 
+  /* Die alten Namen bleiben als Alias, damit vorhandene Seiten weiterlaufen. */
   const paare: Record<string, [string, string]> = {
-    mint: ['var(--a-mint)', 'var(--a-cyan)'],
-    cyan: ['var(--a-cyan)', 'var(--a-violett)'],
-    violett: ['var(--a-violett)', 'var(--a-cyan)'],
-    warm: ['var(--a-gelb)', 'var(--a-koralle)'],
+    glut: ['var(--a-glut)', 'var(--a-sonne)'],
+    iris: ['var(--a-iris)', 'var(--a-lagune)'],
+    lagune: ['var(--a-lagune)', 'var(--a-iris)'],
+    sonne: ['var(--a-sonne)', 'var(--a-glut)'],
     still: ['var(--a-muted)', 'var(--a-muted)'],
+    mint: ['var(--a-glut)', 'var(--a-sonne)'],
+    cyan: ['var(--a-lagune)', 'var(--a-iris)'],
+    violett: ['var(--a-iris)', 'var(--a-lagune)'],
+    warm: ['var(--a-sonne)', 'var(--a-beere)'],
   };
-  const [von, bis] = paare[verlauf] ?? paare.mint;
+  const [von, bis] = paare[verlauf] ?? paare.glut;
 
   return (
     <div
@@ -258,7 +263,7 @@ export function Ring({
           initial={ruhig ? { strokeDashoffset: umfang * (1 - anteil) } : { strokeDashoffset: umfang }}
           animate={{ strokeDashoffset: umfang * (1 - anteil) }}
           transition={ruhig ? { duration: 0 } : { type: 'spring', stiffness: 42, damping: 14, mass: 0.9 }}
-          style={anteil > 0 ? { filter: 'drop-shadow(0 0 10px color-mix(in srgb, var(--a-mint) 30%, transparent))' } : undefined}
+          style={anteil > 0 ? { filter: 'drop-shadow(0 0 10px color-mix(in srgb, var(--a-glut) 34%, transparent))' } : undefined}
         />
       </svg>
       <div className="a-ring__inhalt">{children}</div>
@@ -366,8 +371,8 @@ export function Segment<T extends string>({
                   position: 'absolute',
                   inset: 0,
                   borderRadius: 'var(--a-r-pill)',
-                  background: 'var(--a-flaeche)',
-                  boxShadow: '0 1px 3px rgb(0 0 0 / 0.12)',
+                  background: 'var(--a-verlauf-held)',
+                  boxShadow: 'var(--a-glut-schatten)',
                 }}
               />
             ) : null}
@@ -563,7 +568,7 @@ export function Abschnitt({ titel, aktion }: { titel: string; aktion?: ReactNode
 }
 
 /* ------------------------------------------------------------ Larifari? */
-export function Badge({ children, ton = 'mint' }: { children: ReactNode; ton?: 'mint' | 'warm' | 'still' }) {
+export function Badge({ children, ton = 'glut' }: { children: ReactNode; ton?: 'glut' | 'mint' | 'warm' | 'still' }) {
   return (
     <span className={`a-badge${ton === 'warm' ? ' a-badge--warm' : ton === 'still' ? ' a-badge--still' : ''}`}>
       {children}
@@ -575,7 +580,7 @@ export function Badge({ children, ton = 'mint' }: { children: ReactNode; ton?: '
 export function Sparkline({
   werte,
   hoehe = 64,
-  farbe = 'var(--a-mint)',
+  farbe = 'var(--a-glut)',
   fuellung = true,
   ariaLabel,
 }: {

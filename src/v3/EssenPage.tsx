@@ -262,7 +262,7 @@ export default function EssenPage() {
             max={zielKcal}
             groesse={140}
             dicke={11}
-            verlauf="violett"
+            verlauf="sonne"
             ariaLabel={`${zahl(sum.kcal)} von ${zahl(zielKcal)} Kilokalorien`}
           >
             <span className="a-ring__zahl" style={{ fontSize: 38 }}>{zahl(Math.abs(offen))}</span>

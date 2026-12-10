@@ -557,7 +557,7 @@ export default function EinheitPage() {
       />
 
       {/* Kennzahlen: die erste ist der Held, der Rest in zwei Spalten. */}
-      <Karte variante="gross">
+      <Karte variante="gross" className="p-hero">
         <div className="p-raster p-raster--auto">
           {distanzKm != null ? (
             <Kennzahl label="Distanz" wert={distanzKm.toFixed(2)} einheit="km" held />

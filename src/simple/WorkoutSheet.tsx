@@ -264,6 +264,10 @@ export default function WorkoutSheet({
           maxWidth: 760,
           width: '100%',
           margin: '0 auto',
+          background: 'color-mix(in srgb, var(--a-bg) 78%, transparent)',
+          backdropFilter: 'blur(16px) saturate(1.3)',
+          WebkitBackdropFilter: 'blur(16px) saturate(1.3)',
+          borderBottom: '1px solid var(--a-linie)',
         }}
       >
         <button type="button" className="p-ikonknopf" onClick={onClose} aria-label="Training schließen">
@@ -302,8 +306,8 @@ export default function WorkoutSheet({
                 flex: 1,
                 height: 4,
                 borderRadius: 999,
-                background: s.erledigt ? 'var(--akzent-flaeche)' : ui === aktiv && si === satzIndex ? 'var(--accent)' : 'var(--surface-3)',
-                opacity: s.erledigt ? 1 : ui === aktiv && si === satzIndex ? 0.6 : 1,
+                background: s.erledigt ? 'var(--a-glut)' : ui === aktiv && si === satzIndex ? 'var(--a-sonne)' : 'var(--a-flaeche-3)',
+                boxShadow: ui === aktiv && si === satzIndex ? '0 0 10px color-mix(in srgb, var(--a-sonne) 55%, transparent)' : undefined,
               }}
             />
           )),
@@ -350,7 +354,7 @@ export default function WorkoutSheet({
           </Ring>
         </div>
 
-        <div className="p-raster p-raster--2" style={{ gap: 10 }}>
+        <div className="p-raster p-raster--2 spieler-felder" style={{ gap: 10 }}>
           <div className="p-karte" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, padding: 14 }}>
             <span className="p-kennzahl__label">Gewicht</span>
             <Stepper
@@ -379,8 +383,8 @@ export default function WorkoutSheet({
         </div>
 
         {alleFertig ? (
-          <div className="p-karte" style={{ background: 'var(--accent-soft)', borderColor: 'transparent' }}>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: 'var(--accent-ink)' }}>
+          <div className="p-karte" style={{ background: 'var(--a-glut-weich)', borderColor: 'color-mix(in srgb, var(--a-glut) 40%, transparent)' }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 620, color: 'var(--a-glut)' }}>
               Alle Sätze stehen. Einheit abschließen und speichern.
             </p>
           </div>
@@ -394,8 +398,8 @@ export default function WorkoutSheet({
           alignItems: 'center',
           gap: 10,
           padding: '10px 16px calc(16px + env(safe-area-inset-bottom, 0px))',
-          borderTop: '1px solid var(--line)',
-          background: 'var(--surface)',
+          borderTop: '1px solid var(--a-linie)',
+          background: 'color-mix(in srgb, var(--a-flaeche) 92%, var(--a-bg))',
           maxWidth: 760,
           width: '100%',
           margin: '0 auto',
@@ -416,7 +420,7 @@ export default function WorkoutSheet({
         </button>
 
         <Knopf
-          variante="tinte"
+          variante="voll"
           gross
           style={{ flex: 1 }}
           onClick={alleFertig ? () => setFertigOffen(true) : satzAbschliessen}
@@ -447,7 +451,7 @@ export default function WorkoutSheet({
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgb(10 14 11 / 0.5)',
+            background: 'rgb(12 8 14 / 0.55)',
             backdropFilter: 'blur(3px)',
             display: 'flex',
             alignItems: 'flex-end',
@@ -460,10 +464,11 @@ export default function WorkoutSheet({
               width: '100%',
               maxWidth: 560,
               margin: '0 12px 12px',
-              borderRadius: 26,
+              borderRadius: 'var(--a-r-xl)',
               padding: 22,
-              background: 'var(--surface)',
-              boxShadow: 'var(--ds-shadow-lg)',
+              background: 'var(--a-flaeche)',
+              border: '1px solid var(--a-linie-stark)',
+              boxShadow: 'var(--a-schatten)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -477,13 +482,13 @@ export default function WorkoutSheet({
               <span className="p-ring__zahl" style={{ fontSize: 36 }}>{mmss(pause)}</span>
             </Ring>
             <div style={{ display: 'flex', gap: 8, width: '100%' }}>
-              <Knopf variante="rand" style={{ flex: 1 }} onClick={() => setPause((p) => p + 15)}>
+              <Knopf variante="rand" style={{ flex: '1 1 0', minWidth: 0, padding: '0 10px' }} onClick={() => setPause((p) => p + 15)}>
                 +15 s
               </Knopf>
-              <Knopf variante="rand" style={{ flex: 1 }} onClick={() => setPause((p) => Math.max(0, p - 15))}>
+              <Knopf variante="rand" style={{ flex: '1 1 0', minWidth: 0, padding: '0 10px' }} onClick={() => setPause((p) => Math.max(0, p - 15))}>
                 −15 s
               </Knopf>
-              <Knopf variante="voll" style={{ flex: 1.4 }} onClick={() => setPausenOffen(false)}>
+              <Knopf variante="voll" style={{ flex: '1.3 1 0', minWidth: 0, padding: '0 10px' }} onClick={() => setPausenOffen(false)}>
                 <SkipForward size={16} /> Weiter
               </Knopf>
             </div>

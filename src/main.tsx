@@ -7,8 +7,8 @@ import './styles/puls.css';
 import './styles/shell.css';
 import './styles/fasting.css';
 import './styles/auth.css';
-/* Gestaltungsschicht 3.0 — muss nach den alten Schichten stehen, damit sie gewinnt. */
-import './styles/aurora.css';
+/* Gestaltungsschicht 4.0 (Solar) — muss nach den alten Schichten stehen, damit sie gewinnt. */
+import './styles/solar.css';
 import { applyTheme, getStoredTheme } from './lib/themePreference.ts';
 import { AiCapabilitiesProvider } from './lib/AiCapabilitiesContext.tsx';
 import { isDemoMode, markDemoMode } from './lib/demoMode.ts';
@@ -36,7 +36,7 @@ if ('serviceWorker' in navigator && !location.hostname.startsWith('localhost')) 
  */
 function syncStatusBarColor(): void {
   const dunkel = document.documentElement.classList.contains('dark');
-  const farbe = dunkel ? '#0b0f0c' : '#f4f2ee';
+  const farbe = dunkel ? '#0c0a10' : '#fbf7f2';
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');
@@ -94,8 +94,8 @@ function startUpdateWatcher(): void {
       'padding:10px 16px',
       'border-radius:999px',
       'font:600 13px/1.3 Inter, system-ui, sans-serif',
-      'color:#062119',
-      'background:#5ac697',
+      'color:#1d0800',
+      'background:linear-gradient(135deg,#ff6a3d,#ffb03a)',
       'box-shadow:0 10px 30px -12px rgba(60,50,40,.45)',
       'cursor:pointer',
     ].join(';');

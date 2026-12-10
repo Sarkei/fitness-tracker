@@ -1,18 +1,19 @@
 /* ==========================================================================
-   aurora.css — Gestaltungsschicht 3.0
+   solar.css — Gestaltungsschicht 4.0 („Solar")
 
-   Warum eine neue Schicht: Die alten Schichten (tokens-2026, geruest, shell,
-   puls) stapeln vier Generationen übereinander. Jede überschreibt die vorige
-   teilweise, deshalb sah am Ende alles gleich aus: gleiche Karte, gleicher
-   Radius, gleicher Schatten. Hier gibt es genau eine Wahrheit pro Rolle.
+   Die dritte Schicht hat das Gerüst gebaut (Bento, Held, Glas), blieb aber
+   farblich bei Minze. Diese Fassung löst das Farbkonzept: warmes Graphit als
+   Grund, Glut als einziger Handlungsakzent, Sonne als Begleiter, Iris und
+   Lagune für Daten. Kein Grün mehr als Leitfarbe.
 
    Aufbau:
    1. Tokens (hell und dunkel getrennt, gleiche Namen)
-   2. Grundfläche mit Farbwolken
-   3. Karten, Bento-Raster, Held-Elemente
+   2. Grundfläche: Glut- und Iris-Wolken über warmem Graphit
+   3. Karten, Bento-Raster, Held-Elemente, Glutkante
    4. Bedienelemente
    5. Navigation (schwebende Glas-Leiste, Schiene am Rechner)
-   6. Bewegung, Zustände, Barrierefreiheit
+   6. Bestandsschicht: p-…-Klassen der älteren Seiten folgen denselben Tokens
+   7. Bewegung, Zustände, Barrierefreiheit
 
    Regel: Komponenten setzen Klassen, keine Hex-Werte. Alles Farbe kommt aus
    var(--a-…), alles Maß aus den Raster-Variablen.
@@ -22,10 +23,10 @@
 :root {
   /* Maß */
   --a-raster: 4px;
-  --a-r-sm: 12px;
-  --a-r-md: 18px;
-  --a-r-lg: 26px;
-  --a-r-xl: 34px;
+  --a-r-sm: 14px;
+  --a-r-md: 20px;
+  --a-r-lg: 28px;
+  --a-r-xl: 38px;
   --a-r-pill: 999px;
 
   /* Bewegung */
@@ -38,111 +39,137 @@
   /* Berührfläche */
   --a-ziel: 44px;
 
-  /* Akzente, die in beiden Modi gleich heißen (Farbton je Modus darunter) */
-  --a-verlauf-held: linear-gradient(140deg, var(--a-mint), var(--a-cyan));
-  --a-verlauf-aurora: linear-gradient(135deg, var(--a-mint) 0%, var(--a-cyan) 42%, var(--a-violett) 100%);
-  --a-verlauf-warm: linear-gradient(135deg, var(--a-gelb), var(--a-koralle));
+  /* Verläufe: die Signatur der Schicht */
+  --a-verlauf-held: linear-gradient(135deg, var(--a-glut), var(--a-sonne));
+  --a-verlauf-aurora: linear-gradient(135deg, var(--a-glut) 0%, var(--a-sonne) 48%, var(--a-iris) 100%);
+  --a-verlauf-warm: linear-gradient(135deg, var(--a-sonne), var(--a-glut));
+  --a-verlauf-kuhl: linear-gradient(135deg, var(--a-iris), var(--a-lagune));
 }
 
 /* --- Dunkel (Standard) -------------------------------------------------- */
+/* Die Selektoren entsprechen genau denen von design/farben.css (gleiche
+   Spezifität), damit diese Schicht die Grundflächen sicher gewinnt. */
 html[data-theme='dark'],
 html.dark,
+:root:not([data-theme='light']),
 html:not([data-theme='light']) {
-  --a-bg: #07090c;
-  --a-bg-tief: #04060a;
-  --a-flaeche: #0e131a;
-  --a-flaeche-2: #141b23;
-  --a-flaeche-3: #1c2530;
-  --a-ink: #eef3f7;
-  --a-ink-leise: #b6c2cd;
-  --a-muted: #8d9baa;
+  /* Flächen: warmes Graphit mit Violettstich */
+  --a-bg: #0c0a10;
+  --a-bg-tief: #07060a;
+  --a-flaeche: #16131c;
+  --a-flaeche-2: #1e1a26;
+  --a-flaeche-3: #292232;
+  --a-ink: #f8f4f7;
+  --a-ink-leise: #cfc5d6;
+  --a-muted: #9a8ea6;
   --a-linie: rgb(255 255 255 / 0.075);
-  --a-linie-stark: rgb(255 255 255 / 0.14);
+  --a-linie-stark: rgb(255 255 255 / 0.15);
 
-  --a-mint: #5beaa8;
-  --a-cyan: #49c8f2;
-  --a-violett: #a78bfa;
-  --a-koralle: #ff8f6b;
-  --a-gelb: #ffd166;
-  --a-rot: #ff7a6b;
+  /* Farben: Glut führt, Sonne begleitet, Iris und Lagune trennen Daten */
+  --a-glut: #ff6a3d;
+  --a-sonne: #ffb03a;
+  --a-iris: #a274ff;
+  --a-lagune: #33dfc4;
+  --a-beere: #ff5c9d;
+  --a-rot: #ff5566;
 
-  --a-mint-weich: rgb(91 234 168 / 0.14);
-  --a-cyan-weich: rgb(73 200 242 / 0.14);
-  --a-violett-weich: rgb(167 139 250 / 0.14);
-  --a-koralle-weich: rgb(255 143 107 / 0.14);
-  --a-gelb-weich: rgb(255 209 102 / 0.14);
+  --a-glut-weich: rgb(255 106 61 / 0.16);
+  --a-sonne-weich: rgb(255 176 58 / 0.15);
+  --a-iris-weich: rgb(162 116 255 / 0.15);
+  --a-lagune-weich: rgb(51 223 196 / 0.14);
+  --a-beere-weich: rgb(255 92 157 / 0.15);
 
-  --a-glas: rgb(14 19 26 / 0.66);
+  --a-glas: rgb(22 19 28 / 0.7);
   --a-glas-rand: rgb(255 255 255 / 0.1);
-  --a-schatten: 0 24px 60px -34px rgb(0 0 0 / 0.95);
-  --a-schatten-hell: 0 10px 30px -22px rgb(0 0 0 / 0.9);
-  --a-glanz: inset 0 1px 0 rgb(255 255 255 / 0.06);
-  --a-wolke-1: rgb(73 200 242 / 0.2);
-  --a-wolke-2: rgb(91 234 168 / 0.16);
-  --a-wolke-3: rgb(167 139 250 / 0.17);
+  --a-schatten: 0 28px 64px -34px rgb(0 0 0 / 0.95);
+  --a-schatten-hell: 0 12px 32px -22px rgb(0 0 0 / 0.9);
+  --a-glanz: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  --a-glut-schatten: 0 18px 42px -20px rgb(255 106 61 / 0.5);
+  --a-wolke-1: rgb(255 106 61 / 0.17);
+  --a-wolke-2: rgb(162 116 255 / 0.15);
+  --a-wolke-3: rgb(255 176 58 / 0.1);
 
-  /* Alte Namen weiter bedienen, damit Bestandsseiten mitziehen */
+  /* Brücke zu den Bestandsklassen der älteren Schichten */
   --bg: var(--a-bg);
   --surface: var(--a-flaeche);
   --surface-2: var(--a-flaeche-2);
   --surface-3: var(--a-flaeche-3);
   --ink: var(--a-ink);
   --muted: var(--a-muted);
+  --placeholder: var(--a-muted);
   --line: var(--a-linie);
   --line-strong: var(--a-linie-stark);
-  --accent: var(--a-mint);
-  --accent-hover: #7ff0bd;
-  --accent-soft: var(--a-mint-weich);
-  --accent-ink: #c9ffe4;
-  --on-accent: #04120b;
+  --accent: var(--a-glut);
+  --accent-hover: #ff8a63;
+  --accent-soft: var(--a-glut-weich);
+  --accent-ink: #ffd8c7;
+  --on-accent: #1d0800;
+  --akzent-flaeche: var(--a-glut);
+  --auf-akzent: #1d0800;
   --danger: var(--a-rot);
-  --warn: var(--a-gelb);
-  --success: var(--a-mint);
+  --danger-soft: rgb(255 85 102 / 0.15);
+  --warn: var(--a-sonne);
+  --warn-soft: var(--a-sonne-weich);
+  --success: var(--a-lagune);
+  --success-soft: var(--a-lagune-weich);
   --radius: var(--a-r-sm);
   --radius-lg: var(--a-r-md);
   --radius-xl: var(--a-r-lg);
+  --radius-pill: var(--a-r-pill);
   --kante: var(--a-linie);
   --kante-stark: var(--a-linie-stark);
   --glas: var(--a-glas);
+  --glas-flaeche: var(--a-glas);
+  --glas-kante: var(--a-glas-rand);
+  --glas-schatten: 0 10px 28px -14px rgb(0 0 0 / 0.85);
+  --makro-protein: var(--a-sonne);
+  --makro-carbs: var(--a-iris);
+  --makro-fett: var(--a-lagune);
+  --ki-flaeche: #1a1520;
+  --ki-ink: #f6f1f4;
+  --ki-muted: #a99db4;
 
   color-scheme: dark;
 }
 
 /* --- Hell --------------------------------------------------------------- */
 html[data-theme='light']:not(.dark),
-html.light:not(.dark) {
-  --a-bg: #eaeef3;
-  --a-bg-tief: #e2e8ef;
+html.light:not(.dark),
+[data-theme='light']:not(.dark) {
+  /* Warmes Papier statt kühlem Grau */
+  --a-bg: #fbf7f2;
+  --a-bg-tief: #f3ece4;
   --a-flaeche: #ffffff;
-  --a-flaeche-2: #f0f3f7;
-  --a-flaeche-3: #e3e9ef;
-  --a-ink: #0a1016;
-  --a-ink-leise: #2c3844;
-  --a-muted: #5f6d7c;
-  --a-linie: rgb(9 14 20 / 0.09);
-  --a-linie-stark: rgb(9 14 20 / 0.16);
+  --a-flaeche-2: #f8f1ea;
+  --a-flaeche-3: #eee3d8;
+  --a-ink: #171012;
+  --a-ink-leise: #3b3036;
+  --a-muted: #6f6068;
+  --a-linie: rgb(23 16 18 / 0.09);
+  --a-linie-stark: rgb(23 16 18 / 0.17);
 
-  --a-mint: #068a5c;
-  --a-cyan: #0a7ea8;
-  --a-violett: #6741d9;
-  --a-koralle: #c8492a;
-  --a-gelb: #a97400;
-  --a-rot: #c03a2b;
+  --a-glut: #d93f12;
+  --a-sonne: #a56200;
+  --a-iris: #5b34d8;
+  --a-lagune: #08776b;
+  --a-beere: #bd2f6d;
+  --a-rot: #c33345;
 
-  --a-mint-weich: rgb(6 138 92 / 0.1);
-  --a-cyan-weich: rgb(10 126 168 / 0.1);
-  --a-violett-weich: rgb(103 65 217 / 0.1);
-  --a-koralle-weich: rgb(200 73 42 / 0.1);
-  --a-gelb-weich: rgb(169 116 0 / 0.12);
+  --a-glut-weich: rgb(217 63 18 / 0.1);
+  --a-sonne-weich: rgb(165 98 0 / 0.11);
+  --a-iris-weich: rgb(91 52 216 / 0.1);
+  --a-lagune-weich: rgb(8 119 107 / 0.1);
+  --a-beere-weich: rgb(189 47 109 / 0.1);
 
-  --a-glas: rgb(255 255 255 / 0.72);
-  --a-glas-rand: rgb(9 14 20 / 0.08);
-  --a-schatten: 0 26px 60px -38px rgb(10 16 22 / 0.5);
-  --a-schatten-hell: 0 10px 26px -20px rgb(10 16 22 / 0.4);
-  --a-glanz: inset 0 1px 0 rgb(255 255 255 / 0.9);
-  --a-wolke-1: rgb(10 126 168 / 0.18);
-  --a-wolke-2: rgb(6 138 92 / 0.15);
-  --a-wolke-3: rgb(103 65 217 / 0.12);
+  --a-glas: rgb(255 255 255 / 0.74);
+  --a-glas-rand: rgb(23 16 18 / 0.08);
+  --a-schatten: 0 28px 60px -38px rgb(74 34 20 / 0.42);
+  --a-schatten-hell: 0 10px 26px -20px rgb(74 34 20 / 0.26);
+  --a-glanz: inset 0 1px 0 rgb(255 255 255 / 0.95);
+  --a-glut-schatten: 0 16px 34px -18px rgb(217 63 18 / 0.42);
+  --a-wolke-1: rgb(217 63 18 / 0.14);
+  --a-wolke-2: rgb(91 52 216 / 0.1);
+  --a-wolke-3: rgb(255 176 58 / 0.18);
 
   --bg: var(--a-bg);
   --surface: var(--a-flaeche);
@@ -150,22 +177,38 @@ html.light:not(.dark) {
   --surface-3: var(--a-flaeche-3);
   --ink: var(--a-ink);
   --muted: var(--a-muted);
+  --placeholder: var(--a-muted);
   --line: var(--a-linie);
   --line-strong: var(--a-linie-stark);
-  --accent: var(--a-mint);
-  --accent-hover: #046b47;
-  --accent-soft: var(--a-mint-weich);
-  --accent-ink: #043c28;
-  --on-accent: #ffffff;
+  --accent: var(--a-glut);
+  --accent-hover: #b8330c;
+  --accent-soft: var(--a-glut-weich);
+  --accent-ink: #6b1c05;
+  --on-accent: #2a0b00;
+  --akzent-flaeche: #e8501f;
+  --auf-akzent: #2a0b00;
   --danger: var(--a-rot);
-  --warn: var(--a-gelb);
-  --success: var(--a-mint);
+  --danger-soft: rgb(195 51 69 / 0.1);
+  --warn: var(--a-sonne);
+  --warn-soft: var(--a-sonne-weich);
+  --success: var(--a-lagune);
+  --success-soft: var(--a-lagune-weich);
   --radius: var(--a-r-sm);
   --radius-lg: var(--a-r-md);
   --radius-xl: var(--a-r-lg);
+  --radius-pill: var(--a-r-pill);
   --kante: var(--a-linie);
   --kante-stark: var(--a-linie-stark);
   --glas: var(--a-glas);
+  --glas-flaeche: var(--a-glas);
+  --glas-kante: var(--a-glas-rand);
+  --glas-schatten: 0 8px 24px -12px rgb(74 34 20 / 0.28);
+  --makro-protein: var(--a-sonne);
+  --makro-carbs: var(--a-iris);
+  --makro-fett: var(--a-lagune);
+  --ki-flaeche: #17121b;
+  --ki-ink: #f7f2f5;
+  --ki-muted: #a99db4;
 
   color-scheme: light;
 }
@@ -294,8 +337,8 @@ a.a-karte:active { transform: scale(0.988); }
   padding: 20px;
   border-radius: var(--a-r-xl);
   background:
-    radial-gradient(120% 130% at 12% 0%, var(--a-mint-weich), transparent 58%),
-    radial-gradient(120% 130% at 96% 100%, var(--a-violett-weich), transparent 62%),
+    radial-gradient(120% 130% at 12% 0%, var(--a-glut-weich), transparent 58%),
+    radial-gradient(120% 130% at 96% 100%, var(--a-iris-weich), transparent 62%),
     var(--a-flaeche);
   border-color: var(--a-linie-stark);
   box-shadow: var(--a-glanz), var(--a-schatten);
@@ -303,9 +346,9 @@ a.a-karte:active { transform: scale(0.988); }
 
 html[data-theme='light'] .a-karte--held {
   background:
-    radial-gradient(120% 130% at 10% 0%, rgb(6 138 92 / 0.14), transparent 58%),
-    radial-gradient(120% 130% at 96% 100%, rgb(103 65 217 / 0.12), transparent 62%),
-    linear-gradient(180deg, #ffffff, #fbfdfe);
+    radial-gradient(120% 130% at 8% 0%, rgb(217 63 18 / 0.11), transparent 58%),
+    radial-gradient(120% 130% at 96% 100%, rgb(91 52 216 / 0.1), transparent 62%),
+    linear-gradient(180deg, #ffffff, #fff8f2);
 }
 
 .a-karte--nackt {
@@ -387,9 +430,9 @@ html[data-theme='light'] .a-karte--held {
 .a-knopf--voll,
 .a-knopf.a-knopf--voll {
   background: var(--a-verlauf-held);
-  color: #04120b;
-  font-weight: 640;
-  box-shadow: 0 12px 30px -16px rgb(73 200 242 / 0.55);
+  color: var(--a-on-accent);
+  font-weight: 660;
+  box-shadow: var(--a-glut-schatten);
 }
 
 .a-knopf--voll:hover,
@@ -398,7 +441,7 @@ html[data-theme='light'] .a-karte--held {
   filter: brightness(1.07);
 }
 
-html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
+html[data-theme='light'] .a-knopf--voll { color: var(--a-on-accent); }
 
 .a-knopf--rand { background: transparent; border-color: var(--a-linie-stark); }
 .a-knopf--still { background: transparent; border-color: transparent; color: var(--a-muted); }
@@ -423,9 +466,9 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
 }
 
 .a-chip.is-active {
-  background: var(--a-mint-weich);
-  border-color: color-mix(in srgb, var(--a-mint) 40%, transparent);
-  color: var(--a-mint);
+  background: var(--a-glut-weich);
+  border-color: color-mix(in srgb, var(--a-glut) 40%, transparent);
+  color: var(--a-glut);
 }
 
 .a-chip-reihe {
@@ -446,11 +489,11 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   border-radius: var(--a-r-pill);
   font-size: 11.5px;
   font-weight: 640;
-  background: var(--a-mint-weich);
-  color: var(--a-mint);
+  background: var(--a-glut-weich);
+  color: var(--a-glut);
 }
 
-.a-badge--warm { background: var(--a-gelb-weich); color: var(--a-gelb); }
+.a-badge--warm { background: var(--a-sonne-weich); color: var(--a-sonne); }
 .a-badge--still { background: var(--a-flaeche-2); color: var(--a-muted); }
 
 /* Segmente */
@@ -555,8 +598,8 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   inset: 0;
   z-index: -1;
   border-radius: var(--a-r-pill);
-  background: linear-gradient(140deg, var(--a-mint-weich), var(--a-cyan-weich));
-  border: 1px solid color-mix(in srgb, var(--a-mint) 22%, transparent);
+  background: linear-gradient(140deg, var(--a-glut-weich), var(--a-sonne-weich));
+  border: 1px solid color-mix(in srgb, var(--a-glut) 22%, transparent);
 }
 
 .a-leiste__strich {
@@ -614,8 +657,8 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   height: 38px;
   border-radius: 13px;
   background: var(--a-verlauf-held);
-  color: #04120b;
-  box-shadow: 0 10px 24px -14px rgb(73 200 242 / 0.7);
+  color: var(--a-on-accent);
+  box-shadow: var(--a-glut-schatten);
 }
 
 .a-schiene__name { display: block; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
@@ -649,7 +692,7 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
 }
 
 .a-schiene__eintrag:hover { background: var(--a-flaeche-2); color: var(--a-ink); }
-.a-schiene__eintrag.is-active { background: var(--a-mint-weich); color: var(--a-mint); }
+.a-schiene__eintrag.is-active { background: var(--a-glut-weich); color: var(--a-glut); }
 
 .a-schiene__fuss { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 
@@ -688,7 +731,7 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   height: 32px;
   border-radius: 11px;
   background: var(--a-verlauf-held);
-  color: #04120b;
+  color: var(--a-on-accent);
 }
 
 .a-ikonknopf {
@@ -715,11 +758,11 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   border-radius: 50%;
   border: 0;
   background: var(--a-verlauf-aurora);
-  color: #04120b;
+  color: var(--a-on-accent);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 20px -14px rgb(167 139 250 / 0.8);
+  box-shadow: 0 8px 20px -14px color-mix(in srgb, var(--a-iris) 55%, transparent);
 }
 
 .a-avatar > span {
@@ -764,7 +807,7 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   position: fixed;
   inset: 0;
   z-index: 80;
-  background: rgb(2 4 7 / 0.62);
+  background: rgb(12 8 14 / 0.58);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -835,7 +878,7 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   font-size: 14px;
 }
 
-.a-feld:focus-visible { outline: 2px solid var(--a-mint); outline-offset: 1px; }
+.a-feld:focus-visible { outline: 2px solid var(--a-glut); outline-offset: 1px; }
 .a-feld::placeholder { color: var(--a-muted); }
 
 /* --------------------------------------------------------------- Zustände */
@@ -875,7 +918,7 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
 
 /* ------------------------------------------------------------------ Fokus */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--a-mint);
+  outline: 2px solid var(--a-glut);
   outline-offset: 2px;
   border-radius: 8px;
 }
@@ -915,4 +958,382 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
 .p-segment__ziel {
   flex: 1 0 auto;
   white-space: nowrap;
+}
+
+/* ==========================================================================
+   Signatur 4.0 — was diese Schicht unverwechselbar macht
+   ========================================================================== */
+
+/* Zahlen tragen die Marke: Verlaufsziffern in Ringen und Held-Kennzahlen. */
+.a-ring__zahl,
+.p-ring__zahl,
+.a-kennzahl--glut .a-kennzahl__wert,
+.p-kennzahl--held .p-kennzahl__wert,
+.a-glutig {
+  background: var(--a-verlauf-held);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Glutkante: hauchfeiner Verlauf als Rahmen der Held-Karten. */
+.a-karte--held::before,
+.p-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  /* Zwei kurze Bögen statt eines durchlaufenden Verlaufs: Glut oben links,
+     Iris oben rechts. Die Unterkante bleibt frei, sonst zieht sich ein
+     farbiger Strich unter jede Held-Karte. */
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--a-glut) 58%, transparent), transparent 38%),
+    radial-gradient(70% 70% at 100% 0%, color-mix(in srgb, var(--a-iris) 42%, transparent), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Kartenkante: im Dunkeln ein Lichtsaum, im Hellen warme Tiefe. */
+.a-karte,
+.p-karte {
+  border-color: var(--a-linie);
+  box-shadow: var(--a-glanz), var(--a-schatten-hell);
+}
+
+html[data-theme='light'] .a-karte,
+html[data-theme='light'] .p-karte {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.9) inset, 0 12px 30px -24px rgb(74 34 20 / 0.4);
+}
+
+/* ==========================================================================
+   Bestandsschicht: die p-…-Klassen der älteren Seiten.
+
+   Diese Seiten (Satz-Player, Einheit, Trainingsplan, Statistik, Health,
+   Coach, Profil, Anmeldung) bleiben in ihrer Struktur — sie bekommen hier
+   dieselbe Sprache wie die neuen Seiten: gleiche Radien, gleiche Flächen,
+   gleiche Glut. Kein Markup-Eingriff nötig, deshalb auch kein Risiko für
+   Datenwege.
+   ========================================================================== */
+
+/* ---------------------------------------------------------------- Flächen */
+.p-karte {
+  border: 1px solid var(--a-linie);
+  border-radius: var(--a-r-lg);
+  background: var(--a-flaeche);
+  padding: 16px;
+  box-shadow: var(--a-glanz), var(--a-schatten-hell);
+}
+
+.p-karte--gross { border-radius: var(--a-r-xl); padding: 20px; }
+.p-karte--zwei { background: var(--a-flaeche-2); }
+.p-karte--ki {
+  background: var(--ki-flaeche);
+  color: var(--ki-ink);
+  border-color: rgb(255 255 255 / 0.1);
+  border-radius: var(--a-r-xl);
+}
+
+@media (min-width: 768px) {
+  .p-karte { padding: 20px; border-radius: var(--a-r-xl); }
+}
+
+.p-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--a-r-xl);
+  border: 1px solid var(--a-linie-stark);
+  background:
+    radial-gradient(120% 130% at 8% 0%, var(--a-glut-weich), transparent 58%),
+    radial-gradient(120% 130% at 96% 100%, var(--a-iris-weich), transparent 62%),
+    var(--a-flaeche);
+  padding: 20px;
+  box-shadow: var(--a-glanz), var(--a-schatten);
+}
+
+@media (min-width: 768px) { .p-hero { padding: 26px; } }
+
+/* ------------------------------------------------------------- Typografie */
+.p-kopf h1 {
+  font-size: clamp(25px, 6vw, 33px);
+  font-weight: 520;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+.p-kopf__augenbraue {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+.p-kopf__hinweis { color: var(--a-muted); font-size: 13px; line-height: 1.5; }
+
+.p-kennzahl__label {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+.p-kennzahl__wert {
+  font-size: 27px;
+  font-weight: 320;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  font-variant-numeric: tabular-nums;
+}
+
+.p-kennzahl--held .p-kennzahl__wert { font-size: 48px; font-weight: 260; }
+
+.p-abschnitt h2 { font-size: 13px; font-weight: 680; letter-spacing: 0.01em; }
+
+/* -------------------------------------------------------------- Bedienung */
+.p-knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--a-ziel);
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--a-r-pill);
+  background: var(--a-flaeche-2);
+  color: var(--a-ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--a-t-schnell) var(--a-ease), transform var(--a-t-schnell) var(--a-ease),
+    border-color var(--a-t-schnell) var(--a-ease), filter var(--a-t-schnell) var(--a-ease);
+}
+
+.p-knopf:hover { background: var(--a-flaeche-3); }
+.p-knopf:active { transform: scale(0.975); }
+
+.p-knopf--voll {
+  background: var(--a-verlauf-held);
+  color: var(--a-on-accent);
+  font-weight: 660;
+  border-color: transparent;
+  box-shadow: var(--a-glut-schatten);
+}
+
+.p-knopf--voll:hover { background: var(--a-verlauf-held); filter: brightness(1.06); }
+
+.p-knopf--tinte {
+  background: var(--a-ink);
+  color: var(--a-bg);
+  font-weight: 660;
+}
+
+.p-knopf--tinte:hover { background: color-mix(in srgb, var(--a-ink) 88%, var(--a-bg)); }
+
+.p-knopf--rand {
+  background: transparent;
+  border-color: var(--a-linie-stark);
+  color: var(--a-ink);
+}
+
+.p-knopf--rand:hover { background: var(--a-flaeche-2); border-color: var(--a-glut); }
+
+.p-knopf--still {
+  background: transparent;
+  color: var(--a-muted);
+  border-color: transparent;
+}
+
+.p-knopf--still:hover { background: var(--a-flaeche-2); color: var(--a-ink); }
+
+.p-pille {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--a-linie);
+  border-radius: var(--a-r-pill);
+  background: transparent;
+  color: var(--a-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 620;
+  cursor: pointer;
+  transition: color var(--a-t-schnell) var(--a-ease), border-color var(--a-t-schnell) var(--a-ease),
+    background var(--a-t-schnell) var(--a-ease);
+}
+
+.p-pille:hover { color: var(--a-ink); border-color: var(--a-linie-stark); }
+
+.p-pille.is-active {
+  background: var(--a-glut-weich);
+  border-color: color-mix(in srgb, var(--a-glut) 45%, transparent);
+  color: var(--a-glut);
+}
+
+/* Segment: die aktive Wahl ist ein Verlaufsstück, nicht nur fett. */
+.p-segment,
+.a-segment {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--a-r-pill);
+  background: var(--a-flaeche-2);
+  border: 1px solid var(--a-linie);
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.p-segment__ziel,
+.a-segment__ziel {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--a-r-pill);
+  background: transparent;
+  color: var(--a-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 640;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  transition: color var(--a-t-schnell) var(--a-ease);
+}
+
+.p-segment__ziel.is-active {
+  background: var(--a-verlauf-held);
+  color: var(--a-on-accent);
+  font-weight: 700;
+  box-shadow: var(--a-glut-schatten);
+}
+
+.a-segment__ziel.is-active { color: var(--a-on-accent); font-weight: 700; }
+
+/* Felder */
+.p-feld,
+.a-feld {
+  min-height: var(--a-ziel);
+  padding: 10px 14px;
+  border: 1px solid var(--a-linie);
+  border-radius: var(--a-r-md);
+  background: var(--a-flaeche-2);
+  color: var(--a-ink);
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color var(--a-t-schnell) var(--a-ease), box-shadow var(--a-t-schnell) var(--a-ease);
+}
+
+.p-feld:focus-visible,
+.a-feld:focus-visible {
+  outline: none;
+  border-color: var(--a-glut);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--a-glut) 22%, transparent);
+}
+
+.p-feld-label {
+  font-size: 11px;
+  font-weight: 660;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+/* Zeilen */
+.p-zeile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 10px;
+  border-radius: var(--a-r-md);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  transition: background var(--a-t-schnell) var(--a-ease);
+}
+
+button.p-zeile, a.p-zeile { cursor: pointer; }
+.p-zeile:hover { background: var(--a-flaeche-2); }
+.p-zeile__haupt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.p-zeile__titel { font-size: 13.5px; font-weight: 620; letter-spacing: -0.01em; }
+.p-zeile__neben { font-size: 12px; color: var(--a-muted); }
+.p-zeile__wert { font-size: 13.5px; font-weight: 640; font-variant-numeric: tabular-nums; }
+
+/* Badges */
+.p-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--a-r-pill);
+  background: var(--a-flaeche-2);
+  color: var(--a-muted);
+  font-size: 10.5px;
+  font-weight: 680;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.p-badge--akzent { background: var(--a-glut-weich); color: var(--a-glut); }
+.p-badge--gut { background: var(--a-lagune-weich); color: var(--a-lagune); }
+.p-badge--warn { background: var(--a-sonne-weich); color: var(--a-sonne); }
+.p-badge--schlecht { background: var(--a-beere-weich); color: var(--a-beere); }
+
+/* Ring, Balken, Kapseln */
+.p-ring__einheit {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--a-muted);
+}
+
+.p-balken { background: var(--a-flaeche-3); border-radius: var(--a-r-pill); overflow: hidden; }
+.p-balken > span { background: var(--a-verlauf-held); border-radius: inherit; }
+
+.p-kapsel__saeule { border-radius: 9px; background: var(--a-flaeche-3); }
+.p-kapsel.is-heute .p-kapsel__saeule { background: var(--a-verlauf-held); }
+.p-kapsel__tag { color: var(--a-muted); font-size: 10px; font-weight: 620; }
+.p-kapsel.is-heute .p-kapsel__tag { color: var(--a-ink); }
+.p-kapsel__schnitt { border-top: 1px dashed color-mix(in srgb, var(--a-iris) 60%, transparent); }
+
+/* Sheets der Bestandsseiten */
+.p-sheet {
+  border-radius: var(--a-r-xl) var(--a-r-xl) 0 0;
+  border: 1px solid var(--a-linie-stark);
+  background: color-mix(in srgb, var(--a-flaeche) 96%, var(--a-bg));
+}
+
+.p-sheet__griff {
+  background: linear-gradient(90deg, var(--a-glut), var(--a-sonne));
+  opacity: 0.55;
+}
+
+.p-sheet-schleier { background: rgb(12 8 14 / 0.58); backdrop-filter: blur(6px); }
+.p-sheet__kopf h2 { font-size: 17px; font-weight: 640; letter-spacing: -0.02em; }
+
+.p-leer__symbol { background: var(--a-glut-weich); color: var(--a-glut); border-radius: var(--a-r-md); }
+.p-skelett { background: var(--a-flaeche-2); border-radius: var(--a-r-sm); }
+
+.p-schalter[aria-checked='true'] { background: var(--a-glut); }
+
+@media (prefers-reduced-motion: reduce) {
+  .p-knopf, .p-pille, .p-segment__ziel, .p-feld, .p-zeile { transition: none; }
+}
+
+/* Satz-Player: zwei Stepper nebeneinander passen erst ab genügend Breite. */
+@media (max-width: 480px) {
+  .spieler-felder { grid-template-columns: minmax(0, 1fr); }
 }

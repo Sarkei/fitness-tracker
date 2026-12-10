@@ -6,6 +6,30 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [4.0.0] — 10.12.2026
+
+### Gestaltungsschicht „Solar" — neues Farbkonzept, alle Oberflächen angeglichen
+- **Farbwelt komplett neu.** Kein Minzgrün mehr als Leitfarbe: warmes Graphit als Grund,
+  Glut (Orange-Rot) als einziger Handlungsakzent, Sonne (Amber) als Begleiter, Iris und
+  Lagune für Daten. Hell ist warmes Papier statt kühlem Grau. `aurora.css` heißt jetzt
+  `solar.css` und färbt beide Modi vollständig.
+- **Signatur statt Gestrüpp.** Verlaufsziffern in allen Ringen und Held-Kennzahlen,
+  „Glutkante" als feiner Farbverlauf-Rahmen der Held-Karten, Verlaufsmarke in der
+  Segmentleiste, Verlaufsstücke in den Fortschrittsbalken des Satz-Players.
+- **Bestandsschicht angeglichen.** Die älteren Seiten (Satz-Player, Einheit, Trainingsplan,
+  Erfassen-Sheet, Statistik, Körper, Coach, Profil, Community, Anmeldung, Onboarding) laufen
+  unverändert in ihrer Struktur, bekommen aber über die `p-…`-Klassen dieselben Flächen,
+  Radien, Felder, Zeilen und Knöpfe wie die neuen Seiten.
+- **Dunkelmodus-Bug behoben.** `design/farben.css` gewann mit höherer Spezifität und lieferte
+  im Dunkeln weiterhin grüne Flächen (`#15201a`) — daher wirkten alle Bestandsseiten dunkel
+  grünstichig. Die neue Schicht überschreibt die Grundflächen jetzt nachweislich.
+- **Kontrast:** `--on-accent` ist in beiden Modi dunkle Schrift auf Glut, damit helle Schrift
+  auf dem Amber-Ende des Verlaufs nicht ausbleicht.
+- **Satz-Player:** Glas-Kopfzeile, Glut/Sonne im Satzfortschritt, Verlaufs-Hauptknopf,
+  Pause-Karte im neuen Radius; zwei Stepper stehen auf schmalen Geräten untereinander
+  (vorher überlappten sie sich bei 390 px).
+- **Segmentleisten** passen bei 390 px ohne abgeschnittene Beschriftung.
+
 ## [2.2.1] — 10.12.2026
 
 ### Behoben

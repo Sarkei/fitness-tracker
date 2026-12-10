@@ -66,7 +66,7 @@ const UNTERSEITEN = [
   { pfad: '/health', label: 'Übersicht', icon: LayoutGrid },
   { pfad: '/health/schlaf', label: 'Schlaf', icon: Moon },
   { pfad: '/health/koerper', label: 'Herz', icon: Heart },
-  { pfad: '/health/tagesform', label: 'Tagesform', icon: BatteryCharging },
+  { pfad: '/health/tagesform', label: 'Form', icon: BatteryCharging },
   { pfad: '/health/bewegung', label: 'Bewegung', icon: Footprints },
 ];
 

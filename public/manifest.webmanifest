@@ -4,8 +4,8 @@
   "description": "Fitness — Training, Ernährung, Fortschritt in einer App.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f4f2ee",
-  "theme_color": "#f4f2ee",
+  "background_color": "#fbf7f2",
+  "theme_color": "#fbf7f2",
   "lang": "de",
   "icons": [
     {

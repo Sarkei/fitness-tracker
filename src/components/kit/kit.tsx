@@ -221,6 +221,8 @@ export function Ring({
   const anteil = max > 0 ? Math.max(0, Math.min(1, wert / max)) : 0;
   const r = (groesse - dicke) / 2;
   const umfang = 2 * Math.PI * r;
+  const verlaufId = `ring-${useId().replace(/:/g, '')}`;
+  const strich = farbe ?? `url(#${verlaufId})`;
   return (
     <div
       className="p-ring"
@@ -229,6 +231,12 @@ export function Ring({
       aria-label={label ?? `${Math.round(wert)} von ${Math.round(max)}`}
     >
       <svg width={groesse} height={groesse} className="-rotate-90" aria-hidden>
+        <defs>
+          <linearGradient id={verlaufId} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="var(--a-glut)" />
+            <stop offset="100%" stopColor="var(--a-sonne)" />
+          </linearGradient>
+        </defs>
         <circle
           cx={groesse / 2}
           cy={groesse / 2}
@@ -242,7 +250,7 @@ export function Ring({
           cy={groesse / 2}
           r={r}
           fill="none"
-          stroke={farbe ?? 'var(--akzent-flaeche)'}
+          stroke={strich}
           strokeWidth={dicke}
           strokeLinecap={anteil === 0 ? 'butt' : 'round'}
           strokeDasharray={`${umfang * anteil} ${umfang}`}
