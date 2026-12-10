@@ -960,6 +960,9 @@ button.p-zeile:hover, a.p-zeile:hover { background: var(--surface-2); }
 
 /* --- Woche als Kapseln ------------------------------------------------ */
 .p-kapseln {
+  /* Bezugsrahmen für die Schnittlinie: ohne `relative` hing sie an der
+     umgebenden Karte und lief quer durch Überschrift und Kennzahl. */
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 6px;

@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.3] — 10.12.2026
+
+### Behoben
+- **Gestrichelte Schnittlinie lief quer durch die Karte.** In der Wochenansicht (Schlaf, Bewegung,
+  Fortschritt, Essen) wird die Ø-Linie der Kapsel-Reihe absolut positioniert, aber `.p-kapseln` war
+  nicht `position: relative`. Sie bezog sich damit auf die umgebende Karte und zog waagerecht durch
+  Überschrift und Stundenwert. Jetzt sitzt sie in der Kapsel-Reihe, knapp über den Tageskürzeln und
+  genau auf Höhe des Durchschnittsbalkens — hell und dunkel geprüft.
+
 ## [4.4.2] — 10.12.2026
 
 ### Behoben
