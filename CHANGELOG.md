@@ -4,6 +4,17 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.1] — 10.12.2026
+
+### Geändert
+- **Schlafphasen-Balken in drei Glut-Tönen.** Leichtschlaf war grau (`--line-strong`), REM und
+  Tiefschlaf trugen denselben Orange-Ton (`--akzent-flaeche` = `--accent`), damit war der Balken
+  nicht lesbar. Neu in `solar.css`: `--a-schlaf-tief` (sattes Rot-Orange), `--a-schlaf-rem`
+  (Orange), `--a-schlaf-leicht` (helles Amber), je Theme eigene Werte. Die drei Töne liegen
+  ΔE00 ≈ 16–23 auseinander (Tief→REM 20, REM→Leicht 16, Tief→Leicht 34) und zusätzlich 13–14
+  L*-Stufen, sind also auch auf schmalen Segmenten und für farbschwache Augen unterscheidbar.
+  Legende und Tooltips der Phasen nutzen dieselben Variablen.
+
 ## [4.4.0] — 10.12.2026
 
 ### Neu

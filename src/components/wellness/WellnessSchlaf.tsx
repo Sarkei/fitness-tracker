@@ -133,12 +133,14 @@ export default function WellnessSchlaf() {
   const urteil = scoreHeute != null ? schlafBewertung(scoreHeute) : null;
   const phasenDa = letzte7.some((t) => t.deepSecs != null || t.remSecs != null);
 
-  /* Schlafphasen als gestapelter Balken — ein Bild statt vier Zahlen. */
+  /* Schlafphasen als gestapelter Balken — ein Bild statt vier Zahlen.
+     Drei Glut-Töne aus solar.css: Tief am sattesten, REM in der Mitte, Leicht am
+     hellsten. Vorher war Leichtschlaf grau und REM trug denselben Ton wie Tief. */
   const phasen = nacht?.deepSecs != null
     ? [
-        { label: 'Tief', wert: Number(nacht.deepSecs ?? 0), farbe: 'var(--accent)' },
-        { label: 'REM', wert: Number(nacht.remSecs ?? 0), farbe: 'var(--akzent-flaeche)' },
-        { label: 'Leicht', wert: Number(nacht.lightSecs ?? 0), farbe: 'var(--line-strong)' },
+        { label: 'Tief', wert: Number(nacht.deepSecs ?? 0), farbe: 'var(--a-schlaf-tief)' },
+        { label: 'REM', wert: Number(nacht.remSecs ?? 0), farbe: 'var(--a-schlaf-rem)' },
+        { label: 'Leicht', wert: Number(nacht.lightSecs ?? 0), farbe: 'var(--a-schlaf-leicht)' },
       ]
     : [];
   const phasenSumme = phasen.reduce((a, t) => a + t.wert, 0) || 1;

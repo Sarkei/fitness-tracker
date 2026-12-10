@@ -79,6 +79,13 @@ html:not([data-theme='light']) {
   --a-lagune-weich: rgb(51 223 196 / 0.14);
   --a-beere-weich: rgb(255 92 157 / 0.15);
 
+  /* Schlafphasen: drei Glut-Töne statt Grau. Getrennt in Farbton (13° → 30° → 36°)
+     und Helligkeit (L* 59 / 73 / 87), damit auch bei kleiner Fläche und für
+     farbschwache Augen klar ist, welches Segment welche Phase zeigt. */
+  --a-schlaf-tief: #ff5222;
+  --a-schlaf-rem: #ff9c3a;
+  --a-schlaf-leicht: #ffd493;
+
   --a-glas: rgb(22 19 28 / 0.7);
   --a-glas-rand: rgb(255 255 255 / 0.1);
   --a-schatten: 0 28px 64px -34px rgb(0 0 0 / 0.95);
@@ -160,6 +167,12 @@ html.light:not(.dark),
   --a-iris-weich: rgb(91 52 216 / 0.1);
   --a-lagune-weich: rgb(8 119 107 / 0.1);
   --a-beere-weich: rgb(189 47 109 / 0.1);
+
+  /* Schlafphasen auf hellem Papier: dieselbe Glut-Rampe, eine Stufe tiefer,
+     damit der helle Leichtschlaf-Ton nicht im Weiß verschwindet (L* 46 / 64 / 82). */
+  --a-schlaf-tief: #c7380b;
+  --a-schlaf-rem: #e8821c;
+  --a-schlaf-leicht: #f8c477;
 
   --a-glas: rgb(255 255 255 / 0.74);
   --a-glas-rand: rgb(23 16 18 / 0.08);
