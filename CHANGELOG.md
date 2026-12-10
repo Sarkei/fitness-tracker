@@ -4,6 +4,25 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.2] — 10.12.2026
+
+### Behoben
+- **Widgets luden auf dem Homescreen gar nicht.** Die Farbkante links war ein `android.view.View`,
+  und `View` steht nicht auf der Liste der in RemoteViews erlaubten Klassen. Der Launcher warf beim
+  Aufblasen `InflateException: Class not allowed to be inflated android.view.View` — im
+  Widget-Picker stand „Widget kann nicht geladen werden", auf dem Homescreen blieb das Widget leer.
+  Betraf alle fünf Widgets (Fasten, Heute, Wasser, Essen, Erholung). Die Kante ist jetzt ein
+  `ImageView`, das dieselbe Fläche zeichnet.
+- **Widget-Größe im Picker war 3 × 1 statt 4 × 1.** `minWidth` von 250 auf 300 dp und
+  `maxResizeWidth` auf 460 dp gehoben; der Launcher leitet die Spaltenzahl daraus ab.
+- **Schnell-Erfassung lag über der App statt über dem Homescreen.** Die Aktivität hing in der
+  App-Task und zog das letzte App-Fenster mit nach vorn. `taskAffinity=""` gibt ihr eine eigene
+  Task, damit hinter der Karte der Launcher stehen bleibt.
+
+Geprüft auf einem Pixel-10-Pro-Emulator (Android 16, 1280 × 2856, 495 dpi) statt nur im Build:
+Widget platziert, Kopplung mit Sechs-Zeichen-Code durchgespielt, Phasenwechsel im Widget ohne
+geöffnete App, Erfassungskarte über dem Homescreen.
+
 ## [4.4.1] — 10.12.2026
 
 ### Geändert

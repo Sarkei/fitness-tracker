@@ -28,14 +28,14 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <View
+        <ImageView
             android:id="@+id/w_fasten_rail_fast"
             android:layout_width="3dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="8dp"
             android:background="@drawable/widget_rail_glut" />
 
-        <View
+        <ImageView
             android:id="@+id/w_fasten_rail_essen"
             android:layout_width="3dp"
             android:layout_height="match_parent"

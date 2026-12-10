@@ -317,6 +317,8 @@
             android:name=".widget.SchnellErfassung"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:taskAffinity=""
+            android:launchMode="singleTop"
             android:label="@string/schnell_titel"
             android:theme="@style/SchnellErfassung" />
 
