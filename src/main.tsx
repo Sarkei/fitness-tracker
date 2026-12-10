@@ -7,6 +7,8 @@ import './styles/puls.css';
 import './styles/shell.css';
 import './styles/fasting.css';
 import './styles/auth.css';
+/* Gestaltungsschicht 3.0 — muss nach den alten Schichten stehen, damit sie gewinnt. */
+import './styles/aurora.css';
 import { applyTheme, getStoredTheme } from './lib/themePreference.ts';
 import { AiCapabilitiesProvider } from './lib/AiCapabilitiesContext.tsx';
 import { isDemoMode, markDemoMode } from './lib/demoMode.ts';

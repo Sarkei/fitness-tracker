@@ -5,13 +5,14 @@
 
 import { ReactNode, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '@/src/lib/AuthContext';
 import { initMobileViewportInsets, resetMobileChromeAfterRouteChange } from '@/src/lib/mobileViewport';
 import PullToRefresh from './PullToRefresh';
 
 import { applyTheme, persistTheme, resolveTheme } from '@/src/lib/themePreference';
 import { ExerciseDetailProvider } from '@/src/lib/exerciseDetailContext';
-import AppHeader from './AppHeader';
+import Nav from '@/src/v3/Nav';
 
 interface ShellProps {
   children: ReactNode;
@@ -23,6 +24,7 @@ const VOLLBILD = ['/einheit/'];
 export default function Shell({ children }: ShellProps) {
   const location = useLocation();
   const { profile } = useAuth();
+  const ruhig = useReducedMotion();
 
   useEffect(() => {
     resetMobileChromeAfterRouteChange();
@@ -42,19 +44,29 @@ export default function Shell({ children }: ShellProps) {
 
   return (
     <ExerciseDetailProvider>
-      <div className="p-app">
+      <div className="a-buehne">
         <a className="skip-link" href="#inhalt">
           Zum Inhalt springen
         </a>
 
-        <AppHeader />
+        <Nav />
 
-        <main id="inhalt" className="p-main" style={vollbild ? { padding: 0 } : undefined}>
+        <main id="inhalt" className={vollbild ? undefined : 'a-inhalt'}>
           {vollbild ? (
             children
           ) : (
             <PullToRefresh>
-              <div className="p-seite">{children}</div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={location.pathname}
+                  initial={ruhig ? false : { opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={ruhig ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                  transition={ruhig ? { duration: 0 } : { duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {children}
+                </motion.div>
+              </AnimatePresence>
             </PullToRefresh>
           )}
         </main>

@@ -10,12 +10,12 @@ import { needsDataMigration } from './lib/dataMigration';
 import DataMigrationOverlay from './components/system/DataMigrationOverlay';
 import RouteErrorBoundary from './components/ui/RouteErrorBoundary';
 
-const TodayPage = lazy(() => import('./simple/TodayPage'));
-const TrainingPage = lazy(() => import('./simple/TrainingPage'));
-const FoodPage = lazy(() => import('./simple/FoodPage'));
+const TodayPage = lazy(() => import('./v3/HeutePage'));
+const TrainingPage = lazy(() => import('./v3/TrainingPage'));
+const FoodPage = lazy(() => import('./v3/EssenPage'));
 const EinheitPage = lazy(() => import('./simple/EinheitPage'));
-const VerlaufPage = lazy(() => import('./simple/VerlaufPage'));
-const ProgressPage = lazy(() => import('./simple/ProgressPage'));
+const VerlaufPage = lazy(() => import('./v3/VerlaufPage'));
+const ProgressPage = lazy(() => import('./v3/FortschrittPage'));
 const TrainingsplanPage = lazy(() => import('./simple/TrainingsplanPage'));
 const CoachHubPage = lazy(() => import('./components/coach/CoachHubPage'));
 const ProfilePage = lazy(() => import('./components/profile/ProfilePage'));
