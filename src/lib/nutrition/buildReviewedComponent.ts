@@ -1,5 +1,5 @@
 import type { Ingredient } from '@/src/types';
-import type { PortionDisplayUnit, ReviewedComponent } from '@/src/components/nutrition/MealReviewScreen';
+import type { PortionDisplayUnit, ReviewedComponent } from './reviewTypes';
 import type { ComponentMatch, MealComponent } from '@/src/lib/nutrition/pipeline/schemas';
 import {
   ensurePieceGramsForReview,

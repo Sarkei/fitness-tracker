@@ -257,12 +257,12 @@ export function WellnessProvider({ children }: { children: ReactNode }) {
         <div
           className="mb-3 flex items-start gap-2 rounded-xl px-3 py-2 text-[11px]"
           style={{
-            background: 'color-mix(in srgb, #dc5a4a 12%, transparent)',
+            background: 'var(--danger-soft)',
             color: 'var(--foreground)',
           }}
           role="status"
         >
-          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" style={{ color: '#dc5a4a' }} />
+          <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" style={{ color: 'var(--danger)' }} />
           <span>
             Die Werte sind vom letzten erfolgreichen Abruf — gerade kam keine Verbindung durch.
             <button
@@ -347,7 +347,7 @@ export function WellnessAktualisieren() {
           {veraltet && (
             <span
               className="rounded-full px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-wide"
-              style={{ background: '#3d2a12', color: '#e8b168' }}
+              style={{ background: 'var(--warn-soft)', color: 'var(--warn)' }}
             >
               {alterText}
             </span>

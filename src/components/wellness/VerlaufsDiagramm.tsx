@@ -83,8 +83,8 @@ export type VerlaufsDiagrammProps = {
 
 const FARBEN: Record<Bewertung, string> = {
   gut: 'var(--accent)',
-  mittel: '#e8b25f',
-  schlecht: '#dc5a4a',
+  mittel: 'var(--warn)',
+  schlecht: 'var(--danger)',
 };
 
 /** 2026-11-30 → „Mo., 30.11." */

@@ -1077,6 +1077,9 @@ button.p-zeile:hover, a.p-zeile:hover { background: var(--surface-2); }
 }
 
 @media (max-width: 430px) {
+  /* Fünf Segmente passen auf 390 px nicht in eine Zeile — umbrechen statt
+     das letzte Wort abzuschneiden. */
+  .p-segment { flex-wrap: wrap; }
   .p-segment__ziel { padding: 0 9px; font-size: 11.5px; }
 }
 

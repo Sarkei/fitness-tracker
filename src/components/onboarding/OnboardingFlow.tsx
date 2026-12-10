@@ -20,7 +20,7 @@ import {
 import type { CoachPlanGenerationPhase } from '@/src/services/coachPlanService';
 import type { NavigationFocus } from '@/src/lib/navigationFocus';
 import type { UiLocale } from '@/src/lib/i18n';
-import type { CoachSetupKind } from '@/src/lib/coachSetupQueue';
+import type { CoachSetupKind } from '@/src/types';
 import { getStoredTheme, persistTheme, resolveTheme, type ThemeMode } from '@/src/lib/themePreference';
 import CoachOnboarding, { type OnboardingData } from '@/src/components/coach/CoachOnboarding';
 import { DATA_MIGRATION_VERSION } from '@/src/lib/dataMigration';

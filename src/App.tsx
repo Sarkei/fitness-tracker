@@ -17,8 +17,6 @@ const EinheitPage = lazy(() => import('./simple/EinheitPage'));
 const VerlaufPage = lazy(() => import('./simple/VerlaufPage'));
 const ProgressPage = lazy(() => import('./simple/ProgressPage'));
 const TrainingsplanPage = lazy(() => import('./simple/TrainingsplanPage'));
-const WorkoutPage = lazy(() => import('./components/workout/WorkoutPage'));
-const NutritionPage = lazy(() => import('./components/nutrition/NutritionPage'));
 const CoachHubPage = lazy(() => import('./components/coach/CoachHubPage'));
 const ProfilePage = lazy(() => import('./components/profile/ProfilePage'));
 const StatisticsPage = lazy(() => import('./components/stats/StatisticsPage'));
@@ -118,22 +116,10 @@ const AppContent = () => {
             </RouteErrorBoundary>
           }
         />
-        <Route
-          path="/workouts"
-          element={
-            <RouteErrorBoundary title="Workouts konnten nicht geladen werden">
-              <WorkoutPage />
-            </RouteErrorBoundary>
-          }
-        />
-        <Route
-          path="/nutrition"
-          element={
-            <RouteErrorBoundary title="Ernährung konnte nicht geladen werden">
-              <NutritionPage />
-            </RouteErrorBoundary>
-          }
-        />
+        {/* Alte Seiten: Workout-Vorlagen liegen im Trainingsplan, Ernährung in /foods. */}
+        <Route path="/workouts" element={<Navigate to="/plan" replace />} />
+        <Route path="/nutrition" element={<Navigate to="/foods" replace />} />
+        <Route path="/nutrition/*" element={<Navigate to="/foods" replace />} />
         <Route
           path="/coach"
           element={

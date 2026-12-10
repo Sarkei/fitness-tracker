@@ -422,6 +422,12 @@ export interface MealTemplate {
   source?: string;
 }
 
+/**
+ * Reihenfolge des Coach-Setups nach dem App-Onboarding.
+ * Wird nur im Onboarding-Fluss vergeben, nicht mehr serverseitig gespeichert.
+ */
+export type CoachSetupKind = 'workout' | 'nutrition';
+
 export interface Challenge {
   id: string;
   title: string;

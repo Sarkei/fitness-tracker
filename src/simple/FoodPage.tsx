@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Camera,
   ChevronLeft,
   ChevronRight,
   Coffee,
   Droplets,
   Plus,
   Sandwich,
-  ScanBarcode,
-  Search,
   Sparkles,
   Sun,
   Trash2,
   Utensils,
 } from 'lucide-react';
 import { useAuth } from '../lib/AuthContext';
+import { useAiCapabilities } from '../lib/AiCapabilitiesContext';
+import { api } from '../lib/api';
 import { vorratGarminHeute, vorratMonat, vorratPlan } from '@/src/lib/vorladen';
 import {
   Abschnitt,
@@ -28,11 +27,13 @@ import {
   Pille,
   Ring,
   Seitenkopf,
-  Sheet,
   Skelett,
   Zeile,
 } from '../components/kit/kit';
 import PhotoMealSheet from './PhotoMealSheet';
+import MealplannerRezeptSheet from './MealplannerRezeptSheet';
+import ErfassenSheet, { type MahlzeitId } from './ErfassenSheet';
+import type { MealplanerGericht } from './simpleApi';
 import { BarcodeSheet } from './BarcodeSheet';
 import MealDetailSheet from './MealDetailSheet';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
@@ -74,6 +75,8 @@ export default function FoodPage() {
   const [trainingDay, setTrainingDay] = useState(false);
   const [laedt, setLaedt] = useState(true);
   const [erfassenOffen, setErfassenOffen] = useState(false);
+  const [erfassenMahlzeit, setErfassenMahlzeit] = useState<MahlzeitId | null>(null);
+  const [rezept, setRezept] = useState<{ gericht: MealplanerGericht; mahlzeit: MahlzeitId } | null>(null);
   const [fotoOffen, setFotoOffen] = useState(false);
   const [barcodeOffen, setBarcodeOffen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
@@ -154,6 +157,54 @@ export default function FoodPage() {
     [date, kcalProTag],
   );
   const erfasst = erfassteTage(monat, 7);
+
+  const { enabled: kiAktiv } = useAiCapabilities();
+  const [kiReview, setKiReview] = useState<string | null>(null);
+  const [kiLaedt, setKiLaedt] = useState(false);
+
+  /* Tagesreview rechnet die KI, wenn sie verfügbar ist; sonst bleibt die Bilanz. */
+  useEffect(() => {
+    if (!kiAktiv || sum.kcal <= 0) {
+      setKiReview(null);
+      return;
+    }
+    let abgebrochen = false;
+    setKiLaedt(true);
+    void (async () => {
+      try {
+        const data = await api<{ text?: string }>('/api/ai/daily-nutrition-review', {
+          method: 'POST',
+          body: JSON.stringify({
+            date,
+            locale: 'de',
+            adjustedCalorieTarget: zielKcal,
+            baseCalorieTarget: basisKcal,
+            activeBurnToday: verbrauch ?? 0,
+            targetMacros: { protein: zielProtein, carbs: zielCarbs, fat: zielFett },
+            consumed: { calories: sum.kcal, protein: sum.protein, carbs: sum.carbs, fat: sum.fat },
+            meals: entries.map((e) => ({
+              meal: e.meal,
+              category: mahlzeitVon(e),
+              calories: Number(e.calories) || 0,
+              protein: Number(e.protein) || 0,
+              carbs: Number(e.carbs) || 0,
+              fat: Number(e.fat) || 0,
+            })),
+            goalType: 'maintain',
+          }),
+        });
+        if (!abgebrochen) setKiReview(data.text?.trim() || null);
+      } catch {
+        if (!abgebrochen) setKiReview(null);
+      } finally {
+        if (!abgebrochen) setKiLaedt(false);
+      }
+    })();
+    return () => {
+      abgebrochen = true;
+    };
+    // Bewusst nur an den Summen: die Liste ändert sich sonst bei jedem Laden neu.
+  }, [kiAktiv, date, sum.kcal, sum.protein, sum.carbs, sum.fat, zielKcal, basisKcal, zielProtein, zielCarbs, zielFett, verbrauch]);
 
   const review = useMemo(() => {
     if (sum.kcal === 0) return null;
@@ -237,7 +288,16 @@ export default function FoodPage() {
           </div>
         </div>
 
-        <Knopf variante="voll" gross weit style={{ marginTop: 18 }} onClick={() => setErfassenOffen(true)}>
+        <Knopf
+          variante="voll"
+          gross
+          weit
+          style={{ marginTop: 18 }}
+          onClick={() => {
+            setErfassenMahlzeit(null);
+            setErfassenOffen(true);
+          }}
+        >
           <Plus size={17} /> Essen erfassen
         </Knopf>
       </Karte>
@@ -250,7 +310,7 @@ export default function FoodPage() {
               <Droplets size={19} />
             </span>
             <div>
-              <Kennzahl label="Wasser" wert={(wasser / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} einheit={`/ ${(zielWasser / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} l`} />
+              <Kennzahl label="Wasser" wert={(wasser / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })} einheit={`/ ${(zielWasser / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} Liter`} />
             </div>
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -285,7 +345,10 @@ export default function FoodPage() {
                   type="button"
                   className="p-ikonknopf"
                   style={{ width: 32, height: 32 }}
-                  onClick={() => setErfassenOffen(true)}
+                  onClick={() => {
+                    setErfassenMahlzeit((g.id as MahlzeitId) ?? 'lunch');
+                    setErfassenOffen(true);
+                  }}
                   aria-label={`${g.label} ergänzen`}
                 >
                   <Plus size={16} />
@@ -326,16 +389,17 @@ export default function FoodPage() {
       })}
 
       {/* Tagesreview */}
-      {review ? (
+      {kiReview || review ? (
         <div className="p-karte p-karte--ki" style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
           <span style={{ display: 'grid', placeItems: 'center', width: 34, height: 34, borderRadius: 999, background: 'rgb(255 255 255 / .1)', color: 'var(--akzent-flaeche)', flexShrink: 0 }}>
             <Sparkles size={17} />
           </span>
           <div>
             <p style={{ margin: 0, fontSize: 11, fontWeight: 650, letterSpacing: '.07em', textTransform: 'uppercase', color: 'var(--ki-muted)' }}>
-              Tagesreview
+              {kiReview ? 'Tagesreview · Coach' : 'Tagesbilanz'}
+              {kiLaedt ? ' · schreibt …' : ''}
             </p>
-            <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.45 }}>{review}</p>
+            <p style={{ margin: '4px 0 0', fontSize: 14, lineHeight: 1.45 }}>{kiReview ?? review}</p>
           </div>
         </div>
       ) : null}
@@ -343,7 +407,16 @@ export default function FoodPage() {
       {/* Woche */}
       <Abschnitt titel="Letzte 7 Tage" aktion={<span style={{ fontSize: 12, color: 'var(--muted)' }}>{erfasst} erfasst</span>} />
       <Karte>
-        <Kapseln tage={woche} schnitt={woche.filter((w) => w.wert > 0).reduce((a, w, _, arr) => a + w.wert / arr.length, 0) || null} />
+        {woche.some((w) => w.wert > 0) ? (
+          <Kapseln
+            tage={woche}
+            schnitt={woche.filter((w) => w.wert > 0).reduce((a, w, _, arr) => a + w.wert / arr.length, 0) || null}
+          />
+        ) : (
+          <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+            Noch keine erfassten Tage — sobald du isst und einträgst, füllen sich die Balken.
+          </p>
+        )}
       </Karte>
 
       {entries.length === 0 ? (
@@ -351,32 +424,62 @@ export default function FoodPage() {
           <Leer
             symbol={<Utensils size={22} />}
             titel="Noch nichts erfasst"
-            text="Foto, Barcode, Suche oder Schnellwahl — vier Wege, ein Sheet."
-            aktion={<Knopf variante="voll" onClick={() => setErfassenOffen(true)}><Plus size={16} /> Erste Mahlzeit</Knopf>}
+            text="Foto, Barcode, Suche oder eigene Werte — vier Wege, ein Sheet."
+            aktion={
+              <Knopf
+                variante="voll"
+                onClick={() => {
+                  setErfassenMahlzeit(null);
+                  setErfassenOffen(true);
+                }}
+              >
+                <Plus size={16} /> Erste Mahlzeit
+              </Knopf>
+            }
           />
         </Karte>
       ) : null}
 
-      {/* Erfassen */}
-      <Sheet offen={erfassenOffen} onClose={() => setErfassenOffen(false)} titel="Essen erfassen">
-        <div className="p-raster p-raster--2" style={{ gap: 10 }}>
-          <Knopf variante="rand" gross style={{ flexDirection: 'column', height: 96, gap: 6 }} onClick={() => { setErfassenOffen(false); setFotoOffen(true); }}>
-            <Camera size={20} /> Foto
-          </Knopf>
-          <Knopf variante="rand" gross style={{ flexDirection: 'column', height: 96, gap: 6 }} onClick={() => { setErfassenOffen(false); setBarcodeOffen(true); }}>
-            <ScanBarcode size={20} /> Barcode
-          </Knopf>
-          <Knopf variante="rand" gross style={{ flexDirection: 'column', height: 96, gap: 6 }} onClick={() => setErfassenOffen(false)}>
-            <Search size={20} /> Suche
-          </Knopf>
-          <Knopf variante="rand" gross style={{ flexDirection: 'column', height: 96, gap: 6 }} onClick={() => setErfassenOffen(false)}>
-            <Utensils size={20} /> Schnell
-          </Knopf>
-        </div>
-        <p style={{ margin: '14px 0 0', fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
-          Suche und Schnellwahl liegen im Ernährungstagebuch. Foto und Barcode öffnen direkt die Erkennung.
-        </p>
-      </Sheet>
+      {/* Erfassen: Suche, Vorlagen, Rezepte, Eigenes — ein Sheet */}
+      <ErfassenSheet
+        offen={erfassenOffen}
+        date={date}
+        startMahlzeit={erfassenMahlzeit ?? undefined}
+        onClose={() => {
+          setErfassenOffen(false);
+          setErfassenMahlzeit(null);
+        }}
+        onSaved={() => {
+          setErfassenOffen(false);
+          setErfassenMahlzeit(null);
+          void laden();
+        }}
+        onFoto={() => {
+          setErfassenOffen(false);
+          setFotoOffen(true);
+        }}
+        onBarcode={() => {
+          setErfassenOffen(false);
+          setBarcodeOffen(true);
+        }}
+        onRezept={(gericht, mahlzeitId) => {
+          setErfassenOffen(false);
+          setRezept({ gericht, mahlzeit: mahlzeitId });
+        }}
+      />
+
+      {rezept ? (
+        <MealplannerRezeptSheet
+          gericht={rezept.gericht}
+          kategorie={rezept.mahlzeit}
+          datum={date}
+          onClose={() => setRezept(null)}
+          onSaved={() => {
+            setRezept(null);
+            void laden();
+          }}
+        />
+      ) : null}
 
       {fotoOffen ? (
         <PhotoMealSheet

@@ -10,6 +10,7 @@ import { api } from '@/src/lib/api';
 import { formatChatText } from '@/src/lib/chatFormat';
 import { Knopf, Seitenkopf, Skelett } from '@/src/components/kit/kit';
 import CoachZeitplaene from './CoachZeitplaene';
+import CoachPlanStatus from './CoachPlanStatus';
 
 type ChatMessage = {
   id: number | string;
@@ -174,6 +175,8 @@ export default function CoachChatPage() {
           </div>
         }
       />
+
+      <CoachPlanStatus />
 
       <CoachZeitplaene offen={zeitplaeneOffen} onSchliessen={() => setZeitplaeneOffen(false)} />
 

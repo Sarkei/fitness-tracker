@@ -12,9 +12,9 @@ import { formLabel, letzter, mittel, zeitraumWert } from '@/src/lib/wellness';
 
 /** Farbe je Formzustand - gleiche Skala wie in der Übersicht. */
 function formFarbe(tone: string): string {
-  if (tone === 'gut') return 'var(--simple-accent)';
-  if (tone === 'mittel') return '#d98a2b';
-  if (tone === 'schlecht') return '#dc5a4a';
+  if (tone === 'gut') return 'var(--accent)';
+  if (tone === 'mittel') return 'var(--warn)';
+  if (tone === 'schlecht') return 'var(--danger)';
   return 'var(--text-muted)';
 }
 

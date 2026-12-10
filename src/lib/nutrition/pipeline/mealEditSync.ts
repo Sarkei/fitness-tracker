@@ -1,7 +1,7 @@
 import type { Ingredient, Nutrition } from '@/src/types';
 import type { PipelineResult } from './schemas';
 import { buildReviewedComponent } from '../buildReviewedComponent';
-import type { ReviewedComponent } from '@/src/components/nutrition/MealReviewScreen';
+import type { ReviewedComponent } from '../reviewTypes';
 import { recomputePipelineFromReview } from './legacyAdapter';
 import { removeComponentFromPipeline } from './manualFoodMatch';
 import { pipelineResultFromStoredMeal } from './storedMealPipeline';

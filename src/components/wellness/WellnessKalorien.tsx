@@ -112,7 +112,7 @@ export default function WellnessKalorien() {
       <WellnessToolbar />
 
       {fehler && (
-        <p className="rounded-lg bg-[var(--danger-soft,_#3a1d1d)] px-3 py-2 text-[11.5px] text-[var(--danger,_#f08a7a)]">
+        <p className="rounded-lg bg-[var(--danger-soft)] px-3 py-2 text-[11.5px] text-[var(--danger)]">
           {fehler}
         </p>
       )}
@@ -189,7 +189,7 @@ export default function WellnessKalorien() {
             height={80}
             einheit="kcal"
             minY={0}
-            color="#d98a2b"
+            color="var(--warn)"
           />
         </Card>
       )}
@@ -211,11 +211,11 @@ export default function WellnessKalorien() {
           />
           <div className="flex gap-4 text-[10px]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-full" style={{ background: 'var(--success, #5cb98d)' }} />
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: 'var(--success)' }} />
               Defizit
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-full" style={{ background: '#f08a7a' }} />
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: 'var(--danger)' }} />
               Überschuss
             </span>
             <span className="text-[var(--text-muted)]">Tage ohne Mahlzeiten zählen als 0</span>
@@ -240,14 +240,14 @@ export default function WellnessKalorien() {
                         style={{
                           width: `${anteil * 50}%`,
                           left: t.bilanz < 0 ? `${50 - anteil * 50}%` : '50%',
-                          background: t.bilanz < 0 ? 'var(--success, #5cb98d)' : 'var(--danger, #f08a7a)',
+                          background: t.bilanz < 0 ? 'var(--success)' : 'var(--danger)',
                         }}
                       />
                       <div className="absolute left-1/2 top-0 h-full w-px bg-[var(--text-muted)]/40" />
                     </div>
                     <span
                       className="w-14 shrink-0 text-right font-semibold tabular-nums"
-                      style={{ color: t.bilanz < 0 ? 'var(--success, #5cb98d)' : 'var(--danger, #f08a7a)' }}
+                      style={{ color: t.bilanz < 0 ? 'var(--success)' : 'var(--danger)' }}
                     >
                       {t.bilanz > 0 ? '+' : ''}
                       {t.bilanz.toLocaleString('de-DE')}
@@ -284,7 +284,7 @@ export default function WellnessKalorien() {
                   </td>
                   <td
                     className="py-1.5 text-right font-semibold tabular-nums"
-                    style={{ color: t.bilanz < 0 ? 'var(--success, #5cb98d)' : 'var(--danger, #f08a7a)' }}
+                    style={{ color: t.bilanz < 0 ? 'var(--success)' : 'var(--danger)' }}
                   >
                     {t.verbraucht > 0 && t.gegessen > 0
                       ? `${t.bilanz > 0 ? '+' : ''}${t.bilanz.toLocaleString('de-DE')}`
