@@ -40,6 +40,14 @@ docker build \
 cd "$COMPOSE_DIR"
 GIT_SHA="$SHA" APP_VERSION="$VERSION" docker compose up -d --no-deps fitness-tracker
 
+# Am 2026-12-10 blieb der neu erzeugte Container in "Created" stehen: Compose
+# meldete "Recreated" und ging weiter, gestartet war nichts. Deshalb hier
+# nachfassen, statt auf den Healthcheck zu warten.
+if [ "$(docker inspect -f '{{.State.Running}}' fitness-tracker 2>/dev/null || echo false)" != "true" ]; then
+  echo "[deploy] Container läuft nicht — starte nach"
+  docker start fitness-tracker
+fi
+
 for i in $(seq 1 30); do
   if curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
     echo "[deploy] healthy nach $((i * 2))s — Version $VERSION ($SHA)"
