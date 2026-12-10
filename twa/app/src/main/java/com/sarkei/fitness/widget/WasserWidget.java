@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.view.View;
 import android.widget.RemoteViews;
+import com.sarkei.fitness.R;
 
 import java.text.NumberFormat;
 import java.util.Locale;

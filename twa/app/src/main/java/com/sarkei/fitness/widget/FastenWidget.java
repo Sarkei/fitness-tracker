@@ -6,6 +6,7 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
+import com.sarkei.fitness.R;
 
 /**
  * Fasten-Widget: eine Zeile hoch, vier bis fünf breit.
