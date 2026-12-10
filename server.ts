@@ -177,6 +177,7 @@ import {
   buildWorkoutTemplateGeneratePrompt,
 } from "./src/lib/aiPrompts/buildWorkoutPrompts";
 import { parseCustomFoodDraftFromAi } from "./src/lib/mealAiShared";
+import { hasUsableNutrients, per100gIssues, validateLogEntry } from "./src/lib/nutrition/quality";
 import type { Food } from "./src/lib/foodDatabase";
 import { tierFoodsFromOffPool } from "./src/lib/catalogSearch";
 import {
@@ -1442,7 +1443,18 @@ async function startServer(): Promise<void> {
     try {
       const hit = await resolveBarcodeForApi(pool, code);
       if (hit) {
-        res.json({ food: hit.food, source: hit.source });
+        /*
+         * `issues` sagen der App, ob die Nährwerte überhaupt brauchbar sind.
+         * Open Food Facts hat viele Produkte ohne gepflegtes Etikett; vorher
+         * landeten die als 0-kcal-Eintrag in der Tagesliste.
+         */
+        const issues = per100gIssues(hit.food.nutrients);
+        res.json({
+          food: hit.food,
+          source: hit.source,
+          issues,
+          usable: issues.every((i) => i.severity !== "error"),
+        });
         return;
       }
       res.status(404).json({ error: "product-not-found", barcode: code });
@@ -1742,6 +1754,21 @@ async function startServer(): Promise<void> {
       res.status(400).json({ error: "invalid-draft" });
       return;
     }
+    /*
+     * Ein selbst angelegtes Lebensmittel ist die Grundlage für alle künftigen
+     * Einträge. 0 kcal oder 4 000 kcal je 100 g machen daraus eine Falle —
+     * deshalb dieselbe Prüfung wie beim Etikett-Scan, hier für jedes eigene
+     * Lebensmittel.
+     */
+    const draftIssues = per100gIssues(draft.nutrientsPer100g);
+    if (draftIssues.some((i) => i.severity === "error")) {
+      res.status(400).json({
+        error: "implausible-nutrients",
+        message: draftIssues.find((i) => i.severity === "error")?.message ?? "Nährwerte unplausibel.",
+        issues: draftIssues,
+      });
+      return;
+    }
     try {
       const food = await insertAppCustomFoodFromDraft(pool, draft, "user_confirmed");
       const barcode = String(body.barcode ?? "").replace(/\D/g, "");
@@ -1777,7 +1804,17 @@ async function startServer(): Promise<void> {
         searchAppCustomFoods(pool, q, 20),
         Promise.resolve(searchGenericBaselines(q, 12)),
       ]);
-      const mergedPool = [...offFoods, ...appFoods, ...genericFoods];
+      /*
+       * Nur Lebensmittel mit brauchbaren Nährwerten anbieten.
+       *
+       * Open Food Facts hat Produkte, bei denen nur der Name gepflegt ist —
+       * die landeten als „0 kcal / 100 g" in den Treffern und ergaben beim
+       * Erfassen einen Eintrag ohne Kalorien. Generische Grundwerte und eigene
+       * Lebensmittel bleiben, weil sie geprüft sind.
+       */
+      const mergedPool = [...offFoods, ...appFoods, ...genericFoods].filter((f) =>
+        hasUsableNutrients(f.nutrients),
+      );
       const tiered = tierFoodsFromOffPool(q, mergedPool, maxStrong, maxSimilar);
       res.json({
         ...tiered,
@@ -3474,53 +3511,84 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       userReviewed,
       nutritionLogComponents,
     } = req.body;
-    const result = await pool.query(
-      `INSERT INTO nutrition (
-        user_id,meal,category,calories,protein,carbs,fat,date,ingredients,quantity,unit,
-        input_type,original_input,meal_category,cuisine,total_fiber,ai_model_used,pipeline_version,user_reviewed
-      )
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING id`,
-      [req.userId, meal, category, calories || 0, protein || 0, carbs || 0, fat || 0,
-       date || new Date().toISOString().split("T")[0], JSON.stringify(ingredients || []),
-       quantity != null && quantity !== "" ? Number(quantity) : null, unit || null,
-       inputType || null,
-       originalInput || null,
-       mealCategory || null,
-       cuisine || null,
-       Number(totalFiber) || 0,
-       aiModelUsed || null,
-       pipelineVersion || null,
-       userReviewed === true]
-    );
-    const nutritionId = result.rows[0].id;
-    if (Array.isArray(nutritionLogComponents) && nutritionLogComponents.length > 0) {
-      for (const row of nutritionLogComponents) {
-        await pool.query(
-          `INSERT INTO nutrition_log_components (
-            nutrition_id, component_id, food_name, openfoodfacts_id, product_name, brand,
-            grams, kcal, protein_g, carbs_g, fat_g, fiber_g, data_source, confidence_score, user_modified
-          ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
-          [
-            nutritionId,
-            row.component_id ?? null,
-            row.food_name ?? row.product_name ?? meal,
-            row.openfoodfacts_id ?? null,
-            row.product_name ?? row.food_name ?? meal,
-            row.brand ?? null,
-            Number(row.grams) || 0,
-            Number(row.kcal) || 0,
-            Number(row.protein_g) || 0,
-            Number(row.carbs_g) || 0,
-            Number(row.fat_g) || 0,
-            row.fiber_g != null ? Number(row.fiber_g) : null,
-            row.data_source ?? 'openfoodfacts',
-            Number(row.confidence_score) || 0,
-            row.user_modified === true,
-          ],
-        );
-      }
+    /*
+     * Prüfen statt durchreichen.
+     *
+     * Vorher ging jeder Body ungefiltert in die Datenbank. Ein Eintrag ohne
+     * Namen (genau das lieferte der kaputte Barcode-Weg) verletzte die
+     * NOT-NULL-Bedingung, die Ablehnung blieb unbehandelt und riss den ganzen
+     * Server mit — die App war danach für alle weg. Negative Kalorien und
+     * 12 000-kcal-Zeilen wurden dagegen klaglos gespeichert.
+     */
+    const geprueft = validateLogEntry({ meal, calories, protein, carbs, fat, quantity });
+    if (geprueft.ok === false) {
+      res.status(400).json({
+        error: "invalid-entry",
+        message: geprueft.issues.find((i) => i.severity === "error")?.message ?? "Eintrag unplausibel.",
+        issues: geprueft.issues,
+      });
+      return;
     }
-    res.json({ id: nutritionId });
+    const eintrag = geprueft.value;
+    const dateVal =
+      typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date.slice(0, 10))
+        ? date.slice(0, 10)
+        : new Date().toISOString().split("T")[0];
+    try {
+      const result = await pool.query(
+        `INSERT INTO nutrition (
+          user_id,meal,category,calories,protein,carbs,fat,date,ingredients,quantity,unit,
+          input_type,original_input,meal_category,cuisine,total_fiber,ai_model_used,pipeline_version,user_reviewed
+        )
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19) RETURNING id`,
+        [req.userId, eintrag.meal, category || "snack", eintrag.calories, eintrag.protein,
+         eintrag.carbs, eintrag.fat,
+         dateVal, JSON.stringify(ingredients || []),
+         eintrag.quantity, unit || null,
+         inputType || null,
+         originalInput != null ? String(originalInput).slice(0, 2000) : null,
+         mealCategory || null,
+         cuisine || null,
+         Number(totalFiber) || 0,
+         aiModelUsed || null,
+         pipelineVersion || null,
+         userReviewed === true]
+      );
+      const nutritionId = result.rows[0].id;
+      if (Array.isArray(nutritionLogComponents) && nutritionLogComponents.length > 0) {
+        for (const row of nutritionLogComponents) {
+          const grams = Math.min(3000, Math.max(0, Number(row?.grams) || 0));
+          if (grams <= 0) continue;
+          await pool.query(
+            `INSERT INTO nutrition_log_components (
+              nutrition_id, component_id, food_name, openfoodfacts_id, product_name, brand,
+              grams, kcal, protein_g, carbs_g, fat_g, fiber_g, data_source, confidence_score, user_modified
+            ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+            [
+              nutritionId,
+              row.component_id ?? null,
+              row.food_name ?? row.product_name ?? eintrag.meal,
+              row.openfoodfacts_id ?? null,
+              row.product_name ?? row.food_name ?? eintrag.meal,
+              row.brand ?? null,
+              grams,
+              Math.max(0, Number(row.kcal) || 0),
+              Math.max(0, Number(row.protein_g) || 0),
+              Math.max(0, Number(row.carbs_g) || 0),
+              Math.max(0, Number(row.fat_g) || 0),
+              row.fiber_g != null ? Math.max(0, Number(row.fiber_g) || 0) : null,
+              row.data_source ?? 'openfoodfacts',
+              Number(row.confidence_score) || 0,
+              row.user_modified === true,
+            ],
+          );
+        }
+      }
+      res.json({ id: nutritionId, issues: geprueft.issues });
+    } catch (err) {
+      console.error("nutrition POST:", err);
+      res.status(500).json({ error: "save-failed" });
+    }
   });
 
   /**
@@ -3565,8 +3633,9 @@ function uebersetzeDeutschenNamen(name: string): string | null {
      */
     for (const c of aenderungen) {
       if (!c?.id) continue;
-      const neu = Number(c.grams);
-      if (!Number.isFinite(neu) || neu <= 0) continue;
+      const roh = Number(c.grams);
+      if (!Number.isFinite(roh) || roh <= 0) continue;
+      const neu = Math.min(3000, roh);
       const row = await pool.query(
         "SELECT grams, kcal, protein_g, carbs_g, fat_g, fiber_g FROM nutrition_log_components WHERE id=$1 AND nutrition_id=$2",
         [String(c.id), nutritionId],
@@ -3646,31 +3715,45 @@ function uebersetzeDeutschenNamen(name: string): string | null {
 
   app.patch("/api/nutrition/:id", requireAuth, async (req: AuthRequest, res) => {
     const { meal, category, calories, protein, carbs, fat, date, ingredients, quantity, unit } = req.body;
+    const geprueft = validateLogEntry({ meal, calories, protein, carbs, fat, quantity });
+    if (geprueft.ok === false) {
+      res.status(400).json({
+        error: "invalid-entry",
+        message: geprueft.issues.find((i) => i.severity === "error")?.message ?? "Eintrag unplausibel.",
+        issues: geprueft.issues,
+      });
+      return;
+    }
+    const eintrag = geprueft.value;
     const dateVal =
       typeof date === "string" ? (date.includes("T") ? date.split("T")[0] : date) : new Date().toISOString().split("T")[0];
-    const qNum = quantity != null && quantity !== "" ? Number(quantity) : null;
-    const result = await pool.query(
-      `UPDATE nutrition SET
-         meal=$1, category=$2, calories=$3, protein=$4, carbs=$5, fat=$6, date=$7,
-         ingredients=$8::jsonb, quantity=$9, unit=$10
-       WHERE id=$11 AND user_id=$12`,
-      [
-        String(meal || ""),
-        category || "snack",
-        Number(calories) || 0,
-        Number(protein) || 0,
-        Number(carbs) || 0,
-        Number(fat) || 0,
-        dateVal,
-        JSON.stringify(ingredients ?? []),
-        qNum,
-        unit ? String(unit) : null,
-        req.params.id,
-        req.userId,
-      ],
-    );
-    if (result.rowCount === 0) return res.status(404).json({ error: "Not found" });
-    res.json({ ok: true });
+    try {
+      const result = await pool.query(
+        `UPDATE nutrition SET
+           meal=$1, category=$2, calories=$3, protein=$4, carbs=$5, fat=$6, date=$7,
+           ingredients=$8::jsonb, quantity=$9, unit=$10
+         WHERE id=$11 AND user_id=$12`,
+        [
+          eintrag.meal,
+          category || "snack",
+          eintrag.calories,
+          eintrag.protein,
+          eintrag.carbs,
+          eintrag.fat,
+          dateVal,
+          JSON.stringify(ingredients ?? []),
+          eintrag.quantity,
+          unit ? String(unit) : null,
+          req.params.id,
+          req.userId,
+        ],
+      );
+      if (result.rowCount === 0) return res.status(404).json({ error: "Not found" });
+      res.json({ ok: true, issues: geprueft.issues });
+    } catch (err) {
+      console.error("nutrition PATCH:", err);
+      res.status(500).json({ error: "update-failed" });
+    }
   });
 
   app.delete("/api/nutrition/:id", requireAuth, async (req: AuthRequest, res) => {
@@ -11264,5 +11347,18 @@ function berlinTeile(d: Date = new Date()): { stunde: number; minute: number; hh
     console.log(`🔐 Admin panel → http://localhost:${PORT}/admin`);
   });
 }
+
+/*
+ * Letztes Netz.
+ *
+ * Express 4 reicht abgelehnte Zusagen aus `async`-Routen nicht an eine
+ * Fehlerbehandlung weiter. Ohne diesen Zuhörer beendet Node den Prozess —
+ * genau das passierte am 2026-12-10, als ein Ernährungs-Eintrag ohne Namen
+ * die Datenbank-Bedingung verletzte und die Ablehnung niemand auffing. Jetzt
+ * wird der Fehler protokolliert, und der Dienst bleibt erreichbar.
+ */
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason);
+});
 
 startServer().catch(err => { console.error("Fatal:", err); process.exit(1); });

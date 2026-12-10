@@ -25,6 +25,7 @@ import {
   fetchMealplannerGerichte,
   type MealplanerGericht,
 } from './simpleApi';
+import { validateLogEntry } from '../lib/nutrition/quality';
 
 type Reiter = 'suche' | 'vorlagen' | 'rezepte' | 'eigenes';
 
@@ -264,7 +265,27 @@ export default function ErfassenSheet({
     carbs: Number(carbs.replace(',', '.')) || 0,
     fat: Number(fett.replace(',', '.')) || 0,
   };
-  const eigenesOk = name.trim().length > 0 && eigeneWerte.kcal > 0;
+  /*
+   * Prüfung schon im Formular, nicht erst am Server.
+   *
+   * Tims Vorgabe: „nur mit sinnvollen Lebensmitteln und Mengen". Der Server
+   * lehnt Unsinn ab (0 kcal, negative Werte, 12 000 kcal); hier sieht man
+   * vorher, was nicht passt — und ein Makro-Hinweis blockiert nicht, weil
+   * selbst geschätzte Werte legitim ungenau sein dürfen.
+   */
+  const eigenePruefung = useMemo(
+    () =>
+      validateLogEntry({
+        meal: name,
+        calories: eigeneWerte.kcal,
+        protein: eigeneWerte.protein,
+        carbs: eigeneWerte.carbs,
+        fat: eigeneWerte.fat,
+      }),
+    [name, eigeneWerte.kcal, eigeneWerte.protein, eigeneWerte.carbs, eigeneWerte.fat],
+  );
+  const eigeneHinweise = eigenePruefung.issues.filter((i) => i.severity !== 'info');
+  const eigenesOk = name.trim().length > 0 && eigeneWerte.kcal > 0 && eigenePruefung.ok;
 
   const gerichteNachTag = useMemo(() => {
     const map = new Map<string, MealplanerGericht[]>();
@@ -597,6 +618,22 @@ export default function ErfassenSheet({
                 placeholder="0"
               />
             </div>
+            {eigeneHinweise.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {eigeneHinweise.map((hinweis) => (
+                  <p
+                    key={hinweis.code}
+                    style={{
+                      margin: 0,
+                      fontSize: 12,
+                      color: hinweis.severity === 'error' ? 'var(--danger)' : 'var(--warn)',
+                    }}
+                  >
+                    {hinweis.message}
+                  </p>
+                ))}
+              </div>
+            ) : null}
             {zielKcal > 0 ? (
               <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)' }}>
                 Tagesziel {zahl(zielKcal)} kcal — {mahlzeitLabel}.

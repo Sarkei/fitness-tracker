@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import { vorratVerwerfen, vorratVerwerfenPraefix } from '@/src/lib/datenVorrat';
+import { clampGrams } from '../lib/nutrition/quality';
 
 export type Macro = { kcal: number; protein: number; carbs: number; fat: number };
 
@@ -386,6 +387,8 @@ export type V3Result = {
   };
   components: V3Component[];
   totals: Macro;
+  /** Hinweise des Servers zur Plausibilität (Portionsgröße, Makro-Abweichung). */
+  sanityWarnings?: string[];
   user_review_required?: boolean;
 };
 
@@ -419,17 +422,25 @@ export async function saveAnalyzedMeal(input: {
   grams: Record<string, number>;
   date: string;
   category: string;
+  /** Ursprungstext oder „Foto" — landet als Cache-Schlüssel, nicht als Objekt. */
+  originalInput?: string;
 }): Promise<void> {
   const reviewed = input.result.components.map((c) => ({
     component_id: c.component_id,
-    grams: Math.max(1, Math.round(input.grams[c.component_id] ?? c.grams)),
+    grams: clampGrams(input.grams[c.component_id] ?? c.grams),
   }));
+  if (reviewed.length === 0) throw new Error('Keine Bestandteile zum Speichern.');
   await api('/api/nutrition/v3/finalize', {
     method: 'POST',
     body: JSON.stringify({
     result: input.result,
     reviewedComponents: reviewed,
-    originalInput: { text: '' },
+    /*
+     * Vorher stand hier `{ text: '' }` — ein Objekt. Der Server macht daraus
+     * `String(...)` und legte das Ergebnis unter dem Cache-Schlüssel
+     * „[object Object]" ab; der echte Text fehlte für spätere Vorhersagen.
+     */
+    originalInput: String(input.originalInput ?? ''),
     date: input.date,
     category: input.category,
     }),

@@ -4,6 +4,43 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.4] — 10.12.2026
+
+### Behoben
+- **Barcode-Erfassung schrieb leere Einträge — und riss den Server mit.** Die Maske las
+  `name`, `kcal`, `protein` direkt aus der Antwort von `/api/foods/barcode/:code`. Die liefert
+  aber `{ food, source }`, also war jedes Feld `undefined`; gespeichert wurde ein Eintrag ohne
+  Namen und ohne Kalorien. Die Datenbank lehnte ihn ab (NOT NULL auf `meal`), die Ablehnung fing
+  niemand auf, und der Node-Prozess beendete sich — die App war für alle weg. Zusätzlich prüft
+  der Endpunkt jetzt selbst: Name, Vorzeichen, Höchstwerte, Datum; Fehler werden mit 400 und
+  Klartext beantwortet. Ein `unhandledRejection`-Zähler protokolliert, statt zu sterben.
+- **Barcode-Scanner brauchte die Play-Dienste.** Ohne `BarcodeDetector` (Chromium ohne
+  Play-Dienste, TWA im Emulator, Firefox) war der Weg tot. Jetzt dekodiert ZXing in JavaScript
+  dieselben Kamera-Bilder; `BarcodeDetector` wird weiter genutzt, wenn vorhanden. Zusätzlich:
+  Barcode eintippen und Barcode vom Foto lesen — beides ohne Kamera-Stream.
+- **Unbekannte Produkte waren eine Sackgasse.** Jetzt lässt sich die Nährwerttabelle
+  fotografieren (`/api/nutrition/scan-nutrition-label`); daraus wird ein eigenes Lebensmittel
+  mit Barcode, das sofort erfasst werden kann. Plausibilitätsprüfung verhindert, dass ein
+  falsch gelesenes Etikett (0 kcal, 4000 kcal/100 g) als Katalogeintrag landet.
+- **Unsinnige Mengen und Nährwerte wurden gespeichert.** Ein leeres Grammfeld wurde zu 0 g, ein
+  Tippfehler zu 40 000 g, negative Kalorien und 12 000-kcal-Zeilen gingen ungeprüft durch.
+  Gemeinsame Prüfung (`src/lib/nutrition/quality.ts`) begrenzt Mengen auf 1–3000 g, lehnt
+  fehlende/negative/absurde Werte ab und meldet Makro-Abweichungen als Hinweis statt als Fehler.
+  Gilt im Formular, beim Finalisieren, beim Mengen-Nachtrag und am Server.
+- **0-kcal-Produkte aus Open Food Facts.** Produkte mit gepflegtem Namen, aber ohne Etikett
+  ergaben 0-kcal-Einträge. Die API liefert jetzt `issues`/`usable`; die Maske sperrt das
+  Speichern und bietet das Etikett an.
+- **Lebensmittel-Suche antwortete mit 404.** `GET /api/foods/:foodId` wurde vor
+  `/api/foods/catalog-search` registriert und schluckte den Pfad als Lebensmittel-ID
+  („food-not-found"). In der Erfassung stand deshalb „Suche fehlgeschlagen. Eigenes eintragen geht
+  trotzdem". Die Detail-Route reicht reservierte Namen jetzt weiter (`search`,
+  `catalog-search`, `barcode`, `app-custom`).
+- **Treffer ohne Nährwerte wurden angeboten.** Open-Food-Facts-Produkte mit Namen, aber ohne
+  gepflegtes Etikett, erschienen als „0 kcal / 100 g" in der Suche. Suche und Katalog filtern
+  jetzt auf brauchbare Nährwerte; eigene und generische Lebensmittel bleiben.
+- **Cache-Schlüssel „[object Object]".** Beim Speichern einer geschätzten Mahlzeit ging
+  `{ text: '' }` statt des Textes mit, der Server legte das Ergebnis unter diesem Schlüssel ab.
+
 ## [4.4.3] — 10.12.2026
 
 ### Behoben

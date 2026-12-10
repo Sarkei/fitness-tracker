@@ -36,6 +36,7 @@ import { searchGenericBaselines, getGenericBaselineById } from './catalog/generi
 import { buildPortionOptions } from './portionCatalog';
 import { toGrams } from './portionCatalog';
 import { checkMealPlausibility } from './plausibilityCheck';
+import { clampGrams, hasUsableNutrients, per100gIssues } from './quality';
 import { parseMealPhotoToIntent, parseMealTextToIntent } from './parseMealText';
 import {
   ensureUserFoodPortionPrefsTable,
@@ -896,14 +897,26 @@ export function registerNutritionRoutes(
       }>;
     };
     const reviewedComponents = Array.isArray(body.reviewedComponents) ? body.reviewedComponents : [];
-    if (reviewedComponents.length === 0) {
+    /*
+     * Mengen begrenzen, bevor gerechnet wird.
+     *
+     * Die Maske schickte die Zahl ungeprüft: ein leeres Feld wurde zu 0 g, ein
+     * Tippfehler zu 40 000 g. Beides landete als Eintrag mit 0 kcal oder als
+     * Portion für eine Fußballmannschaft in der Tagesliste. `clampGrams` hält
+     * die Menge zwischen 1 g und 3 kg, alles andere fällt raus.
+     */
+    const geprueft = reviewedComponents
+      .filter((c) => c && typeof c.component_id === 'string' && c.component_id.length > 0)
+      .map((c) => ({ ...c, grams: clampGrams(c.grams) }));
+    if (geprueft.length === 0) {
       sendApiError(res, 400, 'missing-reviewed-components', 'Mindestens eine geprüfte Komponente ist erforderlich.');
       return;
     }
+    const originalInput = typeof body.originalInput === 'string' ? body.originalInput.slice(0, 2000) : '';
     try {
       const parsedResult = recomputePipelineFromReview(
         PipelineResultSchema.parse(body.result),
-        reviewedComponents.map((c) => ({
+        geprueft.map((c) => ({
           component_id: c.component_id,
           grams: c.grams,
           selectedRank: c.selectedRank ?? 1,
@@ -912,8 +925,8 @@ export function registerNutritionRoutes(
       const id = await mealLogRepo.saveReviewedMeal({
         userId,
         result: parsedResult,
-        reviewedComponents,
-        originalInput: String(body.originalInput ?? ''),
+        reviewedComponents: geprueft,
+        originalInput,
         date: body.date,
         category: body.category,
       });
@@ -928,14 +941,13 @@ export function registerNutritionRoutes(
           preferredGrams: update.preferredGrams ?? null,
         });
       }
-      const originalInput = String(body.originalInput ?? '').trim();
-      if (originalInput) {
+      if (originalInput.trim()) {
         const withPrefs = await applyUserFoodPreferencesToPipeline(pool, userId, parsedResult);
-        await setCachedPipelineResult(pool, userId, originalInput, refreshPipelineTotals(withPrefs));
+        await setCachedPipelineResult(pool, userId, originalInput.trim(), refreshPipelineTotals(withPrefs));
       }
       await logMetric('finalize_ok', {
         durationMs: Date.now() - startedAt,
-        components: reviewedComponents.length,
+        components: geprueft.length,
         fallbackCount: countFallback(parsedResult),
         inputType: parsedResult.analysis.input_type,
         userId,
@@ -1160,7 +1172,8 @@ export function registerNutritionRoutes(
         searchAppCustomFoods(pool, q, 16),
         Promise.resolve(searchGenericBaselines(q, 16)),
       ]);
-      const merged = [...offFoods, ...appFoods, ...generic];
+      /* Nur brauchbare Nährwerte anbieten (siehe catalog-search). */
+      const merged = [...offFoods, ...appFoods, ...generic].filter((f) => hasUsableNutrients(f.nutrients));
       const tiered = tierFoodsFromOffPool(q, merged, maxStrong, maxSimilar);
       res.json(tiered);
     } catch (err) {
@@ -1169,8 +1182,21 @@ export function registerNutritionRoutes(
     }
   });
 
-  app.get('/api/foods/:foodId', requireAuth, async (req, res) => {
+  /*
+   * Diese Route fängt `/api/foods/<irgendwas>` ab. Sie wird vor den
+   * spezialisierten Endpunkten registriert (Reihenfolge in server.ts), deshalb
+   * muss sie reservierte Namen durchreichen — sonst antwortet
+   * `/api/foods/catalog-search` mit „food-not-found", und die Lebensmittel-
+   * Suche in der App ist tot. Genau das war bis 4.4.4 der Fall.
+   */
+  const RESERVIERTE_FOOD_PFADE = new Set(['search', 'catalog-search', 'barcode', 'app-custom']);
+
+  app.get('/api/foods/:foodId', requireAuth, async (req, res, next) => {
     const foodId = String(req.params.foodId ?? '').trim();
+    if (RESERVIERTE_FOOD_PFADE.has(foodId)) {
+      next();
+      return;
+    }
     let food: Food | null = null;
     if (foodId.startsWith('generic_')) food = getGenericBaselineById(foodId);
     else if (foodId.startsWith('ucf_')) {
@@ -1230,13 +1256,23 @@ export function registerNutritionRoutes(
       labelScanMeta?: Record<string, unknown>;
     };
     const barcode = String(body.barcode ?? '').replace(/\D/g, '');
-    const name = String(body.name ?? '').trim();
+    const name = String(body.name ?? '').trim().slice(0, 320);
     const nutrients = body.nutrientsPer100g;
-    if (barcode.length < 8 || !name || !nutrients) {
+    if (barcode.length < 8 || barcode.length > 14 || !name || !nutrients) {
       res.status(400).json({ error: 'invalid-payload' });
       return;
     }
-    const packQty = Math.max(1, Number(body.packQuantity) || 100);
+    /*
+     * Ein Etikett, das die KI nicht lesen konnte, darf kein Katalogeintrag
+     * werden: 0 kcal oder 4 000 kcal je 100 g sind keine Produkte, sondern
+     * Zahlendreher. Dann lieber ablehnen und den Nutzer neu fotografieren lassen.
+     */
+    const nutrientIssues = per100gIssues(nutrients);
+    if (nutrientIssues.some((i) => i.severity === 'error')) {
+      res.status(400).json({ error: 'implausible-nutrients', issues: nutrientIssues });
+      return;
+    }
+    const packQty = Math.min(10000, Math.max(1, Math.round(Number(body.packQuantity) || 100)));
     const packUnit = String(body.packUnit ?? 'g').toLowerCase();
     const isMl = packUnit === 'ml';
     const servingName = isMl ? `1 Dose (${packQty} ml)` : `1 Packung (${packQty} g)`;

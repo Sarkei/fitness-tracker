@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Camera, Check, Loader2, ScanBarcode, X } from 'lucide-react';
 import { PrimaryButton } from './ui';
 import { analyzeFood, fileToDataUrl, saveAnalyzedMeal, type V3Result } from './simpleApi';
+import { clampGrams } from '../lib/nutrition/quality';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { useTastaturOffen } from './useTastaturOffen';
 
@@ -120,7 +121,7 @@ export default function PhotoMealSheet({
     setPhase('working');
     setError(null);
     try {
-      await saveAnalyzedMeal({ result, grams, date, category });
+      await saveAnalyzedMeal({ result, grams, date, category, originalInput: text.trim() || 'Foto' });
       onSaved();
       onClose();
     } catch (e) {
@@ -133,6 +134,14 @@ export default function PhotoMealSheet({
     const factor = (grams[c.component_id] ?? c.grams) / Math.max(1, c.grams);
     return sum + c.kcal * factor;
   }, 0);
+
+  /*
+   * „Keine Kalorien erkannt" nur, wenn Makros da sind, aber kcal fehlen —
+   * das ist ein Datenfehler. Ein Getränk mit 0 kcal (Wasser, schwarzer Kaffee)
+   * bleibt eintragbar.
+   */
+  const makrosOhneKcal =
+    totalKcal <= 0 && (result?.totals?.protein ?? 0) + (result?.totals?.carbs ?? 0) + (result?.totals?.fat ?? 0) > 0;
 
   const bereich = useSichtbarerBereich(true);
 
@@ -276,15 +285,29 @@ export default function PhotoMealSheet({
                     <input
                       type="number"
                       min={1}
+                      max={3000}
                       className="w-20 rounded-lg bg-[var(--surface-gray)] px-2 py-1 text-center text-sm font-bold outline-none"
                       value={grams[component.component_id] ?? Math.round(component.grams)}
-                      onChange={(e) => setGrams((prev) => ({ ...prev, [component.component_id]: Number(e.target.value) || 0 }))}
+                      onChange={(e) =>
+                        setGrams((prev) => ({
+                          ...prev,
+                          [component.component_id]: clampGrams(e.target.value, prev[component.component_id] ?? component.grams),
+                        }))
+                      }
                     />
                     <span className="text-xs text-[var(--text-muted)]">g</span>
                   </div>
                   );
                 })}
               </div>
+
+              {result.sanityWarnings?.length ? (
+                <div className="space-y-1 rounded-2xl bg-amber-500/10 px-3 py-2 text-[11.5px] leading-relaxed text-amber-700">
+                  {result.sanityWarnings.map((w) => (
+                    <p key={w}>{w}</p>
+                  ))}
+                </div>
+              ) : null}
 
               <div className="flex gap-2">
                 {[
@@ -313,7 +336,12 @@ export default function PhotoMealSheet({
 
         {phase === 'review' && (
           <div className="border-t border-[var(--border-muted)] p-3">
-            <PrimaryButton full onClick={() => void save()}>
+            {makrosOhneKcal ? (
+              <p className="mb-2 rounded-xl bg-amber-500/10 px-3 py-2 text-[11.5px] leading-relaxed text-amber-700">
+                Makros erkannt, aber keine Kalorien — bitte eine Menge ändern oder das Gericht neu beschreiben.
+              </p>
+            ) : null}
+            <PrimaryButton full disabled={makrosOhneKcal} onClick={() => void save()}>
               <span className="inline-flex items-center justify-center gap-2">
                 <Check className="h-4 w-4" /> Eintragen
               </span>
