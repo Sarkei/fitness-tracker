@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Heute-Widget, 4x1: Kalorien, Protein und Schritte.
+    Heute-Widget, 4x1: Kalorien des Tages mit Ziel, daneben Makros und Schritte.
 
-    Gleicher Aufbau wie die anderen: Farbkante, leises Etikett, große Zahl,
-    Balken mit runden Enden.
+    Aufbau aller Widgets (4.4.5): Farbkante links über die ganze Höhe, daneben
+    zwei Zeilen — Etikett mit Nebenwert, großer Wert mit Einheit und Ziel. Der
+    Balken liegt am unteren Rand und trägt die Karte.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_heute_wurzel"
@@ -11,75 +12,122 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_flaeche"
     android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingStart="10dp"
-    android:paddingTop="4dp"
-    android:paddingEnd="10dp"
-    android:paddingBottom="4dp">
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="6dp">
+    <ImageView
+        android:id="@+id/w_heute_rail"
+        android:layout_width="5dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/widget_rail_glut" />
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="26dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <ImageView
-            android:layout_width="3dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/widget_rail_glut" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="0.08"
-            android:maxLines="1"
-            android:text="@string/widget_kicker_heute"
-            android:textColor="@color/widget_leise"
-            android:textSize="8.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/w_heute_kcal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="7dp"
-            android:maxLines="1"
-            android:text="@string/widget_heute_leer"
-            android:textColor="@color/widget_tinte"
-            android:textSize="15.5sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/w_heute_protein"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:maxLines="1"
-            android:text="@string/widget_heute_protein"
-            android:textColor="@color/widget_leise"
-            android:textSize="9sp" />
-
-        <TextView
-            android:id="@+id/w_heute_schritte"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/widget_heute_schritte"
-            android:textColor="@color/widget_leise"
-            android:textSize="9sp" />
-    </LinearLayout>
+            android:gravity="center_vertical"
+            android:orientation="vertical">
 
-    <ProgressBar
-        android:id="@+id/w_heute_balken"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_marginTop="2dp"
-        android:max="1000"
-        android:progress="0"
-        android:progressDrawable="@drawable/widget_balken_glut" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:letterSpacing="0.14"
+                android:maxLines="1"
+                android:text="@string/widget_kicker_heute"
+                android:textColor="@color/widget_leise"
+                android:textSize="9sp"
+                android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/w_heute_makros"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="end"
+                    android:letterSpacing="0.02"
+                    android:maxLines="1"
+                    android:textColor="@color/widget_zweit"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/w_heute_kcal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:letterSpacing="-0.02"
+                    android:maxLines="1"
+                    android:textColor="@color/widget_tinte"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:paddingBottom="3dp"
+                    android:text="@string/widget_einheit_kcal"
+                    android:textColor="@color/widget_leise"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/w_heute_ziel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="5dp"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/widget_leise"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/w_heute_schritte"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="end"
+                    android:maxLines="1"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/widget_zweit"
+                    android:textSize="9.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/w_heute_balken"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="5dp"
+            android:layout_marginTop="4dp"
+            android:max="1000"
+            android:progress="0"
+            android:progressDrawable="@drawable/widget_balken_glut" />
+    </LinearLayout>
 </LinearLayout>

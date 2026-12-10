@@ -2,15 +2,22 @@
 <!-- Solar-Palette, dunkel: warmes Graphit mit Violettstich (wie die App). -->
 <resources>
     <color name="widget_flaeche">#16131C</color>
+    <color name="widget_flaeche_oben">#1C1825</color>
+    <color name="widget_flaeche_unten">#121017</color>
     <color name="widget_linie">#1AFFFFFF</color>
     <color name="widget_tinte">#F8F4F7</color>
-    <color name="widget_leise">#9A8EA6</color>
-    <color name="widget_spur">#1AFFFFFF</color>
+    <color name="widget_zweit">#C4B9CE</color>
+    <color name="widget_leise">#9C90A8</color>
+    <color name="widget_spur">#2EFFFFFF</color>
     <color name="widget_glut">#FF6A3D</color>
-    <color name="widget_lagune">#33DFC4</color>
+    <color name="widget_glut_hell">#FF9E72</color>
+    <color name="widget_glut_weich">#26FF6A3D</color>
+    <color name="widget_lagune">#2ED9BE</color>
+    <color name="widget_lagune_hell">#7CEAD9</color>
+    <color name="widget_lagune_weich">#2633DFC4</color>
     <color name="widget_akzent">#FF6A3D</color>
     <color name="widget_auf_akzent">#1D0800</color>
-    <color name="widget_knopf_leise">#1E1A26</color>
+    <color name="widget_knopf_leise">#241F2E</color>
     <color name="widget_knopf_leise_text">#F8F4F7</color>
     <color name="widget_konfig_grund">#0C0A10</color>
 </resources>

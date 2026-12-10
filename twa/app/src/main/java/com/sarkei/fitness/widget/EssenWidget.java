@@ -35,7 +35,8 @@ public class EssenWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_essen_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_essen_kcal, c.getString(R.string.widget_nicht_gekoppelt));
+            v.setTextViewText(R.id.w_essen_kcal, c.getString(R.string.widget_nicht_gekoppelt_kurz));
+            v.setTextViewText(R.id.w_essen_ziel, c.getString(R.string.widget_tippen_verbinden));
             v.setTextViewText(R.id.w_essen_makros, "");
             v.setViewVisibility(R.id.w_essen_scan, View.GONE);
             v.setViewVisibility(R.id.w_essen_foto, View.GONE);
@@ -50,8 +51,11 @@ public class EssenWidget extends AppWidgetProvider {
 
         v.setTextViewText(R.id.w_essen_kcal, zahl(s.kcal));
         v.setTextViewText(
+                R.id.w_essen_ziel,
+                s.kcalZiel > 0 ? c.getString(R.string.widget_von_ziel, zahl(s.kcalZiel)) : "");
+        v.setTextViewText(
                 R.id.w_essen_makros,
-                "P" + s.protein + " · K" + s.carbs + " · F" + s.fat);
+                c.getString(R.string.widget_makros, s.protein, s.carbs, s.fat));
 
         v.setOnClickPendingIntent(
                 R.id.w_essen_scan,

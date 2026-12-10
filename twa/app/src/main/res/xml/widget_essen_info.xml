@@ -12,7 +12,7 @@
     android:minResizeWidth="180dp"
     android:minWidth="300dp"
     android:previewImage="@drawable/widget_essen_vorschau"
-    android:previewLayout="@layout/widget_essen"
+    android:previewLayout="@layout/widget_essen_vorschau"
     android:resizeMode="horizontal"
     android:targetCellHeight="1"
     android:targetCellWidth="4"

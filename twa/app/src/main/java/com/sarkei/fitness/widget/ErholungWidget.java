@@ -3,6 +3,7 @@ package com.sarkei.fitness.widget;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import com.sarkei.fitness.R;
@@ -37,9 +38,10 @@ public class ErholungWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_erholung_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_nicht_gekoppelt));
-            v.setTextViewText(R.id.w_erholung_score, "");
+            v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_nicht_gekoppelt_kurz));
+            v.setTextViewText(R.id.w_erholung_score, c.getString(R.string.widget_tippen_verbinden));
             v.setTextViewText(R.id.w_erholung_bereit, "");
+            v.setViewVisibility(R.id.w_erholung_bereit, View.GONE);
             v.setProgressBar(R.id.w_erholung_balken, 1000, 0, false);
             return v;
         }
@@ -48,6 +50,7 @@ public class ErholungWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_erholung_leer));
             v.setTextViewText(R.id.w_erholung_score, "");
             v.setTextViewText(R.id.w_erholung_bereit, "");
+            v.setViewVisibility(R.id.w_erholung_bereit, View.GONE);
             v.setProgressBar(R.id.w_erholung_balken, 1000, 0, false);
             return v;
         }
@@ -56,10 +59,12 @@ public class ErholungWidget extends AppWidgetProvider {
         v.setTextViewText(
                 R.id.w_erholung_score,
                 s.schlafScore > 0 ? c.getString(R.string.widget_erholung_score, s.schlafScore) : "");
+
         String bereit = s.readinessText.isEmpty()
                 ? (s.readiness > 0 ? c.getString(R.string.widget_erholung_bereit, s.readiness) : "")
                 : c.getString(R.string.widget_erholung_bereit_wort, s.readinessText);
         v.setTextViewText(R.id.w_erholung_bereit, bereit);
+        v.setViewVisibility(R.id.w_erholung_bereit, bereit.isEmpty() ? View.GONE : View.VISIBLE);
 
         int promille = Math.min(1000, Math.max(0, s.readiness * 10));
         v.setProgressBar(R.id.w_erholung_balken, 1000, promille, false);

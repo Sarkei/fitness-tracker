@@ -4,6 +4,30 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.5] — 10.12.2026
+
+### Geändert
+- **Widgets neu gezeichnet.** Die Karten haben jetzt denselben Aufbau wie die Karten in der App:
+  Farbkante links über die volle Höhe (Glut oder Lagune, mit weichem 1-dp-Saum), warme Fläche mit
+  kaum sichtbarem Verlauf statt reinem Weiß, drei saubere Textstufen (Etikett in Kapitälchen,
+  große Zahl mit Einheit und Ziel, Nebenwert) und ein Balken am unteren Rand, dessen Füllung im
+  Verlauf steht. Die Zahl führt, alles andere ordnet sich unter.
+- **Heute** zeigt Kalorien mit Ziel („von 2.400"), oben die drei Makros (bisher nur Protein) und
+  rechts die Schritte.
+- **Essen** rückt die drei Erfassungswege in runde Knöpfe: Barcode gefüllt als Hauptweg, Foto und
+  Beschreibung leise daneben. Die Makros sitzen über der Zahl statt über den Knöpfen.
+- **Fasten** trägt die Serie („Tag 4") als eigenes Etikett neben der Phase, die Restzeit steht
+  größer, der Umschalter ist eine gefüllte Pille. Farbkante und Balken wechseln weiter mit der
+  Phase.
+- **Wasser** zeigt den Tagesstand groß mit Ziel und Prozent, die beiden Nachträge als Pillen.
+- **Erholung** setzt die Trainingsbereitschaft als Etikett oben rechts, der Schlafscore steht
+  neben der Schlafdauer.
+- **Vorschau im Launcher** zeigt jetzt Beispielwerte statt leerer Felder: eigene
+  `*_vorschau.xml` mit denselben Bausteinen, auf 0,62 verkleinert, damit der Katalog die Karte
+  ungeschnitten und mit Daten zeigt (Android 12+ nutzt `previewLayout`).
+- Der Zustand „nicht gekoppelt" nutzt dieselbe Zeile wie echte Werte („Nicht gekoppelt", daneben
+  „Tippen zum Verbinden") statt einer abgeschnittenen Kleinschrift.
+
 ## [4.4.4] — 10.12.2026
 
 ### Behoben

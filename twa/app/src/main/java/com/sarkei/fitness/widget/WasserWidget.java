@@ -37,7 +37,9 @@ public class WasserWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_wasser_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_wasser_stand, c.getString(R.string.widget_nicht_gekoppelt));
+            v.setTextViewText(R.id.w_wasser_stand, c.getString(R.string.widget_nicht_gekoppelt_kurz));
+            v.setTextViewText(R.id.w_wasser_ziel, c.getString(R.string.widget_tippen_verbinden));
+            v.setTextViewText(R.id.w_wasser_prozent, "");
             v.setViewVisibility(R.id.w_wasser_250, View.GONE);
             v.setViewVisibility(R.id.w_wasser_500, View.GONE);
             v.setProgressBar(R.id.w_wasser_balken, 1000, 0, false);
@@ -46,7 +48,17 @@ public class WasserWidget extends AppWidgetProvider {
 
         v.setViewVisibility(R.id.w_wasser_250, View.VISIBLE);
         v.setViewVisibility(R.id.w_wasser_500, View.VISIBLE);
-        v.setTextViewText(R.id.w_wasser_stand, liter(s.wasserMl) + " / " + liter(s.wasserZiel) + " l");
+        v.setTextViewText(R.id.w_wasser_stand, liter(s.wasserMl) + " l");
+        v.setTextViewText(
+                R.id.w_wasser_ziel,
+                s.wasserZiel > 0
+                        ? c.getString(R.string.widget_von_ziel, liter(s.wasserZiel) + " l")
+                        : "");
+
+        int promille = s.wasserZiel > 0 ? Math.min(1000, Math.round(s.wasserMl * 1000f / s.wasserZiel)) : 0;
+        v.setTextViewText(
+                R.id.w_wasser_prozent,
+                s.wasserZiel > 0 ? c.getString(R.string.widget_prozent, promille / 10) : "");
 
         v.setOnClickPendingIntent(
                 R.id.w_wasser_250,
@@ -55,7 +67,6 @@ public class WasserWidget extends AppWidgetProvider {
                 R.id.w_wasser_500,
                 WidgetAktualisierer.knopfIntent(c, WidgetAktualisierer.AKTION_WASSER, 22, null, 500));
 
-        int promille = s.wasserZiel > 0 ? Math.min(1000, Math.round(s.wasserMl * 1000f / s.wasserZiel)) : 0;
         v.setProgressBar(R.id.w_wasser_balken, 1000, promille, false);
         return v;
     }

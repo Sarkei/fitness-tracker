@@ -3,15 +3,18 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
-            <corners android:radius="2dp" />
+            <corners android:radius="3dp" />
             <solid android:color="@color/widget_spur" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
         <clip>
             <shape android:shape="rectangle">
-                <corners android:radius="2dp" />
-                <solid android:color="@color/widget_glut" />
+                <corners android:radius="3dp" />
+                <gradient
+                    android:angle="0"
+                    android:endColor="@color/widget_glut_hell"
+                    android:startColor="@color/widget_glut" />
             </shape>
         </clip>
     </item>

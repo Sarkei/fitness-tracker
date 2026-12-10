@@ -2,13 +2,12 @@
 <!--
     Fasten-Widget, 4x1 (eine Zelle hoch, vier bis fünf breit).
 
-    Aufbau wie in der App: Farbkante links (Glut beim Fasten, Lagune im
-    Essensfenster), darüber eine leise Kapitälchen-Zeile als Etikett, daneben
-    die Restzeit als laufender Countdown und rechts der Umschaltknopf. Unten
-    ein Balken mit runden Enden.
+    Farbkante links über die ganze Höhe (Glut beim Fasten, Lagune im
+    Essensfenster), Etikett mit Serie, darunter die Restzeit als laufender
+    Countdown und rechts der Umschaltknopf. Unten ein Balken mit runden Enden.
 
-    Eine Zelle sind rund 40 dp — deshalb genau eine Textzeile. Der Countdown
-    ist ein Chronometer, das ohne Rechenlast herunterzählt.
+    Eine Zelle sind rund 58 dp — deshalb zwei kurze Zeilen. Der Countdown ist
+    ein Chronometer, das ohne Rechenlast herunterzählt.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_fasten_wurzel"
@@ -16,101 +15,147 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_flaeche"
     android:gravity="center_vertical"
-    android:orientation="vertical"
-    android:paddingStart="10dp"
-    android:paddingTop="4dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="4dp">
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="5dp"
+    android:paddingEnd="10dp"
+    android:paddingBottom="6dp">
+
+    <ImageView
+        android:id="@+id/w_fasten_rail_fast"
+        android:layout_width="5dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/widget_rail_glut" />
+
+    <ImageView
+        android:id="@+id/w_fasten_rail_essen"
+        android:layout_width="5dp"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="10dp"
+        android:background="@drawable/widget_rail_lagune"
+        android:visibility="gone" />
 
     <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="26dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/w_fasten_rail_fast"
-            android:layout_width="3dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/widget_rail_glut" />
-
-        <ImageView
-            android:id="@+id/w_fasten_rail_essen"
-            android:layout_width="3dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/widget_rail_lagune"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/w_fasten_kicker"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:letterSpacing="0.08"
-            android:maxLines="1"
-            android:text="@string/widget_kicker_fastend"
-            android:textColor="@color/widget_leise"
-            android:textSize="8.5sp"
-            android:textStyle="bold" />
-
-        <Chronometer
-            android:id="@+id/w_fasten_uhr"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="7dp"
-            android:countDown="true"
-            android:format="%s"
-            android:textColor="@color/widget_tinte"
-            android:textSize="17sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/w_fasten_bis"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/widget_leise"
-            android:textSize="9.5sp" />
+            android:gravity="center_vertical"
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/w_fasten_knopf"
-            android:layout_width="wrap_content"
-            android:layout_height="24dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/widget_knopf"
-            android:gravity="center"
-            android:minWidth="44dp"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
-            android:text="@string/widget_fasten_umschalten"
-            android:textColor="@color/widget_auf_akzent"
-            android:textSize="10.5sp"
-            android:textStyle="bold" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/w_fasten_kicker"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:letterSpacing="0.14"
+                    android:maxLines="1"
+                    android:text="@string/widget_kicker_fastend"
+                    android:textColor="@color/widget_leise"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/w_fasten_serie"
+                    android:layout_width="wrap_content"
+                    android:layout_height="19dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/widget_chip_glut"
+                    android:fontFeatureSettings="tnum"
+                    android:gravity="center"
+                    android:letterSpacing="0.04"
+                    android:maxLines="1"
+                    android:paddingStart="9dp"
+                    android:paddingEnd="9dp"
+                    android:textColor="@color/widget_glut"
+                    android:textSize="9.5sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="bottom"
+                android:orientation="horizontal">
+
+                <Chronometer
+                    android:id="@+id/w_fasten_uhr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:countDown="true"
+                    android:fontFeatureSettings="tnum"
+                    android:format="%s"
+                    android:letterSpacing="-0.02"
+                    android:textColor="@color/widget_tinte"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/w_fasten_bis"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:maxLines="1"
+                    android:paddingBottom="3dp"
+                    android:textColor="@color/widget_leise"
+                    android:textSize="9.5sp" />
+
+                <TextView
+                    android:id="@+id/w_fasten_knopf"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/widget_knopf"
+                    android:gravity="center"
+                    android:minWidth="54dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/widget_fasten_umschalten"
+                    android:textColor="@color/widget_auf_akzent"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/w_fasten_balken_fast"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="5dp"
+            android:layout_marginTop="4dp"
+            android:max="1000"
+            android:progress="0"
+            android:progressDrawable="@drawable/widget_balken_glut" />
+
+        <ProgressBar
+            android:id="@+id/w_fasten_balken_essen"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="5dp"
+            android:layout_marginTop="4dp"
+            android:max="1000"
+            android:progress="0"
+            android:progressDrawable="@drawable/widget_balken_lagune"
+            android:visibility="gone" />
     </LinearLayout>
-
-    <ProgressBar
-        android:id="@+id/w_fasten_balken_fast"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_marginTop="2dp"
-        android:max="1000"
-        android:progress="0"
-        android:progressDrawable="@drawable/widget_balken_glut" />
-
-    <ProgressBar
-        android:id="@+id/w_fasten_balken_essen"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="3dp"
-        android:layout_marginTop="2dp"
-        android:max="1000"
-        android:progress="0"
-        android:progressDrawable="@drawable/widget_balken_lagune"
-        android:visibility="gone" />
 </LinearLayout>

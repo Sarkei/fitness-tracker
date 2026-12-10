@@ -40,6 +40,7 @@ public class FastenWidget extends AppWidgetProvider {
 
         if (!s.verbunden) {
             v.setTextViewText(R.id.w_fasten_kicker, c.getString(R.string.widget_kicker_fastend));
+            v.setTextViewText(R.id.w_fasten_serie, "");
             v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_nicht_gekoppelt));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
             v.setViewVisibility(R.id.w_fasten_balken_fast, View.GONE);
@@ -51,6 +52,7 @@ public class FastenWidget extends AppWidgetProvider {
 
         if (!s.fastenAktiv) {
             v.setTextViewText(R.id.w_fasten_kicker, c.getString(R.string.widget_kicker_fastend));
+            v.setTextViewText(R.id.w_fasten_serie, "");
             v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_fasten_leer));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
             v.setViewVisibility(R.id.w_fasten_balken_fast, View.GONE);
@@ -61,6 +63,9 @@ public class FastenWidget extends AppWidgetProvider {
         }
 
         v.setTextViewText(R.id.w_fasten_kicker, etikett(c, s));
+        v.setTextViewText(
+                R.id.w_fasten_serie,
+                s.serie > 0 ? c.getString(R.string.widget_serie_tag, s.serie) : "");
         v.setTextViewText(
                 R.id.w_fasten_bis,
                 s.bisUhr.isEmpty() ? "" : c.getString(R.string.benachrichtigung_bis, s.bisUhr));
