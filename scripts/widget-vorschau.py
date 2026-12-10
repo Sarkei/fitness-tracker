@@ -131,12 +131,74 @@ def wasser() -> None:
     bild.resize((BREITE, HOEHE), Image.LANCZOS).save(ZIEL / "widget_wasser_vorschau.png")
 
 
+def knopf_quadrat(draw: ImageDraw.ImageDraw, rechts: int, mitte_y: int, art: str) -> int:
+    """Erfassungs-Knopf im Widget: 26 x 24 dp, leise Fläche, Glyphe in Tinte."""
+    breite = 26 * SS
+    hoehe = 24 * SS
+    links = rechts - breite
+    draw.rounded_rectangle(
+        [links, mitte_y - hoehe // 2, rechts, mitte_y + hoehe // 2],
+        radius=8 * SS,
+        fill=KNOPF_LEISE,
+    )
+    x0 = links + breite // 2
+    y0 = mitte_y
+    if art == "scan":
+        for i, dx in enumerate((-14, -7, 0, 7, 14)):
+            draw.rectangle(
+                [x0 + dx * SS - SS, y0 - 7 * SS, x0 + dx * SS + SS, y0 + 7 * SS],
+                fill=TINTE,
+            )
+    elif art == "foto":
+        draw.ellipse([x0 - 8 * SS, y0 - 8 * SS, x0 + 8 * SS, y0 + 8 * SS], outline=TINTE, width=2 * SS)
+        draw.rectangle([x0 - 4 * SS, y0 - 11 * SS, x0 + 2 * SS, y0 - 7 * SS], fill=TINTE)
+    else:
+        draw.line([x0 - 8 * SS, y0 + 7 * SS, x0 + 6 * SS, y0 - 7 * SS], fill=TINTE, width=3 * SS)
+        draw.polygon(
+            [x0 + 6 * SS, y0 - 7 * SS, x0 + 8 * SS, y0 - 3 * SS, x0 + 3 * SS, y0 - 4 * SS],
+            fill=TINTE,
+        )
+    return int(links)
+
+
+def essen() -> None:
+    bild, draw = leinwand()
+    mitte = 62 * SS
+    rechts = BREITE * SS - 18 * SS
+    for art in ("text", "foto", "scan"):
+        rechts = knopf_quadrat(draw, rechts, mitte, art) - 6 * SS
+    text(draw, 22 * SS, mitte - 26 * SS, "1.240", 26, TINTE, fett=True)
+    text(draw, 118 * SS, mitte - 12 * SS, "/ 2.400 kcal", 15, LEISE)
+    text(draw, 300 * SS, mitte - 12 * SS, "P 96 · K 180 · F 52 g", 15, LEISE)
+    balken(draw, 0.52, GLUT)
+    bild.resize((BREITE, HOEHE), Image.LANCZOS).save(ZIEL / "widget_essen_vorschau.png")
+
+
+def erholung() -> None:
+    bild, draw = leinwand()
+    mitte = 62 * SS
+    text(draw, 22 * SS, mitte - 24 * SS, "7 h 12", 26, TINTE, fett=True)
+    text(draw, 210 * SS, mitte - 10 * SS, "Score 78", 15, LEISE)
+    rechts = int(draw.textlength("bereit", font=schrift(16)))
+    text(draw, BREITE * SS - 22 * SS - rechts, mitte - 11 * SS, "bereit", 16, LAGUNE, fett=True)
+    balken(draw, 0.74, LAGUNE)
+    bild.resize((BREITE, HOEHE), Image.LANCZOS).save(ZIEL / "widget_erholung_vorschau.png")
+
+
 def main() -> None:
     ZIEL.mkdir(parents=True, exist_ok=True)
     fasten()
     heute()
     wasser()
-    for name in ("widget_fasten_vorschau", "widget_heute_vorschau", "widget_wasser_vorschau"):
+    essen()
+    erholung()
+    for name in (
+        "widget_fasten_vorschau",
+        "widget_heute_vorschau",
+        "widget_wasser_vorschau",
+        "widget_essen_vorschau",
+        "widget_erholung_vorschau",
+    ):
         pfad = ZIEL / f"{name}.png"
         print(f"{pfad.relative_to(WURZEL)}  {pfad.stat().st_size} Bytes")
 

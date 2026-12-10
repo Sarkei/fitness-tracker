@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Essen-Widget: eine Zelle hoch, vier bis fünf breit.
+    Der Knopf für die Schnell-Erfassung ist ein Fenster, kein App-Start.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.sarkei.fitness.widget.WidgetKonfigActivity"
+    android:description="@string/widget_essen_beschreibung"
+    android:initialLayout="@layout/widget_essen"
+    android:maxResizeWidth="420dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_essen_vorschau"
+    android:previewLayout="@layout/widget_essen"
+    android:resizeMode="horizontal"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

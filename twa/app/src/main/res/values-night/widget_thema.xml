@@ -10,4 +10,16 @@
         <item name="android:navigationBarColor">@color/widget_konfig_grund</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
+
+    <!-- Erfassungs-Fenster, dunkel: gleiche Karte, dunkler Rahmen. -->
+    <style name="SchnellErfassung" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:windowSoftInputMode">adjustResize|stateVisible</item>
+        <item name="android:colorAccent">@color/widget_glut</item>
+        <item name="android:textColorPrimary">@color/widget_tinte</item>
+        <item name="android:textColorHint">@color/widget_leise</item>
+    </style>
 </resources>

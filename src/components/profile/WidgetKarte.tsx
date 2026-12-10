@@ -113,9 +113,10 @@ export default function WidgetKarte() {
       </div>
 
       <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: 'var(--muted)' }}>
-        Drei Widgets, jeweils eine Zeile hoch: Fasten, Heute und Wasser. Dazu die dauerhafte
-        Fasten-Anzeige in der Benachrichtigungsleiste. Sie laufen ohne geöffnete App und brauchen
-        deshalb diesen Code.
+        Fünf Widgets, jeweils eine Zeile hoch: Fasten, Heute, Wasser, Essen und Erholung. Das
+        Essen-Widget erfasst direkt vom Homescreen (Barcode, Foto, Beschreibung) in einem kleinen
+        Fenster, ohne die App zu laden. Dazu die dauerhafte Fasten-Anzeige in der
+        Benachrichtigungsleiste. Sie laufen ohne geöffnete App und brauchen deshalb diesen Code.
       </p>
 
       {code ? (

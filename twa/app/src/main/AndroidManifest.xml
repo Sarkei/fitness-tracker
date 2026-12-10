@@ -29,6 +29,16 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
     
+    <!--
+        Die Schnell-Erfassung startet die Kamera-App. Ab Android 11 muss die
+        Absicht sichtbar sein, sonst findet `ACTION_IMAGE_CAPTURE` nichts.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
+    
 
     
 
@@ -242,6 +252,30 @@
         </receiver>
 
         <receiver
+            android:name=".widget.EssenWidget"
+            android:exported="false"
+            android:label="@string/widget_essen_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_essen_info" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.ErholungWidget"
+            android:exported="false"
+            android:label="@string/widget_erholung_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_erholung_info" />
+        </receiver>
+
+        <receiver
             android:name=".widget.WidgetAktion"
             android:exported="false" />
 
@@ -273,6 +307,17 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!--
+            Schnell-Erfassung: Barcode, Foto oder Beschreibung als kleines Fenster
+            über dem Homescreen. Kein WebView, kein App-Start.
+        -->
+        <activity
+            android:name=".widget.SchnellErfassung"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/schnell_titel"
+            android:theme="@style/SchnellErfassung" />
 
     </application>
 </manifest>

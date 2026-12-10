@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Erholungs-Widget: eine Zelle hoch, vier bis fünf breit. Reine Anzeige. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.sarkei.fitness.widget.WidgetKonfigActivity"
+    android:description="@string/widget_erholung_beschreibung"
+    android:initialLayout="@layout/widget_erholung"
+    android:maxResizeWidth="420dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_erholung_vorschau"
+    android:previewLayout="@layout/widget_erholung"
+    android:resizeMode="horizontal"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

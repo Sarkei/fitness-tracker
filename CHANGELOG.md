@@ -4,6 +4,24 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.2.0] — 10.12.2026
+
+### Neu
+- **Essen-Widget (4x1):** Kalorien und alle drei Makros des Tages, daneben drei Knöpfe für
+  Barcode, Foto und Beschreibung. Gespeichert wird über den Server, die App sieht denselben Stand.
+- **Erholungs-Widget (4x1):** Schlafdauer, Schlafscore und Trainingsbereitschaft aus den
+  Garmin-Tageswerten, Balken für Garmins Readiness. Fehlt die Quelle, sagt das Widget das offen.
+- **Schnell-Erfassung als Fenster statt App-Start:** Barcode (Google Code Scanner), Foto
+  (Kamera-App, danach KI-Schätzung) und Beschreibung (Textfeld) laufen in einem kleinen
+  Fenster über dem Homescreen. Kein WebView, keine Wartezeit beim App-Start.
+- **`/api/widget/essen`** (speichern), **`/api/widget/essen/barcode`** (Open Food Facts oder
+  eigene Lebensmittel), **`/api/widget/essen/schaetzen`** (Text oder Foto über die bestehende
+  KI-Kette). Nichts landet ungesehen im Protokoll: die Schätzung wird erst bestätigt.
+
+### Geändert
+- `/api/widget/status` liefert zusätzlich Kohlenhydrate, Fett und einen Erholungsblock
+  (Schlaf, Score, Readiness) — Heute-Widget und Wasser bleiben unverändert.
+
 ## [4.1.0] — 10.12.2026
 
 ### Neu

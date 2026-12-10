@@ -13,8 +13,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * Verteilt einen Status an alle platzierten Widgets.
  *
- * Ein Abruf, drei Widgets: die Launcher rufen `onUpdate` je Widget auf, das
- * würde sonst dreimal dasselbe holen. `LAEUFT` verhindert genau das.
+ * Ein Abruf, fünf Widgets: die Launcher rufen `onUpdate` je Widget auf, das
+ * würde sonst fünfmal dasselbe holen. `LAEUFT` verhindert genau das.
  */
 final class WidgetAktualisierer {
 
@@ -70,6 +70,16 @@ final class WidgetAktualisierer {
         for (int id : wasser) {
             manager.updateAppWidget(id, WasserWidget.baue(c, stand));
         }
+
+        int[] essen = manager.getAppWidgetIds(new ComponentName(c, EssenWidget.class));
+        for (int id : essen) {
+            manager.updateAppWidget(id, EssenWidget.baue(c, stand));
+        }
+
+        int[] erholung = manager.getAppWidgetIds(new ComponentName(c, ErholungWidget.class));
+        for (int id : erholung) {
+            manager.updateAppWidget(id, ErholungWidget.baue(c, stand));
+        }
     }
 
     /** Tipp auf das Widget: App öffnen. */
@@ -77,6 +87,22 @@ final class WidgetAktualisierer {
         Intent i = new Intent(c, LauncherActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         return PendingIntent.getActivity(c, 100, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /**
+     * Tipp auf einen Erfassungs-Knopf: kleines Fenster über dem Homescreen.
+     *
+     * Das ist bewusst kein Aufruf der App: eine Trusted Web Activity lädt beim
+     * Start erst den WebView, das Fenster ist nach wenigen Millisekunden da.
+     * Gespeichert wird trotzdem über den Server, damit die App denselben Stand
+     * sieht.
+     */
+    static PendingIntent erfassungIntent(Context c, String modus, int kennung) {
+        Intent i = new Intent(c, SchnellErfassung.class);
+        i.setAction(SchnellErfassung.AKTION);
+        i.putExtra(SchnellErfassung.EXTRA_MODUS, modus);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        return PendingIntent.getActivity(c, kennung, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** Tipp auf einen Knopf im Widget: Aktion im Hintergrund ausführen. */

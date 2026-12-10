@@ -29,12 +29,22 @@ final class Stand {
     int kcalZiel;
     int protein;
     int proteinZiel;
+    int carbs;
+    int carbsZiel;
+    int fat;
+    int fatZiel;
     int schritte;
     int schritteZiel;
 
     /* Wasser */
     int wasserMl;
     int wasserZiel = 2000;
+
+    /* Erholung */
+    int schlafMinuten;
+    int schlafScore;
+    int readiness;
+    String readinessText = "";
 
     static Stand leer() {
         return new Stand();
@@ -65,6 +75,10 @@ final class Stand {
                 s.kcalZiel = h.optInt("kcalZiel", 0);
                 s.protein = h.optInt("protein", 0);
                 s.proteinZiel = h.optInt("proteinZiel", 0);
+                s.carbs = h.optInt("carbs", 0);
+                s.carbsZiel = h.optInt("carbsZiel", 0);
+                s.fat = h.optInt("fat", 0);
+                s.fatZiel = h.optInt("fatZiel", 0);
                 s.schritte = h.optInt("schritte", 0);
                 s.schritteZiel = h.optInt("schritteZiel", 0);
             }
@@ -72,6 +86,13 @@ final class Stand {
             if (w != null) {
                 s.wasserMl = w.optInt("ml", 0);
                 s.wasserZiel = w.optInt("ziel", 2000);
+            }
+            JSONObject e = o.optJSONObject("erholung");
+            if (e != null) {
+                s.schlafMinuten = e.optInt("schlafMinuten", 0);
+                s.schlafScore = e.optInt("schlafScore", 0);
+                s.readiness = e.optInt("readiness", 0);
+                s.readinessText = e.optString("readinessText", "");
             }
             s.verbunden = true;
         } catch (JSONException e) {

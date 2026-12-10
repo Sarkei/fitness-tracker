@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barcode für den Scan-Knopf im Essen-Widget. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M2,5h2v14H2z M6,5h1.4v14H6z M9,5h2v14H9z M13,5h1.2v14H13z M16,5h2v14h-2z M19.6,5h2.4v14h-2.4z" />
+</vector>

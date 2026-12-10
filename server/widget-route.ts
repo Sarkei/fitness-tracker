@@ -19,7 +19,9 @@
 
 import { Router, type NextFunction, type Request, type Response } from "express";
 import { createHash, randomBytes, randomInt } from "node:crypto";
+import { completeMealAnalysis } from "../aiProviders";
 import { fastingStatus, formatClock, isValidPlan, planLabel, type FastingPlan } from "../src/lib/fasting";
+import { resolveBarcodeForApi } from "../src/lib/nutrition/nutritionRoutes";
 
 type Abfrage = <T = Record<string, unknown>>(
   text: string,
@@ -31,8 +33,13 @@ type Pool = { query: Abfrage };
 /** Ziele, die die App auch benutzt (Heute-Seite). */
 const ZIEL_KCAL = 2400;
 const ZIEL_PROTEIN = 180;
+const ZIEL_KARBEN = 240;
+const ZIEL_FETT = 80;
 const ZIEL_WASSER = 2000;
 const ZIEL_SCHRITTE = 8000;
+
+/** Obergrenze für ein Foto aus der Schnell-Erfassung (Base64, ~6 MB Bild). */
+const BILD_MAX = 8_000_000;
 
 const KODE_MINUTEN = 10;
 
@@ -111,11 +118,44 @@ type FastenBlock = {
   serie: number;
 };
 
+type ErholungBlock = {
+  schlafMinuten: number;
+  schlafScore: number;
+  readiness: number;
+  readinessText: string;
+  hrv: number;
+  ruhepuls: number;
+  stand: string | null;
+};
+
 type StatusAntwort = {
   stand: string;
   fasten: FastenBlock;
-  heute: { kcal: number; kcalZiel: number; protein: number; proteinZiel: number; schritte: number; schritteZiel: number };
+  heute: {
+    kcal: number;
+    kcalZiel: number;
+    protein: number;
+    proteinZiel: number;
+    carbs: number;
+    carbsZiel: number;
+    fat: number;
+    fatZiel: number;
+    schritte: number;
+    schritteZiel: number;
+  };
   wasser: { ml: number; ziel: number };
+  erholung: ErholungBlock;
+};
+
+/** Eine geschätzte Mahlzeit, wie sie das Erfassungs-Fenster zeigt. */
+export type EssensSchaetzung = {
+  name: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  quelle: string;
+  menge: string | null;
 };
 
 type ProfilZeile = {
@@ -178,6 +218,85 @@ export function fastenAusGoals(goals: Record<string, unknown>, jetzt: Date = new
   };
 }
 
+/** Garmins Stufen in knappe Worte — dieselbe Einordnung wie auf der Wellness-Seite. */
+function readinessWort(level: string | null): string {
+  const l = String(level ?? "").toUpperCase();
+  if (l.includes("PRIME") || l.includes("HIGH")) return "bereit";
+  if (l.includes("MODERATE")) return "normal";
+  if (l.includes("LOW")) return "erholen";
+  if (l.includes("POOR")) return "ruhen";
+  return "";
+}
+
+type ErholungZeile = {
+  date: string;
+  sleep_secs: number | null;
+  sleep_score: number | null;
+  readiness: number | null;
+  readiness_level: string | null;
+  hrv: number | null;
+  resting_hr: number | null;
+};
+
+/**
+ * Schlaf und Readiness der letzten Nächte.
+ *
+ * Garmin legt die Nacht je nach Uhr auf den Vortag oder auf heute — deshalb
+ * werden vier Tage gelesen und der jeweils jüngste Wert mit Daten genommen.
+ * Fehlt die Tabelle (alte Installation), bleibt der Block leer.
+ */
+async function erholungLesen(pool: Pool, userId: number, heute: string): Promise<ErholungBlock> {
+  const leer: ErholungBlock = {
+    schlafMinuten: 0,
+    schlafScore: 0,
+    readiness: 0,
+    readinessText: "",
+    hrv: 0,
+    ruhepuls: 0,
+    stand: null,
+  };
+  let zeilen: ErholungZeile[] = [];
+  try {
+    const r = await pool.query<ErholungZeile>(
+      `SELECT date::text AS date, sleep_secs, sleep_score, readiness, readiness_level, hrv, resting_hr
+         FROM garmin_days
+        WHERE user_id=$1 AND date >= $2::date - INTERVAL '4 days'
+        ORDER BY date DESC
+        LIMIT 5`,
+      [userId, heute],
+    );
+    zeilen = r.rows;
+  } catch {
+    return leer;
+  }
+  if (zeilen.length === 0) return leer;
+
+  const mitSchlaf = zeilen.find((z) => Number(z.sleep_secs ?? 0) > 0) ?? null;
+  const mitReadiness = zeilen.find((z) => z.readiness != null) ?? null;
+  const quelle = mitReadiness ?? mitSchlaf ?? zeilen[0];
+
+  return {
+    schlafMinuten: Math.round(Number(mitSchlaf?.sleep_secs ?? 0) / 60),
+    schlafScore: Number(mitSchlaf?.sleep_score ?? 0) || 0,
+    readiness: Number(mitReadiness?.readiness ?? 0) || 0,
+    readinessText: readinessWort(mitReadiness?.readiness_level ?? null),
+    hrv: Number(quelle.hrv ?? 0) || 0,
+    ruhepuls: Number(quelle.resting_hr ?? 0) || 0,
+    stand: quelle.date ? String(quelle.date).slice(0, 10) : null,
+  };
+}
+
+/** Tageszeit → Mahlzeit, wie `mahlzeitJetzt` in der App (Berliner Uhr). */
+function mahlzeitJetzt(zeit: Date = new Date()): string {
+  const stunde = Number(
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", hour: "2-digit", hour12: false }).format(zeit),
+  );
+  if (stunde < 10) return "breakfast";
+  if (stunde < 15) return "lunch";
+  if (stunde < 21) return "dinner";
+  return "snack";
+}
+
 /** Alles, was ein Widget ohne geöffnete App braucht. */
 export async function widgetStatus(pool: Pool, userId: number): Promise<StatusAntwort> {
   const heute = berlinHeute();
@@ -188,8 +307,11 @@ export async function widgetStatus(pool: Pool, userId: number): Promise<StatusAn
 
   const fasten = fastenAusGoals(goals, new Date());
 
-  const essen = await pool.query<{ kcal: number; protein: number }>(
-    `SELECT COALESCE(SUM(calories),0)::float AS kcal, COALESCE(SUM(protein),0)::float AS protein
+  const essen = await pool.query<{ kcal: number; protein: number; carbs: number; fat: number }>(
+    `SELECT COALESCE(SUM(calories),0)::float AS kcal,
+            COALESCE(SUM(protein),0)::float  AS protein,
+            COALESCE(SUM(carbs),0)::float    AS carbs,
+            COALESCE(SUM(fat),0)::float      AS fat
        FROM nutrition WHERE user_id=$1 AND date=$2`,
     [userId, heute],
   );
@@ -210,7 +332,7 @@ export async function widgetStatus(pool: Pool, userId: number): Promise<StatusAn
 
   const ziele = goals as {
     dailyCalories?: number;
-    macros?: { protein?: number };
+    macros?: { protein?: number; carbs?: number; fat?: number };
     dailyWater?: number;
     dailySteps?: number;
   };
@@ -223,10 +345,15 @@ export async function widgetStatus(pool: Pool, userId: number): Promise<StatusAn
       kcalZiel: Number(ziele.dailyCalories) || ZIEL_KCAL,
       protein: Math.round(Number(essen.rows[0]?.protein ?? 0)),
       proteinZiel: Number(ziele.macros?.protein) || ZIEL_PROTEIN,
+      carbs: Math.round(Number(essen.rows[0]?.carbs ?? 0)),
+      carbsZiel: Number(ziele.macros?.carbs) || ZIEL_KARBEN,
+      fat: Math.round(Number(essen.rows[0]?.fat ?? 0)),
+      fatZiel: Number(ziele.macros?.fat) || ZIEL_FETT,
       schritte,
       schritteZiel: Number(ziele.dailySteps) || ZIEL_SCHRITTE,
     },
     wasser: { ml: Math.round(wasserMl), ziel: Number(ziele.dailyWater) || ZIEL_WASSER },
+    erholung: await erholungLesen(pool, userId, heute),
   };
 }
 
@@ -265,6 +392,70 @@ function tokenAuth(pool: Pool) {
       }
     })();
   };
+}
+
+/* ─── Essen schätzen und speichern ───────────────────────────────────────── */
+
+const SCHAETZ_PROMPT = `Du schätzt eine Mahlzeit für ein Ernährungsprotokoll.
+
+Antworte ausschließlich mit JSON in genau dieser Form:
+{"name":"kurzer Name des Gerichts","kcal":0,"protein":0,"carbs":0,"fat":0}
+
+Regeln:
+- Realistische Portion für einen Erwachsenen, keine Fantasiewerte.
+- "name" höchstens 60 Zeichen, deutsch, ohne Anführungszeichen im Text.
+- Alle Zahlen sind ganze Zahlen (kcal und Gramm).
+- Nichts außerhalb des JSON.`;
+
+type SchaetzRoh = { name?: unknown; kcal?: unknown; protein?: unknown; carbs?: unknown; fat?: unknown };
+
+function zahl(wert: unknown, max: number): number {
+  const n = Math.round(Number(wert));
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max, n);
+}
+
+/** KI-Antwort in Anzeigeform bringen — kaputtes JSON ergibt `null`. */
+function alsSchaetzung(roh: string, quelle: string, menge: string | null = null): EssensSchaetzung | null {
+  const text = String(roh ?? "");
+  const start = text.indexOf("{");
+  const ende = text.lastIndexOf("}");
+  if (start < 0 || ende <= start) return null;
+  let daten: SchaetzRoh;
+  try {
+    daten = JSON.parse(text.slice(start, ende + 1)) as SchaetzRoh;
+  } catch {
+    return null;
+  }
+  const name = String(daten.name ?? "").trim().slice(0, 60) || "Mahlzeit";
+  const kcal = zahl(daten.kcal, 3000);
+  const protein = zahl(daten.protein, 300);
+  const carbs = zahl(daten.carbs, 500);
+  const fat = zahl(daten.fat, 300);
+  if (kcal === 0 && protein === 0 && carbs === 0 && fat === 0) return null;
+  return { name, kcal, protein, carbs, fat, quelle, menge };
+}
+
+/** Ein Eintrag im Tagesprotokoll — nur Spalten, die jede Installation hat. */
+async function speichereMahlzeit(pool: Pool, userId: number, eintrag: EssensSchaetzung): Promise<void> {
+  await pool.query(
+    `INSERT INTO nutrition
+       (user_id, meal, category, calories, protein, carbs, fat, date, ingredients, quantity, unit)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10,$11)`,
+    [
+      userId,
+      eintrag.name,
+      mahlzeitJetzt(),
+      eintrag.kcal,
+      eintrag.protein,
+      eintrag.carbs,
+      eintrag.fat,
+      berlinHeute(),
+      JSON.stringify([]),
+      null,
+      eintrag.menge,
+    ],
+  );
 }
 
 /**
@@ -414,6 +605,98 @@ export function widgetRouter(
       res.json({ wasser: { ml: Math.round(neu), ziel } });
     } catch (e) {
       res.status(500).json({ error: e instanceof Error ? e.message : "wasser" });
+    }
+  });
+
+  /* ── Essen: Barcode auflösen (ohne Speichern) ─────────────────────────── */
+  router.post("/essen/barcode", tokenAuth(pool), async (req: TokenRequest, res: Response) => {
+    const code = String((req.body as { code?: string })?.code ?? "").replace(/\D/g, "");
+    if (code.length < 8) {
+      res.status(400).json({ error: "barcode-ungueltig" });
+      return;
+    }
+    try {
+      const treffer = await resolveBarcodeForApi(pool as never, code);
+      if (!treffer) {
+        res.status(404).json({ error: "produkt-unbekannt" });
+        return;
+      }
+      const food = treffer.food;
+      const gramm = Math.min(1000, Math.max(1, Number((req.body as { gramm?: number })?.gramm) || 100));
+      const faktor = gramm / 100;
+      const schaetzung: EssensSchaetzung = {
+        name: food.brand ? `${food.name} (${food.brand})`.slice(0, 60) : food.name.slice(0, 60),
+        kcal: Math.round(Number(food.nutrients.calories) * faktor),
+        protein: Math.round(Number(food.nutrients.protein) * faktor),
+        carbs: Math.round(Number(food.nutrients.carbs) * faktor),
+        fat: Math.round(Number(food.nutrients.fat) * faktor),
+        quelle: treffer.source,
+        menge: `${gramm} g`,
+      };
+      res.json({ schaetzung });
+    } catch (e) {
+      res.status(500).json({ error: e instanceof Error ? e.message : "barcode" });
+    }
+  });
+
+  /* ── Essen: Text oder Foto schätzen (ohne Speichern) ──────────────────── */
+  router.post("/essen/schaetzen", tokenAuth(pool), async (req: TokenRequest, res: Response) => {
+    const body = req.body as { text?: string; imageDataUrl?: string };
+    const text = String(body?.text ?? "").trim().slice(0, 400);
+    const bild = String(body?.imageDataUrl ?? "").trim();
+    if (!text && !bild) {
+      res.status(400).json({ error: "nichts-angegeben" });
+      return;
+    }
+    if (bild && bild.length > BILD_MAX) {
+      res.status(413).json({ error: "bild-zu-gross" });
+      return;
+    }
+    try {
+      let image: { mimeType: string; data: string } | undefined;
+      if (bild) {
+        const m = bild.match(/^data:(image\/[a-z]+);base64,(.+)$/i);
+        if (!m) {
+          res.status(400).json({ error: "bild-ungueltig" });
+          return;
+        }
+        image = { mimeType: m[1], data: m[2] };
+      }
+      const prompt = text ? `${SCHAETZ_PROMPT}\n\nMahlzeit: ${text}` : `${SCHAETZ_PROMPT}\n\nSchätze das Gericht auf dem Foto.`;
+      const roh = await completeMealAnalysis(prompt, image, { responseMode: "json_object" });
+      const schaetzung = alsSchaetzung(roh, bild ? "foto" : "text");
+      if (!schaetzung) {
+        res.status(502).json({ error: "schaetzung-fehlgeschlagen" });
+        return;
+      }
+      res.json({ schaetzung });
+    } catch (e) {
+      res.status(500).json({ error: e instanceof Error ? e.message : "schaetzen" });
+    }
+  });
+
+  /* ── Essen: Eintrag speichern ─────────────────────────────────────────── */
+  router.post("/essen", tokenAuth(pool), async (req: TokenRequest, res: Response) => {
+    const body = req.body as Partial<EssensSchaetzung>;
+    const name = String(body?.name ?? "").trim().slice(0, 60);
+    if (!name) {
+      res.status(400).json({ error: "name-fehlt" });
+      return;
+    }
+    const eintrag: EssensSchaetzung = {
+      name,
+      kcal: zahl(body?.kcal, 3000),
+      protein: zahl(body?.protein, 300),
+      carbs: zahl(body?.carbs, 500),
+      fat: zahl(body?.fat, 300),
+      quelle: String(body?.quelle ?? "widget").slice(0, 20),
+      menge: body?.menge ? String(body.menge).slice(0, 20) : null,
+    };
+    try {
+      await speichereMahlzeit(pool, req.widgetUserId as number, eintrag);
+      res.json({ eintrag, status: await widgetStatus(pool, req.widgetUserId as number) });
+    } catch (e) {
+      res.status(500).json({ error: e instanceof Error ? e.message : "speichern" });
     }
   });
 

@@ -51,4 +51,48 @@
     <string name="benachrichtigung_serie">bis %1$s · Tag %2$d</string>
     <string name="benachrichtigung_oeffnen">Öffnen</string>
     <string name="benachrichtigung_kein_plan">Kein Fastenplan im Profil hinterlegt</string>
+
+    <!-- Essen-Widget -->
+    <string name="widget_essen_name">Essen</string>
+    <string name="widget_essen_beschreibung">Kalorien und Makros des Tages, mit Barcode, Foto und Beschreibung</string>
+    <string name="widget_essen_scan">Barcode scannen</string>
+    <string name="widget_essen_foto">Essen fotografieren</string>
+    <string name="widget_essen_text">Essen beschreiben</string>
+
+    <!-- Erholungs-Widget -->
+    <string name="widget_erholung_name">Erholung</string>
+    <string name="widget_erholung_beschreibung">Schlafdauer, Schlafscore und Trainingsbereitschaft</string>
+    <string name="widget_erholung_leer">Keine Schlafdaten</string>
+    <string name="widget_erholung_score">Score %1$d</string>
+    <string name="widget_erholung_bereit">Bereit %1$d</string>
+    <string name="widget_erholung_bereit_wort">%1$s</string>
+
+    <!-- Schnell-Erfassung -->
+    <string name="schnell_titel">Essen erfassen</string>
+    <string name="schnell_titel_text">Essen beschreiben</string>
+    <string name="schnell_titel_barcode">Barcode scannen</string>
+    <string name="schnell_titel_foto">Essen fotografieren</string>
+    <string name="schnell_feld_hint">Was hast du gegessen?</string>
+    <string name="schnell_schaetzen">Schätzen</string>
+    <string name="schnell_speichern">Speichern</string>
+    <string name="schnell_verwerfen">Verwerfen</string>
+    <string name="schnell_abbrechen">Abbrechen</string>
+    <string name="schnell_schliessen">Schließen</string>
+    <string name="schnell_erneut_scannen">Neu scannen</string>
+    <string name="schnell_erneut_foto">Neu fotografieren</string>
+    <string name="schnell_nicht_gekoppelt">Nicht gekoppelt</string>
+    <string name="schnell_nicht_gekoppelt_hinweis">Einmal in der App koppeln: Profil → Widgets &amp; Sperrbildschirm → Kopplungscode erzeugen.</string>
+    <string name="schnell_scan_laeuft">Scanner wird geöffnet …</string>
+    <string name="schnell_scan_leer">Kein Code erkannt.</string>
+    <string name="schnell_scan_fehler">Scanner nicht verfügbar. Bitte Essen beschreiben oder in der App scannen.</string>
+    <string name="schnell_foto_laeuft">Kamera wird geöffnet …</string>
+    <string name="schnell_foto_schaetzt">Foto wird ausgewertet …</string>
+    <string name="schnell_foto_fehler">Foto konnte nicht gelesen werden.</string>
+    <string name="schnell_keine_kamera">Keine Kamera-App gefunden.</string>
+    <string name="schnell_text_leer">Erst etwas eintippen.</string>
+    <string name="schnell_schaetzt">Wird geschätzt …</string>
+    <string name="schnell_barcode_sucht">Produkt wird gesucht …</string>
+    <string name="schnell_speichert">Wird gespeichert …</string>
+    <string name="schnell_fehler">Hat nicht geklappt — Netz oder Server. Nochmal versuchen.</string>
+    <string name="schnell_gespeichert">%1$s gespeichert</string>
 </resources>

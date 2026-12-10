@@ -14,10 +14,10 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Der Datenweg der Widgets: drei Aufrufe gegen `/api/widget`.
+ * Der Datenweg der Widgets: Aufrufe gegen `/api/widget`.
  *
  * Kein OkHttp, keine zusätzliche Abhängigkeit — HttpURLConnection reicht für
- * drei kleine JSON-Aufrufe und hält die APK klein. Alle Aufrufe laufen im
+ * kleine JSON-Aufrufe und hält die APK klein. Alle Aufrufe laufen im
  * Hintergrundfaden; das Ergebnis ist `null`, wenn das Netz oder der Server
  * nicht mitspielt (Widgets zeigen dann den letzten bekannten Stand).
  */
@@ -25,6 +25,8 @@ final class WidgetNetz {
 
     private static final String TAG = "FitnessWidget";
     private static final int TIMEOUT_MS = 8000;
+    /** KI-Schätzung dauert länger als ein Statusabruf — Foto erst recht. */
+    private static final int TIMEOUT_KI_MS = 30000;
 
     private WidgetNetz() {
     }
@@ -69,7 +71,7 @@ final class WidgetNetz {
     /** Kopplungscode gegen ein Geräte-Token tauschen. */
     static String paare(Context c, String code, String geraet) {
         String body = "{\"code\":\"" + code + "\",\"geraet\":\"" + geraet.replace("\"", "") + "\"}";
-        String json = ruf(c, "POST", "/api/widget/paar", body, false);
+        String json = ruf(c, "POST", "/api/widget/paar", body, false, TIMEOUT_MS);
         if (json == null) {
             return null;
         }
@@ -80,18 +82,109 @@ final class WidgetNetz {
         }
     }
 
+    /** Barcode auflösen — noch ohne Speichern. */
+    static EssenSchaetzung schaetzeBarcode(Context c, String code) {
+        String body = "{\"code\":\"" + code.replaceAll("\\D", "") + "\"}";
+        return schaetzungAus(ruf(c, "POST", "/api/widget/essen/barcode", body, true, TIMEOUT_KI_MS));
+    }
+
+    /** Beschreibung auswerten („Döner mit Salat"). */
+    static EssenSchaetzung schaetzeText(Context c, String text) {
+        String body = "{\"text\":\"" + jsonText(text) + "\"}";
+        return schaetzungAus(ruf(c, "POST", "/api/widget/essen/schaetzen", body, true, TIMEOUT_KI_MS));
+    }
+
+    /** Foto auswerten; `dataUrl` ist ein vollständiges `data:image/jpeg;base64,…`. */
+    static EssenSchaetzung schaetzeFoto(Context c, String dataUrl) {
+        String body = "{\"imageDataUrl\":\"" + dataUrl + "\"}";
+        return schaetzungAus(ruf(c, "POST", "/api/widget/essen/schaetzen", body, true, TIMEOUT_KI_MS));
+    }
+
+    /** Eintrag ins Tagesprotokoll schreiben. */
+    static boolean speichereEssen(Context c, EssenSchaetzung s) {
+        if (s == null) {
+            return false;
+        }
+        String body = "{\"name\":\"" + jsonText(s.name) + "\""
+                + ",\"kcal\":" + s.kcal
+                + ",\"protein\":" + s.protein
+                + ",\"carbs\":" + s.carbs
+                + ",\"fat\":" + s.fat
+                + ",\"quelle\":\"" + jsonText(s.quelle) + "\""
+                + ",\"menge\":\"" + jsonText(s.menge) + "\"}";
+        String json = ruf(c, "POST", "/api/widget/essen", body, true, TIMEOUT_KI_MS);
+        if (json == null) {
+            return false;
+        }
+        try {
+            JSONObject o = new JSONObject(json).optJSONObject("status");
+            if (o != null) {
+                WidgetDaten.setzeStatusJson(c, o.toString());
+                WidgetDaten.setzeStand(c, System.currentTimeMillis());
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static EssenSchaetzung schaetzungAus(String json) {
+        if (json == null) {
+            return null;
+        }
+        return EssenSchaetzung.ausJson(json);
+    }
+
+    /** Text für ein JSON-Feld maskieren (Anführungszeichen, Steuerzeichen). */
+    private static String jsonText(String wert) {
+        StringBuilder b = new StringBuilder();
+        String roh = wert == null ? "" : wert;
+        for (int i = 0; i < roh.length(); i += 1) {
+            char z = roh.charAt(i);
+            switch (z) {
+                case '"':
+                    b.append("\\\"");
+                    break;
+                case '\\':
+                    b.append("\\\\");
+                    break;
+                case '\n':
+                    b.append("\\n");
+                    break;
+                case '\r':
+                    b.append("\\r");
+                    break;
+                case '\t':
+                    b.append("\\t");
+                    break;
+                default:
+                    if (z < 0x20) {
+                        b.append(' ');
+                    } else {
+                        b.append(z);
+                    }
+            }
+        }
+        return b.toString();
+    }
+
     private static String ruf(Context c, String methode, String pfad, String body) {
-        return ruf(c, methode, pfad, body, true);
+        return ruf(c, methode, pfad, body, true, TIMEOUT_MS);
     }
 
     private static String ruf(Context c, String methode, String pfad, String body, boolean mitToken) {
+        return ruf(c, methode, pfad, body, mitToken, TIMEOUT_MS);
+    }
+
+    private static String ruf(
+            Context c, String methode, String pfad, String body, boolean mitToken, int timeoutMs) {
         HttpURLConnection verbindung = null;
         try {
             URL url = new URL(WidgetDaten.BASIS + pfad);
             verbindung = (HttpURLConnection) url.openConnection();
             verbindung.setRequestMethod(methode);
             verbindung.setConnectTimeout(TIMEOUT_MS);
-            verbindung.setReadTimeout(TIMEOUT_MS);
+            verbindung.setReadTimeout(timeoutMs);
             verbindung.setRequestProperty("Accept", "application/json");
             verbindung.setRequestProperty("User-Agent", "FitnessWidget/1.0 (Android)");
             if (mitToken) {
