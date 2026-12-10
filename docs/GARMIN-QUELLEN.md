@@ -61,14 +61,12 @@ Zugangsweg.
 - Frontend: `src/lib/syncStatus.ts` fragt im Takt von 1,2 s, solange ein Lauf
   aktiv ist; der Zustand liegt außerhalb des Komponentenbaums.
 
-## Herunterziehen (mobil)
+## Herunterziehen (mobil) — entfernt am 2026-12-10
 
-`src/components/layout/PullToRefresh.tsx`, eingehängt in der Shell.
-
-- Nur ab Scrollposition 0, Auslösung ab 72 px Zug.
-- Der Geste-Zustand liegt in **Refs**, nicht in den Effekt-Abhängigkeiten. Ein
-  Effekt, der bei jeder Bewegung neu aufgesetzt wird, reißt die Geste ab — die
-  Anzeige blieb dann bei 0 stehen, obwohl die Touch-Events ankamen.
+Die Geste `PullToRefresh` ist ausgebaut (Tims Vorgabe). Abgleich startet nur noch
+über den Aktualisieren-Knopf in der Profil-Karte `SyncKarte`. Der Fortschritt
+(`syncStatus.ts`) bleibt unverändert, samt Ereignis `fitness:aktualisiert`, auf
+das Verlauf und Health neu laden.
 
 ## Deploy
 

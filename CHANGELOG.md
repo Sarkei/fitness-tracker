@@ -6,6 +6,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [4.0.1] — 10.12.2026
+
+### Entfernt
+- **Herunterziehen zum Aktualisieren ist ausgebaut.** Die Geste `PullToRefresh` löste im
+  mobilen Browser beim Scrollen am Seitenanfang unbeabsichtigt einen Garmin-Abgleich aus.
+  Entfernt: `src/components/layout/PullToRefresh.tsx` und der Wrapper in `Shell.tsx`.
+  Abgleich startet weiterhin über den Aktualisieren-Knopf der Profil-Karte (`SyncKarte`);
+  Fortschrittsanzeige, `syncStatus` und das Ereignis `fitness:aktualisiert` bleiben.
+
 ## [4.0.0] — 10.12.2026
 
 ### Gestaltungsschicht „Solar" — neues Farbkonzept, alle Oberflächen angeglichen

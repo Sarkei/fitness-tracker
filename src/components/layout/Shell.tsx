@@ -8,7 +8,6 @@ import { useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '@/src/lib/AuthContext';
 import { initMobileViewportInsets, resetMobileChromeAfterRouteChange } from '@/src/lib/mobileViewport';
-import PullToRefresh from './PullToRefresh';
 
 import { applyTheme, persistTheme, resolveTheme } from '@/src/lib/themePreference';
 import { ExerciseDetailProvider } from '@/src/lib/exerciseDetailContext';
@@ -55,19 +54,17 @@ export default function Shell({ children }: ShellProps) {
           {vollbild ? (
             children
           ) : (
-            <PullToRefresh>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={location.pathname}
-                  initial={ruhig ? false : { opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={ruhig ? { opacity: 1 } : { opacity: 0, y: -6 }}
-                  transition={ruhig ? { duration: 0 } : { duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {children}
-                </motion.div>
-              </AnimatePresence>
-            </PullToRefresh>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={location.pathname}
+                initial={ruhig ? false : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={ruhig ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                transition={ruhig ? { duration: 0 } : { duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {children}
+              </motion.div>
+            </AnimatePresence>
           )}
         </main>
       </div>

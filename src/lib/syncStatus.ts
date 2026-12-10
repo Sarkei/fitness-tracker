@@ -47,11 +47,10 @@ const hoerer = new Set<Hoerer>();
 /**
  * Meldet einen abgeschlossenen Abgleich zusätzlich als Fenster-Ereignis.
  *
- * Warum zusätzlich zu `aufSyncFertig`: Dieses Ereignis wurde schon vorher von
- * `PullToRefresh` gefeuert, aber niemand hörte darauf — Seiten ohne React-
- * Anbindung (Verlauf, Health) luden nach einem Abgleich deshalb nicht neu und
- * zeigten weiter den alten Stand. Jetzt geht es aus der einen Stelle raus, an
- * der der Übergang „läuft → fertig" sicher erkannt wird.
+ * Warum zusätzlich zu `aufSyncFertig`: Seiten ohne React-Anbindung (Verlauf,
+ * Health) hören auf kein Ereignis und lüden nach einem Abgleich deshalb nicht
+ * neu, sondern zeigten weiter den alten Stand. Jetzt geht es aus der einen
+ * Stelle raus, an der der Übergang „läuft → fertig" sicher erkannt wird.
  */
 function meldeFertig(): void {
   if (typeof window === 'undefined') return;
