@@ -124,7 +124,7 @@ public class UpdateFenster extends Activity {
                         if (gefunden == null) {
                             keinNetz();
                         } else if (!gefunden.istNeuer(UpdateFenster.this)) {
-                            aktuell(gefunden);
+                            aktuell();
                         } else {
                             neu = gefunden;
                             titel.setText("Fitness " + gefunden.version);
@@ -250,10 +250,12 @@ public class UpdateFenster extends Activity {
         });
     }
 
-    private void aktuell(Aktualisierung a) {
+    private void aktuell() {
         zustand = AKTUELL;
         balken.setVisibility(View.GONE);
-        status.setText(getString(R.string.update_status_aktuell, a.version));
+        /* Die eigene Fassung nennen, nicht die von GitHub: sind beide gleich,
+           ist "4.4.6 ist die neueste" richtiger als jede fremde Zahl. */
+        status.setText(getString(R.string.update_status_aktuell, Aktualisierung.eigeneVersion(this)));
         knopf.setText(R.string.update_schliessen);
         knopf.setEnabled(true);
         UpdateHinweis.entferne(this);
