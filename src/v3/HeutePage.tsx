@@ -38,6 +38,7 @@ import {
   type PlanWeek,
   type WorkoutEntry,
 } from '../simple/simpleApi';
+import { FastenKarte } from './FastenKarte';
 import { toYmd } from '../simple/analytics';
 import { trainingsSerie } from '../simple/serien';
 import { vorratGarminStats, vorratPlan } from '@/src/lib/vorladen';
@@ -417,6 +418,9 @@ export default function HeutePage() {
           })}
         </div>
       </Karte>
+
+      {/* ------------------------------------------------------- Fasten */}
+      <FastenKarte />
 
       {/* -------------------------------------------------------- Bento */}
       <div className="a-bento">

@@ -6,6 +6,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [4.0.2] — 10.12.2026
+
+### Hinzugefügt
+- **Intervallfasten ist wieder auf „Heute"** — als `src/v3/FastenKarte.tsx` in der Solar-Sprache.
+  Ring für den Phasenfortschritt, große Uhr mit Sekunden, Glut beim Fasten, Lagune im
+  Essensfenster, Serie in Tagen, Umschalten per Knopf. Die Karte war beim Auflösen der alten
+  Seiten in 2.2.0 (`components/dashboard/FastingCard.tsx`) mit gelöscht worden; Rechenlogik
+  (`src/lib/fasting.ts`) und Plan-Einstellungen im Profil waren unverändert vorhanden.
+
 ## [4.0.1] — 10.12.2026
 
 ### Entfernt
