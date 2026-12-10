@@ -898,3 +898,21 @@ html[data-theme='light'] .a-knopf--voll { color: #ffffff; }
   .a-inhalt { padding-inline: 12px; }
   .a-karte { padding: 14px; }
 }
+
+/* ---------------------------------------------- Bestands-Segmentleisten */
+/*
+ * Die alten Segmentleisten (Statistik, Körper, Coach) brachen bei fünf Zielen
+ * auf dem Handy um. Jetzt bleiben sie eine Zeile und scrollen seitlich.
+ */
+.p-segment {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.p-segment::-webkit-scrollbar { display: none; }
+
+.p-segment__ziel {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
