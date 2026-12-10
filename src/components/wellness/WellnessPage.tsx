@@ -11,7 +11,7 @@
  */
 
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, BatteryCharging, Footprints, Heart, LayoutGrid, Moon } from 'lucide-react';
+import { BatteryCharging, Footprints, Heart, LayoutGrid, Moon } from 'lucide-react';
 import { Seitenkopf, Segmentleiste } from '@/src/components/kit/kit';
 import { WellnessProvider } from './WellnessProvider';
 import WellnessUebersicht from './WellnessUebersicht';
@@ -30,7 +30,7 @@ import WellnessTagesform from './WellnessTagesform';
 const BEREICHE: Record<string, { titel: string; text: string }> = {
   '/health': {
     titel: 'Körper',
-    text: 'Schlaf, Herz, Tagesform und Aktivitäten — alles von der Uhr, an einem Ort.',
+    text: 'Schlaf, Bewegung, Herz, Tagesform und Aktivitäten — alles von der Uhr, an einem Ort.',
   },
   '/health/schlaf': {
     titel: 'Schlaf',
@@ -67,7 +67,7 @@ const UNTERSEITEN = [
   { pfad: '/health/schlaf', label: 'Schlaf', icon: Moon },
   { pfad: '/health/koerper', label: 'Herz', icon: Heart },
   { pfad: '/health/tagesform', label: 'Tagesform', icon: BatteryCharging },
-  { pfad: '/health/aktivitaeten', label: 'Aktiv', icon: Activity },
+  { pfad: '/health/bewegung', label: 'Bewegung', icon: Footprints },
 ];
 
 const SEGMENTE = UNTERSEITEN.map((u) => ({ id: u.pfad, label: u.label }));
@@ -86,7 +86,7 @@ export default function WellnessPage() {
 
       <Segmentleiste
         ziele={SEGMENTE}
-        aktiv={(BEREICHE[location.pathname] ? location.pathname : '/health') as string}
+        aktiv={(SEGMENTE.some((s) => s.id === location.pathname) ? location.pathname : '/health') as string}
         onChange={(id) => navigate(id)}
         label="Körper-Bereiche"
       />
@@ -101,12 +101,12 @@ export default function WellnessPage() {
           {/*
             Form, Aktivitäten und Kalorien sind aus der Leiste raus (Tims
             Vorgabe: Schlaf, Bewegung, Herz & Körper, Tagesform genügen).
-            Die Routen bleiben als Weiterleitung bestehen, damit alte Links
-            und Lesezeichen nicht ins Leere laufen.
+            Sie bleiben als Seiten erreichbar, weil die Übersicht sie verlinkt
+            (Verbrauch, Bereitschaft, VO₂max, Fitnessalter).
           */}
-          <Route path="form" element={<Navigate to="/health" replace />} />
+          <Route path="form" element={<WellnessForm />} />
           <Route path="aktivitaeten" element={<WellnessAktivitaeten />} />
-          <Route path="kalorien" element={<Navigate to="/health" replace />} />
+          <Route path="kalorien" element={<WellnessKalorien />} />
           <Route path="*" element={<Navigate to="/health" replace />} />
         </Routes>
       </WellnessProvider>

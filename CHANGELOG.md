@@ -6,6 +6,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unreleased]
 
+## [2.2.1] — 10.12.2026
+
+### Behoben
+- **Körper-Bereich**: „Form" und „Kalorien" leiteten auf die Übersicht um, obwohl die Übersicht
+  genau dorthin verlinkt (Verbrauch, Bereitschaft, VO₂max, Fitnessalter). Beide Seiten sind wieder
+  erreichbar und behalten ihren Platz außerhalb der Segmentleiste.
+- **Segmentleiste**: zeigt „Bewegung" statt „Aktiv". Die Leiste hatte einen Eintrag für die
+  Aktivitäten, während Bewegung nur über die Übersicht erreichbar war.
+
 ## [2.1.0] — 10.12.2026
 
 ### Oberflaeche vollstaendig auf „Puls"
