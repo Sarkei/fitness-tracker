@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useAuth } from '@/src/lib/AuthContext';
+import { prefetchRoute } from '@/src/lib/prefetchRoutes';
 import { useI18n } from '@/src/lib/i18n';
 import { applyTheme, getStoredTheme, persistTheme, resolveTheme, type ThemeMode } from '@/src/lib/themePreference';
 import { Sheet, tick } from './kit';
@@ -173,6 +174,8 @@ export default function Nav() {
                 to={ziel.to}
                 className={`a-schiene__eintrag${aktiv ? ' is-active' : ''}`}
                 aria-current={aktiv ? 'page' : undefined}
+                onMouseEnter={() => prefetchRoute(ziel.to)}
+                onFocus={() => prefetchRoute(ziel.to)}
                 onClick={() => tick(5)}
               >
                 <Icon size={17} strokeWidth={aktiv ? 2.2 : 1.9} aria-hidden />
@@ -190,6 +193,8 @@ export default function Nav() {
                 to={ziel.to}
                 className={`a-schiene__eintrag${aktiv ? ' is-active' : ''}`}
                 aria-current={aktiv ? 'page' : undefined}
+                onMouseEnter={() => prefetchRoute(ziel.to)}
+                onFocus={() => prefetchRoute(ziel.to)}
                 onClick={() => tick(5)}
               >
                 <Icon size={17} strokeWidth={1.9} aria-hidden />
@@ -251,6 +256,8 @@ export default function Nav() {
               to={ziel.to}
               className={`a-leiste__ziel${aktiv ? ' is-active' : ''}`}
               aria-current={aktiv ? 'page' : undefined}
+              onTouchStart={() => prefetchRoute(ziel.to)}
+              onMouseEnter={() => prefetchRoute(ziel.to)}
               onClick={() => tick(6)}
             >
               <AnimatePresence>

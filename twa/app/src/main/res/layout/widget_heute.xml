@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Heute-Widget, 4x1: Kalorien, Protein, Schritte in einer Zeile. -->
+<!--
+    Heute-Widget, 4x1: Kalorien, Protein und Schritte.
+
+    Gleicher Aufbau wie die anderen: Farbkante, leises Etikett, große Zahl,
+    Balken mit runden Enden.
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_heute_wurzel"
     android:layout_width="match_parent"
@@ -18,16 +23,31 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <View
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/widget_rail_glut" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:text="@string/widget_kicker_heute"
+            android:textColor="@color/widget_leise"
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/w_heute_kcal"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
+            android:layout_marginStart="7dp"
             android:maxLines="1"
             android:text="@string/widget_heute_leer"
             android:textColor="@color/widget_tinte"
-            android:textSize="15sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -38,17 +58,19 @@
             android:maxLines="1"
             android:text="@string/widget_heute_protein"
             android:textColor="@color/widget_leise"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
 
         <TextView
             android:id="@+id/w_heute_schritte"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/widget_heute_schritte"
             android:textColor="@color/widget_leise"
-            android:textSize="10sp" />
+            android:textSize="9sp" />
     </LinearLayout>
 
     <ProgressBar
@@ -56,9 +78,8 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressBackgroundTint="@color/widget_spur"
-        android:progressTint="@color/widget_glut" />
+        android:progressDrawable="@drawable/widget_balken_glut" />
 </LinearLayout>

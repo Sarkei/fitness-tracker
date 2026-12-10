@@ -10,10 +10,10 @@ import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Dumbbell, HeartPulse, Plus, Sparkles, Timer, Watch } from 'lucide-react';
 import { api } from '../lib/api';
 import WorkoutSheet from '../simple/WorkoutSheet';
-import { vorratPlan } from '@/src/lib/vorladen';
+import { vorratPlan, vorratWorkouts } from '@/src/lib/vorladen';
+import { vorratSync } from '@/src/lib/datenVorrat';
 import {
   dayKeyOf,
-  fetchWorkouts,
   formatDay,
   todayYmd,
   type PlanDay,
@@ -73,11 +73,16 @@ export default function TrainingPage() {
   const navigate = useNavigate();
   const heute = todayYmd();
 
-  const [laedt, setLaedt] = useState(true);
+  /* Vorhandenes sofort zeigen, statt für jeden Wechsel ein Skelett zu malen. */
+  const [laedt, setLaedt] = useState(() => !vorratSync('plan'));
   const [fehler, setFehler] = useState(false);
-  const [planWochen, setPlanWochen] = useState<PlanWeek[]>([]);
+  const [planWochen, setPlanWochen] = useState<PlanWeek[]>(
+    () => vorratSync<{ weeks: PlanWeek[] }>('plan')?.weeks ?? [],
+  );
   const [wochenPlan, setWochenPlan] = useState<WochenPlanZeile[]>([]);
-  const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
+  const [workouts, setWorkouts] = useState<WorkoutEntry[]>(
+    () => vorratSync<WorkoutEntry[]>('workouts') ?? [],
+  );
   const [uhr, setUhr] = useState<WochenPlanZeile[]>([]);
   const [wocheOffset, setWocheOffset] = useState(0);
   const [tag, setTag] = useState(dayKeyOf(heute));
@@ -94,7 +99,7 @@ export default function TrainingPage() {
     try {
       const [plan, liste, planZeilen] = await Promise.allSettled([
         vorratPlan(),
-        fetchWorkouts(),
+        vorratWorkouts(),
         api<{ eintraege?: WochenPlanZeile[] }>(`/api/trainings/plan?von=${montag}&bis=${shiftYmdLocal(montag, 6)}`),
       ]);
       if (plan.status === 'fulfilled' && plan.value) setPlanWochen(plan.value.weeks ?? []);

@@ -4,6 +4,32 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.3.0] — 10.12.2026
+
+### Geändert
+- **Bereichswechsel ohne Wartezeit.** Drei Ursachen, alle behoben: die Routen-Vorladung
+  zeigte noch auf die 2026 gelöschten Seiten aus `simple/` und lud damit ins Leere (jetzt die
+  echten Module aus `v3/`, zusätzlich beim Überfahren eines Nav-Ziels); der Seitenrahmen wartete
+  je Wechsel 260 ms auf die Ausblend-Animation, bevor die neue Seite überhaupt montiert wurde
+  (jetzt blendet nur die neue Seite kurz ein); und die Seiten warfen ihre Daten weg — Heute,
+  Essen, Training, Fortschritt und Verlauf zeigen jetzt sofort, was im Datenvorrat liegt, und
+  frischen im Hintergrund auf. Der Ladeplatzhalter sitzt jetzt im Rahmen, statt die ganze App
+  samt Leiste durch einen Spinner zu ersetzen.
+- **KI-Tagesbilanz** auf „Essen" läuft erst, wenn die Seite steht und der Browser Luft hat —
+  vorher startete der mehsekündige LLM-Aufruf direkt beim Öffnen.
+- **Widgets überarbeitet.** Alle fünf (Fasten, Heute, Wasser, Essen, Erholung) haben jetzt
+  dieselbe Handschrift wie die App: Farbkante links (Glut oder Lagune), leises Etikett in
+  Kapitälchen, große Zahl, Balken mit runden Enden. Im Fasten-Widget wechselt die Kante mit der
+  Phase, das Etikett zeigt zusätzlich den Plan („FASTEN · 16:8").
+- **Kopplungsfenster lesbar.** Ab Android 15 zeichnet die App bis unter Status- und
+  Navigationsleiste; die Activity hält die Ränder jetzt frei, statt Überschrift und unteren Knopf
+  halb zu verdecken. Der Code-Hinweis stand im Eingabefeld und wurde abgeschnitten — jetzt steht
+  „KOPPLUNGSCODE" als Etikett darüber, im Feld nur noch „6 Ziffern".
+
+### Neu
+- **Fasten-Timer beim Start oben**, sobald ein Plan gesetzt ist: die Karte steht über der
+  Tagesform, nicht mehr darunter. Ohne Plan bleibt sie unten als Einladung.
+
 ## [4.2.0] — 10.12.2026
 
 ### Neu

@@ -24,10 +24,22 @@ const WellnessPage = lazy(() => import('./components/wellness/WellnessPage'));
 const SocialPage = lazy(() => import('./components/social/SocialPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
+/**
+ * Platzhalter, während ein Seiten-Paket lädt.
+ *
+ * Steht im Rahmen (siehe unten), damit Kopfzeile und Leiste stehen bleiben —
+ * vorher ersetzte der Spinner die ganze App. Form wie „Heute", damit der
+ * Wechsel nicht wie ein Neustart aussieht.
+ */
 function RouteFallback() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center p-8" role="status" aria-label="Loading">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14, paddingTop: 8 }} role="status" aria-label="Seite lädt">
+      <div className="a-skelett" style={{ height: 30, width: '55%' }} />
+      <div className="a-skelett" style={{ height: 208, borderRadius: 34 }} />
+      <div className="a-bento">
+        <div className="a-skelett" style={{ height: 92, borderRadius: 26 }} />
+        <div className="a-skelett" style={{ height: 92, borderRadius: 26 }} />
+      </div>
     </div>
   );
 }
@@ -42,8 +54,12 @@ const AppContent = () => {
   const { user, profile } = useAuth();
 
   useEffect(() => {
+    /* Pakete sofort nach dem ersten Anstrich holen — Anmeldung ist dafür egal. */
+    prefetchMainRoutes();
+  }, []);
+
+  useEffect(() => {
     if (user && profile?.onboarded) {
-      prefetchMainRoutes();
       /*
        * Daten parallel zum Chunk-Laden holen. Vorher lud jede Seite ihre Werte
        * selbst beim ersten Öffnen — sichtbar als „2.000 kcal", das kurz darauf
@@ -65,7 +81,8 @@ const AppContent = () => {
 
   return (
     <Shell>
-      <Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
         <Route
           path="/"
           element={
@@ -172,6 +189,7 @@ const AppContent = () => {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      </Suspense>
     </Shell>
   );
 };

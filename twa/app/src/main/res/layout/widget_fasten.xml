@@ -2,9 +2,13 @@
 <!--
     Fasten-Widget, 4x1 (eine Zelle hoch, vier bis fünf breit).
 
-    Die Höhe ist der Engpass: eine Zelle sind rund 40 dp, deshalb genau eine
-    Textzeile plus 3-dp-Balken. Der Countdown ist ein Chronometer, das ohne
-    Rechenlast herunterzählt — kein Sekundentakt im Hintergrund.
+    Aufbau wie in der App: Farbkante links (Glut beim Fasten, Lagune im
+    Essensfenster), darüber eine leise Kapitälchen-Zeile als Etikett, daneben
+    die Restzeit als laufender Countdown und rechts der Umschaltknopf. Unten
+    ein Balken mit runden Enden.
+
+    Eine Zelle sind rund 40 dp — deshalb genau eine Textzeile. Der Countdown
+    ist ein Chronometer, das ohne Rechenlast herunterzählt.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_fasten_wurzel"
@@ -24,27 +28,54 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <View
+            android:id="@+id/w_fasten_rail_fast"
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/widget_rail_glut" />
+
+        <View
+            android:id="@+id/w_fasten_rail_essen"
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/widget_rail_lagune"
+            android:visibility="gone" />
+
         <TextView
-            android:id="@+id/w_fasten_kopf"
-            android:layout_width="0dp"
+            android:id="@+id/w_fasten_kicker"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:ellipsize="end"
+            android:letterSpacing="0.08"
             android:maxLines="1"
-            android:text="@string/widget_fasten_leer"
+            android:text="@string/widget_kicker_fastend"
             android:textColor="@color/widget_leise"
-            android:textSize="10.5sp" />
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
 
         <Chronometer
             android:id="@+id/w_fasten_uhr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="7dp"
             android:countDown="true"
             android:format="%s"
             android:textColor="@color/widget_tinte"
             android:textSize="17sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/w_fasten_bis"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_leise"
+            android:textSize="9.5sp" />
 
         <TextView
             android:id="@+id/w_fasten_knopf"
@@ -67,21 +98,19 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressBackgroundTint="@color/widget_spur"
-        android:progressTint="@color/widget_glut" />
+        android:progressDrawable="@drawable/widget_balken_glut" />
 
     <ProgressBar
         android:id="@+id/w_fasten_balken_essen"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressBackgroundTint="@color/widget_spur"
-        android:progressTint="@color/widget_lagune"
+        android:progressDrawable="@drawable/widget_balken_lagune"
         android:visibility="gone" />
 </LinearLayout>

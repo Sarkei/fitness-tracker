@@ -11,10 +11,14 @@ import com.sarkei.fitness.R;
 /**
  * Fasten-Widget: eine Zeile hoch, vier bis fünf breit.
  *
- * Zeigt Phase, Restzeit als laufenden Countdown und einen Knopf, der die Phase
- * vorzeitig umschaltet (wie der Knopf auf „Heute"). Der Countdown ist ein
- * Chronometer — Android rechnet ihn selbst, das Widget muss nicht sekündlich
- * neu gezeichnet werden.
+ * Zeigt die Phase als Etikett, die Restzeit als laufenden Countdown und einen
+ * Knopf, der die Phase vorzeitig umschaltet (wie der Knopf auf „Heute"). Der
+ * Countdown ist ein Chronometer — Android rechnet ihn selbst, das Widget muss
+ * nicht sekündlich neu gezeichnet werden.
+ *
+ * Die Farbkante links und der Balken wechseln mit der Phase: Glut beim Fasten,
+ * Lagune im Essensfenster. Zwei Ansichten, eine sichtbar — so bleibt es bei
+ * einem Layout ohne eigenen Code für Farbwechsel.
  */
 public class FastenWidget extends AppWidgetProvider {
 
@@ -24,12 +28,19 @@ public class FastenWidget extends AppWidgetProvider {
         WidgetAktualisierer.alle(context);
     }
 
+    /** Etikett oben: Phase, dazu der Plan („FASTEN · 16:8"). */
+    private static String etikett(Context c, Stand s) {
+        String phase = c.getString(s.fastet ? R.string.widget_kicker_fastend : R.string.widget_kicker_essensfenster);
+        return s.label.isEmpty() ? phase : phase + " · " + s.label;
+    }
+
     static RemoteViews baue(Context c, Stand s) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_fasten);
         v.setOnClickPendingIntent(R.id.w_fasten_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_fasten_kopf, c.getString(R.string.widget_nicht_gekoppelt));
+            v.setTextViewText(R.id.w_fasten_kicker, c.getString(R.string.widget_kicker_fastend));
+            v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_nicht_gekoppelt));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
             v.setViewVisibility(R.id.w_fasten_balken_fast, View.GONE);
             v.setViewVisibility(R.id.w_fasten_balken_essen, View.GONE);
@@ -39,7 +50,8 @@ public class FastenWidget extends AppWidgetProvider {
         }
 
         if (!s.fastenAktiv) {
-            v.setTextViewText(R.id.w_fasten_kopf, c.getString(R.string.widget_fasten_leer));
+            v.setTextViewText(R.id.w_fasten_kicker, c.getString(R.string.widget_kicker_fastend));
+            v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_fasten_leer));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
             v.setViewVisibility(R.id.w_fasten_balken_fast, View.GONE);
             v.setViewVisibility(R.id.w_fasten_balken_essen, View.GONE);
@@ -48,14 +60,16 @@ public class FastenWidget extends AppWidgetProvider {
             return v;
         }
 
-        String kopf = s.phaseText;
-        if (!s.bisUhr.isEmpty()) {
-            kopf = kopf + " · " + c.getString(R.string.benachrichtigung_bis, s.bisUhr);
-        }
-        v.setTextViewText(R.id.w_fasten_kopf, kopf);
+        v.setTextViewText(R.id.w_fasten_kicker, etikett(c, s));
+        v.setTextViewText(
+                R.id.w_fasten_bis,
+                s.bisUhr.isEmpty() ? "" : c.getString(R.string.benachrichtigung_bis, s.bisUhr));
         v.setViewVisibility(R.id.w_fasten_uhr, View.VISIBLE);
         long basis = SystemClock.elapsedRealtime() + Math.max(0L, s.restSekunden) * 1000L;
         v.setChronometer(R.id.w_fasten_uhr, basis, null, true);
+
+        v.setViewVisibility(R.id.w_fasten_rail_fast, s.fastet ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.w_fasten_rail_essen, s.fastet ? View.GONE : View.VISIBLE);
 
         v.setTextViewText(
                 R.id.w_fasten_knopf,

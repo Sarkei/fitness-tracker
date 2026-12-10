@@ -30,7 +30,6 @@ import PhotoMealSheet from '../simple/PhotoMealSheet';
 import { BarcodeSheet } from '../simple/BarcodeSheet';
 import {
   fetchDay,
-  fetchWorkouts,
   formatDay,
   todayYmd,
   totals,
@@ -41,7 +40,9 @@ import {
 import { FastenKarte } from './FastenKarte';
 import { toYmd } from '../simple/analytics';
 import { trainingsSerie } from '../simple/serien';
-import { vorratGarminStats, vorratPlan } from '@/src/lib/vorladen';
+import { vorratGarminStats, vorratPlan, vorratWorkouts } from '@/src/lib/vorladen';
+import { vorratSync } from '@/src/lib/datenVorrat';
+import { isValidPlan } from '@/src/lib/fasting';
 import { computeWeeklyFatigue } from '@/src/lib/fatigueScore';
 import { strengthVolumeForWorkout } from '@/src/lib/workoutAnalytics';
 import type { Workout } from '@/src/types';
@@ -94,10 +95,19 @@ export default function HeutePage() {
   const navigate = useNavigate();
   const date = todayYmd();
 
-  const [laedt, setLaedt] = useState(true);
+  /*
+   * Erster Anstrich aus dem Vorrat: kommt man aus einem anderen Bereich zurück,
+   * steht die Seite sofort da. Der Abruf darunter frischt nur noch auf.
+   */
+  const [entries, setEntries] = useState<FoodEntry[]>(() => {
+    const monat = vorratSync<FoodEntry[]>('monat');
+    return monat ? monat.filter((e) => String(e.date).slice(0, 10) === date) : [];
+  });
+  const [workouts, setWorkouts] = useState<WorkoutEntry[]>(
+    () => vorratSync<WorkoutEntry[]>('workouts') ?? [],
+  );
+  const [laedt, setLaedt] = useState(() => !vorratSync('monat'));
   const [fehler, setFehler] = useState(false);
-  const [entries, setEntries] = useState<FoodEntry[]>([]);
-  const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
   const [planWochen, setPlanWochen] = useState<PlanWeek[]>([]);
   const [tage, setTage] = useState<GarminZeile[]>([]);
   const [garminGesamt, setGarminGesamt] = useState<number | null>(null);
@@ -112,7 +122,7 @@ export default function HeutePage() {
     try {
       const [tag, einheiten, plan, garminStats, garminHeute, planZeilen] = await Promise.allSettled([
         fetchDay(date),
-        fetchWorkouts(),
+        vorratWorkouts(),
         vorratPlan(),
         vorratGarminStats(),
         api<{ gesamt?: number | null; verbunden?: boolean }>(`/api/integrations/garmin/heute?date=${date}`),
@@ -269,6 +279,14 @@ export default function HeutePage() {
     );
   }
 
+  /* Nur mit gespeichertem Plan nach oben — sonst stünde dort ein Leerzustand. */
+  const fastingAktiv = useMemo(() => {
+    const goals = (profile as unknown as {
+      goals?: { fasting?: unknown; fastingEnabled?: boolean };
+    } | null)?.goals;
+    return goals?.fastingEnabled !== false && isValidPlan(goals?.fasting as never);
+  }, [profile]);
+
   const stunde = new Date().getHours();
   const vorname = profile?.firstName || 'Tim';
 
@@ -284,6 +302,10 @@ export default function HeutePage() {
         }
         aktion={serie.aktuell > 0 ? <Badge><Flame size={12} /> {serie.aktuell} Tage</Badge> : undefined}
       />
+
+      {/* ------------------------------------------------------- Fasten */}
+      {/* Steht über der Tagesform: beim Start ist der Timer das Erste, was zählt. */}
+      {fastingAktiv ? <FastenKarte /> : null}
 
       {/* -------------------------------------------------------- Held */}
       <Karte variante="held" verzoegerung={0.02} style={{ padding: 0 }}>
@@ -419,8 +441,8 @@ export default function HeutePage() {
         </div>
       </Karte>
 
-      {/* ------------------------------------------------------- Fasten */}
-      <FastenKarte />
+      {/* -------------------------------------------- Fasten (Leerzustand) */}
+      {fastingAktiv ? null : <FastenKarte />}
 
       {/* -------------------------------------------------------- Bento */}
       <div className="a-bento">

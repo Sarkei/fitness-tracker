@@ -24,39 +24,47 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <View
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/widget_rail_glut" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:text="@string/widget_kicker_essen"
+            android:textColor="@color/widget_leise"
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/w_essen_kcal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
             android:maxLines="1"
             android:text="@string/widget_heute_leer"
             android:textColor="@color/widget_tinte"
-            android:textSize="15sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/w_essen_ziel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="3dp"
-            android:maxLines="1"
-            android:textColor="@color/widget_leise"
-            android:textSize="9.5sp" />
 
         <TextView
             android:id="@+id/w_essen_makros"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="7dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="@color/widget_leise"
-            android:textSize="9.5sp" />
+            android:textSize="8.5sp" />
 
         <ImageView
             android:id="@+id/w_essen_scan"
-            android:layout_width="26dp"
+            android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="6dp"
             android:background="@drawable/widget_knopf_leise"
@@ -68,9 +76,9 @@
 
         <ImageView
             android:id="@+id/w_essen_foto"
-            android:layout_width="26dp"
+            android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="3dp"
             android:background="@drawable/widget_knopf_leise"
             android:contentDescription="@string/widget_essen_foto"
             android:padding="5dp"
@@ -80,9 +88,9 @@
 
         <ImageView
             android:id="@+id/w_essen_text"
-            android:layout_width="26dp"
+            android:layout_width="24dp"
             android:layout_height="24dp"
-            android:layout_marginStart="4dp"
+            android:layout_marginStart="3dp"
             android:background="@drawable/widget_knopf_leise"
             android:contentDescription="@string/widget_essen_text"
             android:padding="5dp"
@@ -96,9 +104,8 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressBackgroundTint="@color/widget_spur"
-        android:progressTint="@color/widget_glut" />
+        android:progressDrawable="@drawable/widget_balken_glut" />
 </LinearLayout>

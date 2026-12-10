@@ -12,6 +12,7 @@ import { dauerMinuten, formatDay, type WorkoutEntry } from '../simple/simpleApi'
 import { toYmd } from '../simple/analytics';
 import { aufSyncFertig } from '../lib/syncStatus';
 import { vorratWorkouts } from '@/src/lib/vorladen';
+import { vorratSync } from '@/src/lib/datenVorrat';
 import { strengthVolumeForWorkout } from '@/src/lib/workoutAnalytics';
 import type { Workout } from '@/src/types';
 import { Abschnitt, Karte, Kopf, Leer, Segment, Skelett } from './kit';
@@ -35,8 +36,10 @@ function volumenKg(w: WorkoutEntry): number {
 
 export default function VerlaufPage() {
   const navigate = useNavigate();
-  const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
-  const [laedt, setLaedt] = useState(true);
+  const [workouts, setWorkouts] = useState<WorkoutEntry[]>(
+    () => vorratSync<WorkoutEntry[]>('workouts') ?? [],
+  );
+  const [laedt, setLaedt] = useState(() => !vorratSync('workouts'));
   const [fehler, setFehler] = useState<string | null>(null);
   const [suche, setSuche] = useState('');
   const [filter, setFilter] = useState<Herkunft>('alle');

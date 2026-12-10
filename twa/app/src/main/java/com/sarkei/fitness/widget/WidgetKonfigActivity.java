@@ -13,6 +13,10 @@ import android.widget.EditText;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import com.sarkei.fitness.R;
 
 /**
@@ -32,6 +36,7 @@ public class WidgetKonfigActivity extends Activity {
     private int widgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
 
     private EditText feldCode;
+    private TextView etikettCode;
     private Button knopfVerbinden;
     private Button knopfFertig;
     private Button knopfTrennen;
@@ -42,6 +47,7 @@ public class WidgetKonfigActivity extends Activity {
     protected void onCreate(Bundle zustandSicherung) {
         super.onCreate(zustandSicherung);
         setContentView(R.layout.activity_widget_konfig);
+        raenderFreihalten();
 
         Bundle extras = getIntent() == null ? null : getIntent().getExtras();
         if (extras != null) {
@@ -51,6 +57,7 @@ public class WidgetKonfigActivity extends Activity {
         setResult(RESULT_CANCELED);
 
         feldCode = findViewById(R.id.konfig_code);
+        etikettCode = findViewById(R.id.konfig_code_etikett);
         knopfVerbinden = findViewById(R.id.konfig_verbinden);
         knopfFertig = findViewById(R.id.konfig_fertig);
         knopfTrennen = findViewById(R.id.konfig_trennen);
@@ -94,6 +101,7 @@ public class WidgetKonfigActivity extends Activity {
         boolean verbunden = WidgetDaten.verbunden(this);
         schalter.setChecked(WidgetDaten.dienstAn(this));
         knopfTrennen.setVisibility(verbunden ? View.VISIBLE : View.GONE);
+        etikettCode.setVisibility(verbunden ? View.GONE : View.VISIBLE);
         feldCode.setVisibility(verbunden ? View.GONE : View.VISIBLE);
         knopfVerbinden.setVisibility(verbunden ? View.GONE : View.VISIBLE);
         if (verbunden) {
@@ -146,6 +154,25 @@ public class WidgetKonfigActivity extends Activity {
             setResult(RESULT_OK, ergebnis);
         }
         finish();
+    }
+
+    /**
+     * Ab Android 15 zeichnet die App bis unter Status- und Navigationsleiste.
+     * Ohne diesen Abstand lag die Überschrift halb hinter der Uhr und der
+     * untere Knopf hinter der Gestenleiste — genau der abgeschnittene Text,
+     * den Tim gesehen hat.
+     */
+    private void raenderFreihalten() {
+        final View seite = findViewById(R.id.konfig_scroll);
+        final int oben = seite.getPaddingTop();
+        final int unten = seite.getPaddingBottom();
+        ViewCompat.setOnApplyWindowInsetsListener(seite, (v, insets) -> {
+            Insets leisten = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(v.getPaddingLeft(), oben + leisten.top, v.getPaddingRight(), unten + leisten.bottom);
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(seite);
     }
 
     /**

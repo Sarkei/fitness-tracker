@@ -20,6 +20,7 @@ import {
 import { useAuth } from '../lib/AuthContext';
 import { api } from '../lib/api';
 import { vorratMonat, vorratWorkouts } from '@/src/lib/vorladen';
+import { vorratSync } from '@/src/lib/datenVorrat';
 import type { FoodEntry, WorkoutEntry } from '../simple/simpleApi';
 import { formatDay } from '../simple/simpleApi';
 import {
@@ -70,9 +71,13 @@ export default function FortschrittPage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [zeitraum, setZeitraum] = useState<Zeitraum>('30');
-  const [laedt, setLaedt] = useState(true);
-  const [workouts, setWorkouts] = useState<WorkoutEntry[]>([]);
-  const [entries, setEntries] = useState<FoodEntry[]>([]);
+  const [laedt, setLaedt] = useState(() => !vorratSync('workouts'));
+  const [workouts, setWorkouts] = useState<WorkoutEntry[]>(
+    () => vorratSync<WorkoutEntry[]>('workouts') ?? [],
+  );
+  const [entries, setEntries] = useState<FoodEntry[]>(
+    () => vorratSync<FoodEntry[]>('monat') ?? [],
+  );
   const [gewichtReihe, setGewichtReihe] = useState<Array<{ date: string; value: number }>>([]);
 
   const laden = useCallback(async () => {

@@ -14,11 +14,19 @@
     <string name="widget_wasser_beschreibung">Tagesstand und zwei Knöpfe zum Nachtragen</string>
 
     <!-- Anzeigezustände -->
+    <!-- Etiketten: klein, in Großbuchstaben, wie die Rubriken in der App. -->
+    <string name="widget_kicker_fastend">FASTEN</string>
+    <string name="widget_kicker_essensfenster">ESSEN</string>
+    <string name="widget_kicker_heute">HEUTE</string>
+    <string name="widget_kicker_wasser">WASSER</string>
+    <string name="widget_kicker_essen">ESSEN</string>
+    <string name="widget_kicker_erholung">ERHOLUNG</string>
     <string name="widget_fasten_leer">Kein Fastenplan</string>
     <string name="widget_fasten_umschalten">Essen</string>
     <string name="widget_fasten_starten">Fasten</string>
     <string name="widget_fasten_einrichten">Einrichten</string>
     <string name="widget_heute_leer">Keine Daten</string>
+    <string name="widget_einheit_kcal">kcal</string>
     <string name="widget_heute_protein">P –</string>
     <string name="widget_heute_schritte">– Schritte</string>
     <string name="widget_wasser_leer">Noch nichts getrunken</string>
@@ -29,7 +37,8 @@
     <!-- Kopplungs-Fenster -->
     <string name="konfig_titel">Fitness verbinden</string>
     <string name="konfig_erklaerung">Widgets und die Fasten-Anzeige laufen ohne geöffnete App. Dafür brauchen sie einen Code aus der App: Profil → Widgets &amp; Sperrbildschirm → Kopplungscode erzeugen.</string>
-    <string name="konfig_code_feld">Sechsstelliger Code</string>
+    <string name="konfig_code_etikett">KOPPLUNGSCODE</string>
+    <string name="konfig_code_feld">6 Ziffern</string>
     <string name="konfig_verbinden">Verbinden</string>
     <string name="konfig_fertig">Fertig</string>
     <string name="konfig_trennen">Trennen</string>

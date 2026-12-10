@@ -37,8 +37,8 @@ public class HeuteWidget extends AppWidgetProvider {
             return v;
         }
 
-        v.setTextViewText(R.id.w_heute_kcal, zahl(s.kcal) + " / " + zahl(s.kcalZiel) + " kcal");
-        v.setTextViewText(R.id.w_heute_protein, "P " + zahl(s.protein) + "/" + zahl(s.proteinZiel) + " g");
+        v.setTextViewText(R.id.w_heute_kcal, zahl(s.kcal) + "/" + zahl(s.kcalZiel));
+        v.setTextViewText(R.id.w_heute_protein, "P " + zahl(s.protein));
         v.setTextViewText(R.id.w_heute_schritte, zahl(s.schritte) + " Schritte");
 
         int promille = s.kcalZiel > 0 ? Math.min(1000, Math.round(s.kcal * 1000f / s.kcalZiel)) : 0;

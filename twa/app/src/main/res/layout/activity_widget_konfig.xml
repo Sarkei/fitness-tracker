@@ -2,8 +2,14 @@
 <!--
     Kopplungs-Fenster: erscheint, wenn ein Widget auf den Homescreen gelegt
     wird. Einmal Code eintippen, danach nie wieder — der Token bleibt gültig.
+
+    Ab Android 15 zeichnet die App bis unter Status- und Navigationsleiste
+    (targetSdk 36). Deshalb setzt die Activity die Fenster-Ränder als Abstand
+    oben und unten (siehe WidgetKonfigActivity) — sonst lag die halbe
+    Überschrift unter der Uhr.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/konfig_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/widget_konfig_grund"
@@ -14,9 +20,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="22dp"
-        android:paddingTop="24dp"
+        android:paddingTop="20dp"
         android:paddingEnd="22dp"
-        android:paddingBottom="24dp">
+        android:paddingBottom="20dp">
 
         <TextView
             android:layout_width="match_parent"
@@ -30,42 +36,59 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:lineSpacingExtra="3dp"
+            android:lineSpacingExtra="4dp"
             android:text="@string/konfig_erklaerung"
             android:textColor="@color/widget_leise"
-            android:textSize="13sp" />
+            android:textSize="13.5sp" />
 
         <TextView
             android:id="@+id/konfig_zustand"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
+            android:lineSpacingExtra="3dp"
             android:textColor="@color/widget_glut"
             android:textSize="13sp"
             android:textStyle="bold"
             android:visibility="gone" />
 
+        <!-- Code-Eingabe: Etikett oben, Feld darunter. Vorher stand der ganze
+             Hinweis im Feld selbst und wurde abgeschnitten. -->
+        <TextView
+            android:id="@+id/konfig_code_etikett"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:letterSpacing="0.08"
+            android:text="@string/konfig_code_etikett"
+            android:textColor="@color/widget_leise"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
         <EditText
             android:id="@+id/konfig_code"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="16dp"
+            android:layout_height="60dp"
+            android:layout_marginTop="6dp"
             android:autofillHints=""
             android:backgroundTint="@color/widget_glut"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center_vertical"
             android:hint="@string/konfig_code_feld"
             android:importantForAutofill="no"
             android:inputType="number"
             android:letterSpacing="0.18"
             android:maxLength="6"
+            android:paddingStart="4dp"
             android:textColor="@color/widget_tinte"
             android:textColorHint="@color/widget_leise"
-            android:textSize="22sp" />
+            android:textSize="26sp" />
 
         <Button
             android:id="@+id/konfig_verbinden"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="14dp"
             android:backgroundTint="@color/widget_glut"
             android:text="@string/konfig_verbinden"
             android:textColor="@color/widget_auf_akzent"
@@ -75,7 +98,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="20dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -90,6 +113,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
+                android:lineSpacingExtra="2dp"
                 android:text="@string/konfig_benachrichtigung"
                 android:textColor="@color/widget_tinte"
                 android:textSize="14sp" />
@@ -99,7 +123,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:lineSpacingExtra="2dp"
+            android:lineSpacingExtra="3dp"
             android:text="@string/konfig_benachrichtigung_hinweis"
             android:textColor="@color/widget_leise"
             android:textSize="12sp" />

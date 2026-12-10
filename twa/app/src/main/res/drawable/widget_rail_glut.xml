@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Farbkante links im Widget: Glut. Gibt jedem Widget eine Marke, ohne Höhe zu kosten. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="2dp" />
+    <solid android:color="@color/widget_glut" />
+</shape>

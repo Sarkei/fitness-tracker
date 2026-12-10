@@ -23,6 +23,7 @@ import { useAuth } from '../lib/AuthContext';
 import { useAiCapabilities } from '../lib/AiCapabilitiesContext';
 import { api } from '../lib/api';
 import { vorratGarminHeute, vorratMonat, vorratPlan } from '@/src/lib/vorladen';
+import { vorratSync } from '@/src/lib/datenVorrat';
 import PhotoMealSheet from '../simple/PhotoMealSheet';
 import MealplannerRezeptSheet from '../simple/MealplannerRezeptSheet';
 import ErfassenSheet, { type MahlzeitId } from '../simple/ErfassenSheet';
@@ -62,11 +63,15 @@ function zahl(v: number): string {
 export default function EssenPage() {
   const { profile, updateProfile } = useAuth();
   const [date, setDate] = useState(todayYmd());
-  const [entries, setEntries] = useState<FoodEntry[]>([]);
-  const [monat, setMonat] = useState<FoodEntry[]>([]);
+  /* Erster Anstrich aus dem Vorrat — der Wechsel zurück auf „Essen" steht sofort. */
+  const [entries, setEntries] = useState<FoodEntry[]>(() => {
+    const alle = vorratSync<FoodEntry[]>('monat');
+    return alle ? alle.filter((e) => String(e.date).slice(0, 10) === date) : [];
+  });
+  const [monat, setMonat] = useState<FoodEntry[]>(() => vorratSync<FoodEntry[]>('monat') ?? []);
   const [verbrauch, setVerbrauch] = useState<number | null>(null);
   const [trainingDay, setTrainingDay] = useState(false);
-  const [laedt, setLaedt] = useState(true);
+  const [laedt, setLaedt] = useState(() => !vorratSync('monat'));
   const [erfassenOffen, setErfassenOffen] = useState(false);
   const [erfassenMahlzeit, setErfassenMahlzeit] = useState<MahlzeitId | null>(null);
   const [rezept, setRezept] = useState<{ gericht: MealplanerGericht; mahlzeit: MahlzeitId } | null>(null);
@@ -158,8 +163,14 @@ export default function EssenPage() {
       return;
     }
     let abgebrochen = false;
-    setKiLaedt(true);
-    void (async () => {
+    /*
+     * Die Bilanz ist ein LLM-Aufruf von mehreren Sekunden. Sie lief bisher
+     * sofort beim Öffnen und blockierte den ersten Anstrich mit. Jetzt erst,
+     * wenn die Seite steht und der Browser Luft hat.
+     */
+    const starte = () => void (async () => {
+      if (abgebrochen) return;
+      setKiLaedt(true);
       try {
         const data = await api<{ text?: string }>('/api/ai/daily-nutrition-review', {
           method: 'POST',
@@ -189,8 +200,16 @@ export default function EssenPage() {
         if (!abgebrochen) setKiLaedt(false);
       }
     })();
+
+    const auftrag =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(starte, { timeout: 2500 })
+        : window.setTimeout(starte, 600);
+
     return () => {
       abgebrochen = true;
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(auftrag);
+      window.clearTimeout(auftrag);
     };
   }, [kiAktiv, date, sum.kcal, sum.protein, sum.carbs, sum.fat, zielKcal, basisKcal, zielProtein, zielCarbs, zielFett, verbrauch]);
 

@@ -21,16 +21,33 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <View
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/widget_rail_lagune" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.08"
+            android:maxLines="1"
+            android:text="@string/widget_kicker_wasser"
+            android:textColor="@color/widget_leise"
+            android:textSize="8.5sp"
+            android:textStyle="bold" />
+
         <TextView
             android:id="@+id/w_wasser_stand"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="7dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/widget_wasser_leer"
             android:textColor="@color/widget_tinte"
-            android:textSize="15sp"
+            android:textSize="15.5sp"
             android:textStyle="bold" />
 
         <TextView
@@ -68,9 +85,8 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="3dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:max="1000"
         android:progress="0"
-        android:progressBackgroundTint="@color/widget_spur"
-        android:progressTint="@color/widget_lagune" />
+        android:progressDrawable="@drawable/widget_balken_lagune" />
 </LinearLayout>

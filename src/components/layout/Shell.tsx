@@ -5,7 +5,7 @@
 
 import { ReactNode, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '@/src/lib/AuthContext';
 import { initMobileViewportInsets, resetMobileChromeAfterRouteChange } from '@/src/lib/mobileViewport';
 
@@ -54,17 +54,20 @@ export default function Shell({ children }: ShellProps) {
           {vollbild ? (
             children
           ) : (
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={location.pathname}
-                initial={ruhig ? false : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={ruhig ? { opacity: 1 } : { opacity: 0, y: -6 }}
-                transition={ruhig ? { duration: 0 } : { duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {children}
-              </motion.div>
-            </AnimatePresence>
+            /*
+             * Bis 4.2.0 hing hier `AnimatePresence mode="wait"`: der Wechsel
+             * wartete erst die 260-ms-Ausblendung der alten Seite ab, bevor die
+             * neue überhaupt montiert wurde. Jetzt blendet nur die neue Seite
+             * kurz ein — der Inhalt steht sofort.
+             */
+            <motion.div
+              key={location.pathname}
+              initial={ruhig ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={ruhig ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
           )}
         </main>
       </div>
