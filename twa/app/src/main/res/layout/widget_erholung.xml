@@ -1,110 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Erholungs-Widget, 4x1: Schlafdauer, Schlafscore, Trainingsbereitschaft.
-    Der Balken zeigt Garmins Readiness (0–100). Reine Anzeige, ein Tipp öffnet
-    die App.
+    Erholungs-Widget, 4x1: Schlafdauer als Blickfang, Bereitschaft als Etikett,
+    Schlafscore als Nebenwert. Der Balken zeigt Garmins Readiness (0–100).
+    Reine Anzeige, ein Tipp öffnet die App.
+
+    Aufbau wie bei allen Widgets seit 4.4.7: Farbkante links, zwei Zeilen als
+    Block mittig, Balken unten.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_erholung_wurzel"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_flaeche"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="8dp"
-    android:paddingTop="5dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="6dp">
-    <ImageView
-        android:id="@+id/w_erholung_rail"
-        android:layout_width="5dp"
-        android:layout_height="match_parent"
-        android:layout_marginEnd="10dp"
-        android:background="@drawable/widget_rail_lagune" />
+    android:background="@drawable/widget_flaeche_lagune"
+    android:orientation="horizontal">
+
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="9dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="vertical">
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:letterSpacing="0.14"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.16"
                 android:maxLines="1"
                 android:text="@string/widget_kicker_erholung"
                 android:textColor="@color/widget_leise"
-                android:textSize="9sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/w_erholung_bereit"
-                    android:layout_width="wrap_content"
-                    android:layout_height="19dp"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/widget_chip_lagune"
-                    android:ellipsize="end"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:paddingStart="9dp"
-                    android:paddingEnd="9dp"
-                    android:textColor="@color/widget_lagune"
-                    android:textSize="9.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/w_erholung_bereit"
+                android:layout_width="wrap_content"
+                android:layout_height="18dp"
+                android:layout_marginStart="7dp"
+                android:background="@drawable/widget_chip_lagune"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:textColor="@color/widget_lagune_text"
+                android:textSize="9.5sp"
+                android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="bottom"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/w_erholung_schlaf"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:letterSpacing="-0.02"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_tinte"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                android:layout_weight="1" />
 
-                <TextView
-                    android:id="@+id/w_erholung_score"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFeatureSettings="tnum"
-                    android:gravity="end"
-                    android:maxLines="1"
-                    android:paddingBottom="3dp"
-                    android:textColor="@color/widget_zweit"
-                    android:textSize="9.5sp" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/w_erholung_score"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.02"
+                android:maxLines="1"
+                android:textColor="@color/widget_zweit"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/w_erholung_schlaf"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.03"
+                android:maxLines="1"
+                android:textColor="@color/widget_tinte"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_erholung_hinweis"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingBottom="4dp"
+                android:textColor="@color/widget_leise"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <ProgressBar
             android:id="@+id/w_erholung_balken"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="5dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="7dp"
             android:max="1000"
             android:progress="0"
             android:progressDrawable="@drawable/widget_balken_lagune" />

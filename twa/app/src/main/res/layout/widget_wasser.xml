@@ -1,137 +1,147 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Wasser-Widget, 4x1: Tagesstand plus zwei Knöpfe. Sie schreiben direkt auf
-    den Server, damit der Stand auch in der App sofort stimmt.
+    Wasser-Widget, 4x1: Tagesstand als Blickfang, Prozent oben rechts, zwei
+    Knöpfe zum Nachtragen. Sie schreiben direkt auf den Server, damit der Stand
+    auch in der App sofort stimmt.
+
+    Aufbau wie bei allen Widgets seit 4.4.7: Farbkante links, zwei Zeilen als
+    Block mittig, Balken unten.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_wasser_wurzel"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_flaeche"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="8dp"
-    android:paddingTop="5dp"
-    android:paddingEnd="10dp"
-    android:paddingBottom="6dp">
-    <ImageView
-        android:id="@+id/w_wasser_rail"
-        android:layout_width="5dp"
-        android:layout_height="match_parent"
-        android:layout_marginEnd="10dp"
-        android:background="@drawable/widget_rail_lagune" />
+    android:background="@drawable/widget_flaeche_lagune"
+    android:orientation="horizontal">
+
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingTop="9dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="9dp">
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="vertical">
+            android:orientation="horizontal">
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
-                android:letterSpacing="0.14"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.16"
                 android:maxLines="1"
                 android:text="@string/widget_kicker_wasser"
                 android:textColor="@color/widget_leise"
-                android:textSize="9sp"
+                android:textSize="10sp"
                 android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/w_wasser_prozent"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:fontFeatureSettings="tnum"
-                    android:gravity="end"
-                    android:letterSpacing="0.06"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_lagune"
-                    android:textSize="9.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/w_wasser_prozent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="bottom"
-                android:orientation="horizontal">
-                <TextView
-                    android:id="@+id/w_wasser_stand"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFeatureSettings="tnum"
-                    android:letterSpacing="-0.02"
-                    android:maxLines="1"
-                    android:textColor="@color/widget_tinte"
-                    android:textSize="22sp"
-                    android:textStyle="bold" />
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:fontFeatureSettings="tnum"
+                android:gravity="end"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.02"
+                android:maxLines="1"
+                android:textColor="@color/widget_lagune_text"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
-                <TextView
-                    android:id="@+id/w_wasser_ziel"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="5dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:fontFeatureSettings="tnum"
-                    android:maxLines="1"
-                    android:paddingBottom="3dp"
-                    android:textColor="@color/widget_leise"
-                    android:textSize="9.5sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="bottom"
+            android:orientation="horizontal">
 
-                <TextView
-                    android:id="@+id/w_wasser_250"
-                    android:layout_width="wrap_content"
-                    android:layout_height="27dp"
-                    android:background="@drawable/widget_knopf_leise"
-                    android:fontFeatureSettings="tnum"
-                    android:gravity="center"
-                    android:minWidth="47dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="@string/widget_wasser_250"
-                    android:textColor="@color/widget_tinte"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
+            <TextView
+                android:id="@+id/w_wasser_stand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:letterSpacing="-0.03"
+                android:maxLines="1"
+                android:textColor="@color/widget_tinte"
+                android:textSize="28sp"
+                android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/w_wasser_500"
-                    android:layout_width="wrap_content"
-                    android:layout_height="27dp"
-                    android:layout_marginStart="5dp"
-                    android:background="@drawable/widget_knopf_leise"
-                    android:fontFeatureSettings="tnum"
-                    android:gravity="center"
-                    android:minWidth="47dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="@string/widget_wasser_500"
-                    android:textColor="@color/widget_tinte"
-                    android:textSize="10sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:includeFontPadding="false"
+                android:paddingBottom="4dp"
+                android:text="@string/widget_einheit_liter"
+                android:textColor="@color/widget_leise"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/w_wasser_ziel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:paddingBottom="4dp"
+                android:textColor="@color/widget_leise"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/w_wasser_250"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:background="@drawable/widget_knopf_leise"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="52dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:text="@string/widget_wasser_250"
+                android:textColor="@color/widget_tinte"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/w_wasser_500"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginStart="5dp"
+                android:background="@drawable/widget_knopf_leise"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:minWidth="52dp"
+                android:paddingStart="9dp"
+                android:paddingEnd="9dp"
+                android:text="@string/widget_wasser_500"
+                android:textColor="@color/widget_tinte"
+                android:textSize="10.5sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <ProgressBar
             android:id="@+id/w_wasser_balken"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="5dp"
-            android:layout_marginTop="4dp"
+            android:layout_height="4dp"
+            android:layout_marginTop="7dp"
             android:max="1000"
             android:progress="0"
             android:progressDrawable="@drawable/widget_balken_lagune" />

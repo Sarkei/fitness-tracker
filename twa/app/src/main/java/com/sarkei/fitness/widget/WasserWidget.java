@@ -37,7 +37,7 @@ public class WasserWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_wasser_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_wasser_stand, c.getString(R.string.widget_nicht_gekoppelt_kurz));
+            v.setTextViewText(R.id.w_wasser_stand, c.getString(R.string.widget_platzhalter));
             v.setTextViewText(R.id.w_wasser_ziel, c.getString(R.string.widget_tippen_verbinden));
             v.setTextViewText(R.id.w_wasser_prozent, "");
             v.setViewVisibility(R.id.w_wasser_250, View.GONE);
@@ -48,7 +48,7 @@ public class WasserWidget extends AppWidgetProvider {
 
         v.setViewVisibility(R.id.w_wasser_250, View.VISIBLE);
         v.setViewVisibility(R.id.w_wasser_500, View.VISIBLE);
-        v.setTextViewText(R.id.w_wasser_stand, liter(s.wasserMl) + " l");
+        v.setTextViewText(R.id.w_wasser_stand, liter(s.wasserMl));
         v.setTextViewText(
                 R.id.w_wasser_ziel,
                 s.wasserZiel > 0

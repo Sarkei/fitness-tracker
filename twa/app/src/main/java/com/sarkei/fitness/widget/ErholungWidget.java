@@ -38,8 +38,9 @@ public class ErholungWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_erholung_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_nicht_gekoppelt_kurz));
-            v.setTextViewText(R.id.w_erholung_score, c.getString(R.string.widget_tippen_verbinden));
+            v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_platzhalter));
+            v.setTextViewText(R.id.w_erholung_hinweis, c.getString(R.string.widget_tippen_verbinden));
+            v.setTextViewText(R.id.w_erholung_score, "");
             v.setTextViewText(R.id.w_erholung_bereit, "");
             v.setViewVisibility(R.id.w_erholung_bereit, View.GONE);
             v.setProgressBar(R.id.w_erholung_balken, 1000, 0, false);
@@ -47,7 +48,8 @@ public class ErholungWidget extends AppWidgetProvider {
         }
 
         if (s.schlafMinuten <= 0 && s.schlafScore <= 0 && s.readiness <= 0) {
-            v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_erholung_leer));
+            v.setTextViewText(R.id.w_erholung_schlaf, c.getString(R.string.widget_platzhalter));
+            v.setTextViewText(R.id.w_erholung_hinweis, c.getString(R.string.widget_erholung_leer));
             v.setTextViewText(R.id.w_erholung_score, "");
             v.setTextViewText(R.id.w_erholung_bereit, "");
             v.setViewVisibility(R.id.w_erholung_bereit, View.GONE);
@@ -56,6 +58,7 @@ public class ErholungWidget extends AppWidgetProvider {
         }
 
         v.setTextViewText(R.id.w_erholung_schlaf, schlaf(s.schlafMinuten));
+        v.setTextViewText(R.id.w_erholung_hinweis, "");
         v.setTextViewText(
                 R.id.w_erholung_score,
                 s.schlafScore > 0 ? c.getString(R.string.widget_erholung_score, s.schlafScore) : "");

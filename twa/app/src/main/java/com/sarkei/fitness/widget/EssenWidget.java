@@ -35,7 +35,7 @@ public class EssenWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_essen_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_essen_kcal, c.getString(R.string.widget_nicht_gekoppelt_kurz));
+            v.setTextViewText(R.id.w_essen_kcal, c.getString(R.string.widget_platzhalter));
             v.setTextViewText(R.id.w_essen_ziel, c.getString(R.string.widget_tippen_verbinden));
             v.setTextViewText(R.id.w_essen_makros, "");
             v.setViewVisibility(R.id.w_essen_scan, View.GONE);

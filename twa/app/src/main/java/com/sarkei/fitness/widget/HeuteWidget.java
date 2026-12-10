@@ -30,9 +30,9 @@ public class HeuteWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.w_heute_wurzel, WidgetAktualisierer.appIntent(c));
 
         if (!s.verbunden) {
-            v.setTextViewText(R.id.w_heute_kcal, c.getString(R.string.widget_nicht_gekoppelt_kurz));
-            v.setTextViewText(R.id.w_heute_ziel, "");
-            v.setTextViewText(R.id.w_heute_makros, c.getString(R.string.widget_tippen_verbinden));
+            v.setTextViewText(R.id.w_heute_kcal, c.getString(R.string.widget_platzhalter));
+            v.setTextViewText(R.id.w_heute_ziel, c.getString(R.string.widget_tippen_verbinden));
+            v.setTextViewText(R.id.w_heute_makros, "");
             v.setTextViewText(R.id.w_heute_schritte, "");
             v.setProgressBar(R.id.w_heute_balken, 1000, 0, false);
             return v;

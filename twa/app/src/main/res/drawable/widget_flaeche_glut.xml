@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Karte mit Glutkante: außen eine geschlossene Glutfläche mit dem Radius der
+    Karte, darüber die eigentliche Fläche um 6 dp eingerückt. Dadurch folgt die
+    Kante an den Ecken exakt dem Radius — als eigenes schmales Rechteck
+    degenerierte sie zu einer Sichel, weil der Radius größer war als die Breite.
+
+    Die Fläche liegt im dunklen Thema bewusst über dem Grund (siehe
+    widget_farben.xml): auf einem dunklen Wallpaper war die alte Karte kaum noch
+    als Karte zu erkennen.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="@color/widget_glut"
+                android:startColor="@color/widget_glut_hell" />
+        </shape>
+    </item>
+    <item android:left="6dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="20dp" />
+            <gradient
+                android:angle="270"
+                android:endColor="@color/widget_flaeche_unten"
+                android:startColor="@color/widget_flaeche_oben" />
+            <stroke
+                android:width="1dp"
+                android:color="@color/widget_linie" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,24 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Farbkante links im Widget: Glut mit 1 dp weichem Saum, von hell nach satt.
-     Gibt jedem Widget eine Marke, ohne Höhe zu kosten. -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item>
-        <shape android:shape="rectangle">
-            <corners android:radius="999dp" />
-            <solid android:color="@color/widget_glut_weich" />
-        </shape>
-    </item>
-    <item
-        android:bottom="1dp"
-        android:left="1dp"
-        android:right="1dp"
-        android:top="1dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="999dp" />
-            <gradient
-                android:angle="270"
-                android:endColor="@color/widget_glut"
-                android:startColor="@color/widget_glut_hell" />
-        </shape>
-    </item>
-</layer-list>
+<!--
+    Farbkante links: liegt bündig an der Kante und folgt dem Radius der Karte.
+    Von hell nach satt, damit die Kante Tiefe hat statt nur ein Strich zu sein.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners
+        android:bottomLeftRadius="20dp"
+        android:topLeftRadius="20dp" />
+    <gradient
+        android:angle="270"
+        android:endColor="@color/widget_glut"
+        android:startColor="@color/widget_glut_hell" />
+</shape>

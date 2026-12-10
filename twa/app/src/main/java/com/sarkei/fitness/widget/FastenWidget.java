@@ -73,8 +73,8 @@ public class FastenWidget extends AppWidgetProvider {
         long basis = SystemClock.elapsedRealtime() + Math.max(0L, s.restSekunden) * 1000L;
         v.setChronometer(R.id.w_fasten_uhr, basis, null, true);
 
-        v.setViewVisibility(R.id.w_fasten_rail_fast, s.fastet ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.w_fasten_rail_essen, s.fastet ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.w_fasten_karte_fast, s.fastet ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.w_fasten_karte_essen, s.fastet ? View.GONE : View.VISIBLE);
 
         v.setTextViewText(
                 R.id.w_fasten_knopf,

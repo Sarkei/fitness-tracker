@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Knopf im Widget: Pille in Glut, von hell nach satt. Text in Tinte. -->
+<!--
+    Hauptknopf im Widget: volle Akzentfläche, Text in Auf-Akzent (wie die App).
+    Eine weiche 16-%-Fläche über dunklem Graphit wurde braun statt warm — die
+    Handlung braucht deshalb echte Farbe, die Ruhe kommt von der Größe.
+-->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="999dp" />

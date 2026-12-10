@@ -27,6 +27,9 @@
     <string name="widget_fasten_einrichten">Einrichten</string>
     <string name="widget_heute_leer">Keine Daten</string>
     <string name="widget_einheit_kcal">kcal</string>
+    <string name="widget_einheit_liter">l</string>
+    <!-- Steht für „kein Wert" statt eines langen Satzes, der die große Zeile sprengt. -->
+    <string name="widget_platzhalter">–</string>
     <string name="widget_heute_protein">P –</string>
     <string name="widget_heute_schritte">– Schritte</string>
     <string name="widget_wasser_leer">Noch nichts getrunken</string>

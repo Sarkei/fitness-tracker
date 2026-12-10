@@ -3,28 +3,31 @@
     Farben der Widgets und der Benachrichtigung. Solar-Palette, hell: warmes
     Papier und Glut als Handlungsfarbe. Dunkel steht in values-night.
 
-    Seit 4.4.5 mit Abstufungen: Fläche als leiser Verlauf, zwei Textstufen
-    (Tinte für Werte, Leise für Etiketten, Mittel für Nebensächliches) und je
-    eine helle Endfarbe für die Verläufe von Kante und Balken.
+    Seit 4.4.7 mit den Werten der App selbst (solar.css): Fläche als Verlauf
+    von oben nach unten, drei Textstufen (Tinte, Zweit, Leise) und je eine
+    eigene Farbe für Akzenttext auf weicher Akzentfläche — damit ein Knopf
+    leise sein kann und trotzdem als Handlung lesbar bleibt.
 -->
 <resources>
     <color name="widget_flaeche">#FFFFFF</color>
     <color name="widget_flaeche_oben">#FFFFFF</color>
-    <color name="widget_flaeche_unten">#FBF2E9</color>
-    <color name="widget_linie">#1A171012</color>
+    <color name="widget_flaeche_unten">#F8F1EA</color>
+    <color name="widget_linie">#17171012</color>
     <color name="widget_tinte">#171012</color>
-    <color name="widget_zweit">#4E4148</color>
-    <color name="widget_leise">#77676F</color>
-    <color name="widget_spur">#24171012</color>
+    <color name="widget_zweit">#3B3036</color>
+    <color name="widget_leise">#6F6068</color>
+    <color name="widget_spur">#1F171012</color>
     <color name="widget_glut">#D93F12</color>
-    <color name="widget_glut_hell">#F9713A</color>
-    <color name="widget_glut_weich">#14D93F12</color>
+    <color name="widget_glut_hell">#E8501F</color>
+    <color name="widget_glut_weich">#1AD93F12</color>
+    <color name="widget_glut_text">#B8330C</color>
     <color name="widget_lagune">#08776B</color>
-    <color name="widget_lagune_hell">#17A695</color>
-    <color name="widget_lagune_weich">#1408776B</color>
+    <color name="widget_lagune_hell">#0F9C8B</color>
+    <color name="widget_lagune_weich">#1A08776B</color>
+    <color name="widget_lagune_text">#056B61</color>
     <color name="widget_akzent">#D93F12</color>
     <color name="widget_auf_akzent">#2A0B00</color>
-    <color name="widget_knopf_leise">#F6EDE4</color>
+    <color name="widget_knopf_leise">#F8F1EA</color>
     <color name="widget_knopf_leise_text">#171012</color>
     <color name="widget_konfig_grund">#FBF7F2</color>
 </resources>
