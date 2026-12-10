@@ -1,25 +1,33 @@
 /**
  * HeutePage — Startbildschirm der Gestaltungsschicht 3.0.
  *
- * Ein Held (Tagesform), darunter ein Bento-Raster. Die Reihenfolge bleibt:
- * Zustand → Plan → Essen → Serie. Datenwege sind unverändert.
+ * Ein Held (Tagesform), darunter ein Bento-Raster aus Zeilen. Bis 4.3.0 war die
+ * Reihenfolge fest (Zustand → Plan → Essen → Serie). Seit 4.4.0 ordnet Tim sie
+ * selbst: „Ansicht bearbeiten" unten blendet Zeilen aus und verschiebt sie, die
+ * Anordnung liegt im Profil (`dashboardLayout`). Die Karten selbst und ihre
+ * Datenwege sind unverändert.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
   Camera,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
   Dumbbell,
   Flame,
   Footprints,
+  GripVertical,
   HeartPulse,
   Moon,
   Plus,
   RefreshCw,
+  RotateCcw,
   ScanBarcode,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Trophy,
   Utensils,
@@ -42,7 +50,18 @@ import { toYmd } from '../simple/analytics';
 import { trainingsSerie } from '../simple/serien';
 import { vorratGarminStats, vorratPlan, vorratWorkouts } from '@/src/lib/vorladen';
 import { vorratSync } from '@/src/lib/datenVorrat';
-import { isValidPlan } from '@/src/lib/fasting';
+import {
+  istStandard,
+  normalisiereLayout,
+  schalteZeile,
+  sichtbareZeilen,
+  verschiebeAuf,
+  verschiebeZeile,
+  zeileInfo,
+  zuruecksetzen,
+  type HeuteLayout,
+  type HeuteZeileId,
+} from '@/src/lib/heuteLayout';
 import { computeWeeklyFatigue } from '@/src/lib/fatigueScore';
 import { strengthVolumeForWorkout } from '@/src/lib/workoutAnalytics';
 import type { Workout } from '@/src/types';
@@ -91,7 +110,7 @@ function zahl(v: number): string {
 }
 
 export default function HeutePage() {
-  const { profile } = useAuth();
+  const { profile, updateProfile } = useAuth();
   const navigate = useNavigate();
   const date = todayYmd();
 
@@ -112,6 +131,42 @@ export default function HeutePage() {
   const [tage, setTage] = useState<GarminZeile[]>([]);
   const [garminGesamt, setGarminGesamt] = useState<number | null>(null);
   const [planHeute, setPlanHeute] = useState<PlanHeute[]>([]);
+  /* Anordnung der Zeilen: aus dem Profil, lokal sofort angewendet. */
+  const gespeichertLayout = useMemo(
+    () => normalisiereLayout((profile as unknown as { dashboardLayout?: unknown } | null)?.dashboardLayout),
+    [profile],
+  );
+  const [entwurf, setEntwurf] = useState<HeuteLayout | null>(null);
+  const [ansichtOffen, setAnsichtOffen] = useState(false);
+  const [ansichtFehler, setAnsichtFehler] = useState(false);
+  const [speichert, setSpeichert] = useState(false);
+  const [ziehId, setZiehId] = useState<HeuteZeileId | null>(null);
+
+  const layout = entwurf ?? gespeichertLayout;
+  const sichtbare = useMemo(() => sichtbareZeilen(layout), [layout]);
+
+  /*
+   * `updateProfile` bekommt bei jedem Profilwechsel eine neue Kennung. Über den
+   * Ref bleibt der Rückruf stabil, sonst würde ein Effekt endlos nachspeichern.
+   */
+  const profilSpeichern = useRef(updateProfile);
+  profilSpeichern.current = updateProfile;
+
+  /* Anordnung sofort anzeigen, dann speichern — ein Fehlschlag bleibt sichtbar. */
+  async function speichereLayout(naechstes: HeuteLayout) {
+    setEntwurf(naechstes);
+    if (JSON.stringify(naechstes) === JSON.stringify(gespeichertLayout)) return;
+    setSpeichert(true);
+    setAnsichtFehler(false);
+    try {
+      await profilSpeichern.current({ dashboardLayout: naechstes });
+    } catch {
+      setAnsichtFehler(true);
+    } finally {
+      setSpeichert(false);
+    }
+  }
+
   const [scoreOffen, setScoreOffen] = useState(false);
   const [erfassenOffen, setErfassenOffen] = useState(false);
   const [fotoOffen, setFotoOffen] = useState(false);
@@ -279,13 +334,389 @@ export default function HeutePage() {
     );
   }
 
-  /* Nur mit gespeichertem Plan nach oben — sonst stünde dort ein Leerzustand. */
-  const fastingAktiv = useMemo(() => {
-    const goals = (profile as unknown as {
-      goals?: { fasting?: unknown; fastingEnabled?: boolean };
-    } | null)?.goals;
-    return goals?.fastingEnabled !== false && isValidPlan(goals?.fasting as never);
-  }, [profile]);
+  /**
+   * Zeichnet eine Zeile der Startseite. Welche Zeilen in welcher Reihenfolge
+   * erscheinen, steht in `layout` (Profil → `dashboardLayout`).
+   */
+  function zeileRendern(id: HeuteZeileId, index: number) {
+    const verzoegerung = 0.02 + index * 0.03;
+
+    switch (id) {
+      /* Intervallfasten: Timer für Phase und Restzeit. */
+      case 'fasten':
+        return <FastenKarte key={id} />;
+
+      case 'tagesform':
+        return (
+          <Karte key={id} variante="held" verzoegerung={verzoegerung} style={{ padding: 0 }}>
+            <button
+              type="button"
+              onClick={() => {
+                tick(6);
+                setScoreOffen(true);
+              }}
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'auto minmax(0,1fr)',
+                gap: 18,
+                alignItems: 'center',
+                width: '100%',
+                padding: 20,
+                background: 'none',
+                border: 0,
+                textAlign: 'left',
+                color: 'inherit',
+                cursor: 'pointer',
+              }}
+            >
+              <Ring
+                wert={tagesform?.score ?? 0}
+                max={100}
+                groesse={132}
+                dicke={11}
+                ariaLabel={`Tagesform ${tagesform?.score ?? 0} von 100`}
+              >
+                <span className="a-ring__zahl" style={{ fontSize: 44 }}>
+                  {tagesform ? <Zahl wert={tagesform.score} /> : '—'}
+                </span>
+                {tagesform ? <span className="a-ring__einheit">von 100</span> : null}
+              </Ring>
+
+              <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <span className="a-ueber">{tagesform ? tagesform.urteil : 'Tagesform'}</span>
+                <span style={{ fontSize: 16, fontWeight: 540, lineHeight: 1.32, letterSpacing: '-0.02em' }}>
+                  {tagesform
+                    ? 'Aus Schlaf, Ruhepuls, Ermüdung und Belastung gerechnet.'
+                    : 'Zwei Werte fehlen noch. Schlaf und Ruhepuls kommen von der Uhr.'}
+                </span>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    fontSize: 12.5,
+                    fontWeight: 620,
+                    color: 'var(--a-mint)',
+                  }}
+                >
+                  Aufschlüsselung <ChevronRight size={14} />
+                </span>
+              </div>
+            </button>
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, minmax(0,1fr))',
+                borderTop: '1px solid var(--a-linie)',
+              }}
+            >
+              {[
+                {
+                  icon: Moon,
+                  label: 'Schlaf',
+                  wert: heuteUhr?.schlafStunden != null
+                    ? `${heuteUhr.schlafStunden.toLocaleString('de-DE', { maximumFractionDigits: 1 })} h`
+                    : '—',
+                  fuss: heuteUhr?.schlafScore != null ? `Score ${Math.round(heuteUhr.schlafScore)}` : 'keine Nacht',
+                  ziel: '/health/schlaf',
+                },
+                {
+                  icon: HeartPulse,
+                  label: 'Puls',
+                  wert: heuteUhr?.ruhepuls != null ? `${Math.round(heuteUhr.ruhepuls)}` : '—',
+                  fuss: heuteUhr?.hrv != null ? `HRV ${Math.round(heuteUhr.hrv)} ms` : 'kein HRV',
+                  ziel: '/health/koerper',
+                },
+                {
+                  icon: Footprints,
+                  label: 'Schritte',
+                  wert: heuteUhr?.schritte != null ? zahl(heuteUhr.schritte) : '—',
+                  fuss: heuteUhr?.stress != null ? `Stress ${Math.round(heuteUhr.stress)}` : 'heute',
+                  ziel: '/health',
+                },
+              ].map((kachel, i) => {
+                const Icon = kachel.icon;
+                return (
+                  <button
+                    key={kachel.label}
+                    type="button"
+                    onClick={() => {
+                      tick(5);
+                      navigate(kachel.ziel);
+                    }}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3,
+                      padding: '12px 14px',
+                      border: 0,
+                      borderLeft: i > 0 ? '1px solid var(--a-linie)' : 0,
+                      background: 'none',
+                      color: 'inherit',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      minWidth: 0,
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        fontSize: 10.5,
+                        fontWeight: 650,
+                        letterSpacing: '.07em',
+                        textTransform: 'uppercase',
+                        color: 'var(--a-muted)',
+                      }}
+                    >
+                      <Icon size={12} /> {kachel.label}
+                    </span>
+                    <span className="a-zahl" style={{ fontSize: 20 }}>{kachel.wert}</span>
+                    <span style={{ fontSize: 10.5, color: 'var(--a-muted)' }}>{kachel.fuss}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Karte>
+        );
+
+      case 'training':
+        return (
+          <Karte key={id} variante="flach" verzoegerung={verzoegerung} style={{ gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span
+                style={{
+                  display: 'grid',
+                  placeItems: 'center',
+                  width: 34,
+                  height: 34,
+                  borderRadius: 12,
+                  background: 'var(--a-koralle-weich)',
+                  color: 'var(--a-koralle)',
+                }}
+              >
+                <Dumbbell size={17} />
+              </span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span className="a-ueber" style={{ display: 'block' }}>
+                  {heuteTrainingApp ? 'Heute erledigt' : heuteEinheit ? 'Heute im Plan' : 'Training'}
+                </span>
+                <span style={{ display: 'block', fontSize: 17, fontWeight: 580, letterSpacing: '-0.02em', marginTop: 2 }}>
+                  {heuteTrainingApp?.name || heuteEinheit?.name || 'Ruhetag'}
+                </span>
+              </span>
+              {heuteEinheit ? (
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.94 }}
+                  onClick={() => {
+                    tick(10);
+                    navigate(`/einheit/${heuteEinheit.id}`);
+                  }}
+                  aria-label="Training starten"
+                  style={{
+                    width: 54,
+                    height: 54,
+                    borderRadius: '50%',
+                    border: 0,
+                    background: 'var(--a-verlauf-held)',
+                    color: '#04120b',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                    boxShadow: '0 12px 28px -14px rgb(73 200 242 / 0.7)',
+                  }}
+                >
+                  <Dumbbell size={22} />
+                </motion.button>
+              ) : null}
+            </div>
+
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              <div style={{ flex: '1 1 90px' }}>
+                <Kennzahl
+                  label="Serie"
+                  wert={<Zahl wert={serie.aktuell} />}
+                  einheit="Tage"
+                  fuss={serie.aktuell > 0 ? 'in Folge' : 'starte heute'}
+                />
+              </div>
+              <div style={{ flex: '1 1 90px' }}>
+                <Kennzahl
+                  label="Letzte Einheit"
+                  wert={letzte ? <Zahl wert={Number(letzte.duration || letzte.duration_min || 0)} /> : '—'}
+                  einheit={letzte ? 'min' : undefined}
+                  fuss={letzte ? `${letzte.name}` : 'nichts aufgezeichnet'}
+                />
+              </div>
+              {!heuteEinheit ? (
+                <button
+                  type="button"
+                  className="a-knopf a-knopf--rand"
+                  onClick={() => navigate('/training')}
+                  style={{ alignSelf: 'flex-end', flexShrink: 0 }}
+                >
+                  Trotzdem trainieren
+                </button>
+              ) : null}
+            </div>
+          </Karte>
+        );
+
+      case 'essen':
+        return (
+          <Karte key={id} variante="flach" verzoegerung={verzoegerung} style={{ gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <Ring
+                wert={sum.kcal}
+                max={budget}
+                groesse={74}
+                dicke={8}
+                verlauf="sonne"
+                ariaLabel={`${zahl(sum.kcal)} von ${zahl(budget)} Kilokalorien`}
+              >
+                <span className="a-ring__zahl" style={{ fontSize: 16 }}>
+                  {Math.round(kcalAnteil * 100)}
+                </span>
+                <span className="a-ring__einheit" style={{ fontSize: 8 }}>%</span>
+              </Ring>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <span className="a-ueber">{offen >= 0 ? 'Noch offen' : 'Über dem Budget'}</span>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
+                  <span className="a-display" style={{ fontSize: 40, color: offen >= 0 ? 'var(--a-ink)' : 'var(--a-koralle)' }}>
+                    {zahl(Math.abs(offen))}
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--a-muted)' }}>kcal</span>
+                </div>
+                <span style={{ fontSize: 11.5, color: 'var(--a-muted)' }}>
+                  {zahl(sum.kcal)} gegessen von {zahl(budget)}
+                </span>
+              </div>
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.94 }}
+                onClick={() => {
+                  tick(8);
+                  setErfassenOffen(true);
+                }}
+                aria-label="Essen erfassen"
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: '50%',
+                  border: 0,
+                  background: 'var(--a-violett-weich)',
+                  color: 'var(--a-violett)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                <Plus size={20} />
+              </motion.button>
+            </div>
+
+            <div style={{ display: 'flex', height: 8, borderRadius: 999, overflow: 'hidden', background: 'var(--a-flaeche-3)' }}>
+              <motion.span
+                initial={{ width: 0 }}
+                animate={{ width: `${makroSumme ? (sum.protein / makroSumme) * 100 : 0}%` }}
+                transition={{ type: 'spring', stiffness: 80, damping: 18 }}
+                style={{ background: 'var(--makro-protein)' }}
+              />
+              <motion.span
+                initial={{ width: 0 }}
+                animate={{ width: `${makroSumme ? (sum.carbs / makroSumme) * 100 : 0}%` }}
+                transition={{ type: 'spring', stiffness: 80, damping: 18, delay: 0.05 }}
+                style={{ background: 'var(--makro-carbs)' }}
+              />
+              <motion.span
+                initial={{ width: 0 }}
+                animate={{ width: `${makroSumme ? (sum.fat / makroSumme) * 100 : 0}%` }}
+                transition={{ type: 'spring', stiffness: 80, damping: 18, delay: 0.1 }}
+                style={{ background: 'var(--makro-fett)' }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11.5, color: 'var(--a-muted)' }}>
+              <span>Eiweiß {Math.round(sum.protein)}/{zielProtein} g</span>
+              <span>·</span>
+              <span>Kohlenhydrate {Math.round(sum.carbs)}/{zielCarbs} g</span>
+              <span>·</span>
+              <span>Fett {Math.round(sum.fat)}/{zielFett} g</span>
+            </div>
+
+            {letzteDrei.length > 0 ? (
+              <div>
+                {letzteDrei.map((z) => (
+                  <Zeile key={z.titel} titel={z.titel} neben={`${z.anzahl} Einträge`} wert={`${zahl(z.kcal)} kcal`} />
+                ))}
+              </div>
+            ) : (
+              <p className="a-leise" style={{ margin: 0 }}>
+                Noch nichts erfasst. Foto, Barcode oder Suche — alles in einem Schritt.
+              </p>
+            )}
+
+            <button type="button" className="a-knopf a-knopf--rand a-knopf--weit" onClick={() => navigate('/foods')}>
+              <Utensils size={16} /> Ernährung öffnen
+            </button>
+          </Karte>
+        );
+
+      case 'wasser':
+        return (
+          <button
+            key={id}
+            type="button"
+            className="a-karte a-karte--zwei"
+            onClick={() => navigate('/foods')}
+            style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit', font: 'inherit' }}
+          >
+            <Kennzahl
+              label="Wasser"
+              wert={`${(wasserHeute / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })}`}
+              einheit={`/ ${(zielWasser / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} l`}
+              fuss={wasserHeute >= zielWasser ? 'Ziel erreicht' : 'antippen zum Nachtragen'}
+              kind={<Balken wert={wasserHeute} max={zielWasser} hoehe={5} ariaLabel="Wasser" />}
+            />
+          </button>
+        );
+
+      case 'bodybattery':
+        return (
+          <Karte key={id} variante="zwei" verzoegerung={verzoegerung}>
+            <Kennzahl
+              label="Body Battery"
+              wert={<Zahl wert={heuteUhr?.bodyBatteryMax ?? null} />}
+              einheit={heuteUhr?.bodyBatteryMax != null ? '%' : ''}
+              fuss={heuteUhr?.bodyBatteryMax != null ? 'Höchstwert heute' : 'keine Uhr-Werte'}
+            />
+          </Karte>
+        );
+
+      case 'schnellzugriff':
+        return (
+          <div key={id} style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button type="button" className="a-chip" onClick={() => navigate('/verlauf')}>
+              Verlauf <ArrowRight size={13} />
+            </button>
+            <button type="button" className="a-chip" onClick={() => navigate('/coach')}>
+              <Sparkles size={13} /> Coach fragen
+            </button>
+            <button type="button" className="a-chip" onClick={() => navigate('/stats')}>
+              <Trophy size={13} /> Statistik
+            </button>
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  }
 
   const stunde = new Date().getHours();
   const vorname = profile?.firstName || 'Tim';
@@ -303,366 +734,204 @@ export default function HeutePage() {
         aktion={serie.aktuell > 0 ? <Badge><Flame size={12} /> {serie.aktuell} Tage</Badge> : undefined}
       />
 
-      {/* ------------------------------------------------------- Fasten */}
-      {/* Steht über der Tagesform: beim Start ist der Timer das Erste, was zählt. */}
-      {fastingAktiv ? <FastenKarte /> : null}
-
-      {/* -------------------------------------------------------- Held */}
-      <Karte variante="held" verzoegerung={0.02} style={{ padding: 0 }}>
-        <button
-          type="button"
-          onClick={() => {
-            tick(6);
-            setScoreOffen(true);
-          }}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'auto minmax(0,1fr)',
-            gap: 18,
-            alignItems: 'center',
-            width: '100%',
-            padding: 20,
-            background: 'none',
-            border: 0,
-            textAlign: 'left',
-            color: 'inherit',
-            cursor: 'pointer',
-          }}
-        >
-          <Ring
-            wert={tagesform?.score ?? 0}
-            max={100}
-            groesse={132}
-            dicke={11}
-            ariaLabel={`Tagesform ${tagesform?.score ?? 0} von 100`}
+      {/* -------------------------------------------- Zeilen in eigener Ordnung */}
+      <div className="a-bento" style={{ gap: 16 }}>
+        {sichtbare.map((id, i) => (
+          <div
+            key={id}
+            className={zeileInfo(id).breite === 2 ? 'a-span-2' : undefined}
+            style={{ minWidth: 0 }}
           >
-            <span className="a-ring__zahl" style={{ fontSize: 44 }}>
-              {tagesform ? <Zahl wert={tagesform.score} /> : '—'}
-            </span>
-            {tagesform ? <span className="a-ring__einheit">von 100</span> : null}
-          </Ring>
-
-          <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span className="a-ueber">{tagesform ? tagesform.urteil : 'Tagesform'}</span>
-            <span style={{ fontSize: 16, fontWeight: 540, lineHeight: 1.32, letterSpacing: '-0.02em' }}>
-              {tagesform
-                ? 'Aus Schlaf, Ruhepuls, Ermüdung und Belastung gerechnet.'
-                : 'Zwei Werte fehlen noch. Schlaf und Ruhepuls kommen von der Uhr.'}
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4,
-                fontSize: 12.5,
-                fontWeight: 620,
-                color: 'var(--a-mint)',
-              }}
-            >
-              Aufschlüsselung <ChevronRight size={14} />
-            </span>
+            {zeileRendern(id, i)}
           </div>
-        </button>
+        ))}
+      </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, minmax(0,1fr))',
-            borderTop: '1px solid var(--a-linie)',
-          }}
-        >
-          {[
-            {
-              icon: Moon,
-              label: 'Schlaf',
-              wert: heuteUhr?.schlafStunden != null
-                ? `${heuteUhr.schlafStunden.toLocaleString('de-DE', { maximumFractionDigits: 1 })} h`
-                : '—',
-              fuss: heuteUhr?.schlafScore != null ? `Score ${Math.round(heuteUhr.schlafScore)}` : 'keine Nacht',
-              ziel: '/health/schlaf',
-            },
-            {
-              icon: HeartPulse,
-              label: 'Puls',
-              wert: heuteUhr?.ruhepuls != null ? `${Math.round(heuteUhr.ruhepuls)}` : '—',
-              fuss: heuteUhr?.hrv != null ? `HRV ${Math.round(heuteUhr.hrv)} ms` : 'kein HRV',
-              ziel: '/health/koerper',
-            },
-            {
-              icon: Footprints,
-              label: 'Schritte',
-              wert: heuteUhr?.schritte != null ? zahl(heuteUhr.schritte) : '—',
-              fuss: heuteUhr?.stress != null ? `Stress ${Math.round(heuteUhr.stress)}` : 'heute',
-              ziel: '/health',
-            },
-          ].map((kachel, i) => {
-            const Icon = kachel.icon;
-            return (
-              <button
-                key={kachel.label}
-                type="button"
-                onClick={() => {
-                  tick(5);
-                  navigate(kachel.ziel);
-                }}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 3,
-                  padding: '12px 14px',
-                  border: 0,
-                  borderLeft: i > 0 ? '1px solid var(--a-linie)' : 0,
-                  background: 'none',
-                  color: 'inherit',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  minWidth: 0,
-                }}
-              >
-                <span
+      {sichtbare.length === 0 ? (
+        <Karte variante="nackt">
+          <Leer
+            symbol={<SlidersHorizontal size={22} />}
+            titel="Alles ausgeblendet"
+            text="Jede Zeile ist abgeschaltet. Über „Ansicht bearbeiten“ unten holst du sie zurück."
+          />
+        </Karte>
+      ) : null}
+
+      <button
+        type="button"
+        className="a-knopf a-knopf--rand a-knopf--weit"
+        onClick={() => {
+          tick(6);
+          setAnsichtOffen(true);
+        }}
+      >
+        <SlidersHorizontal size={15} /> Ansicht bearbeiten
+      </button>
+
+      {/* ------------------------------------------------------ Ansicht ordnen */}
+      <Sheet offen={ansichtOffen} onClose={() => setAnsichtOffen(false)} titel="Ansicht bearbeiten">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--a-muted)' }}>
+            Zieh eine Zeile am Griff oder nimm die Pfeile. Der Schalter blendet sie aus. Die
+            Anordnung liegt im Profil und gilt auf jedem Gerät.
+          </p>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {layout.reihenfolge.map((id, i) => {
+              const info = zeileInfo(id);
+              const an = !layout.aus.includes(id);
+              const erster = i === 0;
+              const letzter = i === layout.reihenfolge.length - 1;
+              return (
+                <div
+                  key={id}
+                  draggable
+                  onDragStart={() => setZiehId(id)}
+                  onDragEnd={() => setZiehId(null)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (ziehId && ziehId !== id) void speichereLayout(verschiebeAuf(layout, ziehId, id));
+                    setZiehId(null);
+                  }}
                   style={{
-                    display: 'inline-flex',
+                    display: 'flex',
                     alignItems: 'center',
-                    gap: 5,
-                    fontSize: 10.5,
-                    fontWeight: 650,
-                    letterSpacing: '.07em',
-                    textTransform: 'uppercase',
-                    color: 'var(--a-muted)',
+                    gap: 6,
+                    padding: '8px 8px 8px 10px',
+                    borderRadius: 18,
+                    border: `1px solid ${ziehId === id ? 'var(--a-linie-stark)' : 'var(--a-linie)'}`,
+                    background: an ? 'var(--a-flaeche-2)' : 'transparent',
+                    opacity: an ? 1 : 0.5,
                   }}
                 >
-                  <Icon size={12} /> {kachel.label}
-                </span>
-                <span className="a-zahl" style={{ fontSize: 20 }}>{kachel.wert}</span>
-                <span style={{ fontSize: 10.5, color: 'var(--a-muted)' }}>{kachel.fuss}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Karte>
-
-      {/* -------------------------------------------- Fasten (Leerzustand) */}
-      {fastingAktiv ? null : <FastenKarte />}
-
-      {/* -------------------------------------------------------- Bento */}
-      <div className="a-bento">
-        {/* Training */}
-        <Karte variante="flach" verzoegerung={0.08} className="a-span-2" style={{ gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span
-              style={{
-                display: 'grid',
-                placeItems: 'center',
-                width: 34,
-                height: 34,
-                borderRadius: 12,
-                background: 'var(--a-koralle-weich)',
-                color: 'var(--a-koralle)',
-              }}
-            >
-              <Dumbbell size={17} />
-            </span>
-            <span style={{ flex: 1, minWidth: 0 }}>
-              <span className="a-ueber" style={{ display: 'block' }}>
-                {heuteTrainingApp ? 'Heute erledigt' : heuteEinheit ? 'Heute im Plan' : 'Training'}
-              </span>
-              <span style={{ display: 'block', fontSize: 17, fontWeight: 580, letterSpacing: '-0.02em', marginTop: 2 }}>
-                {heuteTrainingApp?.name || heuteEinheit?.name || 'Ruhetag'}
-              </span>
-            </span>
-            {heuteEinheit ? (
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.94 }}
-                onClick={() => {
-                  tick(10);
-                  navigate(`/einheit/${heuteEinheit.id}`);
-                }}
-                aria-label="Training starten"
-                style={{
-                  width: 54,
-                  height: 54,
-                  borderRadius: '50%',
-                  border: 0,
-                  background: 'var(--a-verlauf-held)',
-                  color: '#04120b',
-                  display: 'grid',
-                  placeItems: 'center',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                  boxShadow: '0 12px 28px -14px rgb(73 200 242 / 0.7)',
-                }}
-              >
-                <Dumbbell size={22} />
-              </motion.button>
-            ) : null}
+                  <GripVertical
+                    size={15}
+                    aria-hidden
+                    style={{ flexShrink: 0, color: 'var(--a-muted)', cursor: 'grab' }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620 }}>{info.titel}</p>
+                    <p style={{ margin: '2px 0 0', fontSize: 11, lineHeight: 1.35, color: 'var(--a-muted)' }}>
+                      {info.hinweis}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`${info.titel} nach oben`}
+                    disabled={erster}
+                    onClick={() => void speichereLayout(verschiebeZeile(layout, id, -1))}
+                    style={{
+                      display: 'grid',
+                      placeItems: 'center',
+                      width: 32,
+                      height: 32,
+                      flexShrink: 0,
+                      border: 0,
+                      borderRadius: '50%',
+                      background: 'none',
+                      color: 'var(--a-ink)',
+                      cursor: erster ? 'default' : 'pointer',
+                      opacity: erster ? 0.25 : 1,
+                    }}
+                  >
+                    <ChevronUp size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${info.titel} nach unten`}
+                    disabled={letzter}
+                    onClick={() => void speichereLayout(verschiebeZeile(layout, id, 1))}
+                    style={{
+                      display: 'grid',
+                      placeItems: 'center',
+                      width: 32,
+                      height: 32,
+                      flexShrink: 0,
+                      border: 0,
+                      borderRadius: '50%',
+                      background: 'none',
+                      color: 'var(--a-ink)',
+                      cursor: letzter ? 'default' : 'pointer',
+                      opacity: letzter ? 0.25 : 1,
+                    }}
+                  >
+                    <ChevronDown size={17} />
+                  </button>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={an}
+                    aria-label={`${info.titel} anzeigen`}
+                    onClick={() => {
+                      tick(5);
+                      void speichereLayout(schalteZeile(layout, id));
+                    }}
+                    style={{
+                      position: 'relative',
+                      width: 46,
+                      height: 28,
+                      flexShrink: 0,
+                      marginLeft: 2,
+                      padding: 0,
+                      border: '1px solid var(--a-linie-stark)',
+                      borderRadius: 999,
+                      background: an ? 'var(--a-verlauf-held)' : 'var(--a-flaeche-3)',
+                      cursor: 'pointer',
+                      transition: 'background 180ms var(--a-ease)',
+                    }}
+                  >
+                    <span
+                      aria-hidden
+                      style={{
+                        position: 'absolute',
+                        top: 2,
+                        left: an ? 20 : 2,
+                        width: 22,
+                        height: 22,
+                        borderRadius: '50%',
+                        background: 'var(--a-ink)',
+                        transition: 'left 180ms var(--a-ease)',
+                      }}
+                    />
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ flex: '1 1 90px' }}>
-              <Kennzahl
-                label="Serie"
-                wert={<Zahl wert={serie.aktuell} />}
-                einheit="Tage"
-                fuss={serie.aktuell > 0 ? 'in Folge' : 'starte heute'}
-              />
-            </div>
-            <div style={{ flex: '1 1 90px' }}>
-              <Kennzahl
-                label="Letzte Einheit"
-                wert={letzte ? <Zahl wert={Number(letzte.duration || letzte.duration_min || 0)} /> : '—'}
-                einheit={letzte ? 'min' : undefined}
-                fuss={letzte ? `${letzte.name}` : 'nichts aufgezeichnet'}
-              />
-            </div>
-            {!heuteEinheit ? (
-              <button
-                type="button"
-                className="a-knopf a-knopf--rand"
-                onClick={() => navigate('/training')}
-                style={{ alignSelf: 'flex-end', flexShrink: 0 }}
-              >
-                Trotzdem trainieren
-              </button>
-            ) : null}
-          </div>
-        </Karte>
-
-        {/* Essen */}
-        <Karte variante="flach" verzoegerung={0.12} className="a-span-2" style={{ gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <Ring
-              wert={sum.kcal}
-              max={budget}
-              groesse={74}
-              dicke={8}
-              verlauf="sonne"
-              ariaLabel={`${zahl(sum.kcal)} von ${zahl(budget)} Kilokalorien`}
-            >
-              <span className="a-ring__zahl" style={{ fontSize: 16 }}>
-                {Math.round(kcalAnteil * 100)}
-              </span>
-              <span className="a-ring__einheit" style={{ fontSize: 8 }}>%</span>
-            </Ring>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <span className="a-ueber">{offen >= 0 ? 'Noch offen' : 'Über dem Budget'}</span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 5 }}>
-                <span className="a-display" style={{ fontSize: 40, color: offen >= 0 ? 'var(--a-ink)' : 'var(--a-koralle)' }}>
-                  {zahl(Math.abs(offen))}
-                </span>
-                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--a-muted)' }}>kcal</span>
-              </div>
-              <span style={{ fontSize: 11.5, color: 'var(--a-muted)' }}>
-                {zahl(sum.kcal)} gegessen von {zahl(budget)}
-              </span>
-            </div>
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => {
-                tick(8);
-                setErfassenOffen(true);
-              }}
-              aria-label="Essen erfassen"
-              style={{
-                width: 46,
-                height: 46,
-                borderRadius: '50%',
-                border: 0,
-                background: 'var(--a-violett-weich)',
-                color: 'var(--a-violett)',
-                display: 'grid',
-                placeItems: 'center',
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              <Plus size={20} />
-            </motion.button>
-          </div>
-
-          <div style={{ display: 'flex', height: 8, borderRadius: 999, overflow: 'hidden', background: 'var(--a-flaeche-3)' }}>
-            <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: `${makroSumme ? (sum.protein / makroSumme) * 100 : 0}%` }}
-              transition={{ type: 'spring', stiffness: 80, damping: 18 }}
-              style={{ background: 'var(--makro-protein)' }}
-            />
-            <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: `${makroSumme ? (sum.carbs / makroSumme) * 100 : 0}%` }}
-              transition={{ type: 'spring', stiffness: 80, damping: 18, delay: 0.05 }}
-              style={{ background: 'var(--makro-carbs)' }}
-            />
-            <motion.span
-              initial={{ width: 0 }}
-              animate={{ width: `${makroSumme ? (sum.fat / makroSumme) * 100 : 0}%` }}
-              transition={{ type: 'spring', stiffness: 80, damping: 18, delay: 0.1 }}
-              style={{ background: 'var(--makro-fett)' }}
-            />
-          </div>
-
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 11.5, color: 'var(--a-muted)' }}>
-            <span>Eiweiß {Math.round(sum.protein)}/{zielProtein} g</span>
-            <span>·</span>
-            <span>Kohlenhydrate {Math.round(sum.carbs)}/{zielCarbs} g</span>
-            <span>·</span>
-            <span>Fett {Math.round(sum.fat)}/{zielFett} g</span>
-          </div>
-
-          {letzteDrei.length > 0 ? (
-            <div>
-              {letzteDrei.map((z) => (
-                <Zeile key={z.titel} titel={z.titel} neben={`${z.anzahl} Einträge`} wert={`${zahl(z.kcal)} kcal`} />
-              ))}
-            </div>
-          ) : (
-            <p className="a-leise" style={{ margin: 0 }}>
-              Noch nichts erfasst. Foto, Barcode oder Suche — alles in einem Schritt.
+          {ansichtFehler ? (
+            <p role="alert" style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--a-rot)' }}>
+              Nicht gespeichert — der Server hat nicht geantwortet. Die Anordnung bleibt auf diesem
+              Gerät, bis du erneut speicherst.
             </p>
-          )}
+          ) : null}
 
-          <button type="button" className="a-knopf a-knopf--rand a-knopf--weit" onClick={() => navigate('/foods')}>
-            <Utensils size={16} /> Ernährung öffnen
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="a-knopf a-knopf--still"
+              disabled={istStandard(layout) || speichert}
+              onClick={() => void speichereLayout(zuruecksetzen())}
+            >
+              <RotateCcw size={14} /> Standard
+            </button>
+            <span style={{ flex: 1 }} />
+            <span style={{ fontSize: 11.5, color: 'var(--a-muted)' }}>
+              {speichert ? 'Speichert …' : 'gespeichert'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className="a-knopf a-knopf--voll a-knopf--weit"
+            onClick={() => setAnsichtOffen(false)}
+          >
+            Fertig
           </button>
-        </Karte>
+        </div>
+      </Sheet>
 
-        {/* Kurzziele */}
-        <button
-          type="button"
-          className="a-karte a-karte--zwei"
-          onClick={() => navigate('/foods')}
-          style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit', font: 'inherit' }}
-        >
-          <Kennzahl
-            label="Wasser"
-            wert={`${(wasserHeute / 1000).toLocaleString('de-DE', { maximumFractionDigits: 2 })}`}
-            einheit={`/ ${(zielWasser / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 })} l`}
-            fuss={wasserHeute >= zielWasser ? 'Ziel erreicht' : 'antippen zum Nachtragen'}
-            kind={<Balken wert={wasserHeute} max={zielWasser} hoehe={5} ariaLabel="Wasser" />}
-          />
-        </button>
-        <Karte variante="zwei" verzoegerung={0.18}>
-          <Kennzahl
-            label="Body Battery"
-            wert={<Zahl wert={heuteUhr?.bodyBatteryMax ?? null} />}
-            einheit={heuteUhr?.bodyBatteryMax != null ? '%' : ''}
-            fuss={heuteUhr?.bodyBatteryMax != null ? 'Höchstwert heute' : 'keine Uhr-Werte'}
-          />
-        </Karte>
-      </div>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="a-chip" onClick={() => navigate('/verlauf')}>
-          Verlauf <ArrowRight size={13} />
-        </button>
-        <button type="button" className="a-chip" onClick={() => navigate('/coach')}>
-          <Sparkles size={13} /> Coach fragen
-        </button>
-        <button type="button" className="a-chip" onClick={() => navigate('/stats')}>
-          <Trophy size={13} /> Statistik
-        </button>
-      </div>
 
       {/* --------------------------------------------------- Aufschlüsselung */}
       <Sheet offen={scoreOffen} onClose={() => setScoreOffen(false)} titel="Tagesform">

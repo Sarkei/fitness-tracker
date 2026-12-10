@@ -114,6 +114,11 @@ export interface UserProfile {
   workoutPlan?: Partial<WorkoutPlan>;
   /** Standard-Pausenzeit pro Übung (normalisierter Name → Sekunden); server: profile_extras */
   exerciseRestSeconds?: Record<string, number>;
+  /**
+   * Anordnung der Zeilen auf „Heute" (Reihenfolge + ausgeblendete Zeilen).
+   * Siehe `src/lib/heuteLayout.ts`; server: profile_extras.
+   */
+  dashboardLayout?: { reihenfolge: string[]; aus: string[] };
 }
 
 export interface TrainingPlanTemplate {

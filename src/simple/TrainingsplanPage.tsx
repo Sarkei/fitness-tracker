@@ -1,46 +1,34 @@
 /**
  * Trainingsplan — manuell, ohne Coach.
  *
- * Tims Vorgabe: Wochenansicht Montag bis Sonntag, darunter Workouts anlegen
- * (Gym, Laufen, Rad, Schwimmen, hybrid, Triathlon, EMOM, HIIT, Zirkel, frei) und
- * per Drag & Drop auf Tage ziehen. Mehrere Workouts je Tag, eines an mehreren
- * Tagen. Uebungen mit Saetzen (Wiederholungen, Gewicht, Satztyp) und Supersaetzen.
+ * Wochenansicht Montag bis Sonntag, darunter „Meine Workouts". Angelegt wird
+ * seit 4.4.0 über den Assistenten (`TrainingsWizard`): Art → Eckdaten →
+ * Übungen → Tage. Vorher waren es zwei Dialoge und danach Suchen in der Liste.
  *
- * Gestaltung 2.1: Tagesliste statt Sieben-Spalten-Raster (auf 390 px unlesbar),
- * Sheets statt eigener Overlays, Kennzahlen als Kit-Bausteine, Wochenwechsel im Kopf.
+ * Typen und Helfer liegen in `planModel.ts`, weil Seite und Assistent sie
+ * gemeinsam brauchen. Sie werden hier weiter exportiert, damit ältere Importe
+ * (z. B. `planVorlagen`) unverändert funktionieren.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Bike,
   CalendarDays,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Copy,
   Dumbbell,
-  Flame,
-  Footprints,
   GripVertical,
-  Layers,
   Pencil,
   Plus,
-  Repeat,
-  Timer,
   Trash2,
-  Waves,
   X,
   Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/src/lib/api';
-import ExercisePaletteModal from '@/src/components/workout/ExercisePaletteModal';
-import type { LibraryExercise } from '@/src/lib/exerciseLibrary';
 import {
   Abschnitt,
   Badge,
-  Feld,
   Karte,
   Kennzahl,
   Knopf,
@@ -52,141 +40,30 @@ import {
 } from '@/src/components/kit/kit';
 import { todayYmd } from './simpleApi';
 import { VORLAGEN, type Vorlage } from './planVorlagen';
+import TrainingsWizard from './TrainingsWizard';
+import {
+  WOCHENTAGE,
+  artIcon,
+  artLabel,
+  kwVon,
+  montagVon,
+  neueId,
+  plusTage,
+  tagKurz,
+  type PlanEintrag,
+  type SatzTyp,
+  type Training,
+} from './planModel';
 
-/** Art des Trainings — bestimmt den Editor und das Symbol. */
-export type TrainingsArt =
-  | 'gym'
-  | 'laufen'
-  | 'rad'
-  | 'schwimmen'
-  | 'hybrid'
-  | 'triathlon'
-  | 'emom'
-  | 'hiit'
-  | 'zirkel'
-  | 'frei';
-
-export const ARTEN: Array<{ id: TrainingsArt; label: string; icon: typeof Dumbbell; hinweis: string }> = [
-  { id: 'gym', label: 'Gym', icon: Dumbbell, hinweis: 'Uebungen mit Saetzen und Gewicht' },
-  { id: 'laufen', label: 'Laufen', icon: Footprints, hinweis: 'Distanz, Tempo, Intervalle' },
-  { id: 'rad', label: 'Rad', icon: Bike, hinweis: 'Distanz, Watt, Kadenz' },
-  { id: 'schwimmen', label: 'Schwimmen', icon: Waves, hinweis: 'Bahnen und Zeiten' },
-  { id: 'hybrid', label: 'Hybrid', icon: Layers, hinweis: 'Kraft und Ausdauer gemischt' },
-  { id: 'triathlon', label: 'Triathlon', icon: Layers, hinweis: 'Schwimmen, Rad, Laufen' },
-  { id: 'emom', label: 'EMOM', icon: Timer, hinweis: 'Jede Minute eine Aufgabe' },
-  { id: 'hiit', label: 'HIIT', icon: Zap, hinweis: 'Belastung und Pause im Wechsel' },
-  { id: 'zirkel', label: 'Zirkel', icon: Repeat, hinweis: 'Stationen in Runden' },
-  { id: 'frei', label: 'Frei', icon: Flame, hinweis: 'Ohne festes Schema' },
-];
-
-/**
- * Vier Arten stehen beim Anlegen zur Wahl — Tim wollte zuerst gefragt werden,
- * was fuer ein Workout entsteht. Die uebrigen Arten (Gym, Laufen, Rad …) bleiben
- * im Datenmodell, werden hier aber nicht mehr angeboten.
- */
-export const NEUE_ARTEN: TrainingsArt[] = ['emom', 'hiit', 'zirkel', 'frei'];
-
-/** Satztyp — warmup zaehlt nicht als Arbeitssatz. */
-export type SatzTyp = 'warmup' | 'normal' | 'top';
-
-export type Satz = {
-  id: string;
-  wiederholungen: number | null;
-  gewicht: number | null;
-  typ: SatzTyp;
-};
-
-export type Uebung = {
-  id: string;
-  name: string;
-  /** Supersatz-Gruppe: Uebungen mit gleicher Kennung werden im Wechsel gemacht. */
-  supersatz: string | null;
-  saetze: Satz[];
-  /** Nur bei Intervall-Arten: Belastung/Pause in Sekunden. */
-  belastungSek?: number | null;
-  pauseSek?: number | null;
-};
-
-export type IntervallVorgabe = {
-  /** EMOM: Minuten. HIIT: Runden. Zirkel: Runden. */
-  runden: number | null;
-  arbeitSek: number | null;
-  pauseSek: number | null;
-  /** Zirkel: Stationen je Runde. */
-  stationen: number | null;
-};
-
-export type Training = {
-  id: string;
-  name: string;
-  art: TrainingsArt;
-  notiz: string | null;
-  inhalt: { uebungen?: Uebung[]; intervall?: IntervallVorgabe };
-  dauer_min: number | null;
-};
-
-export type PlanEintrag = {
-  id: string;
-  datum: string;
-  reihenfolge: number;
-  trainings_id: string;
-  name: string;
-  art: TrainingsArt;
-  inhalt: Training['inhalt'];
-  dauer_min: number | null;
-};
-
-const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
-
-const artIcon = (art: TrainingsArt) => ARTEN.find((a) => a.id === art)?.icon ?? Dumbbell;
-const artLabel = (art: TrainingsArt) => ARTEN.find((a) => a.id === art)?.label ?? art;
-
-/** Montag der Woche, in der `ymd` liegt. */
-function montagVon(ymd: string): string {
-  const d = new Date(`${ymd}T12:00:00`);
-  const versatz = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - versatz);
-  return d.toISOString().slice(0, 10);
-}
-
-function plusTage(ymd: string, tage: number): string {
-  const d = new Date(`${ymd}T12:00:00`);
-  d.setDate(d.getDate() + tage);
-  return d.toISOString().slice(0, 10);
-}
-
-/** ISO-Kalenderwoche — nur fuer die Kopfzeile. */
-function kwVon(ymd: string): number {
-  const d = new Date(`${ymd}T12:00:00`);
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const tag = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - tag);
-  const jahresStart = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t.getTime() - jahresStart.getTime()) / 86400000 + 1) / 7);
-}
-
-function tagKurz(ymd: string): string {
-  return `${ymd.slice(8, 10)}.${ymd.slice(5, 7)}.`;
-}
-
-const neueId = () => Math.random().toString(36).slice(2, 10);
-
-/** Leere Uebung mit einem Satz. */
-function neueUebung(): Uebung {
-  return {
-    id: neueId(),
-    name: '',
-    supersatz: null,
-    saetze: [{ id: neueId(), wiederholungen: 10, gewicht: null, typ: 'normal' }],
-  };
-}
-
-const leeresIntervall = (): IntervallVorgabe => ({
-  runden: null,
-  arbeitSek: null,
-  pauseSek: null,
-  stationen: null,
-});
+export type {
+  IntervallVorgabe,
+  PlanEintrag,
+  Satz,
+  SatzTyp,
+  Training,
+  TrainingsArt,
+  Uebung,
+} from './planModel';
 
 /** Kleiner, quadratischer Icon-Knopf (44 px, wie alle Trefferflaechen). */
 function IkonKnopf({
@@ -236,10 +113,11 @@ export default function TrainingsplanPage() {
   const [woche, setWoche] = useState(() => montagVon(todayYmd()));
   const [laedt, setLaedt] = useState(true);
   const [fehler, setFehler] = useState<string | null>(null);
-  /** Geoeffneter Editor: neue Vorlage oder bestehende. */
-  const [editor, setEditor] = useState<Training | null>(null);
-  /** Art-Auswahl vor dem Anlegen: ohne Wahl oeffnet sich kein Editor. */
-  const [artWahl, setArtWahl] = useState(false);
+  /**
+   * Anlegen und Bearbeiten laufen über einen Weg: der Assistent.
+   * `null` = geschlossen, `start === null` = neues Workout.
+   */
+  const [assistent, setAssistent] = useState<{ start: Training | null } | null>(null);
   /** Vorlagen-Bibliothek offen? */
   const [vorlagen, setVorlagen] = useState(false);
   /** Tagesauswahl: welches Workout soll auf welchen Tag? (Handy-freundlich) */
@@ -366,7 +244,12 @@ export default function TrainingsplanPage() {
     }
   };
 
-  const speichern = async (t: Training) => {
+  /**
+   * Ergebnis des Assistenten übernehmen: Workout anlegen oder ändern und die
+   * gewählten Tage in einem Zug einplanen. Fehler gehen zurück an den
+   * Assistenten, damit sie dort am Knopf stehen und nichts halb gespeichert wirkt.
+   */
+  const speichereAusAssistent = async (t: Training, tage: string[]) => {
     const rumpf = {
       name: t.name.trim() || 'Training',
       art: t.art,
@@ -374,17 +257,24 @@ export default function TrainingsplanPage() {
       inhalt: t.inhalt,
       dauerMin: t.dauer_min,
     };
-    try {
-      if (t.id) {
-        await api(`/api/trainings/${t.id}`, { method: 'PUT', body: JSON.stringify(rumpf) });
-      } else {
-        await api('/api/trainings', { method: 'POST', body: JSON.stringify(rumpf) });
-      }
-      setEditor(null);
-      await laden();
-    } catch (e) {
-      setFehler(e instanceof Error ? e.message : 'Konnte nicht speichern.');
+    let id = t.id;
+    if (id) {
+      await api(`/api/trainings/${id}`, { method: 'PUT', body: JSON.stringify(rumpf) });
+    } else {
+      const antwort = await api<{ training: { id: string } }>('/api/trainings', {
+        method: 'POST',
+        body: JSON.stringify(rumpf),
+      });
+      id = antwort.training.id;
     }
+    for (const datum of tage) {
+      await api('/api/trainings/plan', {
+        method: 'POST',
+        body: JSON.stringify({ trainingsId: id, datum }),
+      });
+    }
+    setAssistent(null);
+    await laden();
   };
 
   /** Wochenkennzahlen: dieselben Zahlen wie bisher, nur als Kit-Kennzahlen. */
@@ -413,6 +303,26 @@ export default function TrainingsplanPage() {
 
   const heute = todayYmd();
   const istAktuelleWoche = woche === montagVon(heute);
+
+  /*
+   * Der Assistent ersetzt die Seite, statt unter ihr zu hängen: Anlegen ist ein
+   * eigener Vorgang, kein Anhängsel der Wochenansicht.
+   */
+  if (assistent) {
+    return (
+      <TrainingsWizard
+        start={assistent.start}
+        woche={woche}
+        heute={heute}
+        belegteTage={plan.reduce<Record<string, number>>((a, e) => {
+          a[e.datum] = (a[e.datum] ?? 0) + 1;
+          return a;
+        }, {})}
+        onAbbrechen={() => setAssistent(null)}
+        onFertig={speichereAusAssistent}
+      />
+    );
+  }
 
   const kopf = (
     <Seitenkopf
@@ -471,7 +381,7 @@ export default function TrainingsplanPage() {
       ) : null}
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <Knopf variante="voll" onClick={() => setArtWahl(true)}>
+        <Knopf variante="voll" onClick={() => setAssistent({ start: null })}>
           <Plus size={16} /> Neues Workout
         </Knopf>
         <Knopf variante="rand" onClick={() => setVorlagen(true)}>
@@ -633,7 +543,7 @@ export default function TrainingsplanPage() {
         <Abschnitt
           titel="Meine Workouts"
           aktion={
-            <Knopf variante="still" onClick={() => setArtWahl(true)}>
+            <Knopf variante="still" onClick={() => setAssistent({ start: null })}>
               <Plus size={15} /> Neu
             </Knopf>
           }
@@ -644,7 +554,7 @@ export default function TrainingsplanPage() {
             titel="Noch kein Workout"
             text="Lege eines an — danach lässt es sich auf einen Tag ziehen oder antippen und einplanen."
             aktion={
-              <Knopf variante="voll" onClick={() => setArtWahl(true)}>
+              <Knopf variante="voll" onClick={() => setAssistent({ start: null })}>
                 Workout anlegen
               </Knopf>
             }
@@ -692,7 +602,7 @@ export default function TrainingsplanPage() {
                       {t.dauer_min ? ` · ${t.dauer_min} min` : ''}
                     </span>
                   </button>
-                  <IkonKnopf label={`${t.name} bearbeiten`} onClick={() => setEditor(t)}>
+                  <IkonKnopf label={`${t.name} bearbeiten`} onClick={() => setAssistent({ start: t })}>
                     <Pencil size={16} />
                   </IkonKnopf>
                   <IkonKnopf label={`${t.name} löschen`} ton="gefahr" onClick={() => void trainingLoeschen(t.id)}>
@@ -765,7 +675,7 @@ export default function TrainingsplanPage() {
                 variante="voll"
                 onClick={() => {
                   setWaehleTag(null);
-                  setArtWahl(true);
+                  setAssistent({ start: null });
                 }}
               >
                 Workout anlegen
@@ -846,470 +756,6 @@ export default function TrainingsplanPage() {
           ))}
         </div>
       </Sheet>
-
-      {/* Art-Auswahl */}
-      <Sheet offen={artWahl} onClose={() => setArtWahl(false)} titel="Was für ein Workout?">
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-          {NEUE_ARTEN.map((id) => {
-            const art = ARTEN.find((a) => a.id === id);
-            if (!art) return null;
-            const Icon = art.icon;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setArtWahl(false);
-                  setEditor({
-                    id: '',
-                    name: art.label,
-                    art: id,
-                    notiz: null,
-                    inhalt: { uebungen: [], intervall: leeresIntervall() },
-                    dauer_min: null,
-                  });
-                }}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  gap: 6,
-                  minHeight: 96,
-                  padding: 14,
-                  borderRadius: 'var(--radius)',
-                  border: '1px solid var(--line)',
-                  background: 'var(--surface-2)',
-                  color: 'var(--ink)',
-                  fontFamily: 'inherit',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
-              >
-                <Icon size={18} style={{ color: 'var(--accent)' }} />
-                <span style={{ fontSize: 14.5, fontWeight: 620 }}>{art.label}</span>
-                <span style={{ fontSize: 12, lineHeight: 1.4, color: 'var(--muted)' }}>{art.hinweis}</span>
-              </button>
-            );
-          })}
-        </div>
-      </Sheet>
-
-      {editor && (
-        <EditorSheet training={editor} onClose={() => setEditor(null)} onSave={(t) => void speichern(t)} />
-      )}
     </div>
-  );
-}
-
-/** Editor fuer ein Workout — Art-abhaengige Felder. */
-function EditorSheet({
-  training,
-  onClose,
-  onSave,
-}: {
-  training: Training;
-  onClose: () => void;
-  onSave: (t: Training) => void;
-}) {
-  const [t, setT] = useState<Training>(() => ({
-    ...training,
-    inhalt: {
-      /* Neu: leer starten — Übungen kommen aus dem Katalog, nicht als leere Zeile. */
-      uebungen: training.inhalt?.uebungen ?? [],
-      intervall: training.inhalt?.intervall ?? leeresIntervall(),
-    },
-  }));
-  /** Übungskatalog (ExerciseDB) offen? */
-  const [katalog, setKatalog] = useState(false);
-
-  /** Aus dem Katalog gewählte Übungen als Zeilen übernehmen. */
-  const uebernehmeAusKatalog = (liste: LibraryExercise[]) => {
-    setT((alt) => {
-      const vorhanden = alt.inhalt.uebungen ?? [];
-      const neu = liste.map((ex) => ({ ...neueUebung(), name: ex.name }));
-      return { ...alt, inhalt: { ...alt.inhalt, uebungen: [...vorhanden, ...neu] } };
-    });
-    setKatalog(false);
-  };
-
-  const istIntervall = ['emom', 'hiit', 'zirkel'].includes(t.art);
-  const uebungen = t.inhalt.uebungen ?? [];
-
-  const setUebungen = (liste: Uebung[]) =>
-    setT((alt) => ({ ...alt, inhalt: { ...alt.inhalt, uebungen: liste } }));
-
-  const setIntervall = (feld: keyof IntervallVorgabe, wert: number | null) =>
-    setT((alt) => ({
-      ...alt,
-      inhalt: {
-        ...alt.inhalt,
-        intervall: { ...(alt.inhalt.intervall ?? leeresIntervall()), [feld]: wert },
-      },
-    }));
-
-  const satzSumme = uebungen.reduce((a, x) => a + x.saetze.length, 0);
-  const volumen = uebungen.reduce(
-    (a, x) => a + x.saetze.reduce((b, sy) => b + (sy.wiederholungen ?? 0) * (sy.gewicht ?? 0), 0),
-    0,
-  );
-  const Icon = artIcon(t.art);
-
-  return (
-    <>
-      <Sheet offen onClose={onClose} titel={training.id ? 'Workout bearbeiten' : 'Neues Workout'}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Badge ton="akzent">
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <Icon size={13} /> {artLabel(t.art)}
-              </span>
-            </Badge>
-            {uebungen.length > 0 ? (
-              <span style={{ fontSize: 12, color: 'var(--muted)' }} className="tabular-nums">
-                {uebungen.length} Übungen · {satzSumme} Sätze
-                {volumen > 0 ? ` · ${Math.round(volumen).toLocaleString('de-DE')} kg` : ''}
-              </span>
-            ) : null}
-          </div>
-
-          <Feld
-            label="Name"
-            value={t.name}
-            onChange={(e) => setT((alt) => ({ ...alt, name: e.target.value }))}
-            placeholder="z. B. Push Day, 5 km locker, EMOM 20"
-          />
-
-          {istIntervall && (
-            <div
-              style={{
-                padding: 14,
-                borderRadius: 'var(--radius)',
-                background: 'var(--surface-2)',
-              }}
-            >
-              <p
-                style={{
-                  margin: '0 0 10px',
-                  fontSize: 11,
-                  fontWeight: 650,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  color: 'var(--accent)',
-                }}
-              >
-                {t.art === 'emom' ? 'EMOM' : t.art === 'hiit' ? 'HIIT' : 'Zirkel'}-Vorgabe
-              </p>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
-                {[
-                  { feld: 'runden' as const, label: t.art === 'emom' ? 'Minuten' : 'Runden' },
-                  { feld: 'arbeitSek' as const, label: 'Belastung (s)' },
-                  { feld: 'pauseSek' as const, label: 'Pause (s)' },
-                  { feld: 'stationen' as const, label: 'Stationen' },
-                ].map((f) => (
-                  <Feld
-                    key={f.feld}
-                    label={f.label}
-                    type="number"
-                    inputMode="numeric"
-                    className="tabular-nums"
-                    value={t.inhalt.intervall?.[f.feld] ?? ''}
-                    onChange={(e) => setIntervall(f.feld, e.target.value === '' ? null : Number(e.target.value))}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: 11,
-                  fontWeight: 650,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                  color: 'var(--muted)',
-                }}
-              >
-                Übungen
-              </p>
-              <Knopf variante="rand" onClick={() => setKatalog(true)}>
-                <Plus size={15} /> Hinzufügen
-              </Knopf>
-            </div>
-
-            {uebungen.length === 0 ? (
-              <p
-                style={{
-                  margin: '10px 0 0',
-                  padding: 14,
-                  borderRadius: 'var(--radius)',
-                  border: '1px dashed var(--line-strong)',
-                  fontSize: 12.5,
-                  lineHeight: 1.5,
-                  color: 'var(--muted)',
-                }}
-              >
-                Noch keine Übung. Über „Hinzufügen" öffnest du den Katalog und filterst nach Muskelgruppe.
-              </p>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
-                {uebungen.map((u, idx) => (
-                  <div key={u.id} style={{ padding: 12, borderRadius: 'var(--radius)', background: 'var(--surface-2)' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                      <input
-                        value={u.name}
-                        onChange={(e) =>
-                          setUebungen(uebungen.map((x) => (x.id === u.id ? { ...x, name: e.target.value } : x)))
-                        }
-                        placeholder="Übung, z. B. Bankdrücken"
-                        aria-label="Übungsname"
-                        className="p-feld"
-                        style={{ flex: 1, minWidth: 150 }}
-                      />
-                      <Pille
-                        aktiv={Boolean(u.supersatz)}
-                        onClick={() =>
-                          setUebungen(
-                            uebungen.map((x) =>
-                              x.id === u.id
-                                ? { ...x, supersatz: x.supersatz ? null : `S${Math.floor(idx / 2) + 1}` }
-                                : x,
-                            ),
-                          )
-                        }
-                        title="Supersatz: zwei Übungen im Wechsel"
-                      >
-                        {u.supersatz ? `SS ${u.supersatz}` : 'Supersatz'}
-                      </Pille>
-                      <IkonKnopf
-                        label="Übung nach oben"
-                        disabled={idx === 0}
-                        onClick={() =>
-                          setUebungen(
-                            uebungen.flatMap((x, i2) => {
-                              if (i2 !== idx) return [x];
-                              if (i2 === 0) return [x, uebungen[1]].filter(Boolean);
-                              return [uebungen[i2 - 1], x];
-                            }) as Uebung[],
-                          )
-                        }
-                      >
-                        <ChevronUp size={16} />
-                      </IkonKnopf>
-                      <IkonKnopf
-                        label="Übung nach unten"
-                        disabled={idx === uebungen.length - 1}
-                        onClick={() => {
-                          if (idx >= uebungen.length - 1) return;
-                          const kopie = [...uebungen];
-                          [kopie[idx], kopie[idx + 1]] = [kopie[idx + 1], kopie[idx]];
-                          setUebungen(kopie);
-                        }}
-                      >
-                        <ChevronDown size={16} />
-                      </IkonKnopf>
-                      <IkonKnopf
-                        label="Übung duplizieren"
-                        onClick={() =>
-                          setUebungen([
-                            ...uebungen.slice(0, idx + 1),
-                            { ...u, id: neueId(), saetze: u.saetze.map((sy) => ({ ...sy, id: neueId() })) },
-                            ...uebungen.slice(idx + 1),
-                          ])
-                        }
-                      >
-                        <Copy size={15} />
-                      </IkonKnopf>
-                      <IkonKnopf
-                        label="Übung entfernen"
-                        ton="gefahr"
-                        onClick={() => setUebungen(uebungen.filter((x) => x.id !== u.id))}
-                      >
-                        <Trash2 size={15} />
-                      </IkonKnopf>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
-                      {u.saetze.map((s) => (
-                        <div key={s.id} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                          <span
-                            style={{ width: 44, flexShrink: 0, fontSize: 11.5, color: 'var(--muted)' }}
-                            className="tabular-nums"
-                          >
-                            Satz {u.saetze.indexOf(s) + 1}
-                          </span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            value={s.wiederholungen ?? ''}
-                            onChange={(e) =>
-                              setUebungen(
-                                uebungen.map((x) =>
-                                  x.id === u.id
-                                    ? {
-                                        ...x,
-                                        saetze: x.saetze.map((y) =>
-                                          y.id === s.id
-                                            ? {
-                                                ...y,
-                                                wiederholungen:
-                                                  e.target.value === '' ? null : Number(e.target.value),
-                                              }
-                                            : y,
-                                        ),
-                                      }
-                                    : x,
-                                ),
-                              )
-                            }
-                            placeholder="Wdh"
-                            aria-label="Wiederholungen"
-                            className="p-feld tabular-nums"
-                            style={{ width: 76 }}
-                          />
-                          <input
-                            type="number"
-                            inputMode="decimal"
-                            value={s.gewicht ?? ''}
-                            onChange={(e) =>
-                              setUebungen(
-                                uebungen.map((x) =>
-                                  x.id === u.id
-                                    ? {
-                                        ...x,
-                                        saetze: x.saetze.map((y) =>
-                                          y.id === s.id
-                                            ? { ...y, gewicht: e.target.value === '' ? null : Number(e.target.value) }
-                                            : y,
-                                        ),
-                                      }
-                                    : x,
-                                ),
-                              )
-                            }
-                            placeholder="kg"
-                            aria-label="Gewicht"
-                            className="p-feld tabular-nums"
-                            style={{ width: 76 }}
-                          />
-                          <select
-                            value={s.typ}
-                            onChange={(e) =>
-                              setUebungen(
-                                uebungen.map((x) =>
-                                  x.id === u.id
-                                    ? {
-                                        ...x,
-                                        saetze: x.saetze.map((y) =>
-                                          y.id === s.id ? { ...y, typ: e.target.value as SatzTyp } : y,
-                                        ),
-                                      }
-                                    : x,
-                                ),
-                              )
-                            }
-                            aria-label="Satztyp"
-                            className="p-feld"
-                            style={{ flex: 1, minWidth: 90 }}
-                          >
-                            <option value="normal">Arbeit</option>
-                            <option value="warmup">Aufwärmen</option>
-                            <option value="top">Top-Satz</option>
-                          </select>
-                          <IkonKnopf
-                            label="Satz entfernen"
-                            onClick={() =>
-                              setUebungen(
-                                uebungen.map((x) =>
-                                  x.id === u.id ? { ...x, saetze: x.saetze.filter((y) => y.id !== s.id) } : x,
-                                ),
-                              )
-                            }
-                          >
-                            <X size={15} />
-                          </IkonKnopf>
-                        </div>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setUebungen(
-                            uebungen.map((x) =>
-                              x.id === u.id
-                                ? {
-                                    ...x,
-                                    saetze: [
-                                      ...x.saetze,
-                                      { id: neueId(), wiederholungen: 10, gewicht: null, typ: 'normal' },
-                                    ],
-                                  }
-                                : x,
-                            ),
-                          )
-                        }
-                        style={{
-                          alignSelf: 'flex-start',
-                          marginTop: 2,
-                          minHeight: 40,
-                          padding: '0 12px',
-                          border: 0,
-                          borderRadius: 'var(--radius-pill)',
-                          background: 'transparent',
-                          color: 'var(--accent)',
-                          fontFamily: 'inherit',
-                          fontSize: 12.5,
-                          fontWeight: 620,
-                          cursor: 'pointer',
-                        }}
-                      >
-                        + Satz
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <Feld
-            label="Notiz"
-            value={t.notiz ?? ''}
-            onChange={(e) => setT((alt) => ({ ...alt, notiz: e.target.value || null }))}
-            placeholder="z. B. langsam ablassen, letzter Satz bis zum Versagen"
-          />
-
-          <Feld
-            label="Dauer (min)"
-            type="number"
-            inputMode="numeric"
-            className="tabular-nums"
-            value={t.dauer_min ?? ''}
-            onChange={(e) =>
-              setT((alt) => ({ ...alt, dauer_min: e.target.value === '' ? null : Number(e.target.value) }))
-            }
-            placeholder="45"
-            style={{ maxWidth: 120 }}
-          />
-
-          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
-            <Knopf variante="voll" weit onClick={() => onSave(t)}>
-              Speichern
-            </Knopf>
-            <Knopf variante="still" onClick={onClose}>
-              Abbrechen
-            </Knopf>
-          </div>
-        </div>
-      </Sheet>
-
-      <ExercisePaletteModal
-        open={katalog}
-        onClose={() => setKatalog(false)}
-        onPickMultiple={uebernehmeAusKatalog}
-        multiSelect
-      />
-    </>
   );
 }

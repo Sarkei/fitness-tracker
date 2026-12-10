@@ -4,6 +4,33 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.0] — 10.12.2026
+
+### Neu
+- **Ansicht bearbeiten auf „Heute".** Unten auf der Startseite ein Knopf, der ein Fenster mit
+  allen Zeilen öffnet: am Griff ziehen oder Pfeile für die Reihenfolge, Schalter zum Ausblenden,
+  „Standard" stellt den Ausgangszustand wieder her. Die Anordnung liegt im Profil
+  (`profile_extras.dashboardLayout`) und gilt damit auf jedem Gerät; neue Zeilen einer späteren
+  Version landen an ihrer Standardstelle, statt unsichtbar zu bleiben (`src/lib/heuteLayout.ts`,
+  23 Prüfungen in `scripts/heute-layout-selftest.ts`).
+- **Trainingsplan anlegen als Assistent.** Art → Eckdaten → Übungen → Tage, ein Schritt pro
+  Frage, unten immer „Weiter". Alle zehn Arten stehen zur Wahl (vorher nur EMOM, HIIT, Zirkel,
+  Frei — Gym, Laufen, Rad und Schwimmen fehlten im Dialog). Übungen kommen aus dem Katalog oder
+  getippt, Sätze über Zähler (3 × 10 in zwei Tipps) mit „Sätze einzeln" für Aufwärm- und
+  Top-Sätze. Die Tage stehen am Ende, dadurch ist ein neues Workout sofort eingeplant, statt
+  danach in der Liste gesucht zu werden (`src/simple/TrainingsWizard.tsx`, `planModel.ts`).
+
+### Geändert
+- **Profil neu geordnet.** Sprungmarken oben (Konto · Ziele · Körper · Geräte · App · Daten),
+  darüber eine Überblickskarte mit Kalorienziel, Zielgewicht und Wochenpensum. Danach in dieser
+  Reihenfolge: Konto (Name, Passwort im eigenen Fenster), Ziele (Bearbeitung im Fenster statt
+  aufgeklappt in der Karte) mit Intervallfasten, Körper (Gewicht, Check-in, Rückblick), Geräte
+  (Garmin, Sync, Mealplanner), App (Erscheinungsbild, Sprache, Benachrichtigungen, Widgets),
+  Daten (Export, Datenschutz, Berichte), Gefahrenzone. Einspaltig mit 880 px, damit auf dem
+  Rechner nicht zwei ungleiche Spalten konkurrieren.
+- Sprache ist jetzt im Profil umschaltbar (Deutsch/Englisch) — die Übersetzungen lagen längst
+  im Projekt, der Schalter fehlte.
+
 ## [4.3.0] — 10.12.2026
 
 ### Geändert

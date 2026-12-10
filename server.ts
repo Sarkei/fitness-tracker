@@ -1007,6 +1007,22 @@ function mapUser(row: any) {
       pe.exerciseRestSeconds && typeof pe.exerciseRestSeconds === "object"
         ? pe.exerciseRestSeconds
         : undefined,
+    /* Anordnung der Heute-Seite — nur die zwei Felder, alles andere ist Client-Sache. */
+    dashboardLayout:
+      pe.dashboardLayout &&
+      typeof pe.dashboardLayout === "object" &&
+      Array.isArray((pe.dashboardLayout as { reihenfolge?: unknown }).reihenfolge)
+        ? {
+            reihenfolge: (pe.dashboardLayout as { reihenfolge: unknown[] }).reihenfolge.filter(
+              (x): x is string => typeof x === "string",
+            ),
+            aus: Array.isArray((pe.dashboardLayout as { aus?: unknown }).aus)
+              ? ((pe.dashboardLayout as { aus: unknown[] }).aus.filter(
+                  (x): x is string => typeof x === "string",
+                ))
+              : [],
+          }
+        : undefined,
     dataMigrationVersion:
       typeof pe.dataMigrationVersion === "number" ? pe.dataMigrationVersion : undefined,
     migrationRequired: pe.migrationRequired === true || pe.migrationV2Required === true,
@@ -2587,6 +2603,7 @@ ${exerciseCatalog}
         "navigationFocus",
         "uiLocale",
         "exerciseRestSeconds",
+        "dashboardLayout",
         "dataMigrationVersion",
         "migrationRequired",
       ] as const;
