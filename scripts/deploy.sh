@@ -48,7 +48,9 @@ if [ "$(docker inspect -f '{{.State.Running}}' fitness-tracker 2>/dev/null || ec
   docker start fitness-tracker
 fi
 
-for i in $(seq 1 30); do
+# 60 s waren am 2026-12-10 zu knapp: Healthcheck-Intervall 30 s, Startfrist 20 s
+# und Node-Boot ergaben „rot", obwohl der Container kurz danach healthy war.
+for i in $(seq 1 90); do
   if curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
     echo "[deploy] healthy nach $((i * 2))s — Version $VERSION ($SHA)"
     exit 0
@@ -56,5 +58,5 @@ for i in $(seq 1 30); do
   sleep 2
 done
 
-echo "[deploy] Healthcheck nach 60s rot. Rollback-Kandidat: fitness_tracker-fitness-tracker:rollback-$TAG" >&2
+echo "[deploy] Healthcheck nach 180s rot. Rollback-Kandidat: fitness_tracker-fitness-tracker:rollback-$TAG" >&2
 exit 1
