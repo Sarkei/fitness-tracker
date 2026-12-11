@@ -16,7 +16,10 @@ set -euo pipefail
 COMPOSE_DIR="${COMPOSE_DIR:-/volume1/docker/compose_files/fitness_tracker}"
 SOURCE_DIR="${SOURCE_DIR:-/volume1/docker/compose_files/fitness_tracker}"
 IMAGE="${IMAGE:-fitness_tracker-fitness-tracker:latest}"
-HEALTH_URL="${HEALTH_URL:-http://127.0.0.1:22222/api/ping}"
+# 127.0.0.1 im Agent-Container ist nicht der NAS: der Standard zeigt deshalb
+# auf die öffentliche Adresse. Vorher meldete der Lauf „healthcheck rot", obwohl
+# die App längst healthy war (2026-12-11).
+HEALTH_URL="${HEALTH_URL:-https://fitness.nas-timgreen.com/api/ping}"
 
 cd "$SOURCE_DIR"
 SHA="$(git rev-parse --short HEAD 2>/dev/null || echo nogit)"
