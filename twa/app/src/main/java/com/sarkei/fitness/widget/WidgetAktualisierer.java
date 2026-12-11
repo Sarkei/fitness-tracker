@@ -7,7 +7,10 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.sarkei.fitness.LauncherActivity;
+import com.sarkei.fitness.R;
 
+import java.text.NumberFormat;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -80,6 +83,19 @@ final class WidgetAktualisierer {
         for (int id : erholung) {
             manager.updateAppWidget(id, ErholungWidget.baue(c, stand));
         }
+    }
+
+    /**
+     * Budget-Zeile unter der Zahl: „von 2.850" bei Garmin, „von 2.400 Ziel",
+     * solange Garmin für heute nichts geliefert hat.
+     */
+    static String budgetText(Context c, Stand s) {
+        int budget = s.kcalBudget > 0 ? s.kcalBudget : s.kcalZiel;
+        if (budget <= 0) {
+            return "";
+        }
+        int vorlage = s.budgetVonGarmin ? R.string.widget_von_garmin : R.string.widget_von_ziel;
+        return c.getString(vorlage, NumberFormat.getIntegerInstance(Locale.GERMANY).format(budget));
     }
 
     /** Tipp auf das Widget: App öffnen. */

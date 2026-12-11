@@ -42,7 +42,7 @@ BEISPIELE: dict[str, dict[str, str]] = {
     },
     "heute": {
         "w_heute_kcal": "1.240",
-        "w_heute_ziel": "von 2.400",
+        "w_heute_ziel": "von 2.850",
         "w_heute_makros": "P 96 · K 148 · F 62 g",
         "w_heute_schritte": "8.420 Schritte",
     },
@@ -53,7 +53,7 @@ BEISPIELE: dict[str, dict[str, str]] = {
     },
     "essen": {
         "w_essen_kcal": "1.240",
-        "w_essen_ziel": "von 2.400",
+        "w_essen_ziel": "von 2.850",
         "w_essen_makros": "P 96 · K 148 · F 62 g",
     },
     "erholung": {
@@ -66,9 +66,9 @@ BEISPIELE: dict[str, dict[str, str]] = {
 # Balkenstände je Widget (Promille von 1000). Ohne Eintrag bleibt 0.
 BALKEN: dict[str, int] = {
     "fasten": 460,
-    "heute": 520,
+    "heute": 435,
     "wasser": 560,
-    "essen": 520,
+    "essen": 435,
     "erholung": 720,
 }
 

@@ -39,9 +39,7 @@ public class HeuteWidget extends AppWidgetProvider {
         }
 
         v.setTextViewText(R.id.w_heute_kcal, zahl(s.kcal));
-        v.setTextViewText(
-                R.id.w_heute_ziel,
-                s.kcalZiel > 0 ? c.getString(R.string.widget_von_ziel, zahl(s.kcalZiel)) : "");
+        v.setTextViewText(R.id.w_heute_ziel, WidgetAktualisierer.budgetText(c, s));
         v.setTextViewText(
                 R.id.w_heute_makros,
                 c.getString(R.string.widget_makros, s.protein, s.carbs, s.fat));
@@ -51,7 +49,8 @@ public class HeuteWidget extends AppWidgetProvider {
                         ? c.getString(R.string.widget_heute_schritte_wert, zahl(s.schritte))
                         : "");
 
-        int promille = s.kcalZiel > 0 ? Math.min(1000, Math.round(s.kcal * 1000f / s.kcalZiel)) : 0;
+        int budget = s.kcalBudget > 0 ? s.kcalBudget : s.kcalZiel;
+        int promille = budget > 0 ? Math.min(1000, Math.round(s.kcal * 1000f / budget)) : 0;
         v.setProgressBar(R.id.w_heute_balken, 1000, promille, false);
         return v;
     }

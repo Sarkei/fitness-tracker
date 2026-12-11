@@ -220,10 +220,10 @@ def heute() -> None:
     x = LINKS + breite(draw, "1.240", 14.8) + 3
     text(draw, x, ZEILE_B + 2, "kcal", 5.8, LEISE)
     x += breite(draw, "kcal", 5.8) + 3
-    text(draw, x, ZEILE_B + 2, "von 2.400", 5.8, LEISE)
+    text(draw, x, ZEILE_B + 2, "von 2.850", 5.8, LEISE)
     schritte = "8.420 Schritte"
     text(draw, RECHTS - breite(draw, schritte, 5.3), ZEILE_B + 2, schritte, 5.3, ZWEIT)
-    balken(draw, 0.52, GLUT, GLUT_HELL)
+    balken(draw, 0.435, GLUT, GLUT_HELL)
     speichern(bild, "widget_heute_vorschau")
 
 
@@ -251,7 +251,7 @@ def essen() -> None:
     x = LINKS + breite(draw, "1.240", 14.8) + 3
     text(draw, x, ZEILE_B + 2, "kcal", 5.8, LEISE)
     x += breite(draw, "kcal", 5.8) + 3
-    text(draw, x, ZEILE_B + 2, "von 2.400", 5.8, LEISE)
+    text(draw, x, ZEILE_B + 2, "von 2.850", 5.8, LEISE)
     rechts = RECHTS
     for art in ("text", "foto", "scan"):
         links = knopf_quadrat(
@@ -262,7 +262,7 @@ def essen() -> None:
             AUF_GLUT if art == "scan" else TINTE,
         )
         rechts = links - 2.6
-    balken(draw, 0.52, GLUT, GLUT_HELL)
+    balken(draw, 0.435, GLUT, GLUT_HELL)
     speichern(bild, "widget_essen_vorschau")
 
 

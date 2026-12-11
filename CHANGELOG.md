@@ -4,6 +4,29 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.4.8] — 11.12.2026
+
+### Behoben
+- **Das Widget nennt jetzt Garmins Verbrauch, nicht das Profilziel.** In der App rechnete „Heute"
+  schon immer mit Garmins Tagesverbrauch (`garminGesamt ?? zielKcal`), die Widgets nahmen dagegen
+  immer `goals.dailyCalories`. Deshalb stand in der Kachel eine ausgerechnete Zahl, während die App
+  die gemessene zeigte. `/api/widget/status` liefert jetzt zusätzlich `kcalBudget` und
+  `budgetQuelle` (`garmin` oder `ziel`); die Kacheln rechnen Zahl und Balken damit. Fehlt Garmins
+  Wert für den Tag, steht das Profilziel mit dem Zusatz „Ziel" da — eine ausgerechnete Zahl ist so
+  nicht mehr als Messung zu lesen.
+- Gemeinsame Regel in `src/lib/widgetBudget.ts` mit eigenem Selbsttest, damit App und Widget nicht
+  wieder auseinanderlaufen.
+
+## [4.4.7] — 10.12.2026
+
+### Geändert
+- **Widgets auf den Homescreen abgestimmt.** Karte eine Stufe über dem Grund statt fast schwarz,
+  Farbkante als Teil der Karte (folgt dem Radius), zwei Textzeilen als Block mittig, Zahl bei 28 sp,
+  Etiketten bei 10 sp, Balken unten bündig. Leere Zustände zeigen „–" mit Hinweis statt eines Satzes
+  in der großen Zeile.
+- Vorschau-Layouts für den Widget-Katalog werden aus den echten Layouts erzeugt
+  (`scripts/widget-vorschau-layouts.py`), die Katalogbilder von `scripts/widget-vorschau.py`.
+
 ## [4.4.6] — 10.12.2026
 
 ### Neu

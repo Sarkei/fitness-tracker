@@ -22,6 +22,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { completeMealAnalysis } from "../aiProviders";
 import { fastingStatus, formatClock, isValidPlan, planLabel, type FastingPlan } from "../src/lib/fasting";
 import { resolveBarcodeForApi } from "../src/lib/nutrition/nutritionRoutes";
+import { kcalBudgetAus } from "../src/lib/widgetBudget";
 
 type Abfrage = <T = Record<string, unknown>>(
   text: string,
@@ -134,6 +135,9 @@ type StatusAntwort = {
   heute: {
     kcal: number;
     kcalZiel: number;
+    /** Was als Budget gilt: Garmins Verbrauch, sonst das Profilziel (wie „Heute"). */
+    kcalBudget: number;
+    budgetQuelle: "garmin" | "ziel";
     protein: number;
     proteinZiel: number;
     carbs: number;
@@ -317,14 +321,17 @@ export async function widgetStatus(pool: Pool, userId: number): Promise<StatusAn
   );
 
   let schritte = 0;
+  let verbraucht = 0;
   try {
-    const g = await pool.query<{ steps: number | null }>(
-      "SELECT steps FROM garmin_days WHERE user_id=$1 AND date=$2 LIMIT 1",
+    const g = await pool.query<{ steps: number | null; total_kcal: number | null }>(
+      `SELECT steps, total_kcal
+         FROM garmin_days WHERE user_id=$1 AND date=$2 LIMIT 1`,
       [userId, heute],
     );
     schritte = Number(g.rows[0]?.steps ?? 0) || 0;
+    verbraucht = Number(g.rows[0]?.total_kcal ?? 0) || 0;
   } catch {
-    /* Garmin-Tabelle fehlt in alten Installationen — Schritte bleiben 0. */
+    /* Garmin-Tabelle fehlt in alten Installationen — Schritte und Verbrauch bleiben 0. */
   }
 
   const wasserLog = alsObjekt(extras.dailyWaterLog);
@@ -337,12 +344,17 @@ export async function widgetStatus(pool: Pool, userId: number): Promise<StatusAn
     dailySteps?: number;
   };
 
+  const zielKcal = Number(ziele.dailyCalories) || ZIEL_KCAL;
+  const budget = kcalBudgetAus(verbraucht, zielKcal);
+
   return {
     stand: new Date().toISOString(),
     fasten,
     heute: {
       kcal: Math.round(Number(essen.rows[0]?.kcal ?? 0)),
-      kcalZiel: Number(ziele.dailyCalories) || ZIEL_KCAL,
+      kcalZiel: zielKcal,
+      kcalBudget: budget.budget,
+      budgetQuelle: budget.quelle,
       protein: Math.round(Number(essen.rows[0]?.protein ?? 0)),
       proteinZiel: Number(ziele.macros?.protein) || ZIEL_PROTEIN,
       carbs: Math.round(Number(essen.rows[0]?.carbs ?? 0)),

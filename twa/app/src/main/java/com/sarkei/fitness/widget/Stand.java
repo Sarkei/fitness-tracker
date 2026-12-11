@@ -27,6 +27,9 @@ final class Stand {
     /* Heute */
     int kcal;
     int kcalZiel;
+    /** Budget für Zahl und Balken: Garmin, sonst das Profilziel. */
+    int kcalBudget;
+    boolean budgetVonGarmin;
     int protein;
     int proteinZiel;
     int carbs;
@@ -73,6 +76,9 @@ final class Stand {
             if (h != null) {
                 s.kcal = h.optInt("kcal", 0);
                 s.kcalZiel = h.optInt("kcalZiel", 0);
+                /* Ältere Server kennen nur kcalZiel — dann bleibt das das Budget. */
+                s.kcalBudget = h.optInt("kcalBudget", s.kcalZiel);
+                s.budgetVonGarmin = "garmin".equals(h.optString("budgetQuelle", ""));
                 s.protein = h.optInt("protein", 0);
                 s.proteinZiel = h.optInt("proteinZiel", 0);
                 s.carbs = h.optInt("carbs", 0);

@@ -38,7 +38,10 @@
     <string name="widget_nicht_gekoppelt">Nicht gekoppelt — Profil öffnen</string>
     <string name="widget_nicht_gekoppelt_kurz">Nicht gekoppelt</string>
     <string name="widget_tippen_verbinden">Tippen zum Verbinden</string>
-    <string name="widget_von_ziel">von %1$s</string>
+    <!-- Garmins Tagesverbrauch; das Profilziel wird als solches benannt, damit
+         man die ausgerechnete Zahl nicht für eine Messung hält. -->
+    <string name="widget_von_garmin">von %1$s</string>
+    <string name="widget_von_ziel">von %1$s Ziel</string>
     <string name="widget_makros">P %1$d · K %2$d · F %3$d g</string>
     <string name="widget_prozent">%1$d %%</string>
     <string name="widget_serie_tag">Tag %1$d</string>

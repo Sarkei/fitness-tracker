@@ -50,9 +50,7 @@ public class EssenWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.w_essen_text, View.VISIBLE);
 
         v.setTextViewText(R.id.w_essen_kcal, zahl(s.kcal));
-        v.setTextViewText(
-                R.id.w_essen_ziel,
-                s.kcalZiel > 0 ? c.getString(R.string.widget_von_ziel, zahl(s.kcalZiel)) : "");
+        v.setTextViewText(R.id.w_essen_ziel, WidgetAktualisierer.budgetText(c, s));
         v.setTextViewText(
                 R.id.w_essen_makros,
                 c.getString(R.string.widget_makros, s.protein, s.carbs, s.fat));
@@ -67,7 +65,8 @@ public class EssenWidget extends AppWidgetProvider {
                 R.id.w_essen_text,
                 WidgetAktualisierer.erfassungIntent(c, SchnellErfassung.MODUS_TEXT, 113));
 
-        int promille = s.kcalZiel > 0 ? Math.min(1000, Math.round(s.kcal * 1000f / s.kcalZiel)) : 0;
+        int budget = s.kcalBudget > 0 ? s.kcalBudget : s.kcalZiel;
+        int promille = budget > 0 ? Math.min(1000, Math.round(s.kcal * 1000f / budget)) : 0;
         v.setProgressBar(R.id.w_essen_balken, 1000, promille, false);
         return v;
     }

@@ -102,7 +102,7 @@
 
             <TextView
                 android:id="@+id/w_essen_ziel"
-                android:text="von 2.400"
+                android:text="von 2.850"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="3.1dp"
@@ -159,7 +159,7 @@
             android:layout_height="2.48dp"
             android:layout_marginTop="4.34dp"
             android:max="1000"
-            android:progress="520"
+            android:progress="435"
             android:progressDrawable="@drawable/widget_balken_glut" />
     </LinearLayout>
 </LinearLayout>
