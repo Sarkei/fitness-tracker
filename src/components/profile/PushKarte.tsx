@@ -158,8 +158,57 @@ export default function PushKarte({
     }
   };
 
+  /** Zwei `applicationServerKey` byteweise vergleichen. */
+  const schluesselGleich = (a: ArrayBuffer | null | undefined, b: BufferSource) => {
+    if (!a) return false;
+    const x = new Uint8Array(a);
+    const y = new Uint8Array(b as ArrayBuffer);
+    return x.length === y.length && x.every((v, i) => v === y[i]);
+  };
+
+  /**
+   * Meldet das Gerät neu an, wenn der Server einen anderen Schlüssel hat als die
+   * bestehende Anmeldung. Ohne das bricht `pushManager.subscribe` mit
+   * `InvalidStateError` ab und es sähe aus, als wäre das Gerät noch versorgt.
+   */
+  const heilen = async () => {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    if (!reg || !sub) return;
+
+    const kr = await fetch(`${basis}/key`, { headers: authHeader() });
+    if (!kr.ok) return;
+    const { publicKey } = (await kr.json()) as { publicKey?: string };
+    if (!publicKey) return;
+
+    const neu = schluesselAlsBytes(publicKey);
+    if (schluesselGleich(sub.options?.applicationServerKey as ArrayBuffer | null, neu)) return;
+
+    await sub.unsubscribe();
+    const frisch = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: neu });
+    const sr = await fetch(`${basis}/subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeader() },
+      body: JSON.stringify({ subscription: frisch.toJSON(), geraet: navigator.userAgent.slice(0, 60) }),
+    });
+    if (!sr.ok) throw new Error('Server hat die Anmeldung abgelehnt.');
+    setDiesesGeraet(true);
+    setMeldung({
+      art: 'ok',
+      text: 'Dieses Gerät war mit einem alten Schlüssel angemeldet und ist jetzt neu verbunden.',
+    });
+  };
+
   useEffect(() => {
-    void laden();
+    void (async () => {
+      try {
+        await heilen();
+      } catch {
+        /* still — beim nächsten Öffnen erneut versuchen */
+      }
+      await laden();
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [basis]);
 
@@ -183,9 +232,16 @@ export default function PushKarte({
       const { publicKey } = (await kr.json()) as { publicKey?: string };
       if (!publicKey) throw new Error('Kein Schlüssel vom Server.');
 
+      // Eine vorhandene Anmeldung mit anderem Schlüssel würde `subscribe` abbrechen.
+      const neu = schluesselAlsBytes(publicKey);
+      const alt = await reg.pushManager.getSubscription();
+      if (alt && !schluesselGleich(alt.options?.applicationServerKey as ArrayBuffer | null, neu)) {
+        await alt.unsubscribe();
+      }
+
       const sub = await reg.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: schluesselAlsBytes(publicKey),
+        applicationServerKey: neu,
       });
 
       const sr = await fetch(`${basis}/subscribe`, {
