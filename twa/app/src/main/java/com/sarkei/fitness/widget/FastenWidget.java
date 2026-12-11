@@ -41,6 +41,7 @@ public class FastenWidget extends AppWidgetProvider {
         if (!s.verbunden) {
             v.setTextViewText(R.id.w_fasten_kicker, c.getString(R.string.widget_kicker_fastend));
             v.setTextViewText(R.id.w_fasten_serie, "");
+            v.setViewVisibility(R.id.w_fasten_serie, View.GONE);
             v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_nicht_gekoppelt));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
             v.setViewVisibility(R.id.w_fasten_patch, View.GONE);
@@ -53,6 +54,7 @@ public class FastenWidget extends AppWidgetProvider {
         if (!s.fastenAktiv) {
             v.setTextViewText(R.id.w_fasten_kicker, c.getString(R.string.widget_kicker_fastend));
             v.setTextViewText(R.id.w_fasten_serie, "");
+            v.setViewVisibility(R.id.w_fasten_serie, View.GONE);
             v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_fasten_leer));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
             v.setViewVisibility(R.id.w_fasten_patch, View.GONE);
@@ -63,6 +65,11 @@ public class FastenWidget extends AppWidgetProvider {
         }
 
         v.setTextViewText(R.id.w_fasten_kicker, etikett(c, s));
+        /*
+         * Ohne Serie kein Etikett: ein Chip mit leerem Text blieb als leerer
+         * Kreis neben dem Etikett stehen (im Emulator gesehen, 4.5.1).
+         */
+        v.setViewVisibility(R.id.w_fasten_serie, s.serie > 0 ? View.VISIBLE : View.GONE);
         v.setTextViewText(
                 R.id.w_fasten_serie,
                 s.serie > 0 ? c.getString(R.string.widget_serie_tag, s.serie) : "");

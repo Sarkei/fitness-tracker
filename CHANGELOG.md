@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.5.1] — 11.12.2026
+
+### Behoben
+- **Leerer Punkt neben „FASTEN".** Der Serien-Chip stand auch ohne Serie im Layout und blieb als
+  leerer Kreis stehen (im Emulator gesehen). Er wird jetzt ausgeblendet, solange es keine Serie und
+  keinen Plan gibt.
+
 ## [4.5.0] — 11.12.2026
 
 ### Geändert
