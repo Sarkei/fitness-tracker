@@ -3,10 +3,9 @@
     Farben der Widgets und der Benachrichtigung. Solar-Palette, hell: warmes
     Papier und Glut als Handlungsfarbe. Dunkel steht in values-night.
 
-    Seit 4.4.7 mit den Werten der App selbst (solar.css): Fläche als Verlauf
-    von oben nach unten, drei Textstufen (Tinte, Zweit, Leise) und je eine
-    eigene Farbe für Akzenttext auf weicher Akzentfläche — damit ein Knopf
-    leise sein kann und trotzdem als Handlung lesbar bleibt.
+    Seit 4.5.0 eine Akzentfarbe für alle Widgets (Glut). Lagune bleibt nur der
+    kleinen Plakette im Fasten-Widget vorbehalten — vorher wechselte die ganze
+    Karte samt Balken die Farbe, wenn das Essensfenster begann.
 -->
 <resources>
     <color name="widget_flaeche">#FFFFFF</color>

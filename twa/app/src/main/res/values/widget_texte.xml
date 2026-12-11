@@ -23,6 +23,8 @@
     <string name="widget_kicker_erholung">ERHOLUNG</string>
     <string name="widget_fasten_leer">Kein Fastenplan</string>
     <string name="widget_fasten_umschalten">Essen</string>
+    <!-- Kleine Plakette im Essensfenster: der einzige Farbhinweis, dass jetzt gegessen werden darf. -->
+    <string name="widget_fasten_patch_essen">ERLAUBT</string>
     <string name="widget_fasten_starten">Fasten</string>
     <string name="widget_fasten_einrichten">Einrichten</string>
     <string name="widget_heute_leer">Keine Daten</string>

@@ -6,9 +6,9 @@ Android 12+ zeigt `previewLayout` (das echte Layout, siehe
 `previewImage`. Ohne das Bild steht im Widget-Katalog nur ein leeres Kästchen —
 deshalb hier gezeichnet, im 4x1-Format.
 
-Das Skript zeichnet dieselbe Aufteilung wie die echten Layouts: Farbkante links
-bündig, zwei Zeilen als Block, Balken unten. Maße in dp, damit Vorschau und
-Widget nicht auseinanderlaufen.
+Das Skript zeichnet dieselbe Aufteilung wie die echten Layouts: Fläche mit
+1-dp-Haarlinie, links ein schmaler Farbstreifen, zwei Zeilen als Block, Balken
+unten. Maße in dp, damit Vorschau und Widget nicht auseinanderlaufen.
 
 Aufruf:
 
@@ -53,8 +53,9 @@ BREITE, HOEHE = BREITE_DP * DP, HOEHE_DP * DP
 # Maße aus den echten Layouts, auf die 4x1-Vorschau umgerechnet (Faktor 0,53).
 RAND = 2.0
 RADIUS = 10.0
-KANTE = 3.2
-INNEN_LINKS = 8.0
+KANTE = 2.1
+KANTE_ABSTAND = 5.3
+INNEN_LINKS = 6.4
 INNEN_RECHTS = 7.4
 INNEN_OBEN = 5.0
 ZEILE_A = 9.5
@@ -62,7 +63,7 @@ ZEILE_B = 22.0
 BALKEN_Y = 31.0
 BALKEN_HOEHE = 2.0
 
-LINKS = RAND + KANTE + INNEN_LINKS
+LINKS = RAND + KANTE_ABSTAND + KANTE + INNEN_LINKS
 RECHTS = BREITE_DP - RAND - INNEN_RECHTS
 
 
@@ -92,19 +93,16 @@ def breite(draw: ImageDraw.ImageDraw, wert: str, groesse: float) -> float:
 
 
 def leinwand(kante_farbe: tuple[int, int, int]) -> tuple[Image.Image, ImageDraw.ImageDraw]:
-    """Karte mit Farbkante links, Verlauf und 1-dp-Linie.
+    """Karte wie in widget_flaeche.xml plus linker Farbstreifen.
 
-    Gleicher Aufbau wie widget_flaeche_glut.xml: erst die Kante als geschlossene
-    Fläche, darüber die eigentliche Fläche um KANTE eingerückt.
+    Kein umlaufender Rahmen: die Fläche ist einfarbig im Verlauf, darüber eine
+    1-dp-Haarlinie; die Farbe steckt allein im 4-dp-Streifen links, der oben und
+    unten 16 dp Abstand zur Kante hat (widget_rail.xml).
     """
     breite, hoehe = BREITE * SS, HOEHE * SS
     bild = Image.new("RGB", (breite, hoehe), GRUND)
     draw = ImageDraw.Draw(bild)
-    draw.rounded_rectangle(
-        [px(RAND), px(RAND), px(BREITE_DP - RAND), px(HOEHE_DP - RAND)],
-        radius=px(RADIUS),
-        fill=kante_farbe,
-    )
+    karte = [px(RAND), px(RAND), px(BREITE_DP - RAND), px(HOEHE_DP - RAND)]
 
     verlauf = Image.new("RGB", (breite, hoehe), FLAECHE_OBEN)
     zeichner = ImageDraw.Draw(verlauf)
@@ -115,11 +113,23 @@ def leinwand(kante_farbe: tuple[int, int, int]) -> tuple[Image.Image, ImageDraw.
             [(0, y), (breite, y)],
             fill=tuple(round(a + (b - a) * anteil) for a, b in zip(FLAECHE_OBEN, FLAECHE_UNTEN)),
         )
-    innen = [px(RAND + KANTE), px(RAND), px(BREITE_DP - RAND), px(HOEHE_DP - RAND)]
     maske = Image.new("L", (breite, hoehe), 0)
-    ImageDraw.Draw(maske).rounded_rectangle(innen, radius=px(RADIUS), fill=255)
+    ImageDraw.Draw(maske).rounded_rectangle(karte, radius=px(RADIUS), fill=255)
     bild.paste(verlauf, (0, 0), maske)
-    draw.rounded_rectangle(innen, radius=px(RADIUS), outline=LINIE, width=SS)
+    draw.rounded_rectangle(karte, radius=px(RADIUS), outline=LINIE, width=SS)
+
+    # Farbstreifen links, 16 dp Abstand oben und unten (auf die Vorschau
+    # umgerechnet), 2 dp Radius.
+    abstand = 16 * 0.53
+    streifen = [
+        px(RAND + KANTE_ABSTAND),
+        px(RAND + abstand),
+        px(RAND + KANTE_ABSTAND + KANTE),
+        px(HOEHE_DP - RAND - abstand),
+    ]
+    if streifen[3] <= streifen[1]:
+        streifen[1], streifen[3] = px(RAND + 6), px(HOEHE_DP - RAND - 6)
+    draw.rounded_rectangle(streifen, radius=px(2), fill=kante_farbe)
     return bild, draw
 
 
@@ -185,7 +195,7 @@ def knopf_quadrat(draw: ImageDraw.ImageDraw, rechts: float, art: str,
 
 
 def kopfzeile(draw: ImageDraw.ImageDraw, etikett: str) -> None:
-    text(draw, LINKS, ZEILE_A, etikett, 5.3, LEISE, fett=True)
+    text(draw, LINKS, ZEILE_A, etikett, 5.3, GLUT_TEXT, fett=True)
 
 
 def speichern(bild: Image.Image, name: str) -> None:
@@ -228,9 +238,9 @@ def heute() -> None:
 
 
 def wasser() -> None:
-    bild, draw = leinwand(LAGUNE)
+    bild, draw = leinwand(GLUT)
     kopfzeile(draw, "WASSER")
-    text(draw, RECHTS - breite(draw, "56 %", 5.3), ZEILE_A, "56 %", 5.3, LAGUNE_TEXT, fett=True)
+    text(draw, RECHTS - breite(draw, "56 %", 5.3), ZEILE_A, "56 %", 5.3, GLUT_TEXT, fett=True)
     text(draw, LINKS, ZEILE_B, "1,4", 14.8, TINTE, fett=True)
     x = LINKS + breite(draw, "1,4", 14.8) + 3
     text(draw, x, ZEILE_B + 2, "l", 5.8, LEISE)
@@ -238,7 +248,7 @@ def wasser() -> None:
     text(draw, x, ZEILE_B + 2, "von 2,5 l", 5.8, LEISE)
     links500 = pille(draw, RECHTS, "+500", KNOPF_LEISE, TINTE, min_breite=24, groesse=5.6)
     pille(draw, links500 - 3, "+250", KNOPF_LEISE, TINTE, min_breite=24, groesse=5.6)
-    balken(draw, 0.56, LAGUNE, LAGUNE_HELL)
+    balken(draw, 0.56, GLUT, GLUT_HELL)
     speichern(bild, "widget_wasser_vorschau")
 
 
@@ -267,7 +277,7 @@ def essen() -> None:
 
 
 def erholung() -> None:
-    bild, draw = leinwand(LAGUNE)
+    bild, draw = leinwand(GLUT)
     kopfzeile(draw, "ERHOLUNG")
     x = LINKS + breite(draw, "ERHOLUNG", 5.3) + 5
     draw.rounded_rectangle(
@@ -275,10 +285,10 @@ def erholung() -> None:
         radius=px(4.8),
         fill=KNOPF_LEISE,
     )
-    draw.text((px(x + 4), px(ZEILE_A)), "Bereit 78", font=schrift(5), fill=LAGUNE_TEXT, anchor="lm")
+    draw.text((px(x + 4), px(ZEILE_A)), "Bereit 78", font=schrift(5), fill=GLUT_TEXT, anchor="lm")
     text(draw, RECHTS - breite(draw, "Score 82", 5.3), ZEILE_A, "Score 82", 5.3, ZWEIT)
     text(draw, LINKS, ZEILE_B, "7 h 12", 14.8, TINTE, fett=True)
-    balken(draw, 0.72, LAGUNE, LAGUNE_HELL)
+    balken(draw, 0.72, GLUT, GLUT_HELL)
     speichern(bild, "widget_erholung_vorschau")
 
 

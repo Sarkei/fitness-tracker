@@ -16,7 +16,7 @@
   "iconUrl": "https://fitness.nas-timgreen.com/icon-512.png?v=4",
   "maskableIconUrl": "https://fitness.nas-timgreen.com/icon-512-maskable.png?v=4",
   "splashScreenFadeOutDuration": 300,
-  "appVersionName": "4.4.8",
+  "appVersionName": "4.5.0",
   "appVersionCode": 40408,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
@@ -39,5 +39,5 @@
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "displayOverride": [],
-  "appVersion": "4.4.8"
+  "appVersion": "4.5.0"
 }

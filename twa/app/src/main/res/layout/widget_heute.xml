@@ -3,24 +3,33 @@
     Heute-Widget, 4x1: Kalorien mit Ziel als Blickfang, daneben die Schritte,
     darüber die Makros als leiser Nebenwert.
 
-    Aufbau wie bei allen Widgets seit 4.4.7: Farbkante links, zwei Zeilen als
-    Block mittig, Balken unten.
+    Aufbau wie bei den Eishockey-Widgets (seit 4.5.0 Vorbild für alle Apps):
+    Fläche im Ton der App mit Haarlinie, links ein 4-dp-Streifen als einzige
+    Farbkante, zwei Zeilen als Block mittig, Balken unten.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_heute_wurzel"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_flaeche_glut"
+    android:background="@drawable/widget_flaeche"
     android:orientation="horizontal">
 
+    <TextView
+        android:layout_width="4dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/widget_rail"
+        android:contentDescription="@null" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingStart="22dp"
-        android:paddingTop="9dp"
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
         android:paddingEnd="14dp"
         android:paddingBottom="9dp">
 
@@ -38,7 +47,7 @@
                 android:letterSpacing="0.16"
                 android:maxLines="1"
                 android:text="@string/widget_kicker_heute"
-                android:textColor="@color/widget_leise"
+                android:textColor="@color/widget_glut_text"
                 android:textSize="10sp"
                 android:textStyle="bold" />
 

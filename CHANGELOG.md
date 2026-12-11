@@ -4,6 +4,28 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.5.0] — 11.12.2026
+
+### Geändert
+- **Alle Widgets im Stil der Eishockey-Widgets.** Tim hat den Stil dort als Vorbild benannt:
+  Hintergrund im Farbton der App, links nur ein schmaler vertikaler Strich, minimalistisch und
+  ruhig. Umgesetzt für Heute, Essen, Wasser, Erholung und Fasten, dazu für die Vorschauen im
+  Widget-Katalog.
+- Umlaufender Farbrahmen (6 dp Glut bzw. Lagune um die ganze Karte) entfernt. Die Karte ist jetzt
+  eine Fläche mit 1-dp-Haarlinie, die Farbe steckt allein im 4-dp-Streifen links
+  (`widget_rail.xml`, 2 dp Radius).
+- **Eine Akzentfarbe für alle Widgets.** Vorher wechselten Fasten-Karte und Balken zwischen Glut und
+  Lagune und Wasser/Erholung waren durchgehend lagunefarben. Jetzt ist Glut überall die
+  Handlungsfarbe; Etiketten tragen Akzenttext.
+- **Fasten im Essensfenster ohne Farbwechsel:** die Karte bleibt gleich, einzig eine kleine Plakette
+  „ERLAUBT" in Lagune (`widget_patch.xml`) zeigt an, dass jetzt gegessen werden darf — Tim wollte
+  den Hinweis minimalistischer als den bisherigen blauen Zustand.
+- **Dunkle Fläche ohne Violettstich.** Das Widget lag auf einem lila Graphit (#231E2C) über
+  #16131C. Neu: neutrales warmes Graphit (#221D19 über #1A1614), damit die Karte nach App aussieht
+  und nicht nach einer zweiten Farbwelt.
+- Nicht mehr benötigt und entfernt: `widget_flaeche_glut`, `widget_flaeche_lagune`,
+  `widget_rail_glut`, `widget_rail_lagune`, `widget_balken_lagune`, `widget_chip_lagune`.
+
 ## [4.4.8] — 11.12.2026
 
 ### Behoben

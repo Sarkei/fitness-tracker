@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Plakette für einen Zustand (Fasten-Widget: „Essen erlaubt“). Weiche Fläche
+    in Lagune mit kleiner Rundung — ein Fleck, keine zweite Karte, damit die
+    Karte ihre einzige Akzentfarbe behält.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="4dp" />
+    <solid android:color="@color/widget_lagune_weich" />
+</shape>

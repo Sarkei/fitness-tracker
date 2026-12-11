@@ -16,9 +16,9 @@ import com.sarkei.fitness.R;
  * Countdown ist ein Chronometer — Android rechnet ihn selbst, das Widget muss
  * nicht sekündlich neu gezeichnet werden.
  *
- * Die Farbkante links und der Balken wechseln mit der Phase: Glut beim Fasten,
- * Lagune im Essensfenster. Zwei Ansichten, eine sichtbar — so bleibt es bei
- * einem Layout ohne eigenen Code für Farbwechsel.
+ * Seit 4.5.0 eine Akzentfarbe für beide Phasen. Das Essensfenster zeigt sich
+ * nur noch an Text und einer kleinen Plakette „ERLAUBT" (Lagune) — vorher
+ * wechselten Karte und Balken die Farbe, was im Wechsel unruhig wirkte.
  */
 public class FastenWidget extends AppWidgetProvider {
 
@@ -43,8 +43,8 @@ public class FastenWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_fasten_serie, "");
             v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_nicht_gekoppelt));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
-            v.setViewVisibility(R.id.w_fasten_balken_fast, View.GONE);
-            v.setViewVisibility(R.id.w_fasten_balken_essen, View.GONE);
+            v.setViewVisibility(R.id.w_fasten_patch, View.GONE);
+            v.setViewVisibility(R.id.w_fasten_balken, View.GONE);
             v.setTextViewText(R.id.w_fasten_knopf, c.getString(R.string.konfig_verbinden));
             v.setOnClickPendingIntent(R.id.w_fasten_knopf, WidgetAktualisierer.appIntent(c));
             return v;
@@ -55,8 +55,8 @@ public class FastenWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_fasten_serie, "");
             v.setTextViewText(R.id.w_fasten_bis, c.getString(R.string.widget_fasten_leer));
             v.setViewVisibility(R.id.w_fasten_uhr, View.GONE);
-            v.setViewVisibility(R.id.w_fasten_balken_fast, View.GONE);
-            v.setViewVisibility(R.id.w_fasten_balken_essen, View.GONE);
+            v.setViewVisibility(R.id.w_fasten_patch, View.GONE);
+            v.setViewVisibility(R.id.w_fasten_balken, View.GONE);
             v.setTextViewText(R.id.w_fasten_knopf, c.getString(R.string.widget_fasten_einrichten));
             v.setOnClickPendingIntent(R.id.w_fasten_knopf, WidgetAktualisierer.appIntent(c));
             return v;
@@ -73,8 +73,9 @@ public class FastenWidget extends AppWidgetProvider {
         long basis = SystemClock.elapsedRealtime() + Math.max(0L, s.restSekunden) * 1000L;
         v.setChronometer(R.id.w_fasten_uhr, basis, null, true);
 
-        v.setViewVisibility(R.id.w_fasten_karte_fast, s.fastet ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.w_fasten_karte_essen, s.fastet ? View.GONE : View.VISIBLE);
+        /* Plakette nur im Essensfenster: der einzige farbliche Hinweis, dass
+           jetzt gegessen werden darf. */
+        v.setViewVisibility(R.id.w_fasten_patch, s.fastet ? View.GONE : View.VISIBLE);
 
         v.setTextViewText(
                 R.id.w_fasten_knopf,
@@ -84,11 +85,8 @@ public class FastenWidget extends AppWidgetProvider {
                 WidgetAktualisierer.knopfIntent(
                         c, WidgetAktualisierer.AKTION_FASTEN, 11, s.fastet ? "eating" : "fasting", 0));
 
-        int balken = s.fastet ? R.id.w_fasten_balken_fast : R.id.w_fasten_balken_essen;
-        int still = s.fastet ? R.id.w_fasten_balken_essen : R.id.w_fasten_balken_fast;
-        v.setViewVisibility(balken, View.VISIBLE);
-        v.setViewVisibility(still, View.GONE);
-        v.setProgressBar(balken, 1000, s.fortschrittPromille, false);
+        v.setViewVisibility(R.id.w_fasten_balken, View.VISIBLE);
+        v.setProgressBar(R.id.w_fasten_balken, 1000, s.fortschrittPromille, false);
         return v;
     }
 }

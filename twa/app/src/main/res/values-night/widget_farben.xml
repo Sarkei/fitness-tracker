@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Solar-Palette, dunkel: warmes Graphit mit Violettstich (wie die App).
+    Solar-Palette, dunkel: warmes Graphit, ohne Violettstich.
 
-    Die Fläche liegt bewusst über dem Grund (0C0A10): auf einem dunklen
-    Wallpaper war die alte Karte mit 16131C kaum noch als Karte zu erkennen.
+    Die App selbst liegt auf einem Graphit mit Violettstich (solar.css). Im
+    Widget war das als lila Fläche sichtbar und Tim hat es als störend benannt;
+    seit 4.5.0 ist die Widget-Fläche neutral warm und liegt über dem Grund
+    (0C0A10), damit die Karte auf dunklem Wallpaper als Karte erkennbar bleibt.
 -->
 <resources>
-    <color name="widget_flaeche">#16131C</color>
-    <color name="widget_flaeche_oben">#231E2C</color>
-    <color name="widget_flaeche_unten">#151219</color>
+    <color name="widget_flaeche">#1A1614</color>
+    <color name="widget_flaeche_oben">#221D19</color>
+    <color name="widget_flaeche_unten">#171310</color>
     <color name="widget_linie">#1FFFFFFF</color>
-    <color name="widget_tinte">#F8F4F7</color>
-    <color name="widget_zweit">#CFC5D6</color>
-    <color name="widget_leise">#A296AE</color>
+    <color name="widget_tinte">#F7F3EF</color>
+    <color name="widget_zweit">#CFC7C0</color>
+    <color name="widget_leise">#A79C93</color>
     <color name="widget_spur">#33FFFFFF</color>
     <color name="widget_glut">#FF6A3D</color>
     <color name="widget_glut_hell">#FFA067</color>
@@ -24,7 +26,7 @@
     <color name="widget_lagune_text">#5CEAD3</color>
     <color name="widget_akzent">#FF6A3D</color>
     <color name="widget_auf_akzent">#1D0800</color>
-    <color name="widget_knopf_leise">#2A2335</color>
-    <color name="widget_knopf_leise_text">#F8F4F7</color>
+    <color name="widget_knopf_leise">#2A2320</color>
+    <color name="widget_knopf_leise_text">#F7F3EF</color>
     <color name="widget_konfig_grund">#0C0A10</color>
 </resources>
