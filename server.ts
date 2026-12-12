@@ -11304,6 +11304,14 @@ function berlinTeile(d: Date = new Date()): { stunde: number; minute: number; hh
             res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
             return;
           }
+          /*
+           * Schrift und Symbole tragen keinen Hash. Eine Stunde Laufzeit war zu
+           * kurz: danach lud jeder Besuch die 82-KB-Schrift erneut. 30 Tage.
+           */
+          if (dateiPfad.includes(`${path.sep}fonts${path.sep}`) || /\.(png|webp|svg|ico)$/i.test(name)) {
+            res.setHeader("Cache-Control", "public, max-age=2592000");
+            return;
+          }
           res.setHeader("Cache-Control", "public, max-age=3600, must-revalidate");
         },
       }),
