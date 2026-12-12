@@ -1,6 +1,22 @@
 # Fitness Tracker (VRTX)
 
-Web-App für Krafttraining und Ernährung: Live-Sessions werden satzweise protokolliert, Mahlzeiten per Text, Foto oder Barcode erfasst, und ein KI-Coach leitet daraus Wochenpläne und Reports ab. Frontend ist eine React-SPA (Vite), Backend ein einzelner Express-Server (`server.ts`, ~5.500 Zeilen), Daten liegen in PostgreSQL 16, Auth läuft über JWT. Das Repository umfasst 417 Dateien.
+**Training und Ernährung an einer Stelle, ohne Zettel.** Sätze werden live protokolliert, Mahlzeiten
+per Text, Foto oder Barcode erfasst, und ein Coach rechnet aus beidem Wochenpläne, Budgets und
+Reports. Selbst gehostet, Daten in der eigenen PostgreSQL, Widgets auf dem Handy.
+
+| Heute | Ernährung |
+| --- | --- |
+| ![Heute am Handy](docs/bilder/heute-mobil-hell.png) | ![Ernährung](docs/bilder/ernaehrung-mobil-dunkel.png) |
+
+## Was es löst
+
+Trainingspläne aus dem Netz wissen nichts über den Alltag, Kalorien-Apps nichts über die Hantel.
+VRTX verbindet beides: eine Zahl — Kalorienbudget, Volumen, Trend — aus einer Rechnung, in App und
+Widget identisch.
+
+| Training (Desktop) | Heute (Desktop, dunkel) |
+| --- | --- |
+| ![Training](docs/bilder/training-desktop-hell.png) | ![Heute dunkel](docs/bilder/heute-desktop-dunkel.png) |
 
 ## Funktionen
 

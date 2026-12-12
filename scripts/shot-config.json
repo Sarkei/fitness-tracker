@@ -1,0 +1,37 @@
+{
+  "basis": "https://demo-fitness.nas-timgreen.com",
+  "aus": "docs/bilder",
+  "themeSchluessel": "vrtx_theme",
+  "login": {
+    "pfad": "/api/auth/demo",
+    "methode": "POST",
+    "tokenFeld": "token",
+    "tokenSchluessel": "vrtx_jwt"
+  },
+  "faelle": [
+    {
+      "name": "heute-mobil-hell",
+      "pfad": "/",
+      "mobil": true,
+      "schema": "light"
+    },
+    {
+      "name": "heute-desktop-dunkel",
+      "pfad": "/",
+      "mobil": false,
+      "schema": "dark"
+    },
+    {
+      "name": "ernaehrung-mobil-dunkel",
+      "pfad": "/foods",
+      "mobil": true,
+      "schema": "dark"
+    },
+    {
+      "name": "training-desktop-hell",
+      "pfad": "/training",
+      "mobil": false,
+      "schema": "light"
+    }
+  ]
+}
