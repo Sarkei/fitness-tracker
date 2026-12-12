@@ -20,3 +20,22 @@
     document.documentElement.setAttribute('data-theme', 'light');
   }
 })();
+
+/*
+ * Haupt-Stylesheet einschalten.
+ *
+ * Es wird mit media="print" geladen (siehe vite.config.ts), damit der erste
+ * Bildaufbau nicht auf 32 KB CSS wartet — das Gerüst in index.html bringt sein
+ * Inline-CSS mit. Sobald der Link im DOM steht, gilt die volle Gestaltung.
+ */
+function stylesheetEinschalten() {
+  var blatt = document.querySelector('link[data-css="kritisch"]');
+  if (blatt && blatt.media !== 'all') blatt.media = 'all';
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', stylesheetEinschalten);
+} else {
+  stylesheetEinschalten();
+}
+/* Nachfassen, falls der Link erst nach dem Ereignis im DOM steht. */
+setTimeout(stylesheetEinschalten, 400);

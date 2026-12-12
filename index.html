@@ -7,7 +7,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=4" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Inter so früh wie möglich, damit die Schrift nicht nachträglich springt. -->
-    <link rel="preload" href="/fonts/InterVariable.woff2?v=3" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/InterVariable.woff2?v=3" as="font" type="font/woff2" crossorigin fetchpriority="low" />
 
     <meta charset="UTF-8" />
     <meta
@@ -28,11 +28,43 @@
       danach „solid". Render-blockierend im Kopf, aber als eigene Datei, weil die
       CSP nur Skripte von der eigenen Domain zulaesst.
     -->
-    <script src="/theme-init.js"></script>
+    <script src="/theme-init.js?v=2"></script>
+    <!--
+      Startgerüst: React kommt auf dem gedrosselten Handy erst nach der JS-Last
+      zum Zug. Ohne dieses Gerüst stand bis dahin eine leere weisse Fläche da.
+      Bewusst inline: ein eigener Request waere hier sinnlos, die CSP erlaubt
+      Inline-Stile (style-src 'unsafe-inline'). Form und Farben entsprechen dem
+      Ladegerüst in App.tsx, damit beim Mount nichts springt.
+    -->
+    <style>
+      html, body { margin: 0; background: #fbf7f2; color: #1b1519; }
+      html.dark, html.dark body { background: #0c0a10; color: #f4eef0; }
+      #boot {
+        max-width: 480px; margin: 0 auto; padding: 20px 18px 96px;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      #boot .boot-titel { font-size: 22px; font-weight: 650; letter-spacing: -0.01em; margin: 0 0 14px; }
+      #boot .boot-flaeche {
+        border-radius: 34px; background: rgba(20, 16, 22, 0.05);
+        animation: boot-puls 1.6s ease-in-out infinite;
+      }
+      html.dark #boot .boot-flaeche { background: rgba(255, 255, 255, 0.07); }
+      #boot .boot-held { height: 208px; }
+      #boot .boot-zeile { height: 92px; border-radius: 26px; margin-top: 14px; }
+      #boot .boot-zeile.kurz { width: 62%; }
+      @keyframes boot-puls { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+      @media (prefers-reduced-motion: reduce) { #boot .boot-flaeche { animation: none; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="boot" role="status" aria-label="App lädt">
+        <p class="boot-titel">Heute</p>
+        <div class="boot-flaeche boot-held"></div>
+        <div class="boot-flaeche boot-zeile"></div>
+        <div class="boot-flaeche boot-zeile kurz"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

@@ -4,6 +4,22 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.6.0] — 12.12.2026
+
+### Geändert
+- **Kaltstart auf dem Handy deutlich kürzer.** Startpaket von 675 auf ~500 KB gepackt
+  (gemessen bei 4× CPU und 4G): Der Barcode-Decoder (ZXing, 411 KB) und die
+  Diagramm-Kette von recharts (390 KB, inkl. redux/d3) lagen im Startpaket, obwohl
+  sie nur der Scanner bzw. die Statistik-Seite brauchen. Beide hängen jetzt an
+  `React.lazy`, ebenso der Onboarding-Assistent (~140 KB Quellcode), den nur neue
+  Konten sehen.
+- **Gerüst steht sofort.** `index.html` bringt Kopfzeile und Platzhalterflächen für
+  Held und zwei Zeilen mit; der Ladezustand beim Token-Refresh zeigt dieselbe Form
+  statt eines Spinners. Vorher war bis zum ersten React-Render eine leere Fläche da.
+- **Vorladen der Seiten begrenzt.** Im Hintergrund kommen nur noch Training, Essen,
+  Fortschritt und Verlauf — Statistik und Gesundheit erst beim Öffnen. Sie hatten
+  den Startdaten die Bandbreite genommen.
+
 ## [4.5.1] — 11.12.2026
 
 ### Behoben

@@ -3,12 +3,15 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ResetPasswordScreen from './components/auth/ResetPasswordScreen';
 import { useAuth } from './lib/AuthContext';
 import Shell from './components/layout/Shell';
-import OnboardingFlow from './components/onboarding/OnboardingFlow';
 import { prefetchMainRoutes } from './lib/prefetchRoutes';
 import { vorladenStarten } from './lib/vorladen';
 import { needsDataMigration } from './lib/dataMigration';
 import DataMigrationOverlay from './components/system/DataMigrationOverlay';
 import RouteErrorBoundary from './components/ui/RouteErrorBoundary';
+
+/* Der Onboarding-Assistent wiegt ~140 KB Quellcode und wird nur von neuen Konten
+   gebraucht — deshalb erst beim ersten Rendern laden. */
+const OnboardingFlow = lazy(() => import('./components/onboarding/OnboardingFlow'));
 
 const TodayPage = lazy(() => import('./v3/HeutePage'));
 const TrainingPage = lazy(() => import('./v3/TrainingPage'));
@@ -72,7 +75,11 @@ const AppContent = () => {
   if (!user) return null;
 
   if (profile && !profile.onboarded) {
-    return <OnboardingFlow />;
+    return (
+      <Suspense fallback={<RouteFallback />}>
+        <OnboardingFlow />
+      </Suspense>
+    );
   }
 
   if (profile && needsDataMigration(profile)) {

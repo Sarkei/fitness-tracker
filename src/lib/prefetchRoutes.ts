@@ -38,17 +38,28 @@ export function prefetchRoute(pfad: string): void {
   });
 }
 
+/**
+ * Ziele, die nach dem ersten Bild im Hintergrund geholt werden.
+ *
+ * Bewusst nicht alle: die Statistik-Seite zieht Diagramme (~113 KB gepackt),
+ * Gesundheit Leaflet (~45 KB) nach. Auf dem gedrosselten Handy nahmen sie den
+ * Startdaten die Bandbreite weg. Alles andere kommt beim Antippen oder beim
+ * Überfahren des Navigationsziels (siehe `prefetchRoute`).
+ */
+const NACHBARN = ['/training', '/foods', '/progress', '/verlauf'];
+
 export function prefetchMainRoutes(): void {
   if (vorgeladen || typeof window === 'undefined') return;
   vorgeladen = true;
 
   const run = () => {
-    for (const pfad of Object.keys(ROUTE_IMPORTS)) prefetchRoute(pfad);
+    for (const pfad of NACHBARN) prefetchRoute(pfad);
   };
 
-  if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 1200 });
-  } else {
-    setTimeout(run, 60);
-  }
+  /* Erst laden, wenn der Startbildschirm steht — vorher gehört die Leitung den Daten. */
+  const spaeter = () => {
+    setTimeout(run, 1200);
+  };
+  if (document.readyState === 'complete') spaeter();
+  else window.addEventListener('load', spaeter, { once: true });
 }

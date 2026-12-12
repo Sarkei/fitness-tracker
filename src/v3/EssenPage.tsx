@@ -5,7 +5,7 @@
  * die sieben Tage. Erfassen läuft unverändert über ErfassenSheet/Rezept/Foto/
  * Barcode; nur die Fläche ist neu.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ChevronLeft,
@@ -28,12 +28,17 @@ import PhotoMealSheet from '../simple/PhotoMealSheet';
 import MealplannerRezeptSheet from '../simple/MealplannerRezeptSheet';
 import ErfassenSheet, { type MahlzeitId } from '../simple/ErfassenSheet';
 import type { MealplanerGericht } from '../simple/simpleApi';
-import { BarcodeSheet } from '../simple/BarcodeSheet';
 import MealDetailSheet from '../simple/MealDetailSheet';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
 import { deleteFood, fetchDay, shiftYmd, todayYmd, totals, type FoodEntry } from '../simple/simpleApi';
 import { erfassteTage, kcalByDay, shiftYmdLocal } from '../simple/analytics';
 import { Abschnitt, Badge, Balken, Karte, Kopf, Kennzahl, Leer, Ring, Skelett, tick } from './kit';
+
+/* Barcode-Decoder (ZXing, ~1,3 MB Quellcode) erst beim Oeffnen des Scanners —
+   im Startpaket kostete er jeden Kaltstart mit. */
+const BarcodeSheet = lazy(() =>
+  import('../simple/BarcodeSheet').then((m) => ({ default: m.BarcodeSheet })),
+);
 
 const MAHLZEITEN = [
   { id: 'breakfast', label: 'Frühstück', icon: Coffee, match: /fr(ü|u)hst|breakfast/i },
@@ -617,12 +622,14 @@ export default function EssenPage() {
       ) : null}
 
       {barcodeOffen ? (
-        <BarcodeSheet
-          category="lunch"
-          date={date}
-          onClose={() => setBarcodeOffen(false)}
-          onSaved={() => { setBarcodeOffen(false); void laden(); }}
-        />
+        <Suspense fallback={null}>
+          <BarcodeSheet
+            category="lunch"
+            date={date}
+            onClose={() => setBarcodeOffen(false)}
+            onSaved={() => { setBarcodeOffen(false); void laden(); }}
+          />
+        </Suspense>
       ) : null}
 
       {detailId ? (

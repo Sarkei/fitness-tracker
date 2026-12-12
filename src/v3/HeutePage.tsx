@@ -7,7 +7,7 @@
  * Anordnung liegt im Profil (`dashboardLayout`). Die Karten selbst und ihre
  * Datenwege sind unverändert.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
@@ -35,7 +35,6 @@ import {
 import { useAuth } from '../lib/AuthContext';
 import { api } from '../lib/api';
 import PhotoMealSheet from '../simple/PhotoMealSheet';
-import { BarcodeSheet } from '../simple/BarcodeSheet';
 import {
   fetchDay,
   formatDay,
@@ -80,6 +79,12 @@ import {
   Zeile,
   tick,
 } from './kit';
+
+/* Barcode-Decoder (ZXing, ~1,3 MB Quellcode) erst beim Oeffnen des Scanners —
+   im Startpaket kostete er jeden Kaltstart mit. */
+const BarcodeSheet = lazy(() =>
+  import('../simple/BarcodeSheet').then((m) => ({ default: m.BarcodeSheet })),
+);
 
 type GarminZeile = {
   date: string;
@@ -1017,12 +1022,14 @@ export default function HeutePage() {
       ) : null}
 
       {barcodeOffen ? (
-        <BarcodeSheet
-          category="lunch"
-          date={date}
-          onClose={() => setBarcodeOffen(false)}
-          onSaved={() => { setBarcodeOffen(false); void laden(); }}
-        />
+        <Suspense fallback={null}>
+          <BarcodeSheet
+            category="lunch"
+            date={date}
+            onClose={() => setBarcodeOffen(false)}
+            onSaved={() => { setBarcodeOffen(false); void laden(); }}
+          />
+        </Suspense>
       ) : null}
     </div>
   );

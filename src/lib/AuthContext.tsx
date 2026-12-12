@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
-import { Loader2 } from 'lucide-react';
 import { UserProfile } from '../types';
 import { api, getToken, setToken, clearToken } from './api';
 import { applyTheme, getStoredTheme, persistTheme, resolveTheme } from './themePreference';
@@ -188,15 +187,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
 export const useAuth = () => useContext(AuthContext);
 
-/** Volllast-Ladezustand beim Start (Token-Refresh). */
+/**
+ * Ladezustand beim Start (Token-Refresh).
+ *
+ * Zeigt dieselbe Form wie das Gerüst in index.html: Kopfzeile, Held-Karte, zwei
+ * Zeilen. Vorher stand hier ein Spinner auf leerer Fläche — beim Wechsel vom
+ * HTML-Gerüst zu React war das ein sichtbarer Sprung.
+ */
 export function AuthBootLoader() {
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--background)] text-[var(--text-primary)]">
-      <div className="text-center">
-        <h1 className="text-4xl font-semibold tracking-tight uppercase  mb-6">
-          Fitness<span className="text-brand">.</span>
-        </h1>
-        <Loader2 className="animate-spin text-brand mx-auto" size={32} />
+    <div className="a-buehne">
+      <div className="a-inhalt" role="status" aria-label="App lädt">
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="a-skelett" style={{ height: 30, width: '55%' }} />
+          <div className="a-skelett" style={{ height: 208, borderRadius: 34 }} />
+          <div className="a-skelett" style={{ height: 92, borderRadius: 26 }} />
+          <div className="a-skelett" style={{ height: 92, borderRadius: 26, width: '62%' }} />
+        </div>
       </div>
     </div>
   );
