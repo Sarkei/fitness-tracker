@@ -740,11 +740,13 @@ export default function HeutePage() {
       />
 
       {/* -------------------------------------------- Zeilen in eigener Ordnung */}
-      <div className="a-bento" style={{ gap: 16 }}>
+      <div className="a-bento a-bento--frei" style={{ gap: 16 }}>
         {sichtbare.map((id, i) => (
           <div
             key={id}
-            className={zeileInfo(id).breite === 2 ? 'a-span-2' : undefined}
+            className={[zeileInfo(id).breite === 2 ? 'a-span-2' : '', `a-bento__${id}`]
+              .filter(Boolean)
+              .join(' ')}
             style={{ minWidth: 0 }}
           >
             {zeileRendern(id, i)}

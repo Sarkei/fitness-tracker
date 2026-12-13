@@ -272,10 +272,22 @@ body {
   .a-inhalt { padding-inline: 26px; }
 }
 
+/*
+ * Am Rechner ist die Bühne ein zweispaltiges Raster: Schiene links, Inhalt
+ * rechts. Bis 4.6.0 stand die Schiene fest am Fensterrand und der Inhalt
+ * zentrierte sich am Fenster — dadurch liefen beide bei breiten Fenstern
+ * auseinander und rechts blieb eine leere Fläche.
+ */
 @media (min-width: 1100px) {
+  .a-buehne {
+    display: grid;
+    grid-template-columns: 288px minmax(0, 1fr);
+    align-items: start;
+  }
+
   .a-inhalt {
-    max-width: 1180px;
-    padding: 28px 32px 56px 300px;
+    max-width: 1360px;
+    padding: 30px 40px 72px;
   }
 }
 
@@ -384,6 +396,55 @@ html[data-theme='light'] .a-karte--held {
   .a-karte--glas { background: var(--a-flaeche-2); }
 }
 
+/* ------------------------------------------------------------ Seite, zwei Spalten */
+/*
+ * Seiten mit Haupt- und Nebenspalte (Training: Plan links, Zahlen und Verlauf
+ * rechts). Am Handy bleibt es eine Spalte in derselben Reihenfolge.
+ */
+.a-zwei { display: flex; flex-direction: column; gap: 16px; }
+
+.a-zwei__haupt,
+.a-zwei__neben {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 1180px) {
+  .a-zwei {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 348px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* In der schmalen Nebenspalte stehen Kacheln untereinander, nicht 2 × 2. */
+  .a-zwei__neben .a-bento { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Ernährung: Makros nebeneinander, Mahlzeiten zweispaltig. */
+.a-makros { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+
+.a-mahlzeiten { display: flex; flex-direction: column; gap: 12px; }
+
+@media (min-width: 1180px) {
+  .a-makros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 22px;
+  }
+
+  .a-makros > :first-child { grid-column: 1 / -1; }
+
+  .a-mahlzeiten {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+}
+
 /* ---------------------------------------------------------------- Bento */
 .a-bento {
   display: grid;
@@ -408,6 +469,44 @@ html[data-theme='light'] .a-karte--held {
 @media (max-width: 859px) {
   .a-span-3,
   .a-span-4 { grid-column: span 2; }
+}
+
+/*
+ * „Heute" am Rechner: zwölf Spalten, und jede Zeile bekommt die Breite, die ihr
+ * Inhalt braucht — Timer 7, Tagesform 5, Training 5, Ernährung 7, die drei
+ * kleinen Kacheln je 4. Vorher waren alle Zeilen halb so breit wie das Raster,
+ * deshalb blieb unten rechts eine leere Fläche.
+ */
+@media (min-width: 1180px) {
+  .a-bento--frei { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+
+  /* Jede Zeile ist ein eigenes Feld: die Karten darin füllen die Zeilenhöhe,
+     damit zwei Karten nebeneinander nicht auf verschiedenen Höhen enden. */
+  .a-bento--frei > div {
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+  }
+
+  .a-bento--frei > div > .a-karte { flex: 1; }
+
+  .a-bento__tagesform .a-karte { justify-content: space-between; }
+
+  /* Der Knopf gehört unter die beiden Kennzahlen, sonst bricht „Letzte Einheit"
+     in zwei Zeilen. */
+  .a-bento__training .a-knopf--rand { flex: 1 1 100%; }
+
+  .a-bento--frei .a-span-2 { grid-column: auto; }
+
+  .a-bento--frei .a-bento__fasten,
+  .a-bento--frei .a-bento__essen { grid-column: span 7; }
+
+  .a-bento--frei .a-bento__tagesform,
+  .a-bento--frei .a-bento__training { grid-column: span 5; }
+
+  .a-bento--frei .a-bento__wasser,
+  .a-bento--frei .a-bento__bodybattery,
+  .a-bento--frei .a-bento__schnellzugriff { grid-column: span 4; }
 }
 
 /* -------------------------------------------------------------- Kennzahl */
@@ -461,6 +560,26 @@ html[data-theme='light'] .a-knopf--voll { color: var(--a-on-accent); }
 .a-knopf--gross { min-height: 54px; font-size: 15px; padding: 0 22px; }
 .a-knopf--weit { width: 100%; }
 .a-knopf--kreis { width: var(--a-ziel); min-height: var(--a-ziel); padding: 0; border-radius: 50%; }
+
+/* Am Rechner ist ein Knopf über die volle Breite ein Balken, kein Knopf. */
+@media (min-width: 1180px) {
+  .a-knopf--weit {
+    width: auto;
+    min-width: 210px;
+    align-self: flex-start;
+  }
+
+  /* Segment und Eingabefeld wachsen am Rechner nicht mit der Spalte mit:
+     vier Felder über 1000 px lesen sich wie eine Tabelle, nicht wie eine Wahl. */
+  .a-segment,
+  .p-segment {
+    align-self: flex-start;
+  }
+
+  .a-feld {
+    max-width: 520px;
+  }
+}
 
 .a-chip {
   display: inline-flex;
@@ -635,11 +754,11 @@ html[data-theme='light'] .a-knopf--voll { color: var(--a-on-accent); }
 
 @media (min-width: 1100px) {
   .a-schiene {
-    position: fixed;
+    position: sticky;
     top: 20px;
-    bottom: 20px;
-    left: 20px;
     z-index: 50;
+    height: calc(100dvh - 40px);
+    margin: 20px 0 20px 20px;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -928,6 +1047,51 @@ html[data-theme='light'] .a-knopf--voll { color: var(--a-on-accent); }
 
 .a-leer__titel { margin: 0; font-size: 15px; font-weight: 620; }
 .a-leer__text { margin: 0; font-size: 12.5px; color: var(--a-muted); line-height: 1.55; max-width: 34ch; }
+
+/*
+ * Am Rechner steht ein leerer Tag als flaches Band: Symbol, Titel, Text, dann
+ * rechts die Knöpfe. Gestapelt füllte er eine 700-px-Karte mit 250 px Leerraum.
+ */
+@media (min-width: 1180px) {
+  .a-leer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px 16px;
+    padding: 20px 2px;
+    text-align: left;
+  }
+
+  .a-leer__text { max-width: 46ch; }
+
+  .a-leer > *:last-child:not(.a-leer__text) { margin-left: auto; }
+}
+
+/* Dasselbe für die älteren Seiten (Körper, Coach, Statistik) mit `p-leer`. */
+@media (min-width: 1180px) {
+  .p-leer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px 16px;
+    padding: 22px 4px;
+    text-align: left;
+  }
+
+  .p-leer p { max-width: 46ch; }
+
+  .p-leer > :last-child:not(p) { margin-left: auto; }
+}
+
+/* Dialogbreite am Rechner: ein Gespräch über 1000 px liest sich schlecht. */
+@media (min-width: 1180px) {
+  .p-chat {
+    max-width: 880px;
+    margin-inline: auto;
+  }
+}
 
 /* ------------------------------------------------------------------ Fokus */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -1234,32 +1398,46 @@ html[data-theme='light'] .p-karte {
 /*
  * Am Rechner steht die Uhr links, rechts Plan und Umschalten — sonst bleibt
  * die halbe Karte leer, weil die Zeile nur so hoch wie der Ring ist.
+ *
+ * Gemessen wird am Feld, nicht am Fenster: auf „Heute" liegt die Karte in einem
+ * Rasterfeld von rund 620 px, im Vollbild breiter. Mit einer Fenster-Abfrage
+ * (bis 4.6.0: `@media (min-width: 768px)`) quetschte die 300-px-Nebenspalte den
+ * Ring auf 40 px, Uhr und Plan lagen übereinander.
+ *
+ * Das Containermaß kommt vom Rasterfeld (`.a-bento--frei > div`), nicht von der
+ * Karte selbst — ein Container kann sich nicht per eigener Abfrage umbauen.
  */
-@media (min-width: 768px) {
+
+@container (min-width: 540px) {
   .a-fast {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+    grid-template-columns: minmax(0, 1fr) minmax(148px, 190px);
     grid-template-areas:
       'kopf kopf'
       'held seite'
       'track knopf';
-    column-gap: 32px;
-    row-gap: 14px;
+    column-gap: 24px;
+    row-gap: 12px;
     align-items: center;
   }
 
   .a-fast--leer { display: flex; }
 
   .a-fast__kopf { grid-area: kopf; }
-  .a-fast__held { grid-area: held; gap: 26px; }
-  .a-fast__track { grid-area: track; }
-  .a-fast__meta { grid-area: seite; gap: 28px; }
+  .a-fast__held { grid-area: held; gap: 18px; }
+  .a-fast__ring { width: 106px; height: 106px; }
+  .a-fast__prozent { font-size: 24px; }
+  .a-fast__uhr { font-size: clamp(30px, 8.4cqw, 44px); }
+  .a-fast__track { grid-area: track; height: 6px; }
+  .a-fast__meta { grid-area: seite; flex-direction: column; gap: 12px; }
   .a-fast > .a-knopf { grid-area: knopf; }
+}
 
+@container (min-width: 760px) {
   .a-fast__ring { width: 124px; height: 124px; }
   .a-fast__prozent { font-size: 27px; }
   .a-fast__uhr { font-size: 52px; }
-  .a-fast__track { height: 6px; }
+  .a-fast__meta { flex-direction: row; gap: 28px; }
 }
 
 /* ==========================================================================

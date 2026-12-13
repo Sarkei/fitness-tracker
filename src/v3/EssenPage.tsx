@@ -293,7 +293,7 @@ export default function EssenPage() {
             <span className="a-ring__einheit">{offen >= 0 ? 'kcal offen' : 'kcal über'}</span>
           </Ring>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 9, minWidth: 0 }}>
+          <div className="a-makros">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <span style={{ fontSize: 12.5, color: 'var(--a-muted)' }}>
                 {zahl(sum.kcal)} von {zahl(zielKcal)} kcal
@@ -375,6 +375,7 @@ export default function EssenPage() {
         aktion={<span style={{ fontSize: 12, color: 'var(--a-muted)' }}>{zahl(sum.kcal)} kcal</span>}
       />
 
+      <div className="a-mahlzeiten">
       {gruppen.map((g, index) => {
         const Icon = g.icon;
         return (
@@ -468,6 +469,7 @@ export default function EssenPage() {
           </Karte>
         );
       })}
+      </div>
 
       {/* ----------------------------------------------------- Tagesreview */}
       {kiReview || review ? (

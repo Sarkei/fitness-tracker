@@ -4,6 +4,33 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.7.0] — 13.12.2026
+
+### Geändert
+- **Die Rechner-Ansicht ist neu aufgebaut.** Bis 4.6.0 stand die Schiene fest am
+  Fensterrand und der Inhalt zentrierte sich am Fenster — bei 1440 px lagen 162 px
+  Leerraum dazwischen, rechts blieb eine leere Fläche, und der Inhalt wuchs über
+  848 px nicht hinaus. Jetzt ist die Bühne ein Raster aus Schiene und Inhalt: die
+  Schiene klebt am Rand, der Inhalt beginnt direkt daneben und reicht bis 1360 px.
+- **„Heute" hat ein eigenes Raster.** Zwölf Spalten mit eigenen Breiten je Zeile
+  (Timer 7, Tagesform 5, Training 5, Ernährung 7, die drei kleinen Kacheln je 4),
+  Karten einer Zeile gleich hoch. Vorher war jede Zeile halb so breit wie das
+  Raster, deshalb blieb unten rechts eine leere Ecke.
+- **Die Fasten-Karte richtet sich nach ihrer Breite, nicht nach dem Fenster.**
+  Die frühere Fenster-Abfrage ab 768 px quetschte in einem 460-px-Feld den Ring auf
+  40 px: Uhr und Plan lagen übereinander („FASTE 20:00" mitten im Zifferblatt).
+  Jetzt entscheidet eine Container-Abfrage am Rasterfeld.
+- **Training zweispaltig:** Woche und Tageskarte links, Kennzahlen und Verlauf
+  rechts. Leere Zustände stehen am Rechner als flaches Band (Symbol, Text, Knöpfe
+  rechts) statt als 250 px hohe Fläche; dasselbe für die älteren Seiten.
+- **Ernährung:** Makros nebeneinander, Mahlzeiten zweispaltig.
+- **Knöpfe, Segmente und Eingabefelder** wachsen am Rechner nicht mehr über die
+  ganze Spalte mit; der Coach-Dialog bleibt bei 880 px lesbar.
+
+### Unverändert
+- Am Handy greift keine dieser Regeln: Raster, Leisten und Karten folgen dort
+  weiter der bisherigen Gestaltung.
+
 ## [4.6.0] — 12.12.2026
 
 ### Geändert

@@ -183,6 +183,9 @@ export default function TrainingPage() {
         }
       />
 
+      <div className="a-zwei">
+      <div className="a-zwei__haupt">
+
       {/* -------------------------------------------------------- Woche */}
       <Karte verzoegerung={0.02} style={{ padding: 14, gap: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -396,6 +399,9 @@ export default function TrainingPage() {
         </Karte>
       )}
 
+      </div>
+
+      <aside className="a-zwei__neben">
       {/* -------------------------------------------------- Zuletzt / Uhr */}
       <div className="a-bento">
         <Karte verzoegerung={0.1}>
@@ -481,6 +487,8 @@ export default function TrainingPage() {
           </Karte>
         </>
       ) : null}
+      </aside>
+      </div>
 
       {fehler ? (
         <Karte>
