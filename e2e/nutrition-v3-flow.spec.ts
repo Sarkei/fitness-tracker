@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { format } from 'date-fns';
 
 async function apiWithToken<T>(page: any, path: string): Promise<T> {
-  return page.evaluate(async (p) => {
+  return page.evaluate(async (p: string) => {
     const token = localStorage.getItem('vrtx_jwt');
     const res = await fetch(p, {
       headers: {
@@ -22,7 +22,7 @@ async function apiWithTokenRequest<T>(
   body?: unknown,
 ): Promise<T> {
   return page.evaluate(
-    async ({ p, m, b }) => {
+    async ({ p, m, b }: { p: string; m: string; b: unknown }) => {
       const token = localStorage.getItem('vrtx_jwt');
       const res = await fetch(p, {
         method: m,

@@ -47,6 +47,8 @@ export function isBodyweightExercise(ex: Exercise): boolean {
   if (isBodyweightDefault(ex)) return true;
   const coach = ex.coachPrescription;
   if (coach?.targetWeightKg != null && coach.targetWeightKg > 0) return false;
+  /** Coach-Vorgabe mit Körpergewichts-Etikett ist eine Körpergewichtsübung. */
+  if (coach?.weightLabel && isBodyweightLabel(coach.weightLabel)) return true;
   return false;
 }
 

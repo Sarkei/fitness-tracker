@@ -2527,7 +2527,7 @@ ${exerciseCatalog}
     try {
       const force = !!(req.body as { force?: boolean })?.force;
       const result = await runBatchDataMigrationForAllUsers(pool, { force });
-      res.json({ ok: result.ok, ...result });
+      res.json({ ...result, ok: result.ok });
     } catch (err: unknown) {
       console.error("admin/migration/run-all:", err);
       res.status(500).json({ error: err instanceof Error ? err.message : "migration-batch-failed" });
@@ -8358,7 +8358,7 @@ ${JSON.stringify(userCtx, null, 2)}
 
         void (async () => {
           try {
-            const frisch = await tagVoll(entschluesseln(g.login.tokens!), heute, { leicht: true });
+            const frisch = await tagVoll(entschluesseln(g.login!.tokens!), heute, { leicht: true });
             if (frisch.totalCalories != null || frisch.activeCalories != null) {
               await speichereLoginTage(req.userId!, [frisch]);
             }

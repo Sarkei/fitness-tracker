@@ -336,10 +336,10 @@ export default function WellnessBewegung() {
         </Karte>
       </div>
 
-      {summeEtagen > 0 && (
+      {(summeEtagen ?? 0) > 0 && (
         <Karte variante="zwei">
           <p style={{ margin: 0, fontSize: 12, lineHeight: 1.5, color: 'var(--muted)' }}>
-            Insgesamt {zahl(summeSchritte)} Schritte und {zahl(summeEtagen)} Etagen im Zeitraum.
+            Insgesamt {zahl(summeSchritte ?? 0)} Schritte und {zahl(summeEtagen ?? 0)} Etagen im Zeitraum.
           </p>
         </Karte>
       )}

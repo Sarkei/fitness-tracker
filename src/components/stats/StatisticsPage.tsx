@@ -765,8 +765,8 @@ export default function StatisticsPage() {
                   />
                   <Tooltip
                     contentStyle={TT}
-                    formatter={(value: number | string) => {
-                      const n = Math.round(Number(value));
+                    formatter={(value: number | string | readonly (number | string)[] | undefined) => {
+                      const n = Math.round(Number(value ?? 0));
                       const s = `${n > 0 ? '+' : ''}${n} kcal`;
                       return [s, t('stats.energy.balanceLine')];
                     }}
@@ -989,7 +989,7 @@ export default function StatisticsPage() {
               />
               <Tooltip
                 contentStyle={TT}
-                formatter={(value: number | string) => [`${Number(value).toFixed(1)} kg`, t('stats.section.weight')]}
+                formatter={(value: number | string | readonly (number | string)[] | undefined) => [`${Number(value ?? 0).toFixed(1)} kg`, t('stats.section.weight')]}
               />
               <Area
                 type="monotone"

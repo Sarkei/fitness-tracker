@@ -10,7 +10,7 @@ const nutrition = {
   inputType: 'text' as const,
   originalInput: '200g joghurt, banane',
   mealCategory: 'snack',
-  cuisine: null,
+  cuisine: undefined,
   aiModelUsed: 'test',
   pipelineVersion: 'nutrition-v3',
   userReviewed: true,

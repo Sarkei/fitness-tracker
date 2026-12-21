@@ -724,7 +724,7 @@ export function registerNutritionRoutes(
         const hint = comp.foodHint || comp.rawText;
         const boosts = userId != null ? await getUserFoodChoiceBoostsForHint(pool, userId, hint) : new Map<string, number>();
         const line = await resolveMealComponent(pool, comp, {
-          userId,
+          userId: userId ?? undefined,
           choiceBoosts: boosts,
           expertMode: false,
         });

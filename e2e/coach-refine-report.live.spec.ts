@@ -44,10 +44,11 @@ test.describe('Coach refine and report (live AI)', () => {
 
     await expect(page.getByTestId('coach-refine-sheet')).toBeHidden({ timeout: 240_000 });
 
-    expect(refineBody, 'refine-schedule response missing').not.toBeNull();
-    expect(refineBody?.e2eMock, 'expected real AI, got E2E mock').not.toBe(true);
+    const body = refineBody as { e2eMock?: boolean; schedule?: { coachNotes?: string } } | null;
+    expect(body, 'refine-schedule response missing').not.toBeNull();
+    expect(body?.e2eMock, 'expected real AI, got E2E mock').not.toBe(true);
 
-    const notes = String(refineBody?.schedule?.coachNotes ?? '');
+    const notes = String(body?.schedule?.coachNotes ?? '');
     expect(notes.length).toBeGreaterThan(0);
     expect(notes).not.toContain('[E2E refine]');
 

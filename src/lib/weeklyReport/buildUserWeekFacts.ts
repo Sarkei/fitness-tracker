@@ -153,7 +153,7 @@ export function buildUserWeekFacts(params: {
     for (const ex of w.exercises ?? []) {
       if (isCardioExercise(ex)) {
         const c = cardioSummaryFromExercise(ex);
-        if (c.minutes > 0) {
+        if (c && c.minutes > 0) {
           cardioMinutes += c.minutes;
           cardioSessions += 1;
         }

@@ -28,7 +28,7 @@ export const MEAL_AUTO_PERSIST_MAX = 5;
 export type MealAnalyzeAiComplete = (
   prompt: string,
   image?: { mimeType: string; data: string },
-  options?: { temperature?: number; responseMode?: string },
+  options?: { temperature?: number; responseMode?: 'json_object' | 'text' },
 ) => Promise<string>;
 
 function applyMealPortionToDraft(draft: CustomFoodDraft, row: ParsedFoodItem): CustomFoodDraft {

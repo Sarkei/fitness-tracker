@@ -75,6 +75,17 @@ export function hatKettenprodukt(name: string): boolean {
   return sucheKettenprodukt(name) !== null;
 }
 
+/**
+ * Eindeutige Kettenmarken (Big Rösti, McChicken, Big Mac, Zimt Tasche, Cola Zero)
+ * bezeichnen die Kette selbst und treffen immer zu. Generische Alltagsschlüssel
+ * wie Semmel, Pommes oder Currywurst sind nur mit Kettenkontext gültig.
+ */
+const KETTENMARKEN_MUSTER = /big roesti|big rosti|zimt tasche|big mac|mc|cola|coca/;
+
+export function istKettenmarke(name: string): boolean {
+  return KETTENMARKEN_MUSTER.test(norm(name));
+}
+
 /** Wie viele Produkte stehen in der Tabelle? Für Logs und Diagnose. */
 export function anzahlKettenprodukte(): number {
   return Object.keys(tabelle.produkte).length;

@@ -303,7 +303,7 @@ export default function WellnessSchlaf() {
           sollBand={regelnFuer('schlafStunden', null).band ?? null}
           gleitendesBand={{ fenster: regelnFuer('schlafStunden', null).gleitend ?? 7 }}
           bewerten={(w) => regelnFuer('schlafStunden', null).bewerten(w, null)}
-          formatieren={(v) => stundenAlsHHMM(v)}
+          formatieren={(v) => stundenAlsHHMM(v) ?? ''}
           hoehe={120}
           einheit="h"
           titel="Schlafdauer"

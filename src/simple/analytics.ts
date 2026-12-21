@@ -83,11 +83,13 @@ export function kcalByDay(entries: FoodEntry[]): Map<Ymd, number> {
 }
 
 /** Aktuelle Serie aufeinanderfolgender Trainingstage (heute oder gestern zählt als Start). */
-export function workoutStreak(workouts: WorkoutEntry[]): { aktuell: number; laengste: number } {
+export function workoutStreak(
+  workouts: WorkoutEntry[],
+  /** Referenztag für die Serie (Standard: heute). Erlaubt tests mit festem Datum. */
+  heute: Ymd = todayYmdLocal(),
+): { aktuell: number; laengste: number } {
   const tage = new Set(workouts.map((w) => toYmd(w.date)).filter(Boolean));
   if (!tage.size) return { aktuell: 0, laengste: 0 };
-
-  const heute = todayYmdLocal();
   let start = heute;
   if (!tage.has(heute)) {
     const gestern = shiftYmdLocal(heute, -1);

@@ -9,7 +9,7 @@ export const FOOD_SYNONYMS_DE: Record<string, string> = {
   fleischkäse: 'fleischkäse',
   käse: 'käse',
   hähnchen: 'hähnchen',
-  huhn: 'huhn',
+  huhn: 'hähnchen',
   chicken: 'chicken',
   haehnchen: 'hähnchen',
   putenbrust: 'putenbrust',

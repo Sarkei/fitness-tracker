@@ -11,7 +11,7 @@ import { foodToPipelineCandidate } from './ensurePipelineGenericFood';
 import { resolveSynonyms } from './SynonymResolver';
 import { OpenFoodFactsClient } from './OpenFoodFactsClient';
 import { sucheUsda, type UsdaTreffer } from './usdaClient';
-import { sucheKettenprodukt } from './chainProducts';
+import { sucheKettenprodukt, istKettenmarke } from './chainProducts';
 import { sucheChefkoch } from './chefkochClient';
 import { passesStrictOffNameMatch, scoreProduct, type OffSearchProduct } from './ProductScorer';
 
@@ -203,8 +203,17 @@ export class FoodDatabaseService {
      *   - Die Portionsgröße stand für Burger bei pauschal 60 g, echt sind 280 g.
      * Ergebnis vorher: 252 kcal für einen Big Rösti, echt 850.
      */
+    const quelle = String(component.quelle ?? '') || (options?.chainName ? 'chain' : '');
     const kettenProdukt = sucheKettenprodukt(component.name);
-    const kettenKandidat: CandidateWithScore | null = kettenProdukt
+    /*
+     * Generische Alltagsschlüssel (Semmel, Ketchup, Pommes, Currywurst) liefern
+     * nur bei Kettenkontext Nährwerte, sonst bekäme ein selbstgekochtes oder
+     * Bäckerei-Essen falsch McDonald's-Werte. Eindeutige Markenprodukte treffen
+     * immer zu.
+     */
+    const kettenKontext = quelle === 'chain';
+    const kettenKandidat: CandidateWithScore | null =
+      kettenProdukt && (kettenKontext || istKettenmarke(kettenProdukt.name))
       ? {
           rank: 1,
           score: 92,
@@ -224,8 +233,6 @@ export class FoodDatabaseService {
         }
       : null;
     if (kettenKandidat) executed.add('step0-chain-table');
-
-    const quelle = String(component.quelle ?? '') || (options?.chainName ? 'chain' : '');
     let rezeptKandidat: CandidateWithScore | null = null;
     /*
      * Kettenprodukte gehören keiner Rezeptquelle: „Currywurst" in einem

@@ -77,7 +77,7 @@ export function trainingsSerie(
    * was zu "38/38 in 30 Tagen" fuehrte, obwohl 30 Tage hoechstens 30 Tage hat.
    */
   if (!planWochen.length) {
-    const s = workoutStreak(workouts);
+    const s = workoutStreak(workouts, heute);
     const zeitraumStart = shiftYmdLocal(heute, -(zeitraumTage - 1));
     const imZeitraum = [...hatTraining].filter((tag) => tag >= zeitraumStart && tag <= heute).length;
     return {

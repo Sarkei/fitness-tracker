@@ -74,7 +74,7 @@ export default function TrainingPage() {
   const [uhr, setUhr] = useState<WochenPlanZeile[]>([]);
   const [wocheOffset, setWocheOffset] = useState(0);
   const [tag, setTag] = useState(dayKeyOf(heute));
-  const [spieler, setSpieler] = useState<{ plan: PlanDay; name: string } | null>(null);
+  const [spieler, setSpieler] = useState<{ plan: PlanDay | null; name: string } | null>(null);
 
   const montag = useMemo(() => {
     const basis = new Date(`${montagVon(heute)}T12:00:00`);
