@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unveröffentlicht]
 
+- **Riesendateien geteilt.** mealAiShared.ts (2.510 Zeilen, 124 Deklarationen) liegt als neun Domaenendateien unter src/lib/mealAi/ (Types, Text, Json, Ranking, Off, Ingredients, Decompose, Queries, Proposals); die Importeure nutzen weiterhin den Barrel. CoachOnboarding.tsx, AdminPage.tsx und ProfilePage.tsx um Typen-, Logik-, UI- und Panel-Module entlastet. Partition je Datei per AST-Abhaengigkeitsanalyse, azyklisch verifiziert; Suite, Frontend- und Server-Build gruen.
 ### Technik
 - **API-Server in Module geteilt.** Die ehemals 11.372 Zeilen umfassende server.ts ist auf 443 Zeilen Bootstrap geschrumpft: 17 Routenmodule unter src/lib/server/routes/, gemeinsame Helfer in serverIntervals.ts, serverGarminSettings.ts und serverGarmin.ts, Hintergrund-Timer in serverTimers.ts. Keine Verhaltensänderung: Route-Gardist (175 Routen), Selbsttest-Suite, Frontend- und Server-Build bleiben grün.
 
