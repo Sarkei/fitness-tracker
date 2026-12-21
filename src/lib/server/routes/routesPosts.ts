@@ -275,12 +275,22 @@ export function registerPostsRoutes(app: Express): void {
   });
 
   app.post("/api/posts", requireAuth, async (req: AuthRequest, res) => {
-    const { content, imageUrl, type, workoutId } = req.body;
-    const result = await pool.query(
-      "INSERT INTO posts (user_id,content,image_url,type,workout_id) VALUES ($1,$2,$3,$4,$5) RETURNING id",
-      [req.userId, content, imageUrl, type || "manual", workoutId]
-    );
-    res.json({ id: result.rows[0].id });
+    /*
+     * Express 4 reicht eine abgelehnte Zusicherung aus async-Routen nicht an
+     * eine Fehlerbehandlung weiter: ohne try/click bleibt die Anfrage fuer den
+     * Client fuer immer offen (Robustheits-Befund des Route-Smoke-Tests).
+     */
+    try {
+      const { content, imageUrl, type, workoutId } = req.body;
+      const result = await pool.query(
+        "INSERT INTO posts (user_id,content,image_url,type,workout_id) VALUES ($1,$2,$3,$4,$5) RETURNING id",
+        [req.userId, content, imageUrl, type || "manual", workoutId]
+      );
+      res.json({ id: result.rows[0].id });
+    } catch (err) {
+      console.error("POST /api/posts:", err);
+      res.status(400).json({ error: "invalid-request" });
+    }
   });
 
   app.delete("/api/posts/:id", requireAuth, async (req: AuthRequest, res) => {

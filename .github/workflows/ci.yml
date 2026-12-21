@@ -45,3 +45,44 @@ jobs:
           for f in README.md STAND.md CHANGELOG.md; do
             test -f "$f" || { echo "$f fehlt"; exit 1; }
           done
+
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: vrtx
+          POSTGRES_PASSWORD: smoke-test-pass-1234
+          POSTGRES_DB: fitness_tracker
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vrtx"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: fitness_tracker
+      POSTGRES_USER: vrtx
+      POSTGRES_PASSWORD: smoke-test-pass-1234
+      JWT_SECRET: smoke-jwt-secret-0123456789abcdefghijklmnop
+      ADMIN_PASSWORD: smoke-admin-pass-1234
+      ADMIN_USERNAME: smokeadmin
+      SMOKE_PORT: "3999"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Abhaengigkeiten
+        run: npm ci --no-audit --no-fund
+
+      - name: Route-Smoke-Test (echter Server gegen frische Postgres)
+        run: npm run test:route-smoke

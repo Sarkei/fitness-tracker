@@ -464,6 +464,8 @@ function uebersetzeDeutschenNamen(name: string): string | null {
 }
 
   app.post("/api/workouts", requireAuth, async (req: AuthRequest, res) => {
+    /* Robustheits-Fix (Route-Smoke-Test): Fehler muessen antworten, nicht haengen. */
+    try {
     const {
       name,
       type,
@@ -562,6 +564,10 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       console.warn("[intervals] Workout-Upload:", e);
     }
     res.json({ id: newId, intervals });
+    } catch (err) {
+      console.error("POST /api/workouts:", err);
+      res.status(400).json({ error: "invalid-request" });
+    }
   });
 
   app.put("/api/workouts/:id", requireAuth, async (req: AuthRequest, res) => {
@@ -737,12 +743,17 @@ function uebersetzeDeutschenNamen(name: string): string | null {
   });
 
   app.post("/api/workout-templates", requireAuth, async (req: AuthRequest, res) => {
-    const { name, type, templateMode, exercises, weekPlan } = req.body;
-    const result = await pool.query(
-      "INSERT INTO workout_templates (user_id,name,type,template_mode,exercises,week_plan) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
-      [req.userId, name, type, templateMode || 'workout', JSON.stringify(exercises || []), weekPlan ? JSON.stringify(weekPlan) : null]
-    );
-    res.json({ id: result.rows[0].id });
+    try {
+      const { name, type, templateMode, exercises, weekPlan } = req.body;
+      const result = await pool.query(
+        "INSERT INTO workout_templates (user_id,name,type,template_mode,exercises,week_plan) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id",
+        [req.userId, name, type, templateMode || 'workout', JSON.stringify(exercises || []), weekPlan ? JSON.stringify(weekPlan) : null]
+      );
+      res.json({ id: result.rows[0].id });
+    } catch (err) {
+      console.error("POST /api/workout-templates:", err);
+      res.status(400).json({ error: "invalid-request" });
+    }
   });
 
   app.put("/api/workout-templates/:id", requireAuth, async (req: AuthRequest, res) => {

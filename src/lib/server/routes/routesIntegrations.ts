@@ -1,4 +1,4 @@
-import "../../../envBootstrap.ts";
+import "../../../../envBootstrap.ts";
 import type { Express } from "express";
 import { GarminCache, felderStand, syncGarmin, syncGarminAktivitaeten } from "../../garmin";
 import { LoginTag, entschluesseln, aktivitaeten as garminAktivitaetenLogin, historieVoll, tagVoll } from "../../garminLogin";

@@ -1,4 +1,4 @@
-import "../../envBootstrap.ts";
+import "../../../envBootstrap.ts";
 import { completeCoachChat } from "../../../aiProviders";
 import { benachrichtige } from "../../../server/benachrichtigungen";
 import { sendePushAnNutzer } from "../../../server/push-route";

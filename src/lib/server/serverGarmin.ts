@@ -1,4 +1,4 @@
-import "../../envBootstrap.ts";
+import "../../../envBootstrap.ts";
 import { GarminAktivitaet, GarminCache } from "../garmin";
 import { LoginTag, entschluesseln, schreibeGewicht, schreibeWasser } from "../garminLogin";
 import { HEALTH_FELDER, HealthFeld, HealthQuelle, zeit as healthZeit } from "../healthQuellen";

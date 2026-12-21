@@ -20,6 +20,7 @@
     "test:nutrition-quality": "tsx scripts/nutrition-quality-selftest.ts",
     "test:widget-budget": "tsx scripts/widget-budget-selftest.ts",
     "test:route-guard": "tsx scripts/route-guard-selftest.ts",
+    "test:route-smoke": "tsx scripts/route-smoke-selftest.ts",
     "test:decompose": "tsx scripts/decompose-invariant-selftest.ts",
     "test:coach": "tsx scripts/coach-pipeline-selftest.ts",
     "test:coach-engine": "tsx scripts/coach-engine-selftest.ts",

@@ -546,6 +546,8 @@ export function registerNutritionApiRoutes(app: Express): void {
   });
 
   app.post("/api/meal-templates", requireAuth, async (req: AuthRequest, res) => {
+    /* Robustheits-Fix (Route-Smoke-Test): Fehler muessen antworten, nicht haengen. */
+    try {
     const {
       name,
       category,
@@ -593,6 +595,10 @@ export function registerNutritionApiRoutes(app: Express): void {
       ],
     );
     res.json({ ok: true });
+    } catch (err) {
+      console.error("POST /api/meal-templates:", err);
+      res.status(400).json({ error: "invalid-request" });
+    }
   });
 
   app.patch("/api/meal-templates/:id", requireAuth, async (req: AuthRequest, res) => {
