@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.8.0] — 21.12.2026
+
+### Pflege
+- **Paketname korrigiert.** Das Projekt hieß im Manifest noch react-example aus der Vorlage; jetzt fitness-tracker.
+- **STAND.md auf den aktuellen Stand gebracht.** Die Datei beschrieb noch Version 2.1.0 vom 10.12.; die Einträge für 4.0.0 bis 4.7.0 (Solar-Farbkonzept, Widgets, Kaltstart-Optimierung, Rechner-Raster) sind ergänzt.
+
 ## [4.7.0] — 13.12.2026
 
 ### Geändert

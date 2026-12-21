@@ -1,4 +1,4 @@
-# Stand Fitness Tracker (VRTX) — 10.12.2026 · 2.1.0
+Stand Fitness Tracker (VRTX) — 21.12.2026 · 4.8.0
 
 ## Läuft
 
@@ -10,6 +10,19 @@
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+- 21.12.2026 — Pflege 4.8.0: Paketname korrigiert (react-example → fitness-tracker), STAND-Datei
+  vom Stand 2.1.0 auf heute gebracht. Keine Logik- oder API-Änderung.
+- 13.12.2026 — 4.7.0: Rechner-Ansicht als Raster aus Schiene und Inhalt, eigenes Heute-Raster
+  (12 Spalten), Fasten-Karte richtet sich nach ihrer Breite. Kaltstart weiter gesenkt
+  (Startpaket 675 → 568 KB, Gerüst sofort sichtbar).
+- 12.12.2026 — 4.6.0: Kaltstart auf dem Handy deutlich kürzer (Startpaket auf ~500 KB gepackt).
+- 11.12.2026 — 4.5.0/4.5.1: Alle Widgets im Stil der Eishockey-Widgets; Fix für den leeren
+  Serien-Chip in der Fasten-Anzeige.
+- 10.12.2026 — 4.0.0 bis 4.2.0: Gestaltungsschicht „Solar" (neues Farbkonzept, hell als
+  Startzustand), drei Homescreen-Widgets 4x1 (Fasten, Heute, Wasser), danach Essen- und
+  Erholungs-Widget mit Barcode-, Foto- und Textschnellerfassung im Fenster.
+
+
 
 - 10.12.2026 — Gestaltung 2.1.0: alle restlichen Seiten auf „Puls" (Plan, Workouts, Statistik,
   Verlauf, Community, Verwaltung, Profil, Körper, Einheit, Coach-Chat). Keine Logik-, API- oder
