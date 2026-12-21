@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+### Technik
+- **API-Server in Module geteilt.** Die ehemals 11.372 Zeilen umfassende server.ts ist auf 443 Zeilen Bootstrap geschrumpft: 17 Routenmodule unter src/lib/server/routes/, gemeinsame Helfer in serverIntervals.ts, serverGarminSettings.ts und serverGarmin.ts, Hintergrund-Timer in serverTimers.ts. Keine Verhaltensänderung: Route-Gardist (175 Routen), Selbsttest-Suite, Frontend- und Server-Build bleiben grün.
+
 ## [4.9.0] — 21.12.2026
 
 Erster Bauabschnitt des Redesign-Programms (Phase 0: Fundament). Kein neues Bedienelement, aber vier echte Fehlerkorrekturen und eine technische Basis, auf der die folgenden Phasen sicher aufbauen.

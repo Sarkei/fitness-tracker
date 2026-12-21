@@ -10,6 +10,7 @@ Stand Fitness Tracker (VRTX) — 21.12.2026 · 4.9.0
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+- 21.12.2026 — Phase 0 Teil 2: API-Serverschnitt abgeschlossen. 17 Routenmodule unter src/lib/server/routes/, Helfer in serverIntervals.ts, serverGarminSettings.ts und serverGarmin.ts, Hintergrund-Timer in serverTimers.ts; server.ts nur noch Bootstrap (443 Zeilen, zuvor 11.372). Route-Gardist 175 Routen gruen, Suite und Builds gruen. Offen aus Phase 0: Riesendateien (CoachOnboarding, mealAiShared, AdminPage, ProfilePage) und lebendiger Route-Smoke-Test.
 - 21.12.2026 — Phase 0 Teil 1 (4.9.0): vier known-red-Selbsttests behoben (Körpergewichts-Erkennung, Huhn-Synonym, Ketten-Fehltreffer, Streak-Referenztag), TypeScript strict aktiviert, i18n-Schlüssel in 21 Domänendateien geteilt, server.ts um Konfiguration/Mapper/Auth (serverFoundation) erleichtert, Route-Guard-Selbsttest in Suite und CI, dangerouslySetInnerHTML entfernt. Redesign-Programm läuft; nächste Schritte sind der weitere Serverschnitt und Phase 1 (Token auf httpOnly-Cookie, DSGVO-Texte).
 - 21.12.2026 — Pflege 4.8.0: Paketname korrigiert (react-example → fitness-tracker), STAND-Datei
   vom Stand 2.1.0 auf heute gebracht. Keine Logik- oder API-Änderung.
