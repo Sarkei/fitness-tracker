@@ -1,181 +1,34 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Abschnitt, Badge, Feld, Karte, Kennzahl, Knopf, Leer, Pille, Schalter, Seitenkopf, Sheet, Skelett, Zeile } from '@/src/components/kit/kit';
 import { useAuth } from '@/src/lib/AuthContext';
-import {
-  Activity,
-  ArrowDownRight,
-  ArrowUpRight,
-  Bell,
-  Camera,
-  ChevronRight,
-  Database,
-  Download,
-  FileText,
-  Image,
-  KeyRound,
-  Languages,
-  LogOut,
-  Moon,
-  Palette,
-  Plug,
-  Plus,
-  Sun,
-  Target,
-  Trash2,
-  User,
-  X,
-} from 'lucide-react';
-import { useWorkouts } from '@/src/lib/useWorkouts';
-import { useNutrition } from '@/src/lib/useNutrition';
-import { generatePeriodFitnessReport, allowedReportRangeKeys, type ReportRangeKey } from '@/src/lib/periodReport';
 import { api } from '@/src/lib/api';
+import { buildExportBundle, downloadCsvExport, downloadJsonExport } from '@/src/lib/dataExport';
 import { formatUserError } from '@/src/lib/formatUserError';
+import { useI18n } from '@/src/lib/i18n';
+import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { ReportRangeKey, allowedReportRangeKeys, generatePeriodFitnessReport } from '@/src/lib/periodReport';
+import { persistTheme } from '@/src/lib/themePreference';
+import { useNutrition } from '@/src/lib/useNutrition';
 import type { Post } from '@/src/lib/useSocial';
-import ReportHistoryView from './ReportHistoryView';
-import MealplannerConnect from './MealplannerConnect';
-import SyncKarte from './SyncKarte';
-import GarminLogin from './GarminLogin';
-import {
-  Abschnitt,
-  Badge,
-  Feld,
-  Karte,
-  Kennzahl,
-  Knopf,
-  Leer,
-  Pille,
-  Schalter,
-  Seitenkopf,
-  Sheet,
-  Skelett,
-  Zeile,
-} from '@/src/components/kit/kit';
+import { useWorkouts } from '@/src/lib/useWorkouts';
+import { resolveUserNameFields, validateNameParts } from '@/src/lib/userName';
 import { format } from 'date-fns';
 import { de as dfDe, enUS as dfEnUS } from 'date-fns/locale';
-import { useI18n } from '@/src/lib/i18n';
-import { buildExportBundle, downloadCsvExport, downloadJsonExport } from '@/src/lib/dataExport';
-import { persistTheme } from '@/src/lib/themePreference';
-import { resolveUserNameFields, validateNameParts } from '@/src/lib/userName';
-import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
+import { Activity, ArrowDownRight, ArrowUpRight, Bell, Camera, ChevronRight, Database, Download, FileText, Image, KeyRound, Languages, LogOut, Moon, Palette, Plug, Plus, Sun, Target, Trash2, User, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { PROTOCOL_TON, calcProtocolCalories, calcTDEE, deriveProtocol } from './profileRechner';
+import { ABSCHNITT, FehlerZeile, KartenTitel, SPRUNGZIELE } from './profileUi';
+
+import SyncKarte from './SyncKarte';
+import ReportHistoryView from './ReportHistoryView';
+import MealplannerConnect from './MealplannerConnect';
+import GarminLogin from './GarminLogin';
 import PushKarte from './PushKarte';
 import UpdateKarte from './UpdateKarte';
 import WidgetKarte from './WidgetKarte';
 import FastingSettings from './FastingSettings';
 
-/* Sprungmarken: die Seite ist lang, aber niemand soll suchen müssen. */
-const SPRUNGZIELE = [
-  { id: 'profil-konto', label: 'Konto' },
-  { id: 'profil-ziele', label: 'Ziele' },
-  { id: 'profil-koerper', label: 'Körper' },
-  { id: 'profil-geraete', label: 'Geräte' },
-  { id: 'profil-app', label: 'App' },
-  { id: 'profil-daten', label: 'Daten' },
-] as const;
-
-/** Gemeinsames Maß der Abschnitte (Abstand nach oben, wenn angesprungen wird). */
-const ABSCHNITT = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  gap: 10,
-  minWidth: 0,
-  scrollMarginTop: 84,
-};
-
-// ─── TDEE Calculator (Mifflin-St-Jeor) ───────────────────────────────────────
-
-const ACTIVITY_MULTIPLIERS: Record<string, number> = {
-  sedentary: 1.2,
-  light: 1.375,
-  moderate: 1.55,
-  active: 1.725,
-  very_active: 1.9,
-};
-
-function calcTDEE(weight: number, height: number, age: number, gender: string, activity: string): number {
-  const bmr =
-    gender === 'female'
-      ? 10 * weight + 6.25 * height - 5 * age - 161
-      : 10 * weight + 6.25 * height - 5 * age + 5;
-  return Math.round(bmr * (ACTIVITY_MULTIPLIERS[activity] ?? 1.55));
-}
-
-function calcProtocolCalories(
-  tdee: number,
-  protocol: 'lose' | 'maintain' | 'gain'
-): number {
-  if (protocol === 'lose') return Math.max(1200, tdee - 500);
-  if (protocol === 'gain') return tdee + 300;
-  return tdee;
-}
-
-function deriveProtocol(
-  currentWeight: number | undefined,
-  targetWeight: number | null | undefined
-): 'lose' | 'maintain' | 'gain' {
-  if (!targetWeight || !currentWeight) return 'maintain';
-  if (targetWeight < currentWeight - 0.5) return 'lose';
-  if (targetWeight > currentWeight + 0.5) return 'gain';
-  return 'maintain';
-}
-
-/*
- * Ton je Protokoll — als CSS-Variable, nicht als Tailwind-Farbklasse. Sonst
- * waere „abnehmen" orange und „aufbauen" gruen nur im Hellmodus lesbar.
- */
-const PROTOCOL_TON: Record<'lose' | 'maintain' | 'gain', string> = {
-  lose: 'var(--warn)',
-  maintain: 'var(--accent)',
-  gain: 'var(--success)',
-};
-
-/** Kleine Ueberschrift innerhalb einer Karte (feiner als ein Abschnitt). */
-function KartenTitel({ children, neben }: { children: string; neben?: string }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-      <p
-        style={{
-          margin: 0,
-          fontSize: 11,
-          fontWeight: 650,
-          letterSpacing: '.07em',
-          textTransform: 'uppercase',
-          color: 'var(--muted)',
-        }}
-      >
-        {children}
-      </p>
-      {neben ? <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{neben}</span> : null}
-    </div>
-  );
-}
-
-/** Fehlerzeile im Klartext — nie nur ueber Farbe, immer mit Text. */
-function FehlerZeile({ text }: { text: string }) {
-  return (
-    <p
-      role="alert"
-      style={{
-        margin: 0,
-        display: 'flex',
-        alignItems: 'flex-start',
-        gap: 8,
-        fontSize: 12.5,
-        lineHeight: 1.5,
-        color: 'var(--danger)',
-      }}
-    >
-      <Badge ton="schlecht">!</Badge>
-      <span style={{ minWidth: 0 }}>{text}</span>
-    </p>
-  );
-}
-
-// ─── Component ────────────────────────────────────────────────────────────────
+/** Profil-Seite; Rechenlogik und UI-Bausteine liegen seit Phase 0 in profileRechner/profileUi. */
 
 export default function ProfilePage() {
   const location = useLocation();
