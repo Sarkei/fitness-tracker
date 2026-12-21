@@ -2506,6 +2506,39 @@ ${JSON.stringify(userCtx, null, 2)}
     }
   });
 
+  /** Zeitplaene des Nutzers auflisten. */
+  app.get('/api/coach/schedules', requireAuth, async (req: AuthRequest, res) => {
+    const rows = await pool.query(
+      'SELECT * FROM coach_schedules WHERE user_id=$1 ORDER BY created_at DESC',
+      [req.userId],
+    );
+    res.json(rows.rows);
+  });
+
+  /** Zeitplan pausieren/fortsetzen oder loeschen. */
+  app.patch('/api/coach/schedules/:id', requireAuth, async (req: AuthRequest, res) => {
+    const aktiv = req.body?.active;
+    if (typeof aktiv !== 'boolean') {
+      res.status(400).json({ error: 'Feld "active" (true/false) fehlt.' });
+      return;
+    }
+    await pool.query('UPDATE coach_schedules SET active=$2 WHERE id=$1 AND user_id=$3', [
+      Number(req.params.id),
+      aktiv,
+      req.userId,
+    ]);
+    res.json({ ok: true });
+  });
+
+  app.delete('/api/coach/schedules/:id', requireAuth, async (req: AuthRequest, res) => {
+    await pool.query('DELETE FROM coach_schedules WHERE id=$1 AND user_id=$2', [
+      Number(req.params.id),
+      req.userId,
+    ]);
+    res.json({ ok: true });
+  });
+
+
   // ── Intervals.icu: Garmin-Daten fuer den Coach ────────────────────────────
   /**
    * Mealplanner-Verbindung.
