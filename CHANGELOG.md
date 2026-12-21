@@ -6,6 +6,24 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 
 ## [Unveröffentlicht]
 
+### Sicherheit
+- **Sitzungstoken im httpOnly-Cookie.** Das JWT lag im localStorage (fuer JavaScript und damit XSS lesbar); es liegt jetzt als httpOnly-SameSite-Lax-Cookie (7 Tage). Bearer-Header bleibt als Rueckfallebene (Migration alter Sitzungen, Nicht-Browser-Clients), eine Swap-Route tauscht alte Tokens beim Start gegen den Cookie. Schreibende Cookie-Anfragen muessen vom eigenen Host stammen (CSRF-Ursprungspruefung); Logout loescht den Cookie serverseitig.
+- **Admin-Sitzung mit Zeitlimit und optionaler Zwei-Faktor-Anmeldung.** Dauerhafte Basic-Zugangsdaten in sessionStorage entfallen; die Sitzung ist ein 2-Stunden-Cookie, Basic bleibt Uebergangsebene. Wird ADMIN_TOTP_SECRET (Base32) gesetzt, verlangt der Admin-Login zusaetzlich einen Authenticator-Code (RFC 6238, ohne Zusatzpaket).
+- **Rate-Limits auf exponierten Routen.** KI-Routen 20 je 5 Minuten, Garmin-Login 5 je 15 Minuten (Scraping-Schutz), Garmin-Sync 10 je 5 Minuten, Health- und Mealplanner-Webhook 60 je 5 Minuten, Admin-Login 10 je 15 Minuten, Demo-Login 10 je Stunde, Datenexport 5 je Stunde. trust proxy stellt die echte Client-IP hinter dem Proxy bereit.
+- **84 async-Handler abgesichert.** Express 4 reicht abgelehnte Promises nicht weiter; betroffene Anfragen blieben endlos haengen. Ein AST-Codemod rahmt alle ungeschuetzten Handler mit einem asyncRoute-Fehlerbild (Log + 500).
+
+### DSGVO
+- **Impressum und Datenschutzerklaerung** als oeffentliche Seiten (/impressum, /datenschutz), verlinkt von Anmelde- und Profilseite. Anschrift im Impressum noch als Platzhalter markiert.
+- **Einwilligung fuer Gesundheitsdaten (Art. 9).** Die Registrierung verlangt ausdrueckliche Einwilligung in die Verarbeitung von Gesundheits- und Fitnessdaten; Zeitpunkt und Version werden protokolliert.
+- **Vollstaendiger Datenexport (Art. 20).** GET /api/auth/export liefert alle Tabellen mit user_id-Spalte als JSON-Download (automatisch ermittelt, Schema-aenderungen wandern mit); Passwort-Hashes und verschluesselte Garmin-Zugangsdaten werden redigiert. In der App als dritter Export-Knopf neben JSON/CSV-Teilexport.
+
+### Behoben
+- **Server-Bundle-Build scheiterte unbemerkt.** Vier Seiteneffekt-Importe mit falscher Relativtiefe nach der envBootstrap-Umstrukturierung; tsc uebersieht Seiteneffekt-Importe auf nicht existierende Module (blind nachgewiesen), deshalb laeuft build:server jetzt in der lokalen Suite und in der CI.
+- **Vier Create-Routen ohne Fehlerbehandlung** (POST /api/posts, /api/workouts, /api/workout-templates, /api/meal-templates) liessen Anfragen bei ungueltigem Body endlos haengen.
+
+### Technik
+- **Lebendiger Route-Smoke-Test.** scripts/route-smoke-selftest.ts startet den echten Server gegen eine frische Test-Postgres und treibt alle Routen der Goldliste in drei Phasen (ohne Token, mit Session-Cookie, Admin/Basic); npm-Skript test:route-smoke und eigener CI-Job mit Postgres-Service. Verifiziert Cookie-Ausstellung, Bearer-Rueckfallebene, CSRF-Abweisung und Cookie-Loeschung beim Logout.
+
 - **Riesendateien geteilt.** mealAiShared.ts (2.510 Zeilen, 124 Deklarationen) liegt als neun Domaenendateien unter src/lib/mealAi/ (Types, Text, Json, Ranking, Off, Ingredients, Decompose, Queries, Proposals); die Importeure nutzen weiterhin den Barrel. CoachOnboarding.tsx, AdminPage.tsx und ProfilePage.tsx um Typen-, Logik-, UI- und Panel-Module entlastet. Partition je Datei per AST-Abhaengigkeitsanalyse, azyklisch verifiziert; Suite, Frontend- und Server-Build gruen.
 ### Technik
 - **API-Server in Module geteilt.** Die ehemals 11.372 Zeilen umfassende server.ts ist auf 443 Zeilen Bootstrap geschrumpft: 17 Routenmodule unter src/lib/server/routes/, gemeinsame Helfer in serverIntervals.ts, serverGarminSettings.ts und serverGarmin.ts, Hintergrund-Timer in serverTimers.ts. Keine Verhaltensänderung: Route-Gardist (175 Routen), Selbsttest-Suite, Frontend- und Server-Build bleiben grün.

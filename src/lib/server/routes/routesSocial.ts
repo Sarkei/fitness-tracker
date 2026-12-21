@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -222,13 +223,13 @@ import type { Express } from "express";
  * Route-Gardist prueft diese Routen mit.
  */
 export function registerSocialRoutes(app: Express): void {
-  app.get("/api/profile", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/profile", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query("SELECT * FROM users WHERE id=$1", [req.userId]);
     if (!result.rows.length) { res.status(404).json({ error: "Not found" }); return; }
     res.json(mapUser(result.rows[0]));
-  });
+  }));
 
-  app.patch("/api/profile", requireAuth, async (req: AuthRequest, res) => {
+  app.patch("/api/profile", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -355,10 +356,10 @@ export function registerSocialRoutes(app: Express): void {
     } finally {
       client.release();
     }
-  });
+  }));
 
   // ── User lookup (for social) ───────────────────────────────────────────────
-  app.get("/api/users/:id", requireAuth, async (req, res) => {
+  app.get("/api/users/:id", requireAuth, asyncRoute(async (req, res) => {
     const result = await pool.query(
       "SELECT id, display_name, name, photo_url FROM users WHERE id=$1",
       [req.params.id]
@@ -366,9 +367,9 @@ export function registerSocialRoutes(app: Express): void {
     if (!result.rows.length) { res.status(404).json({ error: "Not found" }); return; }
     const u = result.rows[0];
     res.json({ uid: u.id.toString(), displayName: u.display_name || u.name, photoURL: u.photo_url || "" });
-  });
+  }));
 
-  app.get("/api/users/:id/social", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/users/:id/social", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const uid = parseInt(req.params.id, 10);
     if (Number.isNaN(uid)) { res.status(400).json({ error: "invalid id" }); return; }
     const [followers, following, rel] = await Promise.all([
@@ -381,9 +382,9 @@ export function registerSocialRoutes(app: Express): void {
       following: following.rows[0]?.c ?? 0,
       youFollow: rel.rows.length > 0,
     });
-  });
+  }));
 
-  app.post("/api/users/:id/follow", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/users/:id/follow", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const target = parseInt(req.params.id, 10);
     if (Number.isNaN(target) || target === req.userId) { res.status(400).json({ error: "invalid" }); return; }
     await pool.query(
@@ -391,15 +392,15 @@ export function registerSocialRoutes(app: Express): void {
       [req.userId, target]
     );
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/users/:id/follow", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/users/:id/follow", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const target = parseInt(req.params.id, 10);
     await pool.query(`DELETE FROM user_follows WHERE follower_id=$1 AND following_id=$2`, [req.userId, target]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.post("/api/users/:id/block", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/users/:id/block", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const target = parseInt(req.params.id, 10);
     if (Number.isNaN(target) || target === req.userId) {
       res.status(400).json({ error: "invalid" });
@@ -412,24 +413,24 @@ export function registerSocialRoutes(app: Express): void {
     await pool.query(`DELETE FROM user_follows WHERE follower_id=$1 AND following_id=$2`, [req.userId, target]);
     await pool.query(`DELETE FROM user_follows WHERE follower_id=$1 AND following_id=$2`, [target, req.userId]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/users/:id/block", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/users/:id/block", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const target = parseInt(req.params.id, 10);
     await pool.query(`DELETE FROM user_blocks WHERE blocker_id=$1 AND blocked_id=$2`, [req.userId, target]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.get("/api/users/:id/block", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/users/:id/block", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const target = parseInt(req.params.id, 10);
     const row = await pool.query(
       `SELECT 1 FROM user_blocks WHERE blocker_id=$1 AND blocked_id=$2`,
       [req.userId, target],
     );
     res.json({ youBlocked: row.rows.length > 0 });
-  });
+  }));
 
-  app.get("/api/users/:id/posts", requireAuth, async (req, res) => {
+  app.get("/api/users/:id/posts", requireAuth, asyncRoute(async (req, res) => {
     const uid = parseInt(req.params.id, 10);
     const result = await pool.query(
       `SELECT p.*, u.display_name AS user_name, u.name AS user_name_fallback, u.photo_url AS user_photo
@@ -438,9 +439,9 @@ export function registerSocialRoutes(app: Express): void {
       [uid]
     );
     res.json(result.rows.map((r) => ({ ...mapPost(r), userName: r.user_name || r.user_name_fallback || "" })));
-  });
+  }));
 
-  app.get("/api/posts/liked", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/posts/liked", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query(
       `SELECT p.*, u.display_name AS user_name, u.name AS user_name_fallback, u.photo_url AS user_photo
        FROM posts p JOIN users u ON u.id=p.user_id
@@ -448,9 +449,9 @@ export function registerSocialRoutes(app: Express): void {
       [req.userId]
     );
     res.json(result.rows.map((r) => ({ ...mapPost(r), userName: r.user_name || r.user_name_fallback || "" })));
-  });
+  }));
 
-  app.get("/api/messages/inbox", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/messages/inbox", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query(
       `WITH partners AS (
          SELECT DISTINCT CASE WHEN sender_id=$1 THEN recipient_id ELSE sender_id END AS oid
@@ -476,9 +477,9 @@ export function registerSocialRoutes(app: Express): void {
         lastAt: r.last_at,
       }))
     );
-  });
+  }));
 
-  app.get("/api/messages/thread/:userId", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/messages/thread/:userId", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const other = parseInt(req.params.userId, 10);
     const result = await pool.query(
       `SELECT id, sender_id, recipient_id, body, created_at FROM direct_messages
@@ -495,9 +496,9 @@ export function registerSocialRoutes(app: Express): void {
         createdAt: r.created_at,
       }))
     );
-  });
+  }));
 
-  app.post("/api/messages", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/messages", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { recipientId, body } = req.body as { recipientId?: string; body?: string };
     const rid = parseInt(String(recipientId || ""), 10);
     const text = (body || "").trim().slice(0, 4000);
@@ -510,7 +511,7 @@ export function registerSocialRoutes(app: Express): void {
       [req.userId, rid, text]
     );
     res.json({ id: ins.rows[0].id, createdAt: ins.rows[0].created_at });
-  });
+  }));
 
   // ── Workouts ──────────────────────────────────────────────────────────────
 }

@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -240,10 +241,10 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/coach/chat", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/coach/chat", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query("DELETE FROM coach_chat_messages WHERE user_id=$1", [req.userId]);
     res.json({ ok: true });
-  });
+  }));
 
   app.post("/api/coach/chat", requireAuth, async (req: AuthRequest, res) => {
     try {

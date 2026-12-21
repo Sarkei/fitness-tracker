@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -329,7 +330,7 @@ export function registerSystemRoutes(app: Express): void {
     });
   });
 
-  app.get("/api/foods/barcode/:code", requireAuth, async (req, res) => {
+  app.get("/api/foods/barcode/:code", requireAuth, asyncRoute(async (req, res) => {
     const code = String(req.params.code ?? "").replace(/\D/g, "");
     if (code.length < 8 || code.length > 14) {
       res.status(400).json({ error: "invalid-barcode" });
@@ -361,6 +362,6 @@ export function registerSystemRoutes(app: Express): void {
           : "off-fetch-failed";
       res.status(502).json({ error: code });
     }
-  });
+  }));
 
 }

@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -935,7 +936,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
     }
   });
 
-  app.get("/api/coach/plans", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/coach/plans", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const uiLocale = await getUserUiLocale(req.userId!);
     const plans = await pool.query(
       `SELECT p.*,
@@ -963,9 +964,9 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
       }),
     );
     res.json(rows);
-  });
+  }));
 
-  app.get("/api/coach/plans/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/coach/plans/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const uiLocale = await getUserUiLocale(req.userId!);
     const plan = await pool.query("SELECT * FROM coach_plans WHERE id=$1 AND user_id=$2", [req.params.id, req.userId]);
     if (!plan.rows.length) { res.status(404).json({ error: "Not found" }); return; }
@@ -985,7 +986,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
           )
         : schedules.rows;
     res.json({ ...plan.rows[0], schedules: hydratedSchedules, reports: reports.rows });
-  });
+  }));
 
   const setCoachGenerationPhase = async (planId: string, phase: string) => {
     await pool.query(
@@ -994,7 +995,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
     );
   };
 
-  app.get("/api/coach/plans/:id/generation", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/coach/plans/:id/generation", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const plan = await pool.query(
       "SELECT generation_status, generation_error, generation_phase FROM coach_plans WHERE id=$1 AND user_id=$2",
       [req.params.id, req.userId],
@@ -1025,7 +1026,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
       );
     }
     res.json({ status, phase, error: plan.rows[0].generation_error ?? null });
-  });
+  }));
 
   app.post("/api/coach/plans/:id/cancel-generation", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -1307,14 +1308,14 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
     }
   });
 
-  app.patch("/api/coach/plans/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.patch("/api/coach/plans/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { status } = req.body as { status: string };
     await pool.query(
       "UPDATE coach_plans SET status=$2, updated_at=NOW() WHERE id=$1 AND user_id=$3",
       [req.params.id, status, req.userId]
     );
     res.json({ ok: true });
-  });
+  }));
 
   app.delete("/api/coach/plans/:id", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -1404,7 +1405,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
     }
   });
 
-  app.post("/api/coach/plans/:id/next-week", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/coach/plans/:id/next-week", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const t0 = Date.now();
     try {
       if (!resolveAiCapabilities().enabled) {
@@ -1531,7 +1532,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
       console.error("next-week error:", err);
       res.status(500).json({ error: err.message || "Failed to generate next week" });
     }
-  });
+  }));
 
   app.get("/api/coach/plans/:id/week-facts", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -1580,7 +1581,7 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
     }
   });
 
-  app.post("/api/coach/plans/:id/weekly-report", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/coach/plans/:id/weekly-report", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const t0 = Date.now();
     try {
       if (!resolveAiCapabilities().enabled) {
@@ -1676,11 +1677,11 @@ COMPARISON WITH WEEK ${plan.current_week - 1}:
       console.error("weekly-report error:", err);
       res.status(500).json({ error: err.message || "Failed to generate report" });
     }
-  });
+  }));
 
   const coachE2eMockEnabled = () => process.env.COACH_E2E_MOCK === "1";
 
-  app.post("/api/coach/plans/:id/refine-schedule", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/coach/plans/:id/refine-schedule", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const t0 = Date.now();
     try {
       const { previousValid, userRefinement, weekNumber, refineScope, day } = req.body as {
@@ -1857,7 +1858,7 @@ ${JSON.stringify(userCtx, null, 2)}
       console.error("refine-schedule error:", err);
       res.status(500).json({ error: err.message || "Failed to refine" });
     }
-  });
+  }));
 
   app.patch("/api/coach/plans/:id/session-links", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -2507,16 +2508,16 @@ ${JSON.stringify(userCtx, null, 2)}
   });
 
   /** Zeitplaene des Nutzers auflisten. */
-  app.get('/api/coach/schedules', requireAuth, async (req: AuthRequest, res) => {
+  app.get('/api/coach/schedules', requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const rows = await pool.query(
       'SELECT * FROM coach_schedules WHERE user_id=$1 ORDER BY created_at DESC',
       [req.userId],
     );
     res.json(rows.rows);
-  });
+  }));
 
   /** Zeitplan pausieren/fortsetzen oder loeschen. */
-  app.patch('/api/coach/schedules/:id', requireAuth, async (req: AuthRequest, res) => {
+  app.patch('/api/coach/schedules/:id', requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const aktiv = req.body?.active;
     if (typeof aktiv !== 'boolean') {
       res.status(400).json({ error: 'Feld "active" (true/false) fehlt.' });
@@ -2528,15 +2529,15 @@ ${JSON.stringify(userCtx, null, 2)}
       req.userId,
     ]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete('/api/coach/schedules/:id', requireAuth, async (req: AuthRequest, res) => {
+  app.delete('/api/coach/schedules/:id', requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query('DELETE FROM coach_schedules WHERE id=$1 AND user_id=$2', [
       Number(req.params.id),
       req.userId,
     ]);
     res.json({ ok: true });
-  });
+  }));
 
 
   // ── Intervals.icu: Garmin-Daten fuer den Coach ────────────────────────────

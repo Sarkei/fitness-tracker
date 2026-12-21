@@ -258,14 +258,22 @@ export function adminUserNames(u: AdminUser): { firstName: string; lastName: str
   });
 }
 
-export function makeBasicAuth(user: string, pass: string) {
-  return 'Basic ' + btoa(`${user}:${pass}`);
+/**
+ * Header fuer Admin-Anfragen. Seit Phase 1 laeuft die Sitzung ueber ein
+ * httpOnly-Cookie ('cookie'-Marker); der Authorization-Header bleibt nur
+ * fuer Uebergangs-/Skriptfaelle.
+ */
+export function adminAuthHeaders(auth: string): Record<string, string> {
+  if (auth === 'cookie') return {};
+  return { Authorization: auth };
 }
 
 export function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
   const { t } = useI18n();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [totp, setTotp] = useState('');
+  const [totpRequired, setTotpRequired] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -277,12 +285,20 @@ export function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
+        credentials: 'same-origin',
+        body: JSON.stringify({ username, password, totp }),
       });
       if (res.ok) {
-        onLogin(makeBasicAuth(username, password));
+        // Sitzung liegt im httpOnly-Cookie; Marker nur fuer den UI-Zustand.
+        onLogin('cookie');
       } else {
-        setError(t('admin.login.badCreds'));
+        const body = (await res.json().catch(() => ({ error: '' }))) as { error?: string };
+        if (body.error === 'totp-required') {
+          setTotpRequired(true);
+          setError(t('admin.login.totpRequired'));
+        } else {
+          setError(t('admin.login.badCreds'));
+        }
       }
     } catch {
       setError(t('admin.login.noServer'));
@@ -341,6 +357,26 @@ export function AdminLogin({ onLogin }: { onLogin: (auth: string) => void }) {
               autoComplete="current-password"
               erforderlich
             />
+
+            {totpRequired ? (
+              <div>
+                <label className="p-feld-label" htmlFor="admin-totp">
+                  {t('admin.login.totp')}
+                </label>
+                <input
+                  id="admin-totp"
+                  className="p-feld"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={6}
+                  value={totp}
+                  onChange={(e) => setTotp(e.target.value)}
+                  autoComplete="one-time-code"
+                  required
+                />
+              </div>
+            ) : null}
 
             {error ? (
               <p style={meldung('fehler')} role="alert">

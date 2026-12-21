@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -223,7 +224,7 @@ import { pushWorkoutToIntervals, removeWorkoutFromIntervals } from "../serverInt
  * Route-Gardist prueft diese Routen mit.
  */
 export function registerWorkoutsRoutes(app: Express): void {
-  app.get("/api/workouts", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/workouts", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query(
       "SELECT * FROM workouts WHERE user_id=$1 ORDER BY date DESC, created_at DESC",
       [req.userId]
@@ -270,7 +271,7 @@ export function registerWorkoutsRoutes(app: Express): void {
     }
 
     res.json([...eigene, ...garmin]);
-  });
+  }));
 
   /**
    * Prüft, ob eine Übung in der ExerciseDB existiert.
@@ -570,7 +571,7 @@ function uebersetzeDeutschenNamen(name: string): string | null {
     }
   });
 
-  app.put("/api/workouts/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.put("/api/workouts/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { name, duration, caloriesBurned, exercises, notes, shared, sessionRpe } = req.body;
     await pool.query(
       `UPDATE workouts SET name=$2,duration=$3,calories_burned=$4,exercises=$5,notes=$6,shared=$7,session_rpe=$8,updated_at=NOW()
@@ -596,9 +597,9 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       console.warn("[intervals] Workout-Update:", e);
     }
     res.json({ ok: true, intervals });
-  });
+  }));
 
-  app.delete("/api/workouts/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/workouts/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     // Vor dem Löschen den Intervals-Termin entfernen, sonst bleibt er auf der Uhr stehen.
     let intervals: unknown = null;
     try {
@@ -614,18 +615,18 @@ function uebersetzeDeutschenNamen(name: string): string | null {
     }
     await pool.query("DELETE FROM workouts WHERE id=$1 AND user_id=$2", [req.params.id, req.userId]);
     res.json({ ok: true, intervals });
-  });
+  }));
 
-  app.get("/api/workout-session-draft", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/workout-session-draft", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const cur = await pool.query("SELECT profile_extras FROM users WHERE id=$1", [req.userId]);
     const extras =
       typeof cur.rows[0]?.profile_extras === "string"
         ? JSON.parse(cur.rows[0].profile_extras || "{}")
         : cur.rows[0]?.profile_extras || {};
     res.json(extras.workoutSessionDraft ?? null);
-  });
+  }));
 
-  app.put("/api/workout-session-draft", requireAuth, async (req: AuthRequest, res) => {
+  app.put("/api/workout-session-draft", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const cur = await pool.query("SELECT profile_extras FROM users WHERE id=$1", [req.userId]);
     const prev =
       typeof cur.rows[0]?.profile_extras === "string"
@@ -637,9 +638,9 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       JSON.stringify(merged),
     ]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/workout-session-draft", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/workout-session-draft", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const cur = await pool.query("SELECT profile_extras FROM users WHERE id=$1", [req.userId]);
     const prev =
       typeof cur.rows[0]?.profile_extras === "string"
@@ -651,9 +652,9 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       JSON.stringify(rest),
     ]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.get("/api/workout-session-draft/recoverable", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/workout-session-draft/recoverable", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const cur = await pool.query("SELECT profile_extras FROM users WHERE id=$1", [req.userId]);
     const extras =
       typeof cur.rows[0]?.profile_extras === "string"
@@ -678,9 +679,9 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       completedSetCount: recovery.completedSetCount,
       isCoachSource: recovery.isCoachSource,
     });
-  });
+  }));
 
-  app.post("/api/workouts/recover-session-draft", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/workouts/recover-session-draft", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const cur = await pool.query("SELECT profile_extras FROM users WHERE id=$1", [req.userId]);
     const prev =
       typeof cur.rows[0]?.profile_extras === "string"
@@ -731,16 +732,16 @@ function uebersetzeDeutschenNamen(name: string): string | null {
       JSON.stringify(rest),
     ]);
     res.json({ id: result.rows[0].id, recovered: true });
-  });
+  }));
 
   // ── Workout Templates ─────────────────────────────────────────────────────
-  app.get("/api/workout-templates", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/workout-templates", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query(
       "SELECT * FROM workout_templates WHERE user_id=$1 ORDER BY created_at DESC",
       [req.userId]
     );
     res.json(result.rows.map(mapTemplate));
-  });
+  }));
 
   app.post("/api/workout-templates", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -756,19 +757,19 @@ function uebersetzeDeutschenNamen(name: string): string | null {
     }
   });
 
-  app.put("/api/workout-templates/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.put("/api/workout-templates/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { name, type, templateMode, exercises, weekPlan } = req.body;
     await pool.query(
       "UPDATE workout_templates SET name=$2,type=$3,template_mode=$4,exercises=$5,week_plan=$6 WHERE id=$1 AND user_id=$7",
       [req.params.id, name, type, templateMode || 'workout', JSON.stringify(exercises || []), weekPlan ? JSON.stringify(weekPlan) : null, req.userId]
     );
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/workout-templates/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/workout-templates/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query("DELETE FROM workout_templates WHERE id=$1 AND user_id=$2", [req.params.id, req.userId]);
     res.json({ ok: true });
-  });
+  }));
 
   // ── Nutrition ─────────────────────────────────────────────────────────────
 }

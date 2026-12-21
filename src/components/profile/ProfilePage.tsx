@@ -15,7 +15,7 @@ import { format } from 'date-fns';
 import { de as dfDe, enUS as dfEnUS } from 'date-fns/locale';
 import { Activity, ArrowDownRight, ArrowUpRight, Bell, Camera, ChevronRight, Database, Download, FileText, Image, KeyRound, Languages, LogOut, Moon, Palette, Plug, Plus, Sun, Target, Trash2, User, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { PROTOCOL_TON, calcProtocolCalories, calcTDEE, deriveProtocol } from './profileRechner';
 import { ABSCHNITT, FehlerZeile, KartenTitel, SPRUNGZIELE } from './profileUi';
 
@@ -82,6 +82,23 @@ export default function ProfilePage() {
   const [pwdMsg, setPwdMsg] = useState('');
   const [pwdBusy, setPwdBusy] = useState(false);
   const [nameSaving, setNameSaving] = useState(false);
+
+  /** Vollstaendiger DSGVO-Datenexport vom Server (alle Tabellen mit user_id, redigiert). */
+  const vollstaendigerExport = async () => {
+    try {
+      const res = await fetch('/api/auth/export', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('export-failed');
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vrtx-datenexport.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      /* Download fehlgeschlagen; ohne weitere Meldung, die Karte bleibt nutzbar. */
+    }
+  };
 
   useMobileOverlaySheet(isAddingWeight || deleteAccountOpen || showCheckIn || zieleOffen || passwortOffen);
 
@@ -856,7 +873,15 @@ export default function ProfilePage() {
             >
               <Download size={16} aria-hidden /> {t('profile.export.csv')}
             </Knopf>
+            <Knopf variante="rand" weit onClick={() => void vollstaendigerExport()}>
+              <Download size={16} aria-hidden /> {t('profile.export.full')}
+            </Knopf>
           </div>
+          <p style={{ margin: '10px 0 0', fontSize: 11.5, color: 'var(--muted)' }}>
+            <Link to="/impressum" style={{ color: 'inherit' }}>{t('auth.imprint')}</Link>
+            <span style={{ margin: '0 6px' }}>·</span>
+            <Link to="/datenschutz" style={{ color: 'inherit' }}>{t('auth.privacy')}</Link>
+          </p>
           <p
             style={{
               margin: '12px 0 0',

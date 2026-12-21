@@ -174,7 +174,6 @@ import path from "path";
 import { fileURLToPath } from "url";
 import pg from "pg";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import type { Ingredient, ProposedDbFood } from "../../../types";
 import { buildDisplayName, resolveUserNameFields, splitNameParts, validateNameParts } from "../../userName";
 import {
@@ -187,12 +186,14 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
   GIT_SHA,
-  JWT_SECRET,
+  clearSessionCookie,
+  issueSessionCookie,
   buildOffFoodResolverForIngredients,
   coachOutputLanguageForLocale,
   createAdminMigrationJob,
@@ -221,6 +222,24 @@ import type { Express } from "express";
  * Routen-Modul routesAuth: aus server.ts extrahiert (Phase 0). Ordnung der Registrierung bleibt in startServer erhalten.
  * Route-Gardist prueft diese Routen mit.
  */
+/**
+ * Zeile fuer den DSGVO-Export redigieren: Passwort-Hash nie ausgeben,
+ * verschluesselte Drittzugangsdaten (Garmin) aus profile_extras entfernen.
+ */
+function redigiereZeile(tab: string, zeile: Record<string, unknown>): Record<string, unknown> {
+  const kopie: Record<string, unknown> = { ...zeile };
+  delete kopie.password_hash;
+  if (tab === "users" && kopie.profile_extras && typeof kopie.profile_extras === "object") {
+    const extras = kopie.profile_extras as Record<string, unknown>;
+    const bereinigt: Record<string, unknown> = {};
+    for (const [schluessel, wert] of Object.entries(extras)) {
+      if (!/cred|pass|token|secret/i.test(schluessel)) bereinigt[schluessel] = wert;
+    }
+    kopie.profile_extras = bereinigt;
+  }
+  return kopie;
+}
+
 export function registerAuthRoutes(app: Express): void {
   const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
@@ -256,10 +275,12 @@ export function registerAuthRoutes(app: Express): void {
   const registerLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5 });
   const forgotLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 3, byBody: true });
   const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10 });
+  const demoLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10 });
+  const exportLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5 });
 
   app.post("/api/auth/register", registerLimiter, async (req, res) => {
     try {
-      const { name, firstName, lastName, email, password, age, gender, themePreference } = req.body as {
+      const { name, firstName, lastName, email, password, age, gender, themePreference, healthDataConsent } = req.body as {
         name?: string;
         firstName?: string;
         lastName?: string;
@@ -268,6 +289,7 @@ export function registerAuthRoutes(app: Express): void {
         age?: number;
         gender?: string;
         themePreference?: string;
+        healthDataConsent?: boolean;
       };
       const themePref =
         themePreference === "light" || themePreference === "dark" ? themePreference : "light";
@@ -289,6 +311,11 @@ export function registerAuthRoutes(app: Express): void {
       const regFirst = first || splitNameParts(displayName).firstName;
       const regLast = last || splitNameParts(displayName).lastName;
 
+      // DSGVO Art. 9: Gesundheitsdaten nur mit ausdruecklicher Einwilligung.
+      if (healthDataConsent !== true) {
+        res.status(400).json({ error: "consent-required" });
+        return;
+      }
       const existing = await pool.query("SELECT id FROM users WHERE email=$1", [email]);
       if (existing.rows.length) { res.status(409).json({ error: "auth/email-already-in-use" }); return; }
 
@@ -300,6 +327,16 @@ export function registerAuthRoutes(app: Express): void {
       );
       const user = result.rows[0];
 
+      // DSGVO: Zeitpunkt und Version der Einwilligung protokollieren.
+      const basisExtras =
+        typeof user.profile_extras === "string"
+          ? JSON.parse(user.profile_extras || "{}")
+          : user.profile_extras ?? {};
+      await pool.query("UPDATE users SET profile_extras=$2 WHERE id=$1", [
+        user.id,
+        JSON.stringify({ ...basisExtras, dsHealthConsentAt: new Date().toISOString(), dsHealthConsentVersion: 1 }),
+      ]);
+
       // Store age + gender in measurements if provided at registration
       if (age || gender) {
         const initialMeasurements = { age: age || null, gender: gender || null };
@@ -310,8 +347,8 @@ export function registerAuthRoutes(app: Express): void {
         user.measurements = initialMeasurements;
       }
 
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
-      res.json({ token, profile: mapUser(user) });
+      issueSessionCookie(res, user.id);
+      res.json({ profile: mapUser(user) });
     } catch (err) {
       console.error("register error:", err);
       res.status(500).json({ error: "Registration failed" });
@@ -451,8 +488,8 @@ export function registerAuthRoutes(app: Express): void {
       if (!user.password_hash) { res.status(401).json({ error: "Use Google sign-in" }); return; }
       const valid = await bcrypt.compare(password, user.password_hash);
       if (!valid) { res.status(401).json({ error: "Invalid credentials" }); return; }
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
-      res.json({ token, profile: mapUser(user) });
+      issueSessionCookie(res, user.id);
+      res.json({ profile: mapUser(user) });
     } catch (err) {
       console.error("login error:", err);
       res.status(500).json({ error: "Login failed" });
@@ -460,7 +497,7 @@ export function registerAuthRoutes(app: Express): void {
   });
 
   /** Demo-Zugang für die Portfolio-Vorschau: nur über demo-*-Domains oder DEMO_LOGIN=1. */
-  app.post("/api/auth/demo", async (req, res) => {
+  app.post("/api/auth/demo", demoLimiter, async (req, res) => {
     try {
       const host = String(req.headers.host ?? "").toLowerCase();
       if (!host.startsWith("demo-") && !host.startsWith("demo.") && process.env.DEMO_LOGIN !== "1") {
@@ -472,8 +509,8 @@ export function registerAuthRoutes(app: Express): void {
       );
       if (!result.rows.length) { res.status(404).json({ error: "Demo ist nicht eingerichtet" }); return; }
       const user = result.rows[0];
-      const token = jwt.sign({ userId: user.id }, JWT_SECRET, { expiresIn: "7d" });
-      res.json({ token, profile: mapUser(user) });
+      issueSessionCookie(res, user.id);
+      res.json({ profile: mapUser(user) });
     } catch (err) {
       console.error("demo login error:", err);
       res.status(500).json({ error: "Demo konnte nicht geladen werden" });
@@ -493,6 +530,7 @@ export function registerAuthRoutes(app: Express): void {
         return;
       }
       await pool.query("DELETE FROM users WHERE id=$1", [req.userId]);
+      clearSessionCookie(res);
       res.json({ ok: true });
     } catch (err) {
       console.error("cancel-registration:", err);
@@ -523,11 +561,70 @@ export function registerAuthRoutes(app: Express): void {
         return;
       }
       await pool.query("DELETE FROM users WHERE id=$1", [req.userId]);
+      clearSessionCookie(res);
       res.json({ ok: true });
     } catch (err) {
       console.error("delete-account:", err);
       res.status(500).json({ error: "delete-failed" });
     }
   });
+
+  /** Migration: altes Bearer-Token aus localStorage gegen httpOnly-Cookie tauschen. */
+  app.post("/api/auth/swap", requireAuth, async (req: AuthRequest, res) => {
+    try {
+      if (!req.userId) {
+        res.status(401).json({ error: "unauthorized" });
+        return;
+      }
+      issueSessionCookie(res, req.userId);
+      res.json({ ok: true });
+    } catch (err) {
+      console.error("swap error:", err);
+      res.status(500).json({ error: "swap-failed" });
+    }
+  });
+
+  /**
+   * Vollstaendiger Datenexport (Art. 20 DSGVO): alle Tabellen mit user_id-Spalte,
+   * automatisch ermittelt, damit der Export mit dem Schema mitwaechst.
+   * Passwort-Hashes und verschluesselte Drittzugangsdaten werden redigiert.
+   */
+  app.get("/api/auth/export", exportLimiter, requireAuth, asyncRoute(async (req: AuthRequest, res) => {
+    try {
+      if (!req.userId) {
+        res.status(401).json({ error: "unauthorized" });
+        return;
+      }
+      const tabellen = await pool.query(
+        "SELECT table_name FROM information_schema.columns WHERE table_schema='public' AND column_name='user_id' AND table_name <> 'password_reset_tokens' ORDER BY table_name"
+      );
+      const daten: Record<string, unknown[]> = {};
+      for (const zeile of tabellen.rows) {
+        const tab = String(zeile.table_name);
+        if (!/^[a-z0-9_]+$/.test(tab)) continue;
+        const ergebnis = await pool.query("SELECT * FROM " + tab + " WHERE user_id=$1", [req.userId]);
+        if (ergebnis.rows.length > 0) {
+          daten[tab] = ergebnis.rows.map((r: Record<string, unknown>) => redigiereZeile(tab, r));
+        }
+      }
+      res.setHeader("Content-Disposition", 'attachment; filename="vrtx-datenexport.json"');
+      res.json({
+        exportiertAm: new Date().toISOString(),
+        app: "VRTX Fitness-Tracker",
+        version: 1,
+        hinweis: "Vollstaendiger Datenexport gemaess Art. 20 DSGVO. Passwort-Hashes und verschluesselte Garmin-Zugangsdaten sind aus Sicherheitsgruenden nicht enthalten.",
+        daten,
+      });
+    } catch (err) {
+      console.error("export error:", err);
+      res.status(500).json({ error: "export-failed" });
+    }
+  }));
+
+  /** Abmelden: ein httpOnly-Cookie kann der Client nicht selbst loeschen. */
+  app.post("/api/auth/logout", asyncRoute(async (req, res) => {
+    clearSessionCookie(res);
+    res.json({ ok: true });
+  }));
 
 }

@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -241,7 +242,7 @@ export function registerExercisesRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/exercises/search", requireAuth, async (req, res) => {
+  app.get("/api/exercises/search", requireAuth, asyncRoute(async (req, res) => {
     if (!isExerciseDbConfigured()) {
       res.status(503).json({ error: "exercisedb-not-configured", exercises: [] });
       return;
@@ -264,9 +265,9 @@ export function registerExercisesRoutes(app: Express): void {
           : "exercisedb-fetch-failed";
       res.status(502).json({ error: code });
     }
-  });
+  }));
 
-  app.get("/api/exercises/similar", requireAuth, async (req, res) => {
+  app.get("/api/exercises/similar", requireAuth, asyncRoute(async (req, res) => {
     if (!isExerciseDbConfigured()) {
       res.status(503).json({ error: "exercisedb-not-configured", exercises: [] });
       return;
@@ -284,9 +285,9 @@ export function registerExercisesRoutes(app: Express): void {
       console.error("ExerciseDB similar:", err);
       res.status(502).json({ error: "exercisedb-fetch-failed" });
     }
-  });
+  }));
 
-  app.get("/api/exercises/media", requireAuth, async (req, res) => {
+  app.get("/api/exercises/media", requireAuth, asyncRoute(async (req, res) => {
     const raw = String(req.query.url ?? "").trim();
     if (!raw) {
       res.status(400).json({ error: "missing-url" });
@@ -325,7 +326,7 @@ export function registerExercisesRoutes(app: Express): void {
       console.error("Exercise media proxy:", err);
       res.status(502).json({ error: "media-proxy-failed" });
     }
-  });
+  }));
 
   /**
    * Übungs-Historie: frühere Sätze zu einer Übung.
@@ -438,7 +439,7 @@ export function registerExercisesRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/exercises/:id", requireAuth, async (req, res) => {
+  app.get("/api/exercises/:id", requireAuth, asyncRoute(async (req, res) => {
     if (!isExerciseDbConfigured()) {
       res.status(503).json({ error: "exercisedb-not-configured" });
       return;
@@ -459,6 +460,6 @@ export function registerExercisesRoutes(app: Express): void {
       console.error("ExerciseDB detail:", err);
       res.status(502).json({ error: "exercisedb-fetch-failed" });
     }
-  });
+  }));
 
 }

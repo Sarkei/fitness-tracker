@@ -173,3 +173,7 @@ put /api/workouts/:id
 use /api/benachrichtigungen
 use /api/push
 use /api/widget
+post /api/auth/logout
+post /api/auth/swap
+get /api/auth/export
+post /api/admin/logout

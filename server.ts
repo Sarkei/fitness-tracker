@@ -244,6 +244,8 @@ import { registerPostsRoutes } from "./src/lib/server/routes/routesPosts";
 
 async function startServer(): Promise<void> {
   const app = express();
+  // Hinter Cloudflare/Nginx: req.ip auf die echte Client-IP legen (Rate-Limiter zaehlen sonst alle Nutzer zusammen).
+  app.set("trust proxy", 1);
   app.use(express.json({ limit: "10mb" }));
 
   /*

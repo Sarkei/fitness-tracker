@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -222,7 +223,7 @@ import type { Express } from "express";
  * Route-Gardist prueft diese Routen mit.
  */
 export function registerFoodsRoutes(app: Express): void {
-  app.get("/api/foods/openfoodfacts/search", requireAuth, async (req, res) => {
+  app.get("/api/foods/openfoodfacts/search", requireAuth, asyncRoute(async (req, res) => {
     const q = String(req.query.q ?? "").trim();
     if (q.length < 2) {
       res.json({ foods: [] });
@@ -240,10 +241,10 @@ export function registerFoodsRoutes(app: Express): void {
           : "off-fetch-failed";
       res.status(502).json({ error: code });
     }
-  });
+  }));
 
   /** App-Lebensmittel speichern (KI/Manuell) — erscheint in der Suche für alle Nutzer. */
-  app.get("/api/foods/catalog/:foodId", requireAuth, async (req, res) => {
+  app.get("/api/foods/catalog/:foodId", requireAuth, asyncRoute(async (req, res) => {
     const foodId = String(req.params.foodId ?? "").trim();
     if (!foodId) {
       res.status(400).json({ error: "invalid-id" });
@@ -260,9 +261,9 @@ export function registerFoodsRoutes(app: Express): void {
       console.error("catalog food by id:", err);
       res.status(502).json({ error: "food-fetch-failed" });
     }
-  });
+  }));
 
-  app.post("/api/foods/app-custom", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/foods/app-custom", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const body = req.body as { draft?: CustomFoodDraft; barcode?: string };
     const draft = body.draft;
     if (!draft?.name?.trim() || !draft.nutrientsPer100g) {
@@ -298,12 +299,12 @@ export function registerFoodsRoutes(app: Express): void {
       console.error("app-custom food insert:", err);
       res.status(500).json({ error: "app-custom-save-failed" });
     }
-  });
+  }));
 
   /** Gestufte Lebensmittel-Suche (OFF + App-DB + Ranking) — eine Quelle für App und KI. */
   registerNutritionRoutes(app, pool, requireAuth);
 
-  app.get("/api/foods/catalog-search", requireAuth, async (req, res) => {
+  app.get("/api/foods/catalog-search", requireAuth, asyncRoute(async (req, res) => {
     const q = String(req.query.q ?? "").trim();
     if (q.length < 2) {
       res.json({ strong: [], similar: [] });
@@ -343,7 +344,7 @@ export function registerFoodsRoutes(app: Express): void {
           : "off-fetch-failed";
       res.status(502).json({ error: code });
     }
-  });
+  }));
 
 
 }

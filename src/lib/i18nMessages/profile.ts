@@ -117,6 +117,7 @@ export const profileMessages: Record<string, { de: string; en: string }> = {
   "profile.export.title": { de: "Daten exportieren", en: "Export data" },
   "profile.export.sub": { de: "Workouts, Ernährung und Profil als JSON oder CSV (zwei Dateien) herunterladen.", en: "Download workouts, nutrition, and profile as JSON or CSV (two files)." },
   "profile.export.json": { de: "Alles als JSON", en: "Full JSON export" },
+  "profile.export.full": { de: "Vollständiger Datenexport (DSGVO, JSON)", en: "Complete data export (GDPR, JSON)" },
   "profile.export.csv": { de: "CSV (Workouts + Ernährung)", en: "CSV (workouts + nutrition)" },
   "profile.privacy.title": { de: "Datenschutz", en: "Privacy" },
   "profile.privacy.body": { de: "Deine Daten (Profil, Workouts, Ernährung) werden auf unseren Servern gespeichert. Du kannst sie jederzeit exportieren oder dein Konto löschen.", en: "Your data (profile, workouts, nutrition) is stored on our servers. You can export it anytime or delete your account." },

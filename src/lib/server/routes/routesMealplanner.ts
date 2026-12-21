@@ -210,6 +210,7 @@ import {
   parseCoachOnboarding,
   pool,
   requireAdmin,
+  rateLimitFenster,
   requireAuth,
   resolveCatalogFoodById,
   type AdminMigrationJob,
@@ -220,6 +221,9 @@ import type { Express } from "express";
 /**
  * Routen-Modul routesMealplanner: aus server.ts extrahiert (Phase 0). Registrierungsreihenfolge bleibt in startServer erhalten.
  */
+/** Oeffentlicher Mealplanner-Webhook: 60 je 5 Minuten je IP. */
+const mealplannerWebhookLimiter = rateLimitFenster({ fensterMs: 5 * 60 * 1000, limit: 60 });
+
 export function registerMealplannerRoutes(app: Express): void {
   app.get("/api/integrations/mealplanner", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -395,7 +399,7 @@ export function registerMealplannerRoutes(app: Express): void {
    * Missbrauch ist begrenzt: die Antwort enthält keine Daten, es wird nur der
    * Wochenplan des betroffenen Codes neu geholt und zwischengespeichert.
    */
-  app.post("/api/integrations/mealplanner/webhook", async (req, res) => {
+  app.post("/api/integrations/mealplanner/webhook", mealplannerWebhookLimiter, async (req, res) => {
     try {
       const code = String((req.body as { code?: string })?.code ?? "").trim();
       if (!code) {

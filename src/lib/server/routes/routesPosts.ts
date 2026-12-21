@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -230,7 +231,7 @@ export function registerPostsRoutes(app: Express): void {
     )`;
 
   // ── Posts ─────────────────────────────────────────────────────────────────
-  app.get("/api/posts", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/posts", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const scope = String(req.query.scope ?? "global");
     const limit = Math.min(100, Math.max(1, parseInt(String(req.query.limit ?? "50"), 10) || 50));
     const viewer = req.userId!;
@@ -257,9 +258,9 @@ export function registerPostsRoutes(app: Express): void {
       );
     }
     res.json(result.rows.map(r => ({ ...mapPost(r), userName: r.user_name || r.user_name_fallback || "" })));
-  });
+  }));
 
-  app.post("/api/posts/:id/report", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/posts/:id/report", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { reason } = req.body as { reason?: string };
     const postId = req.params.id;
     const exists = await pool.query(`SELECT 1 FROM posts WHERE id=$1`, [postId]);
@@ -272,7 +273,7 @@ export function registerPostsRoutes(app: Express): void {
       [postId, req.userId, String(reason ?? "").slice(0, 2000)],
     );
     res.json({ ok: true });
-  });
+  }));
 
   app.post("/api/posts", requireAuth, async (req: AuthRequest, res) => {
     /*
@@ -293,33 +294,33 @@ export function registerPostsRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/posts/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/posts/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query("DELETE FROM posts WHERE id=$1 AND user_id=$2", [req.params.id, req.userId]);
     if (!result.rowCount) {
       res.status(404).json({ error: "Beitrag nicht gefunden oder keine Berechtigung" });
       return;
     }
     res.json({ ok: true });
-  });
+  }));
 
-  app.post("/api/posts/:id/like", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/posts/:id/like", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query(
       "UPDATE posts SET likes=array_append(likes,$2) WHERE id=$1 AND NOT ($2=ANY(likes))",
       [req.params.id, req.userId]
     );
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/posts/:id/like", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/posts/:id/like", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query(
       "UPDATE posts SET likes=array_remove(likes,$2) WHERE id=$1",
       [req.params.id, req.userId]
     );
     res.json({ ok: true });
-  });
+  }));
 
   // ── Comments ──────────────────────────────────────────────────────────────
-  app.get("/api/posts/:id/comments", requireAuth, async (req, res) => {
+  app.get("/api/posts/:id/comments", requireAuth, asyncRoute(async (req, res) => {
     const result = await pool.query(
       `SELECT c.*, u.display_name AS user_name, u.name AS user_name_fallback, u.photo_url AS user_photo
        FROM post_comments c JOIN users u ON u.id=c.user_id
@@ -332,24 +333,24 @@ export function registerPostsRoutes(app: Express): void {
       userPhoto: r.user_photo || "",
       content: r.content, createdAt: r.created_at,
     })));
-  });
+  }));
 
-  app.post("/api/posts/:id/comments", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/posts/:id/comments", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { content } = req.body;
     await pool.query(
       "INSERT INTO post_comments (post_id,user_id,content) VALUES ($1,$2,$3)",
       [req.params.id, req.userId, content]
     );
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/posts/:postId/comments/:commentId", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/posts/:postId/comments/:commentId", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query(
       "DELETE FROM post_comments WHERE id=$1 AND user_id=$2",
       [req.params.commentId, req.userId]
     );
     res.json({ ok: true });
-  });
+  }));
 
   // ── Coach: Mistral helper ─────────────────────────────────────────────────
 

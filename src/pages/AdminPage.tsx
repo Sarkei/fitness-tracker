@@ -5,7 +5,7 @@ import { AlertTriangle, CheckCircle2, Database, KeyRound, Loader2, LogOut, Penci
 import { useCallback, useEffect, useState } from 'react';
 import { AdminUser, AiAreaMeta, AiConfigState, AiModelArea, AnbieterId, BEREICHE, Bereich, DEFAULT_AI_MODELS } from './adminKonfigTypes';
 import { ApiKeyEditor, DataMigrationPanel, ModelConfigPanel } from './adminPanels';
-import { AdminLogin, EditModal, KARTENRASTER, SPALTE, VerwaltungsRahmen, adminUserNames, anbieterName, meldung } from './adminUi';
+import { AdminLogin, EditModal, KARTENRASTER, SPALTE, VerwaltungsRahmen, adminAuthHeaders, adminUserNames, anbieterName, meldung } from './adminUi';
 
 /** Admin-Seite; Typen, UI-Bausteine und Panels liegen seit Phase 0 in adminKonfigTypes/adminUi/adminPanels. */
 
@@ -27,7 +27,7 @@ export default function AdminPage() {
     if (!authHeader) return;
     try {
       const res = await fetch('/api/admin/ai-config', {
-        headers: { Authorization: authHeader },
+        headers: adminAuthHeaders(authHeader),
       });
       if (res.ok) {
         const data = await res.json();
@@ -108,7 +108,7 @@ export default function AdminPage() {
     setError('');
     try {
       const res = await fetch('/api/admin/users', {
-        headers: { Authorization: authHeader },
+        headers: adminAuthHeaders(authHeader),
       });
       if (res.status === 401) {
         setAuthHeader(null);
@@ -145,7 +145,7 @@ export default function AdminPage() {
     try {
       const res = await fetch('/api/admin/ai-config', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(authHeader) },
         body: JSON.stringify({ provider }),
       });
       const data = (await res.json()) as {
@@ -203,6 +203,7 @@ export default function AdminPage() {
   };
 
   const handleLogout = () => {
+    void fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     sessionStorage.removeItem('vrtx_admin_auth');
     setAuthHeader(null);
     setUsers([]);
@@ -213,7 +214,7 @@ export default function AdminPage() {
     try {
       const res = await fetch(`/api/admin/users/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: authHeader },
+        headers: adminAuthHeaders(authHeader),
       });
       if (!res.ok) throw new Error(t('admin.err.delete'));
       setDeleteConfirm(null);
@@ -228,7 +229,7 @@ export default function AdminPage() {
     try {
       const res = await fetch(`/api/admin/users/${id}/suspend`, {
         method: 'POST',
-        headers: { Authorization: authHeader },
+        headers: adminAuthHeaders(authHeader),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || 'Sperren fehlgeschlagen');

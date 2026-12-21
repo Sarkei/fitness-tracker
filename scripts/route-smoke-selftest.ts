@@ -140,7 +140,7 @@ async function warteAufServer(): Promise<void> {
 
 async function anfrage(route: RouteSpec, phase: Phase, token: string): Promise<Probe> {
   const headers: Record<string, string> = { 'content-type': 'application/json' };
-  if (phase === 'auth') headers.authorization = 'Bearer ' + token;
+  if (phase === 'auth') headers.cookie = 'vrtx_session=' + token;
   if (phase === 'admin') {
     headers.authorization = 'Basic ' + Buffer.from(adminUser + ':' + adminPass).toString('base64');
   }
@@ -259,6 +259,7 @@ async function main(): Promise<void> {
       name: 'Route Smoke',
       email: 'route-smoke-' + String(Date.now()) + '@example.test',
       password: 'route-smoke-pass-123',
+      healthDataConsent: true,
     };
     const regRes = await fetch(base + '/api/auth/register', {
       method: 'POST',
@@ -267,8 +268,18 @@ async function main(): Promise<void> {
       signal: AbortSignal.timeout(30000),
     });
     let token = '';
+    const cookieAus = (res: Response): string => {
+      const h = res.headers as unknown as { getSetCookie?: () => string[] };
+      const alle =
+        typeof h.getSetCookie === 'function' ? h.getSetCookie() : [res.headers.get('set-cookie') ?? ''];
+      for (const zeile of alle) {
+        const m = /vrtx_session=([^;]+)/.exec(zeile);
+        if (m) return m[1];
+      }
+      return '';
+    };
     if (regRes.ok) {
-      token = String(((await regRes.json()) as { token?: string }).token ?? '');
+      token = cookieAus(regRes);
     } else if (regRes.status === 409) {
       const loginRes = await fetch(base + '/api/auth/login', {
         method: 'POST',
@@ -277,7 +288,7 @@ async function main(): Promise<void> {
         signal: AbortSignal.timeout(30000),
       });
       if (loginRes.ok) {
-        token = String(((await loginRes.json()) as { token?: string }).token ?? '');
+        token = cookieAus(loginRes);
       }
     }
     if (!token) {
@@ -286,6 +297,55 @@ async function main(): Promise<void> {
       process.exit(1);
     }
     console.log('Route-Smoke: Testnutzer registriert.');
+
+    // Verifikation der Session-Mechanik (harte Pruefungen, Phase 1).
+    // 1) Bearer-Rueckfallebene: eigenes JWT mit JWT_SECRET signiert.
+    const profilRes = await fetch(base + '/api/profile', {
+      headers: { cookie: 'vrtx_session=' + token },
+      signal: AbortSignal.timeout(30000),
+    });
+    const profil = (await profilRes.json()) as { id?: number; uid?: string };
+    const nutzerId = Number(profil.id ?? profil.uid);
+    const jwtMod = (await import('jsonwebtoken')).default;
+    const bearer = jwtMod.sign({ userId: nutzerId }, String(process.env.JWT_SECRET), {
+      expiresIn: '1h',
+    });
+    const bearerRes = await fetch(base + '/api/profile', {
+      headers: { authorization: 'Bearer ' + bearer },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!bearerRes.ok) {
+      fehler.push('Bearer-Rueckfallebene: GET /api/profile mit eigenem JWT -> ' + String(bearerRes.status));
+    } else {
+      console.log('Route-Smoke: Bearer-Rueckfallebene geprueft.');
+    }
+    // 2) CSRF: schreibende Cookie-Anfrage mit fremdem Origin wird abgewiesen.
+    const csrfRes = await fetch(base + '/api/profile', {
+      method: 'PATCH',
+      headers: {
+        'content-type': 'application/json',
+        cookie: 'vrtx_session=' + token,
+        origin: 'https://evil.example',
+      },
+      body: '{}',
+      signal: AbortSignal.timeout(30000),
+    });
+    if (csrfRes.status !== 403) {
+      fehler.push('CSRF-Schutz: PATCH /api/profile mit fremdem Origin -> ' + String(csrfRes.status) + ' statt 403');
+    } else {
+      console.log('Route-Smoke: CSRF-Schutz geprueft.');
+    }
+    // 3) Logout loescht das Cookie (httpOnly geht nicht ueber den Client).
+    const logoutRes = await fetch(base + '/api/auth/logout', {
+      method: 'POST',
+      signal: AbortSignal.timeout(30000),
+    });
+    const logoutCookie = logoutRes.headers.get('set-cookie') ?? '';
+    if (!logoutRes.ok || logoutCookie.indexOf('vrtx_session=;') < 0 || logoutCookie.indexOf('Expires=Thu, 01 Jan 1970') < 0) {
+      fehler.push('Logout-Cookie: Status ' + String(logoutRes.status) + ', Set-Cookie: ' + logoutCookie);
+    } else {
+      console.log('Route-Smoke: Logout loescht Cookie geprueft.');
+    }
 
     const nutzerRouten = routes.filter(
       (r) => !r.path.startsWith('/api/admin/') && !SELBSTZERSTOERER.has(r.path),

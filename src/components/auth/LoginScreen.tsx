@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ArrowLeft, Check, Dumbbell, Eye, EyeOff, Loader2, Moon, Sun } from 'lucide-react';
 import { useAuth } from '@/src/lib/AuthContext';
 import { useI18n } from '@/src/lib/i18n';
@@ -35,6 +36,7 @@ export default function LoginScreen() {
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotMsg, setForgotMsg] = useState('');
   const [forgotDevLink, setForgotDevLink] = useState<string | null>(null);
+  const [gesundheitsEinwilligung, setGesundheitsEinwilligung] = useState(false);
 
   const tabAnmelden = useRef<HTMLButtonElement>(null);
   const tabRegistrieren = useRef<HTMLButtonElement>(null);
@@ -109,9 +111,13 @@ export default function LoginScreen() {
       setAuthError(t('auth.passwordTooWeak'));
       return;
     }
+    if (!gesundheitsEinwilligung) {
+      setAuthError(t('auth.consentRequired'));
+      return;
+    }
     setIsSubmitting(true);
     try {
-      await registerWithEmail(authEmail, authPassword, first, last);
+      await registerWithEmail(authEmail, authPassword, first, last, gesundheitsEinwilligung);
       setAuthEmail('');
       setAuthPassword('');
       setAuthFirstName('');
@@ -500,6 +506,23 @@ export default function LoginScreen() {
                     </div>
                   ) : null}
 
+                  {!isAuthLogin ? (
+                    <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 11.5, lineHeight: 1.5, color: 'var(--muted)', cursor: 'pointer', margin: '12px 0 0' }}>
+                      <input
+                        type="checkbox"
+                        checked={gesundheitsEinwilligung}
+                        onChange={(e) => setGesundheitsEinwilligung(e.target.checked)}
+                        style={{ marginTop: 2 }}
+                      />
+                      <span>
+                        {t('auth.healthConsent')}{' '}
+                        <Link to="/datenschutz" style={{ color: 'inherit', textDecoration: 'underline' }}>
+                          {t('auth.privacy')}
+                        </Link>
+                      </span>
+                    </label>
+                  ) : null}
+
                   <button type="submit" className="p-knopf p-knopf--voll p-knopf--gross p-knopf--weit" disabled={isSubmitting} aria-busy={isSubmitting}>
                     {isSubmitting ? <Loader2 size={16} className="animate-spin" aria-hidden /> : null}
                     {isSubmitting ? t('auth.submitting') : isAuthLogin ? t('auth.submitSignIn') : t('auth.submitRegister')}
@@ -561,6 +584,12 @@ export default function LoginScreen() {
               </div>
             </>
           )}
+
+              <p style={{ margin: '14px 0 0', textAlign: 'center', fontSize: 11.5, color: 'var(--muted)' }}>
+                <Link to="/impressum" style={{ color: 'inherit' }}>{t('auth.imprint')}</Link>
+                <span style={{ margin: '0 6px' }}>·</span>
+                <Link to="/datenschutz" style={{ color: 'inherit' }}>{t('auth.privacy')}</Link>
+              </p>
         </section>
       </div>
     </div>

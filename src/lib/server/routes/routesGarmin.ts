@@ -4,7 +4,8 @@ import { randomBytes } from "crypto";
 import { GarminCache, felderStand, garminToken, syncGarmin, syncGarminAktivitaeten } from "../../garmin";
 import { anmelden, bestaetigeMfa, entschluesseln, garminAktivitaetDetail, garminAktivitaetRoute, garminZeitreiheLogin, historieVoll, tagVoll, verschluesseln } from "../../garminLogin";
 import { HEALTH_FELDER, HEALTH_FELD_LABEL, parseHealthNutzlast } from "../../healthQuellen";
-import { AuthRequest, pool, requireAuth } from "../serverFoundation";
+import {  asyncRoute,
+ AuthRequest, pool, rateLimitFenster, requireAuth } from "../serverFoundation";
 import { HealthEinstellung, SchreibTag, garminSyncLaufend, ladeGarminAktivitaeten, leseHealthEinstellung, letzterLaufVon, schlafNachziehZuletzt, schreibeHealthEinstellung, schreibeNachGarmin, schreibeTageMitFrische, speichereGarminAktivitaeten, speichereGarminTage, speichereLoginTage, uebernehmeGarminGewicht } from "../serverGarmin";
 import { GarminSettings, leseQuellen, readGarminSettings, setzeQuellen, writeGarminSettings } from "../serverGarminSettings";
 
@@ -12,6 +13,12 @@ import { GarminSettings, leseQuellen, readGarminSettings, setzeQuellen, writeGar
  * Routen-Modul Garmin/Health: Aktivitäten, Login, Sync, Quellen, Health-Webhook.
  * Aus server.ts extrahiert (Phase 0, Welle 3).
  */
+/** Garmin-Login betreibt Scraping: wenige Versuche, sonst sperrt Garmin die IP. */
+const garminLoginLimiter = rateLimitFenster({ fensterMs: 15 * 60 * 1000, limit: 5 });
+const garminSyncLimiter = rateLimitFenster({ fensterMs: 5 * 60 * 1000, limit: 10 });
+/** Oeffentlicher Health-Webhook: 60 je 5 Minuten je IP. */
+const healthWebhookLimiter = rateLimitFenster({ fensterMs: 5 * 60 * 1000, limit: 60 });
+
 export function registerGarminRoutes(app: Express): void {
   app.get("/api/integrations/garmin/activities", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -173,7 +180,7 @@ export function registerGarminRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/integrations/sync-status", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/integrations/sync-status", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const laufend = garminSyncLaufend.get(req.userId!);
     const letzter = letzterLaufVon(req.userId!);
     res.json({
@@ -185,7 +192,7 @@ export function registerGarminRoutes(app: Express): void {
       ergebnis: letzter?.ergebnis ?? null,
       fehler: letzter?.fehler ?? null,
     });
-  });
+  }));
 
   app.get("/api/integrations/garmin", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -649,7 +656,7 @@ export function registerGarminRoutes(app: Express): void {
    * `garmin_days`. Fortschritt laeuft ueber `garminSyncLaufend`, damit die
    * Oberflaeche einen Balken zeigen kann.
    */
-  app.post("/api/integrations/garmin/login/historie", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/garmin/login/historie", garminLoginLimiter, requireAuth, async (req: AuthRequest, res) => {
     try {
       const g = await readGarminSettings(req.userId!);
       if (!g.login?.tokens) {
@@ -729,7 +736,7 @@ export function registerGarminRoutes(app: Express): void {
   });
 
   /** Schritt 1: E-Mail und Passwort. Antwortet ggf. mit "mfa". */
-  app.post("/api/integrations/garmin/login", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/garmin/login", garminLoginLimiter, requireAuth, async (req: AuthRequest, res) => {
     try {
       const email = String(req.body?.email ?? "").trim();
       const passwort = String(req.body?.password ?? "");
@@ -778,7 +785,7 @@ export function registerGarminRoutes(app: Express): void {
   });
 
   /** Schritt 2: 2FA-Code einsenden. */
-  app.post("/api/integrations/garmin/login/mfa", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/garmin/login/mfa", garminLoginLimiter, requireAuth, async (req: AuthRequest, res) => {
     try {
       const code = String(req.body?.code ?? "").trim();
       if (!/^\d{4,8}$/.test(code)) {
@@ -819,7 +826,7 @@ export function registerGarminRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/integrations/garmin/connect", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/garmin/connect", garminSyncLimiter, requireAuth, async (req: AuthRequest, res) => {
     try {
       // Eingabe säubern: Anführungszeichen, "ApiKey "-Vorsatz und Zeilenumbrüche
       // passieren beim Kopieren leicht — Garmin lehnt den Key dann mit 401 ab.
@@ -884,7 +891,7 @@ export function registerGarminRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/integrations/garmin/sync", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/garmin/sync", garminSyncLimiter, requireAuth, async (req: AuthRequest, res) => {
     try {
       const g = await readGarminSettings(req.userId!);
       if (!g.apiKey) {
@@ -1066,7 +1073,7 @@ export function registerGarminRoutes(app: Express): void {
    * teilen sich alle Nutzer eine Adresse. Stattdessen zählt die Trefferquote
    * des Schlüssels — er hat 48 Hex-Zeichen, ein Erraten ist praktisch aus.
    */
-  app.post("/api/integrations/health/webhook", async (req, res) => {
+  app.post("/api/integrations/health/webhook", healthWebhookLimiter, asyncRoute(async (req, res) => {
     const start = Date.now();
     const key = String(
       (req.query.key as string | undefined) ??
@@ -1184,10 +1191,10 @@ export function registerGarminRoutes(app: Express): void {
       }
       res.status(500).json({ error: text });
     }
-  });
+  }));
 
 
-  app.post("/api/integrations/garmin/schreiben", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/garmin/schreiben", garminSyncLimiter, requireAuth, async (req: AuthRequest, res) => {
     try {
       const ergebnis = await schreibeNachGarmin(req.userId!);
       res.json({ ok: !ergebnis.fehler, ...ergebnis });

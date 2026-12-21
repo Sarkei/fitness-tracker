@@ -3,7 +3,8 @@ import type { Express } from "express";
 import { GarminCache, felderStand, syncGarmin, syncGarminAktivitaeten } from "../../garmin";
 import { LoginTag, entschluesseln, aktivitaeten as garminAktivitaetenLogin, historieVoll, tagVoll } from "../../garminLogin";
 import { IntervalsSettings, SYNC_INTERVAL_OPTIONS, fetchAthlete, normalisiereIntervall, syncFaellig, syncIntervals } from "../../intervals";
-import { AuthRequest, pool, requireAuth } from "../serverFoundation";
+import {  asyncRoute,
+ AuthRequest, pool, requireAuth } from "../serverFoundation";
 import { garminSyncLaufend, ladeGarminAktivitaeten, letzterLaufVon, mappeGarminAktivitaeten, merkeLauf, schreibeNachGarmin, setzeLaufSchritt, speichereGarminAktivitaeten, speichereGarminTage, speichereLoginTage } from "../serverGarmin";
 import { leseQuellen, readGarminSettings, writeGarminSettings } from "../serverGarminSettings";
 import { readIntervalsSettings, writeIntervalsSettings } from "../serverIntervals";
@@ -98,7 +99,7 @@ export function registerIntegrationsRoutes(app: Express): void {
    * Hier läuft stattdessen der vollständige Abgleich aller Kanäle:
    * Tageswerte (27 Felder), Aktivitäten, Historientabelle.
    */
-  app.post("/api/integrations/refresh", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/integrations/refresh", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const t0 = Date.now();
     const tage = Math.min(120, Math.max(7, Number(req.body?.days) || 30));
     const bericht: Record<string, unknown> = {};
@@ -268,7 +269,7 @@ export function registerIntegrationsRoutes(app: Express): void {
       garminSyncLaufend.delete(req.userId!);
       res.status(500).json({ error: err instanceof Error ? err.message : "Aktualisieren fehlgeschlagen." });
     }
-  });
+  }));
 
   app.post("/api/integrations/intervals/sync", requireAuth, async (req: AuthRequest, res) => {
     try {
@@ -569,7 +570,7 @@ export function registerIntegrationsRoutes(app: Express): void {
   });
 
   /** Trennen: Key und Cache loeschen. */
-  app.delete("/api/integrations/intervals", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/integrations/intervals", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query(
       `UPDATE users
           SET profile_extras = profile_extras - 'intervals',
@@ -578,5 +579,5 @@ export function registerIntegrationsRoutes(app: Express): void {
       [req.userId],
     );
     res.json({ ok: true });
-  });
+  }));
 }

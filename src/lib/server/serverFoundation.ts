@@ -1171,6 +1171,8 @@ export function mapPost(row: any) {
 
 // ─── Auth Middleware ──────────────────────────────────────────────────────────
 
+import { createHmac } from "node:crypto";
+
 export const JWT_SECRET = requireEnv("JWT_SECRET", 32);
 export const ADMIN_USER = (process.env.ADMIN_USERNAME ?? "").trim() || "admin";
 export const ADMIN_PASS = requireEnv("ADMIN_PASSWORD", 12);
@@ -1186,15 +1188,155 @@ export function maskSecret(secret?: string | null): string | null {
   return `${s.slice(0, 6)}${"*".repeat(Math.max(6, s.length - 10))}${s.slice(-4)}`;
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
+/** Name des Session-Cookies (httpOnly: das JWT bleibt fuer JavaScript unlesbar). */
+export const SESSION_COOKIE = "vrtx_session";
+export const SESSION_COOKIE_MAX_AGE_S = 7 * 24 * 60 * 60;
+
+/** Cookie-Header minimal parsen; kein Zusatzpaket noetig. */
+export function parseCookies(header?: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const part of String(header ?? "").split(";")) {
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    if (!key) continue;
+    let value = part.slice(idx + 1).trim();
+    try {
+      value = decodeURIComponent(value);
+    } catch {
+      /* Rohwert behalten */
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
+/** Session-Token: Cookie zuerst, Bearer-Header als Rueckfallebene (Migration, Nicht-Browser-Clients). */
+export function readSessionToken(req: Request): string | null {
+  const fromCookie = parseCookies(req.headers.cookie)[SESSION_COOKIE];
+  if (fromCookie) return fromCookie;
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
+  if (auth?.startsWith("Bearer ")) return auth.slice(7);
+  return null;
+}
+
+function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    // Ausnahme fuer lokale Tests ohne TLS: COOKIE_INSECURE=1
+    secure: process.env.COOKIE_INSECURE !== "1",
+    path: "/",
+    maxAge: SESSION_COOKIE_MAX_AGE_S * 1000,
+  };
+}
+
+/** JWT ausstellen und als httpOnly-Cookie setzen (7 Tage wie bisher). */
+export function issueSessionCookie(res: Response, userId: number): string {
+  const token = jwt.sign({ userId }, JWT_SECRET, { expiresIn: "7d" });
+  res.cookie(SESSION_COOKIE, token, sessionCookieOptions());
+  return token;
+}
+
+/** Session-Cookie entfernen (Abmelden, Accountloeschung). Ohne maxAge, sonst gewinnt maxAge ueber das Loesch-Datum. */
+export function clearSessionCookie(res: Response): void {
+  res.clearCookie(SESSION_COOKIE, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.COOKIE_INSECURE !== "1",
+    path: "/",
+  });
+}
+
+/**
+ * Sicherer Rahmen fuer async-Route-Handler. Express 4 reicht abgelehnte Promises
+ * nicht an die Fehlerbehandlung weiter; ohne Rahmen bleibt die Anfrage fuer den
+ * Client haengen (im Route-Smoke beobachtet). Der Rahmen loggt und antwortet 500.
+ */
+export function asyncRoute(
+  handler: (req: AuthRequest, res: Response) => Promise<unknown>
+): (req: Request, res: Response, next: NextFunction) => void {
+  return (req, res, _next) => {
+    void handler(req as AuthRequest, res).catch((err: unknown) => {
+      console.error("[async-route]", req.method, req.originalUrl, err);
+      if (!res.headersSent) res.status(500).json({ error: "internal-error" });
+    });
+  };
+}
+
+/**
+ * Einfacher In-Memory-Ratenbegrenzer, prozesslokal, Schluessel aus Pfad und IP.
+ * Fuer eine Einzelinstanz ausreichend; fuer mehrere Instanzen spaeter Redis.
+ */
+export function rateLimitFenster(options: { fensterMs: number; limit: number }): (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => void {
+  const buckets = new Map<string, { count: number; resetAt: number }>();
+  return (req, res, next) => {
+    const now = Date.now();
+    const key = req.path + "|" + String(req.ip ?? "?");
+    const bucket = buckets.get(key);
+    if (!bucket || bucket.resetAt <= now) {
+      if (buckets.size > 5000) {
+        for (const [k, v] of buckets) {
+          if (v.resetAt <= now) buckets.delete(k);
+        }
+      }
+      buckets.set(key, { count: 1, resetAt: now + options.fensterMs });
+      next();
+      return;
+    }
+    bucket.count += 1;
+    if (bucket.count > options.limit) {
+      const retryAfter = Math.ceil((bucket.resetAt - now) / 1000);
+      res.setHeader("Retry-After", String(retryAfter));
+      res.status(429).json({
+        error: "Zu viele Anfragen. Bitte später erneut versuchen.",
+        retryAfterSeconds: retryAfter,
+      });
+      return;
+    }
+    next();
+  };
+}
+
+/** CSRF-Schutz: schreibende Cookie-Anfragen muessen vom eigenen Host kommen. Fehlender Origin (Nicht-Browser-Client) ist erlaubt. */
+export function originMatchesHost(req: Request): boolean {
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const host = req.headers.host;
+  if (!host) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+export function requireAuth(req: AuthRequest, res: Response, next: NextFunction): void {
+  const cookieToken = parseCookies(req.headers.cookie)[SESSION_COOKIE];
+  const auth = req.headers.authorization;
+  const bearerToken = auth?.startsWith("Bearer ") ? auth.slice(7) : null;
+  const token = cookieToken ?? bearerToken;
+  if (!token) {
     res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  if (
+    cookieToken &&
+    req.method !== "GET" &&
+    req.method !== "HEAD" &&
+    req.method !== "OPTIONS" &&
+    !originMatchesHost(req)
+  ) {
+    res.status(403).json({ error: "cross-origin-request" });
     return;
   }
   void (async () => {
     try {
-      const payload = jwt.verify(auth.slice(7), JWT_SECRET) as { userId: number; iat?: number };
+      const payload = jwt.verify(token, JWT_SECRET) as { userId: number; iat?: number };
       const row = await pool.query(`SELECT profile_extras, is_active FROM users WHERE id=$1`, [payload.userId]);
       if (!row.rows.length) {
         res.status(401).json({ error: "Unauthorized" });
@@ -1221,7 +1363,81 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   })();
 }
 
+export const ADMIN_SESSION_COOKIE = "vrtx_admin";
+export const ADMIN_SESSION_MAX_AGE_S = 2 * 60 * 60; // 2 Stunden, danach erneute Anmeldung
+
+/** Kurzlebige Admin-Sitzung als httpOnly-Cookie (Admin-Haertung Phase 1). */
+export function issueAdminSession(res: Response): string {
+  const token = jwt.sign({ admin: true }, JWT_SECRET, { expiresIn: "2h" });
+  res.cookie(ADMIN_SESSION_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.COOKIE_INSECURE !== "1",
+    path: "/api/admin",
+    maxAge: ADMIN_SESSION_MAX_AGE_S * 1000,
+  });
+  return token;
+}
+
+export function clearAdminSession(res: Response): void {
+  res.clearCookie(ADMIN_SESSION_COOKIE, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.COOKIE_INSECURE !== "1",
+    path: "/api/admin",
+  });
+}
+
+/**
+ * TOTP pruefen (RFC 6238, SHA-1, 6 Stellen, +/-1 Zeitfenster).
+ * ADMIN_TOTP_SECRET als Base32; nicht gesetzt heisst keine Zwei-Faktor-Pflicht.
+ */
+export function verifyTotp(secretBase32: string, code: string): boolean {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const zeichen of secretBase32.replace(/=+$/, "").replace(/\s+/g, "")) {
+    const wert = alphabet.indexOf(zeichen.toUpperCase());
+    if (wert < 0) return false;
+    bits += wert.toString(2).padStart(5, "0");
+  }
+  const schluessel = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
+  if (schluessel.length === 0) return false;
+  const gegenwart = Math.floor(Date.now() / 1000 / 30);
+  for (const delta of [-1, 0, 1]) {
+    const zaehler = Buffer.alloc(8);
+    zaehler.writeBigUInt64BE(BigInt(gegenwart + delta));
+    const mac = createHmac("sha1", schluessel).update(zaehler).digest();
+    const stelle = mac[mac.length - 1] & 0x0f;
+    const zahl =
+      ((mac[stelle] & 0x7f) << 24) | (mac[stelle + 1] << 16) | (mac[stelle + 2] << 8) | mac[stelle + 3];
+    if (String(zahl % 1000000).padStart(6, "0") === code) return true;
+  }
+  return false;
+}
+
 export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  // Cookie-Sitzung (2 Stunden) zuerst; Basic bleibt als Rueckfallebene (Skripte, Migration).
+  const cookieToken = parseCookies(req.headers.cookie)[ADMIN_SESSION_COOKIE];
+  if (cookieToken) {
+    try {
+      const payload = jwt.verify(cookieToken, JWT_SECRET) as { admin?: boolean };
+      if (payload?.admin === true) {
+        if (
+          req.method !== "GET" &&
+          req.method !== "HEAD" &&
+          req.method !== "OPTIONS" &&
+          !originMatchesHost(req)
+        ) {
+          res.status(403).json({ error: "cross-origin-request" });
+          return;
+        }
+        next();
+        return;
+      }
+    } catch {
+      /* ungueltige Sitzung: Basic-Pfad */
+    }
+  }
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Basic ")) { res.status(401).json({ error: "Unauthorized" }); return; }
   const [user, ...rest] = Buffer.from(auth.slice(6), "base64").toString().split(":");

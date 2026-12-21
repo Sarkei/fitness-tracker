@@ -8,6 +8,12 @@ import { ModelRecommendationHint, ModelSelect, SPALTE, logStatus, meldung } from
 
 /** adminPanels: aus AdminPage.tsx herausgetrennt (Phase 0). */
 
+/** Header fuer Admin-Anfragen: Cookie-Sitzung braucht keinen Authorization-Header. */
+function adminAuthHeaders(auth: string): Record<string, string> {
+  if (auth === 'cookie') return {};
+  return { Authorization: auth };
+}
+
 export function ApiKeyEditor({
   provider,
   label,
@@ -38,7 +44,7 @@ export function ApiKeyEditor({
     try {
       const res = await fetch('/api/admin/ai-keys', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(authHeader) },
         body: JSON.stringify({ provider, apiKey }),
       });
       const data = await res.json();
@@ -163,7 +169,7 @@ export function ModelConfigPanel({
     try {
       const res = await fetch('/api/admin/ai-models', {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(authHeader) },
         body: JSON.stringify({ models: draft }),
       });
       const data = await res.json();
@@ -275,7 +281,7 @@ export function ExerciseDbKeyEditor({
     try {
       const res = await fetch('/api/admin/exercisedb-key/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(authHeader) },
         body: JSON.stringify({ apiKey }),
       });
       const data = await res.json();
@@ -298,7 +304,7 @@ export function ExerciseDbKeyEditor({
     try {
       const res = await fetch('/api/admin/exercisedb-key', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(authHeader) },
         body: JSON.stringify({ apiKey }),
       });
       const data = await res.json();
@@ -429,7 +435,7 @@ export function DataMigrationPanel({ authHeader }: { authHeader: string }) {
     setLoading(true);
     setErr('');
     try {
-      const res = await fetch('/api/admin/migration/status', { headers: { Authorization: authHeader } });
+      const res = await fetch('/api/admin/migration/status', { headers: adminAuthHeaders(authHeader) });
       if (!res.ok) throw new Error('Status konnte nicht geladen werden');
       setStatus(await res.json());
     } catch (e: unknown) {
@@ -446,7 +452,7 @@ export function DataMigrationPanel({ authHeader }: { authHeader: string }) {
   const fetchJob = useCallback(
     async (id: string) => {
       const res = await fetch(`/api/admin/migration/job/${encodeURIComponent(id)}`, {
-        headers: { Authorization: authHeader },
+        headers: adminAuthHeaders(authHeader),
       });
       if (!res.ok) throw new Error('Migrationsstatus konnte nicht geladen werden');
       return (await res.json()) as MigrationJobDto;
@@ -492,7 +498,7 @@ export function DataMigrationPanel({ authHeader }: { authHeader: string }) {
     try {
       const res = await fetch('/api/admin/migration/run-all-async', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: authHeader },
+        headers: { 'Content-Type': 'application/json', ...adminAuthHeaders(authHeader) },
         body: JSON.stringify({ force }),
       });
       const data = (await res.json()) as { ok?: boolean; jobId?: string; error?: string };

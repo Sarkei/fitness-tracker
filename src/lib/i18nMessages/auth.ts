@@ -1,5 +1,9 @@
 /** UI-Texte, Domain "auth". Automatisch aus der ehemaligen i18nMessages.ts geteilt. */
 export const authMessages: Record<string, { de: string; en: string }> = {
+  "auth.healthConsent": { de: "Ich willige ein, dass meine Gesundheits- und Fitnessdaten (Training, Ernährung, Gewicht und Ähnliches) zur Nutzung der App verarbeitet werden.", en: "I consent to the processing of my health and fitness data (training, nutrition, weight and similar) to use the app." },
+  "auth.consentRequired": { de: "Bitte der Datenverarbeitung zustimmen, um ein Konto zu erstellen.", en: "Please consent to data processing to create an account." },
+  "auth.privacy": { de: "Datenschutzerklärung", en: "Privacy policy" },
+  "auth.imprint": { de: "Impressum", en: "Imprint" },
   "auth.welcomeBack": { de: "Willkommen zurück", en: "Welcome back" },
   "auth.createAccount": { de: "Konto erstellen", en: "Create account" },
   "auth.signInSubtitle": { de: "Melde dich an, um fortzufahren", en: "Sign in to continue" },

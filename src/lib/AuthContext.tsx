@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
 import { UserProfile } from '../types';
-import { api, getToken, setToken, clearToken } from './api';
+import { api, getToken, clearToken, hasSession, markSession } from './api';
 import { applyTheme, getStoredTheme, persistTheme, resolveTheme } from './themePreference';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -21,6 +21,7 @@ interface AuthContextType {
     password: string,
     firstName: string,
     lastName: string,
+    healthDataConsent: boolean,
   ) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
 }
@@ -59,7 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const refreshProfile = useCallback(async () => {
-    if (!getToken()) return;
+    if (!hasSession()) return;
     try {
       const p = await api<UserProfile>('/api/profile');
       applyProfile(p);
@@ -71,11 +72,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
-    if (!getToken()) {
-      setLoading(false);
-      return;
-    }
-    refreshProfile().finally(() => setLoading(false));
+    const bereit = async () => {
+      if (!hasSession()) {
+        setLoading(false);
+        return;
+      }
+      if (getToken()) {
+        // Migration: altes localStorage-Token gegen httpOnly-Cookie tauschen.
+        try {
+          await api('/api/auth/swap', { method: 'POST' });
+        } catch {
+          /* Cookie ist vielleicht schon da; der Profilabruf zeigt das Ergebnis. */
+        }
+        clearToken();
+        markSession();
+      }
+      refreshProfile().finally(() => setLoading(false));
+    };
+    void bereit();
   }, [refreshProfile]);
 
   const clearSession = () => {
@@ -86,6 +100,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const logout = () => {
+    // httpOnly-Cookie nur serverseitig loeschbar; Netzwerkfehler ignorierbar.
+    void fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     clearSession();
   };
 
@@ -107,11 +123,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const loginWithEmail = async (email: string, password: string) => {
     const normalizedEmail = email.trim().toLowerCase();
-    const { token, profile: p } = await api<{ token: string; profile: UserProfile }>(
+    const { profile: p } = await api<{ profile: UserProfile }>(
       '/api/auth/login',
       { method: 'POST', body: JSON.stringify({ email: normalizedEmail, password }) }
     );
-    setToken(token);
+    markSession();
     applyProfile(p);
     const localTheme = getStoredTheme();
     if (p.themePreference !== localTheme) {
@@ -133,11 +149,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     password: string,
     firstName: string,
     lastName: string,
+    healthDataConsent: boolean,
   ) => {
     const first = firstName.trim();
     const last = lastName.trim();
     const displayName = `${first} ${last}`.trim();
-    const { token, profile: p } = await api<{ token: string; profile: UserProfile }>(
+    const { profile: p } = await api<{ profile: UserProfile }>(
       '/api/auth/register',
       {
         method: 'POST',
@@ -147,11 +164,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           lastName: last,
           email: email.trim().toLowerCase(),
           password,
+          healthDataConsent,
           themePreference: getStoredTheme(),
         }),
       }
     );
-    setToken(token);
+    markSession();
     applyProfile(p);
   };
 

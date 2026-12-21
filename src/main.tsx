@@ -58,12 +58,11 @@ syncStatusBarColor();
 async function bootstrapDemo(): Promise<void> {
   if (!isDemoMode()) return;
   markDemoMode();
-  if (localStorage.getItem('vrtx_jwt')) return;
+  if (localStorage.getItem('vrtx_jwt') || localStorage.getItem('vrtx_session')) return;
   try {
-    const res = await fetch('/api/auth/demo', { method: 'POST' });
+    const res = await fetch('/api/auth/demo', { method: 'POST', credentials: 'same-origin' });
     if (!res.ok) return;
-    const data = await res.json();
-    if (data?.token) localStorage.setItem('vrtx_jwt', data.token);
+    localStorage.setItem('vrtx_session', '1');
   } catch {
     /* Demo bleibt dann auf der Anmeldeseite */
   }

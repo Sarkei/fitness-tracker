@@ -26,6 +26,7 @@ const StatisticsPage = lazy(() => import('./components/stats/StatisticsPage'));
 const WellnessPage = lazy(() => import('./components/wellness/WellnessPage'));
 const SocialPage = lazy(() => import('./components/social/SocialPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
+const Rechtliches = lazy(() => import('./pages/Rechtliches'));
 
 /**
  * Platzhalter, während ein Seiten-Paket lädt.
@@ -206,6 +207,8 @@ export default function App() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route path="/reset-password" element={<ResetPasswordScreen />} />
+        <Route path="/impressum" element={<Rechtliches seite="impressum" />} />
+        <Route path="/datenschutz" element={<Rechtliches seite="datenschutz" />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="*" element={<AppContent />} />
       </Routes>

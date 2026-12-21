@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -209,6 +210,7 @@ import {
   maskSecret,
   parseCoachOnboarding,
   pool,
+  rateLimitFenster,
   requireAdmin,
   requireAuth,
   resolveCatalogFoodById,
@@ -221,8 +223,11 @@ import type { Express } from "express";
  * Routen-Modul routesAi: aus server.ts extrahiert (Phase 0). Ordnung der Registrierung bleibt in startServer erhalten.
  * Route-Gardist prueft diese Routen mit.
  */
+/** KI-Aufrufe kosten Geld und Zeit: 20 je 5 Minuten je IP. */
+const aiLimiter = rateLimitFenster({ fensterMs: 5 * 60 * 1000, limit: 20 });
+
 export function registerAiRoutes(app: Express): void {
-  app.post("/api/ai/suggest-custom-food-draft", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/ai/suggest-custom-food-draft", aiLimiter, requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const caps = resolveAiCapabilities();
     if (!caps.enabled) {
       res.status(503).json({ error: "KI ist nicht konfiguriert (kein gültiger API-Key)." });
@@ -247,10 +252,10 @@ export function registerAiRoutes(app: Express): void {
       console.error("suggest-custom-food-draft:", err);
       res.status(500).json({ error: msg });
     }
-  });
+  }));
 
   /** Tagesüberblick Ernährung — Freitext, keine Patient:innen-Diagnostik */
-  app.post("/api/ai/daily-nutrition-review", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/ai/daily-nutrition-review", aiLimiter, requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const caps = resolveAiCapabilities();
     if (!caps.enabled) {
       res.status(503).json({ error: "KI ist nicht konfiguriert (kein gültiger API-Key)." });
@@ -505,9 +510,9 @@ export function registerAiRoutes(app: Express): void {
       }
       res.status(500).json({ error: msg });
     }
-  });
+  }));
 
-  app.post("/api/ai/generate-workout-template", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/ai/generate-workout-template", aiLimiter, requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const caps = resolveAiCapabilities();
     if (!caps.enabled) {
       res.status(503).json({ error: "KI ist nicht konfiguriert (kein gültiger API-Key)." });
@@ -577,7 +582,7 @@ ${exerciseCatalog}
       console.error("generate-workout-template:", err);
       res.status(500).json({ error: msg });
     }
-  });
+  }));
 
   // ── Auth ──────────────────────────────────────────────────────────────────
   /*

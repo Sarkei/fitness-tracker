@@ -9,6 +9,8 @@ export const adminMessages: Record<string, { de: string; en: string }> = {
   "admin.login.signingIn": { de: "Anmeldung…", en: "Signing in…" },
   "admin.login.signIn": { de: "Anmelden", en: "Sign in" },
   "admin.login.badCreds": { de: "Ungültige Zugangsdaten", en: "Invalid credentials" },
+  "admin.login.totp": { de: "Authenticator-Code (6 Stellen)", en: "Authenticator code (6 digits)" },
+  "admin.login.totpRequired": { de: "Bitte Authenticator-Code eingeben", en: "Please enter your authenticator code" },
   "admin.login.noServer": { de: "Server nicht erreichbar", en: "Server unreachable" },
   "admin.edit.title": { de: "User bearbeiten", en: "Edit user" },
   "admin.edit.id": { de: "ID #{{id}}", en: "ID #{{id}}" },

@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -209,7 +210,11 @@ import {
   maskSecret,
   parseCoachOnboarding,
   pool,
+  clearAdminSession,
+  issueAdminSession,
+  rateLimitFenster,
   requireAdmin,
+  verifyTotp,
   requireAuth,
   resolveCatalogFoodById,
   type AdminMigrationJob,
@@ -220,6 +225,9 @@ import type { Express } from "express";
 /**
  * Routen-Modul routesAdmin: aus server.ts extrahiert (Phase 0). Registrierungsreihenfolge bleibt in startServer erhalten.
  */
+/** Basic-Login brute-force-schuetzen: 10 je 15 Minuten je IP. */
+const adminLoginLimiter = rateLimitFenster({ fensterMs: 15 * 60 * 1000, limit: 10 });
+
 export function registerAdminRoutes(app: Express): void {
   app.get("/api/admin/ai-config", requireAdmin, (_req, res) => {
     const caps = resolveAiCapabilities();
@@ -266,21 +274,21 @@ export function registerAdminRoutes(app: Express): void {
     });
   });
 
-  app.get("/api/admin/ollama/test", requireAdmin, async (_req, res) => {
+  app.get("/api/admin/ollama/test", requireAdmin, asyncRoute(async (_req, res) => {
     const result = await testOllamaConnection();
     if (result.ok) res.json(result);
     else res.status(400).json(result);
-  });
+  }));
 
-  app.post("/api/admin/ollama/pull", requireAdmin, async (req, res) => {
+  app.post("/api/admin/ollama/pull", requireAdmin, asyncRoute(async (req, res) => {
     const { model } = req.body as { model?: string };
     const targetModel = model?.trim() || getLocalLlmModel();
     const result = await pullOllamaModel(targetModel);
     if (result.ok) res.json({ ok: true, model: targetModel });
     else res.status(400).json({ ok: false, error: result.error || "Pull fehlgeschlagen" });
-  });
+  }));
 
-  app.post("/api/admin/ai-config", requireAdmin, async (req, res) => {
+  app.post("/api/admin/ai-config", requireAdmin, asyncRoute(async (req, res) => {
     const { provider } = req.body as { provider?: string };
     if (provider !== "ollama" && provider !== "deepseek" && provider !== "gemini" && provider !== "mistral") {
       res.status(400).json({ ok: false, error: "Ungültiger Provider (ollama|deepseek|mistral|gemini)" });
@@ -329,9 +337,9 @@ export function registerAdminRoutes(app: Express): void {
     }
 
     res.json({ ok: true, active: provider, tested: true });
-  });
+  }));
 
-  app.post("/api/admin/ai-keys/test", requireAdmin, async (req, res) => {
+  app.post("/api/admin/ai-keys/test", requireAdmin, asyncRoute(async (req, res) => {
     const { provider, apiKey } = req.body as { provider?: string; apiKey?: string };
     if (!apiKey?.trim() || (provider !== "deepseek" && provider !== "mistral" && provider !== "gemini")) {
       res.status(400).json({ ok: false, error: "provider (deepseek|mistral|gemini) und apiKey erforderlich" });
@@ -345,9 +353,9 @@ export function registerAdminRoutes(app: Express): void {
           : await testGeminiApiKey(apiKey);
     if (result.ok) res.json({ ok: true, provider });
     else res.status(400).json({ ok: false, error: "error" in result ? result.error : "Unbekannter Fehler" });
-  });
+  }));
 
-  app.post("/api/admin/ai-keys", requireAdmin, async (req, res) => {
+  app.post("/api/admin/ai-keys", requireAdmin, asyncRoute(async (req, res) => {
     const { provider, apiKey } = req.body as { provider?: string; apiKey?: string };
     if (!apiKey?.trim() || (provider !== "deepseek" && provider !== "mistral" && provider !== "gemini")) {
       res.status(400).json({ ok: false, error: "provider (deepseek|mistral|gemini) und apiKey erforderlich" });
@@ -379,13 +387,13 @@ export function registerAdminRoutes(app: Express): void {
     } catch (e) {
       res.status(500).json({ ok: false, error: e instanceof Error ? e.message : String(e) });
     }
-  });
+  }));
 
   app.get("/api/admin/exercisedb-key/status", requireAdmin, (_req, res) => {
     res.json(getExerciseDbEnvDiagnostics());
   });
 
-  app.post("/api/admin/exercisedb-key/test", requireAdmin, async (req, res) => {
+  app.post("/api/admin/exercisedb-key/test", requireAdmin, asyncRoute(async (req, res) => {
     const { apiKey } = req.body as { apiKey?: string };
     if (!apiKey?.trim()) {
       res.status(400).json({ ok: false, error: "apiKey erforderlich" });
@@ -394,9 +402,9 @@ export function registerAdminRoutes(app: Express): void {
     const result = await testExerciseDbApiKey(apiKey);
     if (result.ok) res.json({ ok: true });
     else res.status(400).json({ ok: false, error: result.error ?? "Test fehlgeschlagen" });
-  });
+  }));
 
-  app.post("/api/admin/exercisedb-key", requireAdmin, async (req, res) => {
+  app.post("/api/admin/exercisedb-key", requireAdmin, asyncRoute(async (req, res) => {
     const { apiKey } = req.body as { apiKey?: string };
     if (!apiKey?.trim()) {
       res.status(400).json({ ok: false, error: "apiKey erforderlich" });
@@ -413,7 +421,7 @@ export function registerAdminRoutes(app: Express): void {
     } catch (e) {
       res.status(500).json({ ok: false, error: e instanceof Error ? e.message : String(e) });
     }
-  });
+  }));
 
   app.put("/api/admin/ai-models", requireAdmin, (req, res) => {
     const { models } = req.body as {
@@ -438,13 +446,31 @@ export function registerAdminRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/admin/login", (req, res) => {
-    const { username, password } = req.body as { username: string; password: string };
-    if (username === ADMIN_USER && password === ADMIN_PASS) res.json({ ok: true });
-    else res.status(401).json({ error: "Invalid credentials" });
+  app.post("/api/admin/login", adminLoginLimiter, (req, res) => {
+    const { username, password, totp } = req.body as { username: string; password: string; totp?: string };
+    if (username !== ADMIN_USER || password !== ADMIN_PASS) {
+      res.status(401).json({ error: "Invalid credentials" });
+      return;
+    }
+    // Zwei-Faktor-Pflicht, wenn ADMIN_TOTP_SECRET (Base32) gesetzt ist.
+    const totpSecret = (process.env.ADMIN_TOTP_SECRET ?? "").trim();
+    if (totpSecret) {
+      if (!totp || !verifyTotp(totpSecret, String(totp).trim())) {
+        res.status(401).json({ error: "totp-required" });
+        return;
+      }
+    }
+    issueAdminSession(res);
+    res.json({ ok: true });
   });
 
-  app.get("/api/admin/users", requireAdmin, async (_req, res) => {
+  /** Admin-Sitzung beenden: Cookie laeuft erst nach 2h ab, Logout loescht sofort. */
+  app.post("/api/admin/logout", (req, res) => {
+    clearAdminSession(res);
+    res.json({ ok: true });
+  });
+
+  app.get("/api/admin/users", requireAdmin, asyncRoute(async (_req, res) => {
     const result = await pool.query(
       `SELECT id, name, first_name, last_name, email,
               CASE WHEN password_hash IS NOT NULL THEN TRUE ELSE FALSE END AS has_password,
@@ -452,9 +478,9 @@ export function registerAdminRoutes(app: Express): void {
        FROM users ORDER BY created_at DESC`
     );
     res.json(result.rows);
-  });
+  }));
 
-  app.put("/api/admin/users/:id", requireAdmin, async (req, res) => {
+  app.put("/api/admin/users/:id", requireAdmin, asyncRoute(async (req, res) => {
     const { firstName, lastName, email, password } = req.body as {
       firstName: string;
       lastName: string;
@@ -482,14 +508,14 @@ export function registerAdminRoutes(app: Express): void {
       );
     }
     res.json({ ok: true });
-  });
+  }));
 
-  app.delete("/api/admin/users/:id", requireAdmin, async (req, res) => {
+  app.delete("/api/admin/users/:id", requireAdmin, asyncRoute(async (req, res) => {
     await pool.query("DELETE FROM users WHERE id=$1", [req.params.id]);
     res.json({ ok: true });
-  });
+  }));
 
-  app.post("/api/admin/users/:id/suspend", requireAdmin, async (req, res) => {
+  app.post("/api/admin/users/:id/suspend", requireAdmin, asyncRoute(async (req, res) => {
     const userId = Number(req.params.id);
     if (!Number.isFinite(userId) || userId <= 0) {
       res.status(400).json({ ok: false, error: "invalid-user-id" });
@@ -510,6 +536,6 @@ export function registerAdminRoutes(app: Express): void {
       return;
     }
     res.json({ ok: true, id: row.rows[0].id, isActive: row.rows[0].is_active });
-  });
+  }));
 
 }

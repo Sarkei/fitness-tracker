@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -320,14 +321,14 @@ export function registerMigrationRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/admin/migration/job/:jobId", requireAdmin, async (req, res) => {
+  app.get("/api/admin/migration/job/:jobId", requireAdmin, asyncRoute(async (req, res) => {
     const jobId = String(req.params.jobId ?? "");
     if (!adminMigrationJob || adminMigrationJob.jobId !== jobId) {
       res.status(404).json({ error: "migration-job-not-found" });
       return;
     }
     res.json(adminMigrationJob);
-  });
+  }));
 
   /** Legacy-Alias – nutze lieber POST /api/admin/migration/run-all im Dashboard */
   app.post("/api/admin/flag-migration-v2", requireAdmin, async (_req, res) => {

@@ -187,7 +187,8 @@ import type { BatchMigrationResult } from "../migrateUserData";
 import { pushRouter, sendePushAnNutzer, sendeEreignis } from "../../../../server/push-route";
 import { benachrichtige, benachrichtigungsRouter } from "../../../../server/benachrichtigungen";
 import { ensureWidgetSchema, widgetRouter } from "../../../../server/widget-route";
-import {
+import {  asyncRoute,
+
   ADMIN_PASS,
   ADMIN_USER,
   APP_VERSION,
@@ -222,7 +223,7 @@ import type { Express } from "express";
  * Route-Gardist prueft diese Routen mit.
  */
 export function registerNutritionApiRoutes(app: Express): void {
-  app.get("/api/nutrition", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/nutrition", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     // Returns last 30 days by default; pass ?date=YYYY-MM-DD for a specific day
     const { date } = req.query as { date?: string };
     let query = "SELECT * FROM nutrition WHERE user_id=$1";
@@ -236,9 +237,9 @@ export function registerNutritionApiRoutes(app: Express): void {
     query += " ORDER BY created_at DESC";
     const result = await pool.query(query, vals);
     res.json(result.rows.map(mapNutrition));
-  });
+  }));
 
-  app.get("/api/nutrition/:id/components", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/nutrition/:id/components", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const nutritionId = String(req.params.id || "").trim();
     if (!nutritionId) {
       res.status(400).json({ error: "invalid-id" });
@@ -262,9 +263,9 @@ export function registerNutritionApiRoutes(app: Express): void {
       [nutritionId],
     );
     res.json({ components: rows.rows });
-  });
+  }));
 
-  app.post("/api/nutrition", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/nutrition", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const {
       meal,
       category,
@@ -364,7 +365,7 @@ export function registerNutritionApiRoutes(app: Express): void {
       console.error("nutrition POST:", err);
       res.status(500).json({ error: "save-failed" });
     }
-  });
+  }));
 
   /**
    * Bestandteile einer Mahlzeit ändern: Mengen anpassen, Teile entfernen.
@@ -374,7 +375,7 @@ export function registerNutritionApiRoutes(app: Express): void {
    * immer aus den Bestandteilen neu gerechnet — sonst zeigt die Liste weiter
    * die Summe von vor der Änderung.
    */
-  app.patch("/api/nutrition/:id/components", requireAuth, async (req: AuthRequest, res) => {
+  app.patch("/api/nutrition/:id/components", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const nutritionId = String(req.params.id || "").trim();
     if (!nutritionId) {
       res.status(400).json({ error: "invalid-id" });
@@ -486,9 +487,9 @@ export function registerNutritionApiRoutes(app: Express): void {
       },
       bestandteile: rest,
     });
-  });
+  }));
 
-  app.patch("/api/nutrition/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.patch("/api/nutrition/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const { meal, category, calories, protein, carbs, fat, date, ingredients, quantity, unit } = req.body;
     const geprueft = validateLogEntry({ meal, calories, protein, carbs, fat, quantity });
     if (geprueft.ok === false) {
@@ -529,21 +530,21 @@ export function registerNutritionApiRoutes(app: Express): void {
       console.error("nutrition PATCH:", err);
       res.status(500).json({ error: "update-failed" });
     }
-  });
+  }));
 
-  app.delete("/api/nutrition/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/nutrition/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query("DELETE FROM nutrition WHERE id=$1 AND user_id=$2", [req.params.id, req.userId]);
     res.json({ ok: true });
-  });
+  }));
 
   // ── Meal Templates ────────────────────────────────────────────────────────
-  app.get("/api/meal-templates", requireAuth, async (req: AuthRequest, res) => {
+  app.get("/api/meal-templates", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const result = await pool.query(
       "SELECT * FROM meal_templates WHERE user_id=$1 ORDER BY created_at DESC",
       [req.userId]
     );
     res.json(result.rows.map(mapMealTemplate));
-  });
+  }));
 
   app.post("/api/meal-templates", requireAuth, async (req: AuthRequest, res) => {
     /* Robustheits-Fix (Route-Smoke-Test): Fehler muessen antworten, nicht haengen. */
@@ -601,7 +602,7 @@ export function registerNutritionApiRoutes(app: Express): void {
     }
   });
 
-  app.patch("/api/meal-templates/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.patch("/api/meal-templates/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const body = req.body as Record<string, any>;
     const {
       name,
@@ -663,9 +664,9 @@ export function registerNutritionApiRoutes(app: Express): void {
       ],
     );
     res.json({ ok: true });
-  });
+  }));
 
-  app.post("/api/meal-templates/ai-draft", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/meal-templates/ai-draft", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const t0 = Date.now();
     let attempts = 0;
     let rawLast = "";
@@ -776,9 +777,9 @@ export function registerNutritionApiRoutes(app: Express): void {
       console.error("meal-templates ai-draft:", e);
       res.status(500).json({ error: e?.message || "AI draft failed" });
     }
-  });
+  }));
 
-  app.post("/api/meal-templates/ai-refine", requireAuth, async (req: AuthRequest, res) => {
+  app.post("/api/meal-templates/ai-refine", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     const t0 = Date.now();
     let attempts = 0;
     let rawLast = "";
@@ -885,11 +886,11 @@ export function registerNutritionApiRoutes(app: Express): void {
       console.error("meal-templates ai-refine:", e);
       res.status(500).json({ error: e?.message || "AI refine failed" });
     }
-  });
+  }));
 
-  app.delete("/api/meal-templates/:id", requireAuth, async (req: AuthRequest, res) => {
+  app.delete("/api/meal-templates/:id", requireAuth, asyncRoute(async (req: AuthRequest, res) => {
     await pool.query("DELETE FROM meal_templates WHERE id=$1 AND user_id=$2", [req.params.id, req.userId]);
     res.json({ ok: true });
-  });
+  }));
 
 }
