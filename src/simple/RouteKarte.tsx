@@ -24,7 +24,7 @@ import L from 'leaflet';
 import { Info, Maximize2, X } from 'lucide-react';
 import { api } from '@/src/lib/api';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
-import { KACHEL_STRASSE, KACHEL_HINWEIS } from '@/src/lib/kartenKacheln';
+import { KACHEL_STRASSE, KACHEL_HINWEIS_TEXT, KACHEL_HINWEIS_URL } from '@/src/lib/kartenKacheln';
 
 export type RoutePunkt = [number, number];
 
@@ -162,11 +162,18 @@ function Karte({
       {/* Quellen hinter einem Knopf statt als Band über der Karte */}
       <div className="pointer-events-none absolute bottom-1.5 left-1.5 z-[1200] flex flex-col items-start gap-1">
         {quellen && (
-          <p
-            className="pointer-events-auto max-w-[240px] rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)]/95 px-2 py-1 text-[9.5px] leading-snug text-[var(--text-muted)] shadow-sm backdrop-blur"
-            /* Der Hinweis enthält Markup von Esri — bewusst als HTML gesetzt */
-            dangerouslySetInnerHTML={{ __html: KACHEL_HINWEIS }}
-          />
+          <p className="pointer-events-auto max-w-[240px] rounded-lg border border-[var(--border-muted)] bg-[var(--card-bg)]/95 px-2 py-1 text-[9.5px] leading-snug text-[var(--text-muted)] shadow-sm backdrop-blur">
+            {KACHEL_HINWEIS_TEXT}{' '}
+            <a
+              href={KACHEL_HINWEIS_URL}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="underline decoration-dotted underline-offset-2 hover:text-[var(--text-secondary)]"
+            >
+              OpenStreetMap
+            </a>
+            {' contributors'}
+          </p>
         )}
         <button
           type="button"

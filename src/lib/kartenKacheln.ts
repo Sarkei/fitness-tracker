@@ -29,5 +29,6 @@ export const KACHEL_STRASSE: KachelEbene = {
   maxNativeZoom: 19,
 };
 
-export const KACHEL_HINWEIS =
-  'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+/** Urheberhinweis als Struktur statt HTML-String: kein dangerouslySetInnerHTML mehr nötig. */
+export const KACHEL_HINWEIS_URL = 'https://www.openstreetmap.org/copyright';
+export const KACHEL_HINWEIS_TEXT = 'Tiles © Esri — Esri, HERE, Garmin, ©';

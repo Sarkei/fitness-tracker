@@ -4,6 +4,26 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [4.9.0] — 21.12.2026
+
+Erster Bauabschnitt des Redesign-Programms (Phase 0: Fundament). Kein neues Bedienelement, aber vier echte Fehlerkorrekturen und eine technische Basis, auf der die folgenden Phasen sicher aufbauen.
+
+### Behoben
+- **Der Coach erkennt Körpergewichts-Übungen im Warm-up-Zuschlag.** Übungen mit dem Etikett „Körpergewicht" wurden als gerätepflichtig behandelt.
+- **„Huhn" findet jetzt Hähnchen.** Das Synonym bildete versehentlich auf sich selbst ab.
+- **Kettengerichte greifen nicht mehr daneben.** Generische Begriffe ohne Kettenkontext („Cola", eigene Zubereitung eines Roesti) lieferten teilweise McDonald's-Nährwerte; das Kettenprodukt-Tor ist jetzt an Markenmuster oder Kette gebunden.
+- **Serien zählen mit dem Referenztag.** Die Heute-Ansicht nutzte für den Streak immer das Kalenderheute, nicht den dargestellten Tag.
+
+### Technik
+- **TypeScript strict aktiviert.** 20 Fehler behoben, null offene Meldungen. Regressionsschutz über die CI.
+- **i18n-Nachrichten geteilt.** Die 1.977 Textschlüssel lagen in einer 181-KB-Datei; sie liegen jetzt in 21 Domänendateien unter src/lib/i18nMessages/, Key-Anzahl verifiziert unverändert.
+- **server.ts verkleinert.** Konfiguration, DB-Pool, Mapper und Auth-Middleware sind in src/lib/server/serverFoundation.ts (1.263 Zeilen); server.ts selbst geht von 11.372 auf 10.329 Zeilen zurück. Verhalten unverändert, Suite grün.
+- **Route-Gardist.** Neuer Selbsttest vergleicht alle 175 API-Routen gegen eine Goldliste und läuft in der Suite und damit in der CI; kein Refactoring kann still eine Route verlieren.
+- **Aufräumen.** Toter __dirname-Code aus server.ts entfernt, Git-Remote ohne eingebettetes Token.
+
+### Sicherheit
+- **Kein dangerouslySetInnerHTML mehr.** Der Karten-Urheberhinweis (Esri/OpenStreetMap) ist jetzt ein echter JSX-Link statt injiziertem HTML.
+
 ## [4.8.0] — 21.12.2026
 
 ### Pflege
