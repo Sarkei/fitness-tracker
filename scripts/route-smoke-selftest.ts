@@ -200,8 +200,10 @@ async function imStapel(routen: RouteSpec[], phase: Phase, token: string): Promi
 async function stoppeServer(): Promise<void> {
   beendetAbsichtlich = true;
   if (!server || server.exitCode !== null) return;
+  const pid = server.pid;
   try {
-    process.kill(-server.pid, 'SIGTERM');
+    if (pid) process.kill(-pid, 'SIGTERM');
+    else server.kill('SIGTERM');
   } catch {
     server.kill('SIGTERM');
   }
@@ -210,8 +212,10 @@ async function stoppeServer(): Promise<void> {
     await sleep(200);
   }
   if (server.exitCode === null) {
+    const pid = server.pid;
     try {
-      process.kill(-server.pid, 'SIGKILL');
+      if (pid) process.kill(-pid, 'SIGKILL');
+      else server.kill('SIGKILL');
     } catch {
       server.kill('SIGKILL');
     }
