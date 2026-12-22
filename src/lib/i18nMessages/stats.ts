@@ -95,4 +95,8 @@ export const statsMessages: Record<string, { de: string; en: string }> = {
   "stats.empty.nutritionCta": { de: "Ernährung loggen", en: "Log nutrition" },
   "stats.empty.workoutsCta": { de: "Training starten", en: "Start training" },
   "stats.loading": { de: "Statistik wird geladen…", en: "Loading statistics…" },
+  "stats.pr.curveHint": { de: "Zeile antippen für den e1RM-Verlauf", en: "Tap a row for e1RM progression" },
+  "stats.pr.curve": { de: "e1RM-Verlauf", en: "e1RM progression" },
+  "stats.pr.close": { de: "Verlauf schließen", en: "Close progression" },
+  "stats.pr.curveSingle": { de: "Erst eine Session mit dieser Übung – der Verlauf braucht mindestens zwei.", en: "Only one session with this exercise so far — progression needs at least two." },
 };

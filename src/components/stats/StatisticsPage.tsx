@@ -76,6 +76,7 @@ import {
   dayTrainingVolume,
 } from '@/src/lib/workoutAnalytics';
 import { computeWeeklyFatigue } from '@/src/lib/fatigueScore';
+import { e1rmReihe } from '@/src/lib/prDetection';
 import { effectiveNutritionTotals } from '@/src/lib/nutritionTotals';
 import { resolveWeightHistoryForProfile } from '@/src/lib/weightHistory';
 
@@ -394,6 +395,11 @@ export default function StatisticsPage() {
   const consistencyPct = Math.min(100, Math.round((activeTrainDays / Math.max(1, daySpan)) * 100));
 
   const prTable = useMemo(() => computeExercisePRTable(workouts).slice(0, 8), [workouts]);
+  const [prKurve, setPrKurve] = useState<string | null>(null);
+  const prKurveReihe = useMemo(
+    () => (prKurve ? e1rmReihe(workouts, prKurve) : []),
+    [prKurve, workouts],
+  );
   const topVolume = useMemo(() => computeVolumeByExercise(rangeWorkouts).slice(0, 5), [rangeWorkouts]);
 
   const energyWeek = useMemo(
@@ -1130,8 +1136,46 @@ export default function StatisticsPage() {
                 titel={row.exercise}
                 neben={`${t('stats.pr.col.bestset')}: ${row.bestVolumeSet} · ${row.sessions} ${t('stats.pr.col.logs')}`}
                 wert={<span className="tabular-nums">{row.maxWeight} kg</span>}
+                onClick={() => setPrKurve(prKurve === row.exercise ? null : row.exercise)}
               />
             ))}
+            {!prKurve ? (
+              <p style={{ margin: '8px 0 0', fontSize: 11.5, color: 'var(--muted)' }}>{t('stats.pr.curveHint')}</p>
+            ) : null}
+            {prKurve ? (
+              prKurveReihe.length > 1 ? (
+                <div style={{ marginTop: 10 }} role="img" aria-label={`${prKurve}: ${t('stats.pr.curve')}`}>
+                  <Diagrammflaeche hoehe={220}>
+                    <ComposedChart
+                      data={prKurveReihe.map((p) => ({ ...p, label: p.datum.slice(5) }))}
+                      margin={{ top: 10, right: 12, left: 4, bottom: 24 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={GITTER} />
+                      <XAxis dataKey="label" tick={ACHSE} axisLine={false} tickLine={false} />
+                      <YAxis tick={ACHSE} tickMargin={6} width={54} />
+                      <Tooltip formatter={(value) => [`${String(value)} kg`, 'e1RM']} />
+                      <Line
+                        type="monotone"
+                        dataKey="e1rm"
+                        name={t('stats.pr.curve')}
+                        stroke="var(--accent)"
+                        strokeWidth={2.5}
+                        dot={{ r: 3 }}
+                      />
+                    </ComposedChart>
+                  </Diagrammflaeche>
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 8 }}>
+                    <Knopf variante="rand" onClick={() => setPrKurve(null)}>
+                      {t('stats.pr.close')}
+                    </Knopf>
+                  </div>
+                </div>
+              ) : (
+                <p style={{ margin: '10px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                  {t('stats.pr.curveSingle')}
+                </p>
+              )
+            ) : null}
           </div>
         )}
       </Karte>

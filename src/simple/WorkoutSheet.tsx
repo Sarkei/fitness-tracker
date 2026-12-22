@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Dumbbell, Pause, SkipForward, Timer, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Dumbbell, Pause, SkipForward, Sparkles, Timer, Trophy, X } from 'lucide-react';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
 import { Knopf, Pille, Ring, Sheet, Stepper, tick } from '@/src/components/kit/kit';
 import { saveWorkout, type PlanDay, type PlanExercise, type SaveSet } from './simpleApi';
 import { vorratWorkouts } from '@/src/lib/vorladen';
 import { toYmd } from './analytics';
+import type { Workout } from '@/src/types';
+import { suggestSetForExercise, type SetSuggestion } from '@/src/lib/progressiveOverload';
+import { pruefeSatz, type PrFund } from '@/src/lib/prDetection';
 
 type Art = 'normal' | 'warmup' | 'drop' | 'failure';
 
@@ -113,6 +116,9 @@ export default function WorkoutSheet({
   const [fehler, setFehler] = useState<string | null>(null);
   const [gewichtFokus, setGewichtFokus] = useState(0);
   const wischStart = useRef<{ x: number; y: number } | null>(null);
+  const [historie, setHistorie] = useState<unknown[]>([]);
+  const [rekord, setRekord] = useState<PrFund>(null);
+  const [vorschlag, setVorschlag] = useState<SetSuggestion | null>(null);
 
   const uebung = uebungen[aktiv] ?? uebungen[0];
   const satz = uebung?.saetze[satzIndex] ?? uebung?.saetze[0];
@@ -123,6 +129,7 @@ export default function WorkoutSheet({
     void vorratWorkouts()
       .then((liste) => {
         if (ab) return;
+        setHistorie(liste);
         setUebungen((prev) =>
           prev.map((u) => {
             const treffer = liste
@@ -141,6 +148,27 @@ export default function WorkoutSheet({
       ab = true;
     };
   }, [date]);
+
+  /* Overload-Vorschlag aus der Historie: letzte Werte plus Deload-Erkennung. */
+  useEffect(() => {
+    const u = uebungen[aktiv];
+    if (!u || historie.length === 0) {
+      setVorschlag(null);
+      return;
+    }
+    try {
+      setVorschlag(suggestSetForExercise(historie as unknown as Workout[], u.name, 0));
+    } catch {
+      setVorschlag(null);
+    }
+  }, [aktiv, uebungen, historie]);
+
+  /* Rekord-Banner nach sechs Sekunden zurueckziehen (Konfetti fliegt sofort). */
+  useEffect(() => {
+    if (!rekord) return;
+    const id = window.setTimeout(() => setRekord(null), 6000);
+    return () => window.clearTimeout(id);
+  }, [rekord]);
 
   /* Takt: Einheiten-Zeit und Pause. */
   useEffect(() => {
@@ -198,6 +226,24 @@ export default function WorkoutSheet({
     setPausenLaenge(uebung.rest);
     setPause(uebung.rest);
     setPausenOffen(true);
+
+    /* Live-PR gegen die Historie: Konfetti nur hier, nicht bei jedem Satz. */
+    const fund = pruefeSatz(historie, uebung.name, satz.weight, satz.reps);
+    if (fund) {
+      setRekord(fund);
+      void import('canvas-confetti')
+        .then((konfetti) => {
+          konfetti.default({
+            particleCount: 110,
+            spread: 75,
+            origin: { y: 0.72 },
+            disableForReducedMotion: true,
+          });
+        })
+        .catch(() => {
+          /* Konfetti ist Zierde, kein Pflichtteil */
+        });
+    }
 
     const naechster = uebung.saetze.findIndex((s, i) => i > satzIndex && !s.erledigt);
     if (naechster >= 0) {
@@ -384,6 +430,59 @@ export default function WorkoutSheet({
             </Pille>
           ))}
         </div>
+
+        {rekord ? (
+          <div
+            role="status"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '12px 14px',
+              borderRadius: 18,
+              background: 'var(--a-glut-weich)',
+              border: '1px solid color-mix(in srgb, var(--a-glut) 40%, transparent)',
+            }}
+          >
+            <Trophy size={18} style={{ color: 'var(--a-glut)', flexShrink: 0 }} />
+            <p style={{ margin: 0, fontSize: 13.5, fontWeight: 620, color: 'var(--a-glut)' }}>
+              Neuer Rekord
+              {rekord.art === 'e1rm' ? ' · geschätztes 1RM ' + rekord.neu + ' kg' : ' · schwerster Satz ' + rekord.neu + ' kg'}
+              {rekord.bisher > 0 ? ' (vorher ' + rekord.bisher + ' kg)' : ''}
+            </p>
+          </div>
+        ) : null}
+
+        {vorschlag && !alleFertig ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              padding: '10px 14px',
+              borderRadius: 18,
+              background: 'var(--a-flaeche)',
+              border: '1px solid var(--a-linie)',
+            }}
+          >
+            <Sparkles size={16} style={{ color: 'var(--a-sonne)', flexShrink: 0 }} />
+            <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+              Vorschlag:{' '}
+              <strong style={{ color: 'var(--ink)' }}>
+                {vorschlag.weightKg} kg × {vorschlag.reps}
+              </strong>
+              {' · '}
+              {vorschlag.reasonKey === 'progressive.overload.up'
+                ? 'Steigerung'
+                : vorschlag.reasonKey === 'progressive.overload.deload'
+                  ? 'Deload-Woche'
+                  : 'wie letzte Session'}
+            </p>
+            <Knopf variante="rand" onClick={() => aendern({ weight: vorschlag.weightKg, reps: vorschlag.reps })}>
+              Übernehmen
+            </Knopf>
+          </div>
+        ) : null}
 
         <div style={{ display: 'grid', placeItems: 'center', padding: '4px 0 0' }}>
           <Ring wert={saetzeAktiv} max={uebung.saetze.length} groesse={190} dicke={12}>

@@ -120,6 +120,7 @@ export default function TrainingsplanPage() {
   const [assistent, setAssistent] = useState<{ start: Training | null } | null>(null);
   /** Vorlagen-Bibliothek offen? */
   const [vorlagen, setVorlagen] = useState(false);
+  const [vorlagenSuche, setVorlagenSuche] = useState('');
   /** Tagesauswahl: welches Workout soll auf welchen Tag? (Handy-freundlich) */
   const [tagWahl, setTagWahl] = useState<Training | null>(null);
   /** Umgekehrt: Tag steht fest, Workout wird gewählt. */
@@ -726,8 +727,35 @@ export default function TrainingsplanPage() {
         <p style={{ margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.5, color: 'var(--muted)' }}>
           Legt die Workouts an und verteilt sie auf diese Woche. Danach frei änderbar — nichts ist fest verdrahtet.
         </p>
+        <input
+          value={vorlagenSuche}
+          onChange={(e) => setVorlagenSuche(e.target.value)}
+          placeholder="Vorlage suchen (Name, Beschreibung oder Übung)"
+          aria-label="Vorlage suchen"
+          style={{
+            width: '100%',
+            marginBottom: 12,
+            padding: '10px 12px',
+            borderRadius: 'var(--radius)',
+            border: '1px solid var(--line)',
+            background: 'var(--surface)',
+            color: 'var(--ink)',
+            font: 'inherit',
+            fontSize: 14,
+          }}
+        />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {VORLAGEN.map((v) => (
+          {(vorlagenSuche.trim()
+            ? VORLAGEN.filter(
+                (v) =>
+                  v.titel.toLowerCase().includes(vorlagenSuche.trim().toLowerCase()) ||
+                  v.beschreibung.toLowerCase().includes(vorlagenSuche.trim().toLowerCase()) ||
+                  v.workouts.some((w) =>
+                    w.uebungen.some((u) => u.name.toLowerCase().includes(vorlagenSuche.trim().toLowerCase())),
+                  ),
+              )
+            : VORLAGEN
+          ).map((v) => (
             <div key={v.id} style={{ padding: 14, borderRadius: 'var(--radius)', background: 'var(--surface-2)' }}>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <div style={{ minWidth: 0, flex: 1 }}>
@@ -755,6 +783,20 @@ export default function TrainingsplanPage() {
             </div>
           ))}
         </div>
+        {VORLAGEN.length > 0 &&
+        vorlagenSuche.trim() &&
+        !VORLAGEN.some(
+          (v) =>
+            v.titel.toLowerCase().includes(vorlagenSuche.trim().toLowerCase()) ||
+            v.beschreibung.toLowerCase().includes(vorlagenSuche.trim().toLowerCase()) ||
+            v.workouts.some((w) =>
+              w.uebungen.some((u) => u.name.toLowerCase().includes(vorlagenSuche.trim().toLowerCase())),
+            ),
+        ) ? (
+          <p style={{ margin: '0', fontSize: 12.5, color: 'var(--muted)' }}>
+            Keine Vorlage gefunden. Suchbegriff ändern oder Vorlage von Hand anlegen.
+          </p>
+        ) : null}
       </Sheet>
     </div>
   );
