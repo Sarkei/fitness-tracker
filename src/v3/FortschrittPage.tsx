@@ -36,6 +36,7 @@ import {
   wochenvergleich,
   workoutStreak,
 } from '../simple/analytics';
+import { berechneErfolge, wochenZiel } from '@/src/lib/awards';
 import {
   Abschnitt,
   Badge,
@@ -111,6 +112,8 @@ export default function FortschrittPage() {
   const streak = workoutStreak(workouts);
   const vol = volumen(workouts, Number(zeitraum));
   const rekorde = bestleistungen(workouts, 5);
+  const aufgabe = useMemo(() => wochenZiel(workouts), [workouts]);
+  const erfolge = useMemo(() => berechneErfolge(workouts, streak.laengste), [workouts, streak.laengste]);
   const muskel = muskelbalance(workouts, 30);
   const maxMuskel = Math.max(1, ...muskel.map((m) => m.saetze));
   const vergleich = wochenvergleich(workouts, entries, proteinZiel);
@@ -303,6 +306,52 @@ export default function FortschrittPage() {
             />
           ))
         )}
+      </Karte>
+
+      {/* ---------------------------------------------------- Wochenaufgabe */}
+      <Abschnitt titel="Wochenaufgabe" />
+      <Karte verzoegerung={0.16}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+            <p style={{ margin: 0, fontSize: 14, fontWeight: 620 }}>{aufgabe.titel}</p>
+            {aufgabe.ist >= aufgabe.soll ? <Badge ton="gut">geschafft</Badge> : null}
+          </div>
+          <Balken
+            wert={Math.min(aufgabe.ist, aufgabe.soll)}
+            max={aufgabe.soll}
+            ariaLabel={`${aufgabe.titel}: ${Math.round(aufgabe.ist)} von ${Math.round(aufgabe.soll)}`}
+          />
+          <p className="a-leise" style={{ margin: 0 }}>
+            {aufgabe.beschreibung} · {Math.round(aufgabe.ist).toLocaleString('de-DE')} / {Math.round(aufgabe.soll).toLocaleString('de-DE')}
+          </p>
+        </div>
+      </Karte>
+
+      {/* ------------------------------------------------------- Erfolge */}
+      <Abschnitt titel="Erfolge" aktion={<Trophy size={15} style={{ color: 'var(--a-muted)' }} />} />
+      <Karte verzoegerung={0.18}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {erfolge.map((a) => (
+            <Zeile
+              key={a.id}
+              titel={a.titel}
+              neben={
+                a.erreicht
+                  ? a.beschreibung
+                  : `${a.beschreibung} · ${Math.round(a.bisher).toLocaleString('de-DE')} / ${a.ziel.toLocaleString('de-DE')}`
+              }
+              symbol={<Trophy size={16} />}
+              farbe={a.erreicht ? 'var(--a-gelb-weich)' : undefined}
+              wert={
+                a.erreicht ? (
+                  <Badge ton="gut">erreicht</Badge>
+                ) : (
+                  `${Math.min(100, Math.round((a.bisher / a.ziel) * 100))}%`
+                )
+              }
+            />
+          ))}
+        </div>
       </Karte>
 
       {/* ---------------------------------------------------- Muskelbalance */}
