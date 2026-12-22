@@ -627,6 +627,7 @@ html[data-theme='light'] .a-knopf--voll { color: var(--a-on-accent); }
 
 .a-badge--warm { background: var(--a-sonne-weich); color: var(--a-sonne); }
 .a-badge--still { background: var(--a-flaeche-2); color: var(--a-muted); }
+.a-badge--gut { background: var(--a-lagune-weich); color: var(--a-lagune); }
 
 /* Segmente */
 .a-segment {

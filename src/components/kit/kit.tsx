@@ -394,6 +394,18 @@ export function Schalter({ an, onChange, label }: { an: boolean; onChange: (v: b
   );
 }
 
+/* ------------------------------------------------------------------ Haptik */
+
+/** Kurzer Vibrations-Impuls; schweigt bei prefers-reduced-motion und ohne Motor. */
+export function tick(ms = 8): void {
+  try {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    navigator.vibrate?.(ms);
+  } catch {
+    /* Geraet ohne Vibrationsmotor */
+  }
+}
+
 /* ------------------------------------------------------------------ Badge */
 
 export function Badge({

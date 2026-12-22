@@ -568,9 +568,9 @@ export function Abschnitt({ titel, aktion }: { titel: string; aktion?: ReactNode
 }
 
 /* ------------------------------------------------------------ Larifari? */
-export function Badge({ children, ton = 'glut' }: { children: ReactNode; ton?: 'glut' | 'mint' | 'warm' | 'still' }) {
+export function Badge({ children, ton = 'glut' }: { children: ReactNode; ton?: 'glut' | 'mint' | 'warm' | 'still' | 'gut' }) {
   return (
-    <span className={`a-badge${ton === 'warm' ? ' a-badge--warm' : ton === 'still' ? ' a-badge--still' : ''}`}>
+    <span className={`a-badge${ton === 'warm' ? ' a-badge--warm' : ton === 'still' ? ' a-badge--still' : ton === 'gut' ? ' a-badge--gut' : ''}`}>
       {children}
     </span>
   );
