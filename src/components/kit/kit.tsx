@@ -540,6 +540,7 @@ export function Stepper({
   onChange,
   label,
   gross,
+  fokusToken,
 }: {
   wert: number;
   einheit?: string;
@@ -549,12 +550,23 @@ export function Stepper({
   onChange: (v: number) => void;
   label: string;
   gross?: boolean;
+  fokusToken?: number;
 }) {
   const runden = (v: number) => Math.round(v * 1000) / 1000;
   const setzen = (v: number) => onChange(Math.min(max, Math.max(min, runden(v))));
   const knopf = gross ? 48 : 40;
   const [tippen, setTippen] = useState(false);
   const [entwurf, setEntwurf] = useState('');
+
+  /* Auto-Fokus (Satz-Player): ein neuer Token oeffnet das Eingabefeld sofort. */
+  useEffect(() => {
+    if (fokusToken) {
+      setEntwurf(String(wert));
+      setTippen(true);
+    }
+    // fokusToken ist bewusst der einzige Ausloeser; wert nur als Startwert.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fokusToken]);
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

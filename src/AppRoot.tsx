@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
+import { MotionConfig } from 'motion/react';
 import App from './App.tsx';
 import LoginScreen from './components/auth/LoginScreen.tsx';
 import ResetPasswordScreen from './components/auth/ResetPasswordScreen.tsx';
@@ -37,12 +38,14 @@ function AppGate() {
 
 export default function AppRoot() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <I18nProvider>
-          <AppGate />
-        </I18nProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <AuthProvider>
+          <I18nProvider>
+            <AppGate />
+          </I18nProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }

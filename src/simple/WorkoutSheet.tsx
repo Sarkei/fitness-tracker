@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Dumbbell, Pause, SkipForward, Timer, X } from 'lucide-react';
 import { useMobileOverlaySheet } from '@/src/lib/mobileViewport';
-import { Knopf, Pille, Ring, Sheet, Stepper } from '@/src/components/kit/kit';
+import { Knopf, Pille, Ring, Sheet, Stepper, tick } from '@/src/components/kit/kit';
 import { saveWorkout, type PlanDay, type PlanExercise, type SaveSet } from './simpleApi';
 import { vorratWorkouts } from '@/src/lib/vorladen';
 import { toYmd } from './analytics';
@@ -111,6 +111,8 @@ export default function WorkoutSheet({
   const [sessionRpe, setSessionRpe] = useState<number | null>(null);
   const [speichert, setSpeichert] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
+  const [gewichtFokus, setGewichtFokus] = useState(0);
+  const wischStart = useRef<{ x: number; y: number } | null>(null);
 
   const uebung = uebungen[aktiv] ?? uebungen[0];
   const satz = uebung?.saetze[satzIndex] ?? uebung?.saetze[0];
@@ -148,6 +150,19 @@ export default function WorkoutSheet({
     }, 1000);
     return () => window.clearInterval(id);
   }, [start]);
+
+  /* Haptik am Pausenende: drei Impulse, dann laeuft es automatisch weiter. */
+  useEffect(() => {
+    if (pausenOffen && pause === 0) {
+      try {
+        navigator.vibrate?.([90, 70, 90]);
+      } catch {
+        /* Geraet ohne Vibrationsmotor */
+      }
+      tick(6);
+      setPausenOffen(false);
+    }
+  }, [pause, pausenOffen]);
 
   /* Entwurf sichern — jeder Satz sofort. */
   useEffect(() => {
@@ -187,9 +202,11 @@ export default function WorkoutSheet({
     const naechster = uebung.saetze.findIndex((s, i) => i > satzIndex && !s.erledigt);
     if (naechster >= 0) {
       setSatzIndex(naechster);
+      setGewichtFokus((n) => n + 1);
     } else if (aktiv < uebungen.length - 1) {
       setAktiv(aktiv + 1);
       setSatzIndex(0);
+      setGewichtFokus((n) => n + 1);
     } else {
       setPausenOffen(false);
       setFertigOffen(true);
@@ -327,6 +344,29 @@ export default function WorkoutSheet({
           width: '100%',
           margin: '0 auto',
         }}
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          wischStart.current = { x: t.clientX, y: t.clientY };
+        }}
+        onTouchEnd={(e) => {
+          const s = wischStart.current;
+          wischStart.current = null;
+          if (!s || e.changedTouches.length === 0) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - s.x;
+          const dy = t.clientY - s.y;
+          /* Wischen: links = naechste Uebung, rechts = vorige; Scrollen bleibt unberuehrt. */
+          if (Math.abs(dx) < 64 || Math.abs(dy) > 48) return;
+          if (dx < 0 && aktiv < uebungen.length - 1) {
+            setAktiv(aktiv + 1);
+            setSatzIndex(0);
+            tick(10);
+          } else if (dx > 0 && aktiv > 0) {
+            setAktiv(aktiv - 1);
+            setSatzIndex(0);
+            tick(10);
+          }
+        }}
       >
         <div>
           <h1 style={{ margin: 0, fontSize: 26, fontWeight: 620, letterSpacing: '-0.035em' }}>{uebung.name}</h1>
@@ -365,6 +405,7 @@ export default function WorkoutSheet({
               max={500}
               onChange={(v) => aendern({ weight: v })}
               label="Gewicht"
+              fokusToken={gewichtFokus}
               gross
             />
           </div>
