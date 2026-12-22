@@ -48,7 +48,9 @@ jobs:
 
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Echter Server gegen frische Postgres: KI-Routen ohne Provider-Keys brauchen
+    # ihre vollen Timeouts je Route, 15 Minuten reichen nicht (erster Lauf abgebrochen).
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:16-alpine
