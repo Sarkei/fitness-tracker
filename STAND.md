@@ -1,4 +1,4 @@
-Stand Fitness Tracker (VRTX) — 21.12.2026 · 4.9.0
+Stand Fitness Tracker (VRTX) — 22.12.2026 · 5.0.0
 
 ## Läuft
 
@@ -10,6 +10,7 @@ Stand Fitness Tracker (VRTX) — 21.12.2026 · 4.9.0
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+- 22.12.2026 — 5.0.0, Redesign-Programm abgeschlossen (Phasen 2 bis 6). UX: sechs Leichen entfernt (fuenf Altseiten aus src/simple plus AppHeader, per Erreichbarkeitsanalyse verifiziert), MotionConfig respektiert prefers-reduced-motion jetzt auch fuer JS-Animationen, Satz-Player mit Haptik am Pausenende, Auto-Fokus aufs Gewicht des naechsten Satzes und Wischen zwischen Uebungen; Startpaket rund 277 KB gepackt (Budget 450 KB). Trainings-Funktionen: Live-PR-Erkennung mit Konfetti (Epley-e1RM gegen die Historie, Warm-up und Cardio zaehlen nie), Progressive-Overload-Assistent im Player, e1RM-Verlaufskurve je Uebung in der Statistik, Vorlagen-Suche im Trainingsplan. Gamification: Erfolgsregister (15 Meilensteine) und rotierende Wochenaufgabe auf der Fortschrittseite, rein rechnerisch ohne neue Tabellen. Wachstum: oeffentliche Landingpage fuer ausgeloggte Besucher (Marke VRTX), SELFHOSTING.md. Erholung/Wearables lagen vor (Tagesform, Health-Connect- und Apple-Health-Webhook); Strava-Upload bewusst vertagt. Zwei neue Selbsttests (pr-detection, awards) in Suite und CI.
 - 21.12.2026 — Phase 1 (Sicherheit/DSGVO) abgeschlossen: JWT-Sitzung von localStorage auf httpOnly-SameSite-Cookie (vrtx_session, 7 Tage, Lax, Secure; Bearer-Rueckfallebene fuer Migration und Nicht-Browser-Clients mit eigener Swap-Route; CSRF-Ursprungspruefung fuer schreibende Cookie-Anfragen; Logout-Route, da httpOnly vom Client nicht loeschbar). Admin von Dauer-Basic auf 2-Stunden-Sitzungscookie (Basic bleibt Rueckfallebene) mit optionaler TOTP-Zwei-Faktor-Pflicht (ADMIN_TOTP_SECRET, RFC 6238, ohne Zusatzpaket). Rate-Limits: KI 20/5min, Garmin-Login 5/15min (Scraping-Schutz), Garmin-Sync 10/5min, Health-/Mealplanner-Webhook 60/5min, Admin-Login 10/15min, Demo 10/h, Export 5/h; trust proxy fuer echte Client-IP. 84 ungeschuetzte async-Handler per AST-Codemod mit asyncRoute-Rahmen gegen Endlos-Haenger versehen. DSGVO-Paket: Impressum und Datenschutzerklaerung als oeffentliche Seiten (/impressum, /datenschutz), Art.-9-Einwilligung bei Registrierung (Pflicht, Zeitpunkt protokolliert), vollstaendiger Datenexport ueber /api/auth/export (alle user_id-Tabellen, Passwort-Hashes und verschluesselte Garmin-Zugangsdaten redigiert), Rechtslinks auf Anmelde- und Profilseite. Garmin-Entscheidung dokumentiert: Scraping-Login bleibt, offizielle API erst fuer die gehostete Variante.
 - 21.12.2026 — Phase 0 abgeschlossen: lebendiger Route-Smoke-Test gegen Wegwerf-Postgres (alle Routen der Goldliste in drei Phasen: ohne Token, mit Session, Admin/Basic), als npm-Skript test:route-smoke und eigener CI-Job mit Postgres-Service. Gefunden und behoben: vier Seiteneffekt-Importe mit falscher Relativtiefe (Server-Bundle-Build scheiterte; tsc ist dafuer blind, deshalb laeuft build:server jetzt in der lokalen Suite), vier Create-Routen ohne Fehlerbehandlung (Anfragen blieben endlos haengen).
 - 21.12.2026 — Phase 0 Teil 3: Riesendateien geteilt. mealAiShared.ts (2.510 Zeilen) in neun Domaenendateien unter src/lib/mealAi/ (Barrel haelt die Importeure stabil); CoachOnboarding.tsx in Typen, Plan-Vorlogik, UI-Bausteine und Hauptkomponente; AdminPage.tsx (2.502 Zeilen) in Konfig-Typen, UI-Bausteine und Panels; ProfilePage.tsx um TDEE-Rechenlogik und UI-Bausteine entlastet. Jeder Split mit AST-Abhaengigkeitsanalyse, tsc, Suite und Build gruen. Phase 0 damit bis auf den lebendigen Route-Smoke-Test abgeschlossen.
@@ -41,25 +42,18 @@ Stand Fitness Tracker (VRTX) — 21.12.2026 · 4.9.0
   Selbsttests laufen in der CI
 - 03.12.2026 — Kontrastkorrektur und Doku auf den neuen Standard umgestellt
 
-## Bekannte Fehler
+## Bekannte Grenzen (die früheren Fehler sind behoben)
 
-- Vier Selbsttests rot, seit vor dem 09.12.2026 unverändert (Aufruf über
-  `npm run test:known-red`):
-  `test:coach-warmup` (Mobility-Hinweise), `test:nutrition-log-golden`
-  (syn_huhn → generic_haehnchenbrust), `test:nutrition-v3-off`
-  (erwartet `estimated_fallback`, bekommt `chain_menu_data`),
-  `test:heute-serien` (Serie ohne Plan zählt nicht: 0 statt 1).
-- `server.ts` liegt bei rund 11.000 Zeilen; der geplante Modulschnitt steht aus.
-- Zwei Altseiten sind nicht mehr verlinkt und noch im Stand von 1.1.0: `/nutrition`
-  (`NutritionPage` mit Vorlagen, Rezepten und KI-Review, die `/foods` nicht hat) und
-  `/coach?plans=1` (`CoachPage`). Beide erben Farben und Rahmen, ihr Innenlayout ist alt;
-  entweder in die neuen Seiten einarbeiten oder löschen.
+- ExerciseDB-Videos brauchen `EXERCISEDB_RAPIDAPI_KEY`, sonst antwortet die Übungssuche mit 503.
+- Strava-Upload fehlt bewusst: Garmin-Nutzer erreichen Strava über Garmin Connect selbst; eine eigene OAuth-Anbindung erfordert Strava-API-Zugang und bleibt der gehosteten Variante vorbehalten.
+- Gruppen-Challenges und Ranglisten sind vertagt: Wochenaufgabe und Erfolgsregister sind bewusst rein rechnerisch; Mehrbenutzer-Wettkämpfe folgen mit der gehosteten Variante.
+- Garmin läuft über Login-Scraping (Entscheidung vom 22.12.2026, dokumentiert); die offizielle API wird vor einer gehosteten Variante beantragt.
 
 ## Nächste Schritte
 
-- [ ] Analyse-Seite für Übungsfortschritt über Zeit
-- [ ] Garmin-Import stabilisieren
-- [ ] Trainingsplan-Assistent als Chat statt Formular
+- [ ] Gehostete Variante: Strava-OAuth, Gruppen-Challenges, Preisgestaltung (Entscheidungen bei Tim)
+- [ ] Impressum: Anschrift ergänzen (Platzhalter sind markiert)
+- [ ] Onboarding-Funnel messen (nur Ereigniszähler, keine Identitäten), sobald Dritte die App nutzen
 
 ## Deploy
 

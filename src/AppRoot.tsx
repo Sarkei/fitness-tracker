@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { BrowserRouter, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import App from './App.tsx';
 import LoginScreen from './components/auth/LoginScreen.tsx';
@@ -8,6 +8,7 @@ import { AuthBootLoader, AuthProvider, useAuth } from './lib/AuthContext.tsx';
 import { AppDataProvider } from './lib/AppDataContext.tsx';
 import { ActiveWorkoutSessionProvider } from './lib/ActiveWorkoutSessionContext.tsx';
 import { I18nProvider } from './lib/i18n.tsx';
+import LandingPage from './pages/LandingPage.tsx';
 
 function AppGate() {
   const { user, loading } = useAuth();
@@ -24,7 +25,15 @@ function AppGate() {
     );
   }
   if (loading) return <AuthBootLoader />;
-  if (!user) return <LoginScreen />;
+  if (!user) {
+    /* Landing fuer Erstbesucher; Deep-Links und /login gehen direkt zum Login. */
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/*" element={<LoginScreen />} />
+      </Routes>
+    );
+  }
   return (
     <AppDataProvider>
       <ActiveWorkoutSessionProvider>

@@ -4,7 +4,18 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [5.0.0] — 22.12.2026
+
+### Hinzugefügt
+- **Öffentliche Landingpage.** Ausgeloggte Besucher sehen eine Produktseite mit Funktionen, Datenschutz-Versprechen und Installationswegen (Marke VRTX); Anmeldung über /login, Deep-Links landen direkt im Login.
+- **Live-Rekord-Erkennung im Satz-Player.** Jeder abgeschlossene Satz wird gegen die Historie geprüft (geschätztes 1RM nach Epley, in zweiter Linie schwerster Satz); neue Rekorde werden mit Konfetti und Banner gefeiert. Warm-up-, Cardio- und abgebrochene Sätze zählen nie.
+- **Progressive-Overload-Assistent im Player.** Vorschlag aus den letzten Werten plus Deload-Erkennung, mit Übernehmen-Knopf.
+- **e1RM-Verlauf je Übung.** In der Statistik sind PR-Zeilen antippbar und zeigen die Kurve des besten geschätzten 1RM je Session.
+- **Erfolgsregister und Wochenaufgabe.** 15 Meilensteine (Einheiten, Serien, Volumen, Übungs-Vielfalt) und eine rotierende Wochenaufgabe (Einheiten, Volumen-Steigerung, aktive Tage), rein aus der Historie berechnet.
+- **Vorlagen-Suche** im Trainingsplan über Titel, Beschreibung und Übungen.
+- **Satz-Player-Politur:** Haptik-Dreifachimpuls am Pausenende mit automatischem Weiter, Auto-Fokus auf das Gewichtsfeld des nächsten Satzes, Wischen zwischen Übungen.
+- **Bewegungsreduktion:** prefers-reduced-motion schaltet jetzt auch JS-Animationen ab (MotionConfig).
+- **Self-Hosting-Guide** (SELFHOSTING.md) und zwei neue Selbsttests (PR-Erkennung, Erfolge) in Suite und CI.
 
 ### Sicherheit
 - **Sitzungstoken im httpOnly-Cookie.** Das JWT lag im localStorage (fuer JavaScript und damit XSS lesbar); es liegt jetzt als httpOnly-SameSite-Lax-Cookie (7 Tage). Bearer-Header bleibt als Rueckfallebene (Migration alter Sitzungen, Nicht-Browser-Clients), eine Swap-Route tauscht alte Tokens beim Start gegen den Cookie. Schreibende Cookie-Anfragen muessen vom eigenen Host stammen (CSRF-Ursprungspruefung); Logout loescht den Cookie serverseitig.
