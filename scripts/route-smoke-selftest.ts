@@ -139,6 +139,7 @@ async function warteAufServer(): Promise<void> {
 }
 
 async function anfrage(route: RouteSpec, phase: Phase, token: string): Promise<Probe> {
+  const start = Date.now();
   const headers: Record<string, string> = { 'content-type': 'application/json' };
   if (phase === 'auth') headers.cookie = 'vrtx_session=' + token;
   if (phase === 'admin') {
@@ -155,6 +156,10 @@ async function anfrage(route: RouteSpec, phase: Phase, token: string): Promise<P
   try {
     const res = await fetch(base + route.url, init);
     const bodyText = await res.text();
+    const dauer = Date.now() - start;
+    if (dauer > 3000) {
+      console.log('Route-Smoke: langsam ' + phase + ' ' + route.method + ' ' + route.url + ' -> ' + String(dauer) + ' ms');
+    }
     return {
       route,
       phase,
@@ -163,6 +168,10 @@ async function anfrage(route: RouteSpec, phase: Phase, token: string): Promise<P
       bodySnippet: bodyText.slice(0, 160).replace(/\s+/g, ' '),
     };
   } catch {
+    const dauer = Date.now() - start;
+    if (dauer > 3000) {
+      console.log('Route-Smoke: keine Antwort ' + phase + ' ' + route.method + ' ' + route.url + ' nach ' + String(dauer) + ' ms');
+    }
     /*
      * Timeout (AbortSignal) oder abgebrochene Verbindung: ebenfalls ein
      * Befund. Eine Route, die auf einer leeren Datenbank laenger als das
@@ -170,6 +179,22 @@ async function anfrage(route: RouteSpec, phase: Phase, token: string): Promise<P
      */
     return { route, phase, status: 0, contentType: '', bodySnippet: '' };
   }
+}
+
+/*
+ * Prueflaeufe gestaffelt parallelisieren: Routen mit externen Diensten koennen
+ * einzeln bis ans Request-Zeitlimit laufen; sequenziell trieb das in der CI den
+ * Lauf ueber alle Grenzen (zwei Abbrueche am Job-Limit). Stapelgroesse 10 bleibt
+ * fuer den Server und die frische Postgres harmlos.
+ */
+async function imStapel(routen: RouteSpec[], phase: Phase, token: string): Promise<Probe[]> {
+  const ergebnisse: Probe[] = [];
+  const STAPEL = 10;
+  for (let i = 0; i < routen.length; i += STAPEL) {
+    const teil = await Promise.all(routen.slice(i, i + STAPEL).map((r) => anfrage(r, phase, token)));
+    ergebnisse.push(...teil);
+  }
+  return ergebnisse;
 }
 
 async function stoppeServer(): Promise<void> {
@@ -248,8 +273,7 @@ async function main(): Promise<void> {
       }
     };
 
-    for (const route of routes) {
-      const probe = await anfrage(route, 'unauth', '');
+    for (const probe of await imStapel(routes, 'unauth', '')) {
       vermerke(probe);
       pruefe(probe);
     }
@@ -350,23 +374,21 @@ async function main(): Promise<void> {
     const nutzerRouten = routes.filter(
       (r) => !r.path.startsWith('/api/admin/') && !SELBSTZERSTOERER.has(r.path),
     );
-    for (const route of nutzerRouten) {
-      const probe = await anfrage(route, 'auth', token);
+    for (const probe of await imStapel(nutzerRouten, 'auth', token)) {
       vermerke(probe);
       pruefe(probe);
-      if (probe.status === 401 && !istLoginartig(route.path)) {
-        fehler.push('auth ' + route.method + ' ' + route.url + ' -> 401 trotz gueltigem Token Body: ' + probe.bodySnippet);
+      if (probe.status === 401 && !istLoginartig(probe.route.path)) {
+        fehler.push('auth ' + probe.route.method + ' ' + probe.route.url + ' -> 401 trotz gueltigem Token Body: ' + probe.bodySnippet);
       }
     }
     console.log('Route-Smoke: Phase mit Token abgeschlossen (' + String(nutzerRouten.length) + ' Routen).');
 
     const adminRouten = routes.filter((r) => r.path.startsWith('/api/admin/'));
-    for (const route of adminRouten) {
-      const probe = await anfrage(route, 'admin', token);
+    for (const probe of await imStapel(adminRouten, 'admin', token)) {
       vermerke(probe);
       pruefe(probe);
-      if (probe.status === 401 && !istLoginartig(route.path)) {
-        fehler.push('admin ' + route.method + ' ' + route.url + ' -> 401 trotz korrekter Basic-Auth Body: ' + probe.bodySnippet);
+      if (probe.status === 401 && !istLoginartig(probe.route.path)) {
+        fehler.push('admin ' + probe.route.method + ' ' + probe.route.url + ' -> 401 trotz korrekter Basic-Auth Body: ' + probe.bodySnippet);
       }
     }
     console.log('Route-Smoke: Phase Admin/Basic abgeschlossen (' + String(adminRouten.length) + ' Routen).');
