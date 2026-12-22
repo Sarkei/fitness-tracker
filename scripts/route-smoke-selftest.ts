@@ -200,13 +200,21 @@ async function imStapel(routen: RouteSpec[], phase: Phase, token: string): Promi
 async function stoppeServer(): Promise<void> {
   beendetAbsichtlich = true;
   if (!server || server.exitCode !== null) return;
-  server.kill('SIGTERM');
+  try {
+    process.kill(-server.pid, 'SIGTERM');
+  } catch {
+    server.kill('SIGTERM');
+  }
   const frist = Date.now() + 5000;
   while (server.exitCode === null && Date.now() < frist) {
     await sleep(200);
   }
   if (server.exitCode === null) {
-    server.kill('SIGKILL');
+    try {
+      process.kill(-server.pid, 'SIGKILL');
+    } catch {
+      server.kill('SIGKILL');
+    }
   }
 }
 
@@ -216,6 +224,7 @@ async function main(): Promise<void> {
     server = spawn('npx', ['tsx', 'server.ts'], {
       cwd: repoRoot,
       env: { ...process.env, PORT: String(port), NODE_ENV: 'production' },
+      detached: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     server.stdout?.on('data', (d: Buffer) => { serverLog += d.toString(); });
@@ -427,4 +436,9 @@ async function main(): Promise<void> {
   }
 }
 
-void main();
+/*
+ * Sicherheitsnetz: Der Server laeuft als eigener Prozessgruppen-Fuehrer mit
+ * Enkeln (npx -> tsx -> esbuild/node). stoppeServer killt die ganze Gruppe;
+ * falls trotzdem ein Handle offen bleibt, beendet der explizite Exit den Lauf.
+ */
+void main().finally(() => process.exit(process.exitCode ?? 0));
