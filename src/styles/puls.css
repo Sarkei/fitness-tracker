@@ -1,9 +1,11 @@
 /* ==========================================================================
    puls.css — Gestaltungsschicht 2.0 („Puls")
 
-   Ersetzt tokens-2026.css und shell.css. Eine Sprache für die ganze App:
+   Ersetzt die frühere Token-Schicht und shell.css. Eine Sprache für die ganze App:
    warmes Off-White, Tinte, eine Minze als einziger Akzent, 4-px-Raster,
    drei weiche Schattenstufen, schwebende Glas-Leiste.
+   Darüber liegt seit 5.1.0 vrtx-tokens.css (Design-Set v9 „Cockpit
+   elegant”): dieselben Variablennamen mit den abgenommenen Maskenwerten.
 
    Regeln:
    - Keine Hex-Werte in Komponenten. Alles über var(--…).
@@ -643,10 +645,10 @@ h1, h2, h3, h4 {
   border: 1px solid var(--kante);
   border-radius: var(--radius-lg);
   background: var(--surface);
-  padding: 18px;
+  padding: 20px;
 }
 
-.p-karte--gross { border-radius: var(--radius-xl); padding: 22px; }
+.p-karte--gross { border-radius: var(--radius-xl); padding: 24px; }
 .p-karte--nackt { border: 0; background: transparent; padding: 0; }
 .p-karte--zwei { background: var(--surface-2); }
 .p-karte--ki {
@@ -659,7 +661,7 @@ h1, h2, h3, h4 {
 .p-karte--ki .p-kennzahl__fuss { color: var(--ki-muted); }
 
 @media (min-width: 768px) {
-  .p-karte { padding: 22px; }
+  .p-karte { padding: 24px; }
 }
 
 /* --- Hero ------------------------------------------------------------- */
@@ -719,7 +721,7 @@ h1, h2, h3, h4 {
   min-height: 44px;
   padding: 0 20px;
   border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: var(--surface-2);
   color: var(--ink);
   font-family: inherit;
@@ -738,6 +740,7 @@ h1, h2, h3, h4 {
 .p-knopf--voll {
   background: var(--akzent-flaeche);
   color: var(--auf-akzent);
+  min-height: 52px;
 }
 .p-knopf--voll:hover {
   background: color-mix(in srgb, var(--akzent-flaeche) 88%, var(--ink));
