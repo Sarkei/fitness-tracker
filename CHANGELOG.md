@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.2.1] — 23.12.2026
+
+### Behoben
+- **Kaskaden-Fehler im Hellmodus (P1, gefunden in der Stufe-B-Verifikation):** solar.css überschrieb die VRTX-Design-Tokens im Hellmodus. Dessen Hell-Block definiert die Brücken-Variablen unter `[data-theme='light']:not(.dark)` (Spezifität 0,2,0); der Hell-Block von vrtx-tokens.css lag mit `:root` und `[data-theme='light']` nur bei 0,1,0. Importreihenfolge schützt nicht vor höherer Spezifität: Seit 5.1.0 zeigte die App im Hellmodus die Solar-Palette (warmer Papiergrund, oranger Akzent) statt der Masken-01-Werte. Fix: vrtx-tokens.css spiegelt jetzt auch `[data-theme='light']:not(.dark)`. Der Dunkelmodus war nicht betroffen.
+
+### Hinzugefügt
+- Selbsttest `scripts/design-cascade-selftest.ts` (in der Suite verkettet): simuliert die CSS-Kaskade über alle Stil-Dateien in Importreihenfolge und verlangt, dass vrtx-tokens.css hell und dunkel für die Kernvariablen (--bg, --surface, --ink, --muted, --accent, --accent-soft) gewinnt. Der Test hätte den Fehler vor dem 5.1.0-Deploy aufgedeckt.
+
 ## [5.2.0] — 23.12.2026
 
 ### Geändert

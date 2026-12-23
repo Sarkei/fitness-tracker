@@ -1,12 +1,12 @@
 {
   "name": "fitness-tracker",
   "private": true,
-  "version": "5.2.0",
+  "version": "5.2.1",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "test": "npm run test:selftests",
-    "test:selftests": "npm run test:decompose && npm run test:coach && npm run test:coach-engine && npm run test:coach-match && npm run test:coach-nutrition-pp && npm run test:coach-dashboard && npm run test:coach-flow && npm run test:coach-ops && npm run test:meal-portion && npm run test:exercise-resolve && npm run test:nutrition-log && npm run test:nutrition-v3 && npm run test:nutrition-v3-coach-manual && npm run test:nutrition-v3-incidents && npm run test:nutrition-v3-negative && npm run test:nutrition-v3-performance && npm run test:nutrition-v3-load && npm run test:nutrition-v3-reprocess && npm run test:nutrition-v3-ux && npm run test:nutrition-v3-stored && npm run test:nutrition-v3-metrics && npm run test:nutrition-v3-contract && npm run test:nutrition-v3-contract:int && npm run test:workout-session && npm run test:analytics && npm run test:chat-format && npm run test:intervals && npm run test:coach-strength-repair && npm run test:coach-plan-weeks && npm run test:nutrition-quality && npm run test:widget-budget && npm run test:route-guard && npm run test:pr-detection && npm run test:awards && npm run test:design-tokens",
+    "test:selftests": "npm run test:decompose && npm run test:coach && npm run test:coach-engine && npm run test:coach-match && npm run test:coach-nutrition-pp && npm run test:coach-dashboard && npm run test:coach-flow && npm run test:coach-ops && npm run test:meal-portion && npm run test:exercise-resolve && npm run test:nutrition-log && npm run test:nutrition-v3 && npm run test:nutrition-v3-coach-manual && npm run test:nutrition-v3-incidents && npm run test:nutrition-v3-negative && npm run test:nutrition-v3-performance && npm run test:nutrition-v3-load && npm run test:nutrition-v3-reprocess && npm run test:nutrition-v3-ux && npm run test:nutrition-v3-stored && npm run test:nutrition-v3-metrics && npm run test:nutrition-v3-contract && npm run test:nutrition-v3-contract:int && npm run test:workout-session && npm run test:analytics && npm run test:chat-format && npm run test:intervals && npm run test:coach-strength-repair && npm run test:coach-plan-weeks && npm run test:nutrition-quality && npm run test:widget-budget && npm run test:route-guard && npm run test:pr-detection && npm run test:awards && npm run test:design-tokens && npm run test:design-cascade",
     "test:known-red": "npm run test:coach-warmup; npm run test:nutrition-log-golden; npm run test:nutrition-v3-off; npm run test:heute-serien",
     "docker:dev": "docker compose -f docker-compose.dev.yaml up",
     "docker:dev:build": "docker compose -f docker-compose.dev.yaml up --build",
@@ -22,6 +22,7 @@
     "test:pr-detection": "tsx scripts/pr-detection-selftest.ts",
     "test:awards": "tsx scripts/awards-selftest.ts",
     "test:design-tokens": "tsx scripts/design-tokens-selftest.ts",
+    "test:design-cascade": "tsx scripts/design-cascade-selftest.ts",
     "test:route-smoke": "tsx scripts/route-smoke-selftest.ts",
     "test:decompose": "tsx scripts/decompose-invariant-selftest.ts",
     "test:coach": "tsx scripts/coach-pipeline-selftest.ts",
