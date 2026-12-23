@@ -22,7 +22,7 @@ function fenster() {
     height: 860,
     minWidth: 420,
     minHeight: 560,
-    backgroundColor: '#0e1211',
+    backgroundColor: '#0D1210',
     title: 'Fitness',
     icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,

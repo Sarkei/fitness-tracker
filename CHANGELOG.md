@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.4.0] — 23.12.2026
+
+### Geändert
+- **VRTX-Design auf die native Schicht umgesetzt (Android):** Statusleiste, Navigationsleiste und Splash-Hintergrund stehen auf #F3F4F6 (dunkel #0D1210) statt Solar-Beige; die Hintergrundfläche des Adaptive Icons ist die flache Akzentfläche #1E7A4D statt des Solar-Gradienten. Alle Launcher-, Adaptive-, Monochrome-, Benachrichtigungs- und Splash-Grafiken sowie das Store-Icon neu aus scripts/icons-bauen.py generiert (Marke im Skript auf VRTX umgestellt, Web-Push-Badge vollflächig). Widget-Farben komplett auf die VRTX-Paletten umgestellt, hell und dunkel (je 23 Ressourcen): Flächen, Tinte, Linien, Akzent (#1E7A4D hell, #57B887 dunkel), Lagune, Knöpfe und Konfigurationshintergrund. Eingebettetes Web-Manifest der APK auf #F3F4F6 und Icon-Version 5 korrigiert, Shortcut-Hintergrund angeglichen.
+- **Windows-EXE:** Fenster-Hintergrund auf #0D1210 (Boot-Farbe des Dunkel-Themas), EXE-Symbol im VRTX-Icon neu generiert.
+- **Web-Reste beseitigt:** farben.css (Legacy-:root-Fallback aus dem App-Baukasten) auf VRTX-Werte ausgerichtet, damit kein Fallbackpfad mehr Moosgrün zeigt; tote schlafFarben-Funktion mit Alt-Farben aus wellness.ts entfernt; Passwort-Reset-Mail nutzt die Markenfarbe #1E7A4D; Service-Worker-Shell-Cache auf v5 gebumpt, damit die neuen Icons auch bei installierten Nutzern ankommen.
+
 ## [5.3.0] — 23.12.2026
 
 ### Geändert

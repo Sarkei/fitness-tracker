@@ -1,32 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Farben der Widgets und der Benachrichtigung. Solar-Palette, hell: warmes
-    Papier und Glut als Handlungsfarbe. Dunkel steht in values-night.
+    Farben der Widgets und der Benachrichtigung. VRTX-Palette, hell: kuehles
+    Grau, weisse Karte, Gruen als einzige Handlungsfarbe. Werte folgen
+    src/styles/vrtx-tokens.css; Dunkel steht in values-night.
 
-    Seit 4.5.0 eine Akzentfarbe für alle Widgets (Glut). Lagune bleibt nur der
-    kleinen Plakette im Fasten-Widget vorbehalten — vorher wechselte die ganze
-    Karte samt Balken die Farbe, wenn das Essensfenster begann.
+    Seit 4.5.0 eine Akzentfarbe fuer alle Widgets (Glut). Lagune bleibt nur der
+    kleinen Plakette im Fasten-Widget vorbehalten.
 -->
 <resources>
     <color name="widget_flaeche">#FFFFFF</color>
     <color name="widget_flaeche_oben">#FFFFFF</color>
-    <color name="widget_flaeche_unten">#F8F1EA</color>
-    <color name="widget_linie">#17171012</color>
-    <color name="widget_tinte">#171012</color>
-    <color name="widget_zweit">#3B3036</color>
-    <color name="widget_leise">#6F6068</color>
-    <color name="widget_spur">#1F171012</color>
-    <color name="widget_glut">#D93F12</color>
-    <color name="widget_glut_hell">#E8501F</color>
-    <color name="widget_glut_weich">#1AD93F12</color>
-    <color name="widget_glut_text">#B8330C</color>
-    <color name="widget_lagune">#08776B</color>
-    <color name="widget_lagune_hell">#0F9C8B</color>
-    <color name="widget_lagune_weich">#1A08776B</color>
-    <color name="widget_lagune_text">#056B61</color>
-    <color name="widget_akzent">#D93F12</color>
-    <color name="widget_auf_akzent">#2A0B00</color>
-    <color name="widget_knopf_leise">#F8F1EA</color>
-    <color name="widget_knopf_leise_text">#171012</color>
-    <color name="widget_konfig_grund">#FBF7F2</color>
+    <color name="widget_flaeche_unten">#ECEEF1</color>
+    <color name="widget_linie">#17171A20</color>
+    <color name="widget_tinte">#171A20</color>
+    <color name="widget_zweit">#2A2E36</color>
+    <color name="widget_leise">#626B79</color>
+    <color name="widget_spur">#1F171A20</color>
+    <color name="widget_glut">#1E7A4D</color>
+    <color name="widget_glut_hell">#0F5C38</color>
+    <color name="widget_glut_weich">#1A1E7A4D</color>
+    <color name="widget_glut_text">#0F5C38</color>
+    <color name="widget_lagune">#0F5C38</color>
+    <color name="widget_lagune_hell">#166B42</color>
+    <color name="widget_lagune_weich">#1A0F5C38</color>
+    <color name="widget_lagune_text">#0F5C38</color>
+    <color name="widget_akzent">#1E7A4D</color>
+    <color name="widget_auf_akzent">#FFFFFF</color>
+    <color name="widget_knopf_leise">#ECEEF1</color>
+    <color name="widget_knopf_leise_text">#171A20</color>
+    <color name="widget_konfig_grund">#F3F4F6</color>
 </resources>

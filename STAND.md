@@ -1,4 +1,4 @@
-Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.3.0
+Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.4.0
 
 ## Läuft
 
@@ -10,6 +10,7 @@ Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.3.0
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+- 23.12.2026 — 5.4.0: VRTX-Design auf die native Schicht umgesetzt. APK: Status-/Navigationsleiste, Splash und eingebettetes Web-Manifest auf #F3F4F6 (dunkel #0D1210); Adaptive-Icon-Grundfläche flach auf #1E7A4D; alle Launcher-, Monochrome-, Benachrichtigungs- und Splash-Grafiken neu aus icons-bauen.py; Widget-Farben hell und dunkel komplett auf die Masken-Paletten; Shortcut-Hintergrund angeglichen. EXE: Fenstergrund #0D1210, Symbol neu. Web: farben.css-Fallback auf VRTX ausgerichtet, tote schlafFarben-Funktion entfernt, Passwort-Reset-Mail auf Markenfarbe #1E7A4D, Service-Worker-Cache v5.
 - 23.12.2026 — 5.3.0: Icon-Set, PWA-Manifest und README auf VRTX umgestellt. App-Icon, Favicon, Maskable-, Apple-Touch- und Badge-PNGs zeigen die weiße Hantel auf der Akzentfläche #1E7A4D statt des Solar-Gradienten; Manifest-Farben auf #F3F4F6, Icon-Referenzen auf ?v=5 gebumpt. README-Screenshots durch aktuelle VRTX-Aufnahmen ersetzt, Textstellen zu Cookie-Sitzung, Admin-TOTP, VRTX-Design und Release-Paketen aktualisiert.
 - 23.12.2026 — 5.2.4, Hotfix auf Session A, vierte Stufe: Die body-Fläche blieb im Dunkelmodus auf #0c0a10, weil der Inline-Boot-Style in index.html (html.dark body, Spezifität 0,1,2) als einziger noch Solar-Literale trug. Boot-Flächen und Tinten stehen jetzt auf Maskenwerten; auch das Ladebild vor dem CSS-Mount springt nicht mehr in die Solar-Palette.
 - 23.12.2026 — 5.2.3, Hotfix auf Session A, dritte Stufe: Die berechneten Stile deckten zwei weitere Solar-Reste auf (body-Fläche und Verlaufsknöpfe laufen über den --a-…-Namespace von solar.css). vrtx-tokens.css überbrückt den Namespace jetzt vollständig in beiden Themen; Verlauf-Held füllt flach mit der Masken-Akzentfläche, --a-on-accent ist definiert (weiß). Der Kaskaden-Selbsttest überwacht --a-glut und --a-verlauf-held, die Audit-Prüfung zusätzlich die body-Fläche.

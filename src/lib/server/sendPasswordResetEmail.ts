@@ -65,7 +65,7 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
         html: `<div style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.65;color:#121a16;max-width:520px">
 <p style="margin:0 0 14px">Hallo,</p>
 <p style="margin:0 0 18px">für dein Konto bei <strong>${appName}</strong> wurde ein neues Passwort angefordert. Der Link ist <strong>1 Stunde</strong> gültig.</p>
-<p style="margin:0 0 20px"><a href="${resetUrl}" style="display:inline-block;background:#2f7d5a;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600">Neues Passwort setzen</a></p>
+<p style="margin:0 0 20px"><a href="${resetUrl}" style="display:inline-block;background:#1E7A4D;color:#ffffff;text-decoration:none;padding:11px 20px;border-radius:8px;font-weight:600">Neues Passwort setzen</a></p>
 <p style="margin:0 0 14px;font-size:13px;color:#55635c;word-break:break-all">${resetUrl}</p>
 <p style="margin:0 0 10px;font-size:13px;color:#55635c">Wenn du das nicht angefordert hast, ignoriere diese Mail — dein Passwort bleibt unverändert.</p>
 <p style="margin:0;font-size:11.5px;color:#8a978f">Diese Nachricht wurde automatisch erstellt — bitte antworte nicht darauf.</p>

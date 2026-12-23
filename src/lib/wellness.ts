@@ -241,19 +241,4 @@ export function schlafStufe(score?: number | null): -1 | 0 | 1 | 2 | 3 {
   return 0;
 }
 
-/** Tailwind-Klassen für eine Schlafstufe (Hintergrund + Text). */
-export function schlafFarben(stufe: -1 | 0 | 1 | 2 | 3): { bg: string; text: string; rand: string } {
-  switch (stufe) {
-    case 3:
-      return { bg: 'bg-[#15803d]/15', text: 'text-[#15803d]', rand: 'border-[#15803d]/40' };
-    case 2:
-      return { bg: 'bg-[#4d9f6b]/15', text: 'text-[#2f7d5a]', rand: 'border-[#4d9f6b]/40' };
-    case 1:
-      return { bg: 'bg-[#d98a2b]/15', text: 'text-[#a16207]', rand: 'border-[#d98a2b]/40' };
-    case 0:
-      return { bg: 'bg-[#dc5a4a]/15', text: 'text-[#b4453a]', rand: 'border-[#dc5a4a]/40' };
-    default:
-      return { bg: 'bg-[var(--border-muted)]/30', text: 'text-[var(--text-muted)]', rand: 'border-[var(--border-muted)]' };
-  }
-}
 

@@ -1,32 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Solar-Palette, dunkel: warmes Graphit, ohne Violettstich.
-
-    Die App selbst liegt auf einem Graphit mit Violettstich (solar.css). Im
-    Widget war das als lila Fläche sichtbar und Tim hat es als störend benannt;
-    seit 4.5.0 ist die Widget-Fläche neutral warm und liegt über dem Grund
-    (0C0A10), damit die Karte auf dunklem Wallpaper als Karte erkennbar bleibt.
+    VRTX-Palette, dunkel: kuehles Dunkelgruen (#0D1210), Karte #151A18,
+    Akzent als heller Tint (#57B887). Folgt dem Dunkelblock in
+    src/styles/vrtx-tokens.css; die Karte bleibt als Flaeche ueber dem
+    Grund erkennbar.
 -->
 <resources>
-    <color name="widget_flaeche">#1A1614</color>
-    <color name="widget_flaeche_oben">#221D19</color>
-    <color name="widget_flaeche_unten">#171310</color>
-    <color name="widget_linie">#1FFFFFFF</color>
-    <color name="widget_tinte">#F7F3EF</color>
-    <color name="widget_zweit">#CFC7C0</color>
-    <color name="widget_leise">#A79C93</color>
-    <color name="widget_spur">#33FFFFFF</color>
-    <color name="widget_glut">#FF6A3D</color>
-    <color name="widget_glut_hell">#FFA067</color>
-    <color name="widget_glut_weich">#29FF6A3D</color>
-    <color name="widget_glut_text">#FF9E77</color>
-    <color name="widget_lagune">#33DFC4</color>
-    <color name="widget_lagune_hell">#8CF0DF</color>
-    <color name="widget_lagune_weich">#2433DFC4</color>
-    <color name="widget_lagune_text">#5CEAD3</color>
-    <color name="widget_akzent">#FF6A3D</color>
-    <color name="widget_auf_akzent">#1D0800</color>
-    <color name="widget_knopf_leise">#2A2320</color>
-    <color name="widget_knopf_leise_text">#F7F3EF</color>
-    <color name="widget_konfig_grund">#0C0A10</color>
+    <color name="widget_flaeche">#151A18</color>
+    <color name="widget_flaeche_oben">#1B211E</color>
+    <color name="widget_flaeche_unten">#101412</color>
+    <color name="widget_linie">#14FFFFFF</color>
+    <color name="widget_tinte">#ECF1EE</color>
+    <color name="widget_zweit">#DBE1DD</color>
+    <color name="widget_leise">#A7B3AC</color>
+    <color name="widget_spur">#24FFFFFF</color>
+    <color name="widget_glut">#57B887</color>
+    <color name="widget_glut_hell">#7CC9A2</color>
+    <color name="widget_glut_weich">#331E7A4D</color>
+    <color name="widget_glut_text">#C9EEDC</color>
+    <color name="widget_lagune">#0F5C38</color>
+    <color name="widget_lagune_hell">#166B42</color>
+    <color name="widget_lagune_weich">#331E7A4D</color>
+    <color name="widget_lagune_text">#C9EEDC</color>
+    <color name="widget_akzent">#57B887</color>
+    <color name="widget_auf_akzent">#FFFFFF</color>
+    <color name="widget_knopf_leise">#232A26</color>
+    <color name="widget_knopf_leise_text">#ECF1EE</color>
+    <color name="widget_konfig_grund">#0D1210</color>
 </resources>

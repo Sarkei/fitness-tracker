@@ -2,33 +2,36 @@
    farben.css — ERZEUGT aus kit/paletten.json. Nicht hier ändern!
 
    App:        Fitness
-   Charakter:  Moosgrün · ruhig, gesund, weich gerundet
-   Dichte:     luftig (Radius 16px)
+   Marke:      VRTX — kühles Grau, Grün als einzige Handlungsfarbe
+   Dichte:     luftig
 
-   Änderung: kit/paletten.json bearbeiten, dann
-       python3 kit/build.py fitness --nach <projektordner>
+   Die Werte stehen seit dem 23.12.2026 im Einklang mit der VRTX-Palette
+   (src/styles/vrtx-tokens.css). Der Generator (kit/build.py) liegt nicht in
+   diesem Repo, die Angleichung erfolgte manuell. Diese Datei liefert nur
+   noch :root-Fallbacks und Layout-Konstanten — sichtbar sind die
+   Themenblöcke in vrtx-tokens.css.
    ========================================================================== */
 
 :root {
   /* --- Akzent (Marke der App) ------------------------------------------ */
-  --accent: #5cb98d;
-  --accent-hover: #74c9a0;
-  --accent-soft: rgb(92 185 141 / 0.14);
-  --accent-ink: #b9e8d0;
-  --on-accent: #08150f;
+  --accent: #57B887;
+  --accent-hover: #7CC9A2;
+  --accent-soft: rgb(30 122 77 / 0.2);
+  --accent-ink: #C9EEDC;
+  --on-accent: #FFFFFF;
 
   /* --- Status (in jeder App gleich, damit Warnungen nicht verwirren) --- */
-  --danger: #f08a7a;
-  --danger-soft: rgb(240 138 122 / 0.14);
-  --warn: #e8b25f;
-  --warn-soft: rgb(232 178 95 / 0.14);
-  --success: #63c79a;
-  --success-soft: rgb(99 199 154 / 0.14);
+  --danger: #FF8A7A;
+  --danger-soft: rgb(255 138 122 / 0.14);
+  --warn: #E3A659;
+  --warn-soft: rgb(180 83 9 / 0.22);
+  --success: #57B887;
+  --success-soft: rgb(30 122 77 / 0.2);
 
   /* --- Form: Radius aus der Palette, Dichte aus dem Charakter ---------- */
   --radius-sm: 12px;
-  --radius: 16px;
-  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-lg: 14px;
   --radius-pill: 999px;
 
   --karte-padding: 24px;
@@ -47,24 +50,23 @@
   color-scheme: dark;
 }
 
-/* --- DUNKEL: Standard ------------------------------------------------
-   `.dark` ist mit aufgeführt, weil ältere Apps den Darkmode über eine Klasse am
-   <html>-Element schalten statt über data-theme. Ohne diesen Selektor bleiben sie im
-   hellen Standard hängen, obwohl sie dunkel wollen. */
+/* --- DUNKEL: Standard ------------------------------------------------ */
+   /* `.dark` ist mit aufgeführt, weil ältere Apps den Darkmode über eine Klasse am
+      <html>-Element schalten statt über data-theme. */
 [data-theme='dark'],
 .dark,
 :root:not([data-theme='light']) {
-  --bg: #0e1512;
-  --surface: #15201a;
-  --surface-2: #1b2823;
-  --surface-3: #243029;
+  --bg: #0D1210;
+  --surface: #151A18;
+  --surface-2: #1B211E;
+  --surface-3: #232A26;
 
-  --ink: #ededed;
-  --muted: #a8a8a8;
-  --placeholder: #a3a3a3;
+  --ink: #ECF1EE;
+  --muted: #A7B3AC;
+  --placeholder: #8E9A93;
 
-  --line: #2c2c2c;
-  --line-strong: #3a3a3a;
+  --line: #212723;
+  --line-strong: #303831;
 
   color-scheme: dark;
 }
@@ -72,23 +74,23 @@
 /* --- HELL ------------------------------------------------------------ */
 [data-theme='light'],
 .light:not(.dark) {
-  --bg: #f2f5f3;
-  --surface: #ffffff;
-  --surface-2: #e8ebe9;
-  --surface-3: #dee1df;
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #ECEEF1;
+  --surface-3: #E3E5E9;
 
-  --ink: #171717;
-  --muted: #5f5f5f;
-  --placeholder: #6b6b6b;
+  --ink: #171A20;
+  --muted: #626B79;
+  --placeholder: #7A828C;
 
-  --line: #e0e0e0;
-  --line-strong: #cbcbcb;
+  --line: #E3E5E9;
+  --line-strong: #CED3D9;
 
-  --accent: #2f7d5a;
-  --accent-hover: #276a4b;
-  --accent-soft: #e6efeb;
-  --accent-ink: #102b1f;
-  --on-accent: #ffffff;
+  --accent: #1E7A4D;
+  --accent-hover: #0F5C38;
+  --accent-soft: #E7F2EC;
+  --accent-ink: #0F5C38;
+  --on-accent: #FFFFFF;
 
   color-scheme: light;
 }
