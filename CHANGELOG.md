@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.2.2] — 23.12.2026
+
+### Behoben
+- **Kaskaden-Fehler im Hellmodus, zweite Stufe (P1):** Der erste Fix (5.2.1) spiegelte nur `[data-theme='light']:not(.dark)` mit Spezifität (0,2,0). solar.css gewinnt im Hellmodus aber über `html[data-theme='light']:not(.dark)` mit (0,2,1), wie die berechnete Stilprüfung im gerenderten Audit-Build zeigte (weiterhin #fbf7f2/#d93f12 statt der Masken-01-Werte). vrtx-tokens.css spiegelt jetzt die vollständige Selektorliste des Solar-Hell-Blocks. Der Dunkelmodus war zu jedem Zeitpunkt korrekt.
+- **design-cascade-selftest korrigiert:** Der Zustand galt fälschlich für html und body gemeinsam, sodass `[data-theme=…]` auch auf body passte und die html-Prüfung umgangen wurde — der Test war vakuum grün. Der Zustand ist jetzt je Element modelliert (html trägt data-theme und die .dark-Klasse, body keines von beidem); der Test reproduziert den Browserbefund exakt.
+
 ## [5.2.1] — 23.12.2026
 
 ### Behoben

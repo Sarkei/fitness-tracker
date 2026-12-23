@@ -5,11 +5,12 @@
 // die CSS-Kaskade in beiden Themes auch wirklich GEWINNT.
 //
 // Hintergrund (P1-Fund aus der Stufe-B-Verifikation, 23.12.2026): solar.css
-// definiert seine Brücken-Variablen unter [data-theme='light']:not(.dark) —
-// Spezifität (0,2,0). Der Hell-Block von vrtx-tokens.css hatte nur :root und
-// [data-theme='light'] mit (0,1,0). Importreihenfolge schützt nicht vor höherer
-// Spezifität: im Hellmodus gewann solar.css, die gesamte App lief orange statt
-// grün, obwohl jeder Maskenwert korrekt in der Datei stand.
+// definiert seine Brücken-Variablen unter anderem mit
+// html[data-theme='light']:not(.dark) — Spezifität (0,2,1). Der Hell-Block von
+// vrtx-tokens.css hatte nur :root und [data-theme='light'] mit (0,1,0).
+// Importreihenfolge schützt nicht vor höherer Spezifität: im Hellmodus gewann
+// solar.css, die gesamte App lief orange statt grün, obwohl jeder Maskenwert
+// korrekt in der Datei stand.
 //
 // Der Test simuliert die Kaskade ohne Browser:
 // 1. CSS-Dateien in der Importreihenfolge aus src/main.tsx laden
@@ -205,10 +206,16 @@ for (const r of regeln) {
   }
 }
 
+// Zustand je ELEMENT, nicht je Theme: html trägt data-theme und die .dark-Klasse
+// (so setzt es theme-init.js), body trägt beides nicht. Wer html und body
+// denselben Zustand gibt, lässt [data-theme=…] fälschlich auf body passen und
+// umgeht die html-Prüfung — genau das maskierte die erste Fassung dieses Tests
+// (Vakuum-Grün, gefunden über die berechneten Stile im Audit-Build).
 const zustaende: Record<string, Zustand> = {
   hell: { theme: 'light', klassen: new Set<string>() },
   dunkel: { theme: 'dark', klassen: new Set(['dark']) },
 };
+const bodyZustand: Zustand = { theme: null, klassen: new Set<string>() };
 
 const ERWARTET: Record<string, Record<string, string>> = {
   hell: {
@@ -253,7 +260,7 @@ const siegerAuf = (element: 'html' | 'body', zustand: Zustand, name: string): Fu
 let geprueft = 0;
 for (const [modus, zustand] of Object.entries(zustaende)) {
   for (const name of UEBERWACHT) {
-    const aufBody = siegerAuf('body', zustand, name);
+    const aufBody = siegerAuf('body', bodyZustand, name);
     const sieger = aufBody ?? siegerAuf('html', zustand, name);
     geprueft += 1;
     if (sieger === null) {

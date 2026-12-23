@@ -13,9 +13,10 @@
      (gleiche Spezifität), damit diese Schicht die Grundflächen sicher
      gewinnt. P1-Lektion aus der Stufe-B-Verifikation (23.12.2026):
      Importreihenfolge schützt nicht vor höherer Spezifität. solar.css
-     gewann im Hellmodus mit [data-theme='light']:not(.dark), bis die
-     Tokenschicht den Selektor gespiegelt hat. Der Spiegel-Selektor ist
-     Vertragsbestandteil — geprüft von scripts/design-cascade-selftest.ts.
+     gewann im Hellmodus mit html[data-theme='light']:not(.dark)
+     (0,2,1), bis die Tokenschicht die Selektorliste vollständig
+     gespiegelt hat. Die Spiegel-Selektoren sind Vertragsbestandteil —
+     geprüft von scripts/design-cascade-selftest.ts.
 
    Regeln:
    - Keine Hex-Werte in Komponenten. Alles über var(--…).
@@ -28,7 +29,9 @@
 :root,
 [data-theme='light'],
 [data-theme='light']:not(.dark),
-.light:not(.dark) {
+.light:not(.dark),
+html[data-theme='light']:not(.dark),
+html.light:not(.dark) {
   /* Flächen: kühles Grau, weiße Karte */
   --bg: #F3F4F6;
   --surface: #FFFFFF;
