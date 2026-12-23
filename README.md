@@ -6,7 +6,7 @@ Reports. Selbst gehostet, Daten in der eigenen PostgreSQL, Widgets auf dem Handy
 
 | Heute | Ernährung |
 | --- | --- |
-| ![Heute am Handy](docs/bilder/heute-mobil-hell.png) | ![Ernährung](docs/bilder/ernaehrung-mobil-dunkel.png) |
+| ![Heute am Handy](docs/bilder/heute-mobil-hell.jpg) | ![Ernährung](docs/bilder/ernaehrung-mobil-hell.jpg) |
 
 ## Was es löst
 
@@ -16,12 +16,12 @@ Widget identisch.
 
 | Training (Desktop) | Heute (Desktop, dunkel) |
 | --- | --- |
-| ![Training](docs/bilder/training-desktop-hell.png) | ![Heute dunkel](docs/bilder/heute-desktop-dunkel.png) |
+| ![Training](docs/bilder/training-desktop-hell.jpg) | ![Heute dunkel](docs/bilder/heute-desktop-dunkel.jpg) |
 
 ## Funktionen
 
 ### Konto, Onboarding, Profil
-- Registrierung/Login mit E-Mail und Passwort; Hashes mit bcrypt (Kostenfaktor 12), Session als JWT mit 30 Tagen Laufzeit (`Authorization: Bearer …`).
+- Registrierung/Login mit E-Mail und Passwort; Hashes mit bcrypt (Kostenfaktor 12). Die Sitzung läuft als signiertes Token im httpOnly-SameSite-Cookie (`vrtx_session`, 7 Tage); `Authorization: Bearer` bleibt als Rückfallebene für Migration und Nicht-Browser-Clients, schreibende Cookie-Anfragen prüfen den CSRF-Ursprung.
 - Passwort vergessen/zurücksetzen (Token 1 Stunde gültig, Versand per SMTP; ohne SMTP gibt `ALLOW_DEV_RESET_LINK=1` einen Dev-Link in der API-Antwort aus), Passwort ändern, Konto löschen.
 - Onboarding in fünf Schritten (Sprache/Fokus, Stammdaten, Maße, Ziele, Coach-Assistent). Solange `onboarded` false ist, zeigt die App nur den `OnboardingFlow`.
 - Profil: Gewicht und Gewichtsverlauf, Körpermaße, Check-ins mit Foto und Notiz, Tagesziele (Kalorien, Makros, Wasser, Schritte), Theme hell/dunkel, UI-Sprache Deutsch/Englisch.
@@ -64,17 +64,21 @@ Widget identisch.
 - Community: Feed global oder „gefolgt“, Posts mit Text/Bild und optionaler Workout-Referenz, Likes, Kommentare, Melden, Folgen/Blockieren, Direktnachrichten (Postfach und Thread).
 
 ### Admin
-- `/admin` mit eigenem HTTP-Basic-Auth, unabhängig vom App-Login.
+- `/admin` mit eigener 2-Stunden-Sitzung, unabhängig vom App-Login; optionaler TOTP-Zwei-Faktor (`ADMIN_TOTP_SECRET`), Basic-Auth nur als Übergangsebene.
 - Nutzerliste, Bearbeiten (Name, E-Mail, Passwort), Löschen, Sperren (`is_active=false` plus `authInvalidBefore` für laufende Tokens).
 - Datenmigrationen für alle Nutzer als Hintergrund-Job mit Log und Statusabfrage.
 - KI-Konfiguration: aktiver Provider, Modelle pro Bereich, Ollama-Verbindungstest und Modell-Pull, Test/Speichern von Mistral- und Gemini-Keys.
 - ExerciseDB-Key prüfen und speichern (schreibt in die `.env`); Coach-Ops-Metriken unter `/api/admin/coach-ops` und Alert-Skripte.
 
+## Design (VRTX)
+
+Das Erscheinungsbild trägt das VRTX-Designsystem: flache Flächen, eine Akzentfarbe (hell #1E7A4D, dunkel als Tint #57B887 auf #0D1210), kühles Grau statt warmem Beige, beide Themes vollständig tokenbasiert in `src/styles/vrtx-tokens.css`. App-Icon, Favicon, Maskable-, Apple-Touch- und Badge-Varianten zeigen die weiße Hantel auf der Akzentfläche; Manifest-Farben und Theme-Metas folgen denselben Werten. Die Heute-Seite arbeitet als Kommandozentrale: Woche, Fokus, Energie und Schnellzugriff auf einem Blick.
+
 ## Technik
 
 **Frontend:** React 19, TypeScript, Vite 6, Tailwind 4 (`@tailwindcss/vite`), React Router 7, Motion, Recharts, Leaflet/react-leaflet, ZXing, zod, date-fns, lucide-react. Routen werden per `lazy()` geladen, Import-Alias `@/` zeigt auf das Projekt-Root. Eigene Provider für Auth, App-Daten, aktive Session, i18n und Theme.
 
-**Backend:** Express 4 in `server.ts`: JSON-Body bis 10 MB, `requireAuth` (JWT, aktiver Account, `authInvalidBefore`), `requireAdmin` (Basic-Auth). Im Dev-Modus hängt Vite als Middleware davor, in Produktion wird `dist/` statisch ausgeliefert (SPA-Fallback auf `index.html`). Das Schema entsteht beim Start (`initDb()` in `server.ts` plus `ensureNutritionSchema` für die Nutrition-Tabellen) aus `CREATE TABLE IF NOT EXISTS` und `ALTER TABLE … ADD COLUMN IF NOT EXISTS`; separate Migrationsdateien gibt es nicht.
+**Backend:** Express 4 in `server.ts`: JSON-Body bis 10 MB, `requireAuth` (Sitzungs-Cookie mit JWT-Signatur, aktiver Account, `authInvalidBefore`), `requireAdmin` (Admin-Sitzung, 2 Stunden, optionaler TOTP). Im Dev-Modus hängt Vite als Middleware davor, in Produktion wird `dist/` statisch ausgeliefert (SPA-Fallback auf `index.html`). Das Schema entsteht beim Start (`initDb()` in `server.ts` plus `ensureNutritionSchema` für die Nutrition-Tabellen) aus `CREATE TABLE IF NOT EXISTS` und `ALTER TABLE … ADD COLUMN IF NOT EXISTS`; separate Migrationsdateien gibt es nicht.
 
 **Datenbank:** PostgreSQL 16, unter anderem `users`, `workouts`, `workout_templates`, `nutrition`, `nutrition_log_components`, `meal_templates`, `user_custom_foods`, `posts`, `post_comments`, `user_follows`, `user_blocks`, `post_reports`, `direct_messages`, `password_reset_tokens`, `coach_plans`, `coach_weekly_schedules`, `coach_weekly_reports`, `user_weekly_reports`, `exercise_name_localizations`, `coach_ai_runs`, `meal_ai_runs`. Likes liegen als Integer-Array in `posts`, große Profilteile als JSONB (`measurements`, `goals`, `profile_extras`, `weight_history`).
 
@@ -110,7 +114,7 @@ src/
 │   └── *.ts            exerciseDb, Analytics, Fatigue, i18n, sessionDraft, Offline-Queue …
 ├── services/           API-Clients (aiNutrition, coachPlan, exerciseDb, Open Food Facts …)
 └── pages/AdminPage.tsx Admin-Oberfläche mit eigenem Layout
-scripts/                34 tsx-Selftests, Golden-Fixtures, Ops-Checks, E2E-Seed
+scripts/                61 ts-Skripte: Selftests, Golden-Fixtures, Ops-Checks, E2E-Seed
 e2e/                    Playwright-Specs und Auth-Setup
 prompts/                Markdown-Prompts (workout/, nutrition/)
 docs/                   ARCHITECTURE.md, PROJECT_STRUCTURE.md, COACH_PRODUCTION.md
@@ -144,6 +148,10 @@ docker compose -f docker-compose.dev.yaml up   # Dev mit Hot Reload auf Port 300
 
 Der Prod-Stack zieht zusätzlich das lokale Modell (`ollama-pull`) und hängt im externen Netz `cloudflare-tunnel-net`, das vorher existieren muss. Die Compose-Datei mountet `./.env` als Datei — ein Verzeichnis an dieser Stelle führt zu `EISDIR`.
 
+## Pakete
+
+Pro Release-Tag (`v*`) bauen GitHub Actions eine Android-APK und eine Windows-EXE und hängen beide an das GitHub-Release; die Downloads-Seite verlinkt auf `releases/latest` und liefert damit immer den neuesten Stand.
+
 ## Konfiguration
 
 Alle Variablen stehen in `.env.example`; `server.ts` liest sie über `process.env`.
@@ -163,14 +171,15 @@ Alle Variablen stehen in `.env.example`; `server.ts` liest sie über `process.en
 | `MISTRAL_API_KEY`, `GEMINI_API_KEY` | optionale weitere Cloud-Provider |
 | `COACH_WORKOUT_MAX_RETRIES` | KI-Neuversuche bei Schema-/Constraint-Fehlern (Default 3, max. 5) |
 | `AI_<PROVIDER>_MODEL_<AREA>` | Modell-Override pro Bereich, z. B. `AI_OLLAMA_MODEL_COACH_WORKOUT` |
-| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Basic-Auth für `/admin` (Default `admin`/`admin`) |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Übergangsweise Basic-Auth für `/admin` (Default `admin`/`admin`) |
+| `ADMIN_TOTP_SECRET` | optionaler TOTP-Zwei-Faktor für den Admin-Login (RFC 6238) |
 | `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `COACH_E2E_MOCK` | Testnutzer und KI-Mock für Playwright |
 
 Im Container setzt Compose zusätzlich `POSTGRES_HOST/PORT/DB/USER/PASSWORD`, `PORT` und `NODE_ENV`.
 
 ## Tests
 
-Vitest gibt es im Projekt nicht. Die Unit-Ebene besteht aus eigenständigen `tsx`-Selftest-Skripten in `scripts/` (34 Dateien: Coach-Pipeline, Periodisierung, Nutrition-v3-Vertrag, Meal-Portionen, Session-Draft, Golden-Fixtures), die Ebene darüber aus Playwright-Specs.
+Vitest gibt es im Projekt nicht. Die Unit-Ebene besteht aus eigenständigen `tsx`-Selftest-Skripten in `scripts/` (61 Dateien: Coach-Pipeline, Periodisierung, Kaskaden- und Design-Token-Prüfung, Nutrition-v3-Vertrag, Meal-Portionen, Session-Draft, Golden-Fixtures), die Ebene darüber aus Playwright-Specs.
 
 ```bash
 npm run lint                  # tsc --noEmit
@@ -189,7 +198,7 @@ npm run test:e2e:coach:live   # Staging-Config, echter KI-Call (API-Key nötig)
 
 ## Hinweise
 
-- `JWT_SECRET` hat einen Fallback im Code, `ADMIN_USERNAME`/`ADMIN_PASSWORD` defaulten auf `admin`/`admin`; beides muss in einer echten Installation gesetzt werden.
+- `JWT_SECRET` hat einen Fallback im Code, `ADMIN_USERNAME`/`ADMIN_PASSWORD` defaulten auf `admin`/`admin`; beides muss in einer echten Installation gesetzt werden. Mit `ADMIN_TOTP_SECRET` verlangt der Admin-Login zusätzlich einen TOTP-Code.
 - Der Server legt sein Schema beim Start selbst an. Änderungen an Tabellen gehören in `initDb()`, sonst fehlen sie auf bestehenden Installationen.
 - Ohne ExerciseDB-Key ist der Trainingsbereich eingeschränkt (keine Suche, keine Medien); der Schlüssel lässt sich auch im Admin-Panel hinterlegen.
 - KI-Funktionen sind optional: ohne Ollama und ohne Cloud-Key meldet `/api/ai/status` „nicht konfiguriert“, Coach- und Analyse-Buttons sind deaktiviert.

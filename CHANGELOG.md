@@ -4,6 +4,12 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.3.0] — 23.12.2026
+
+### Geändert
+- **Icon-Set auf VRTX umgestellt:** App-Icon, Favicon, Maskable-, Apple-Touch- und Badge-Grafiken zeigen jetzt die weiße Hantel auf der flachen Akzentfläche #1E7A4D (vorher Solar-Gradient in Orange); alle PNG-Größen von 16 bis 512 Pixel frisch gerastert und visionell geprüft. Das PWA-Manifest trägt VRTX-Farben (#F3F4F6 statt Solar-Beige), Icon-Referenzen in Manifest und index.html auf ?v=5 gebumpt.
+- **README auf Ist-Stand gebracht:** Screenshots durch aktuelle Aufnahmen des VRTX-Designs ersetzt (Heute mobil hell, Ernährung mobil hell, Training desktop hell, Heute desktop dunkel); Beschreibungen zu Cookie-Sitzung, Admin-TOTP, VRTX-Design und Release-Paketen korrigiert.
+
 ## [5.2.4] — 23.12.2026
 
 ### Behoben
