@@ -1,4 +1,4 @@
-Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.2.3
+Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.2.4
 
 ## Läuft
 
@@ -10,6 +10,7 @@ Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.2.3
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+- 23.12.2026 — 5.2.4, Hotfix auf Session A, vierte Stufe: Die body-Fläche blieb im Dunkelmodus auf #0c0a10, weil der Inline-Boot-Style in index.html (html.dark body, Spezifität 0,1,2) als einziger noch Solar-Literale trug. Boot-Flächen und Tinten stehen jetzt auf Maskenwerten; auch das Ladebild vor dem CSS-Mount springt nicht mehr in die Solar-Palette.
 - 23.12.2026 — 5.2.3, Hotfix auf Session A, dritte Stufe: Die berechneten Stile deckten zwei weitere Solar-Reste auf (body-Fläche und Verlaufsknöpfe laufen über den --a-…-Namespace von solar.css). vrtx-tokens.css überbrückt den Namespace jetzt vollständig in beiden Themen; Verlauf-Held füllt flach mit der Masken-Akzentfläche, --a-on-accent ist definiert (weiß). Der Kaskaden-Selbsttest überwacht --a-glut und --a-verlauf-held, die Audit-Prüfung zusätzlich die body-Fläche.
 - 23.12.2026 — 5.2.2, Hotfix auf Session A, zweite Stufe: Der 5.2.1-Fix spiegelte nur einen der Solar-Selektoren; solar.css gewann im Hellmodus weiter über html[data-theme='light']:not(.dark) (Spezifität 0,2,1). vrtx-tokens.css spiegelt jetzt die vollständige Selektorliste. Der Kaskaden-Selbsttest modelliert html und body getrennt (vakuumäres Grün behoben) und reproduziert den Browserbefund; die berechneten Stile im Audit bestätigen beide Themes.
 - 23.12.2026 — 5.2.1, Hotfix auf Session A: Kaskaden-Fehler im Hellmodus behoben. solar.css gewann mit [data-theme='light']:not(.dark) (Spezifität 0,2,0) gegen die Tokenschicht (0,1,0); die App lief im Hellmodus seit 5.1.0 in der Solar-Palette (warmer Papiergrund, oranger Akzent) statt der Masken-01-Werte. vrtx-tokens.css spiegelt jetzt den Solar-Selektor; der Dunkelmodus war nicht betroffen. Neuer Kaskaden-Selbsttest in der Suite sichert beide Themes dauerhaft ab.

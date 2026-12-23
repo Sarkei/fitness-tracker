@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.2.4] — 23.12.2026
+
+### Behoben
+- **Kaskaden-Fehler im Dunkelmodus, vierte Stufe (P1):** Die Prüfung der berechneten Stile zeigte für die body-Fläche im Dunkelmodus weiterhin #0c0a10 statt #0D1210. Quelle ist der Inline-Boot-Style in index.html: `html.dark body { background: #0c0a10; … }` trägt als einziger Regel-Satz Solar-Literale und gewinnt mit Spezifität (0,1,2) gegen die body-Regel der Styleschichten. Session A hatte die theme-color-Metas auf Maskenwerte umgestellt, diesen Block aber übersehen. Boot-Flächen und -Tinten stehen jetzt auf den Maskenwerten (#F3F4F6/#171A20 hell, #0D1210/#ECF1EE dunkel, kühle Boot-Flächen-Tints); damit springt auch das Ladebild vor dem CSS-Mount nicht mehr in die Solar-Palette.
+
 ## [5.2.3] — 23.12.2026
 
 ### Behoben
