@@ -116,7 +116,7 @@ export interface UserProfile {
   exerciseRestSeconds?: Record<string, number>;
   /**
    * Anordnung der Zeilen auf „Heute" (Reihenfolge + ausgeblendete Zeilen).
-   * Siehe `src/lib/heuteLayout.ts`; server: profile_extras.
+   * Seit 5.2.0 ohne Funktion: die Startseite ist fix priorisiert (Session B). Daten bleiben aus Kompatibilität liegen; server: profile_extras.
    */
   dashboardLayout?: { reihenfolge: string[]; aus: string[] };
 }

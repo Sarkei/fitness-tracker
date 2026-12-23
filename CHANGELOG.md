@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.2.0] — 23.12.2026
+
+### Geändert
+- **Startseite „Heute“ als Kommandozentrale (Session B des VRTX-Redesigns, Masken 02/03).** Vier priorisierte Karten statt Bento-Raster: Tagesform mit Ring (Score, Urteil, HRV gegen den 14-Tage-Schnitt, Schlafqualität, Empfehlung), nächste Einheit mit primärem Vollknopf (Jetzt starten), drei Tageswerte (Schlaf, Energie, Wasser) mit Balken und die Woche als sieben Chips (heute in Akzent, erledigt mit Check). Kopfzeile mit Begrüßung, Wochentag, Datum und ISO-Woche sowie zwei 36-px-Ikonknöpfen (Coach, Profil-Initial). Ohne Daten genau eine Karte mit einer Hauptaktion (Erste Einheit starten) und einer Nebenaktion (Uhr verbinden).
+- **Update-Hinweis als dezente Pille im Seitenfluss** statt Overlay-Banner über den Inhalten (P1-Befund des UX-Audits). Die Logik liegt jetzt abonnierbar in src/lib/updateHinweis.ts.
+- Ring des Baukastens ohne Solar-Gradient: der Standardstrich folgt jetzt var(--accent).
+
+### Entfernt
+- Layout-Editor der Startseite („Ansicht bearbeiten“) samt src/lib/heuteLayout.ts und heute-layout-Selbsttest: die Startseite ist fix priorisiert; das Profilfeld dashboardLayout bleibt aus Kompatibilität liegen. Die Mahlzeit- und Barcode-Schnellerfassung wandert mit Session D in die Ernährung.
 ## [5.1.0] — 23.12.2026
 
 ### Hinzugefügt
