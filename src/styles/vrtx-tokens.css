@@ -20,6 +20,9 @@
 
    Regeln:
    - Keine Hex-Werte in Komponenten. Alles über var(--…).
+   - Die --a-Brücke spiegelt den internen Namespace von solar.css
+     (--a-…) auf die Masken-Tokens; solar.css konsumiert seine Regeln
+     sonst in der eigenen Palette (P1, dritte Stufe).
    - Neue Tokens (Schlafphasen, Info, Akzent-Tiefe, v9-Schriftskala)
      werden hier definiert und ab Session B von den Masken konsumiert.
    - Geprüft durch scripts/design-tokens-selftest.ts (Suite und CI).
@@ -109,13 +112,61 @@ html.light:not(.dark) {
   --fs-vrtx-label: 12px;
   --fs-vrtx-klein: 11px;
 
+  /* --a-Brücke: solar.css konsumiert in ihren Regeln den eigenen
+     Namespace (--a-…), nicht die gemeinsamen Namen. Ohne diese Brücke
+     blieben body-Fläche, Verlaufsknöpfe und Hover-Zustände in der
+     Solar-Palette (P1, dritte Erkenntnis der Stufe-B-Verifikation).
+     Die Zuordnung folgt der Masken-Semantik; Herleitungen sind im
+     Design-Log dokumentiert. */
+  --a-bg: var(--bg);
+  --a-bg-tief: var(--surface-3);
+  --a-flaeche: var(--surface);
+  --a-flaeche-2: var(--surface-2);
+  --a-flaeche-3: var(--surface-3);
+  --a-ink: var(--ink);
+  --a-ink-leise: color-mix(in srgb, var(--ink) 75%, var(--muted));
+  --a-muted: var(--muted);
+  --a-linie: var(--line);
+  --a-linie-stark: var(--line-strong);
+  --a-glut: var(--accent);
+  --a-sonne: var(--warn);
+  --a-iris: var(--info);
+  --a-lagune: var(--accent-deep);
+  --a-beere: var(--warn);
+  --a-rot: var(--danger);
+  --a-glut-weich: var(--accent-soft);
+  --a-sonne-weich: var(--warn-soft);
+  --a-iris-weich: var(--info-soft);
+  --a-lagune-weich: var(--success-soft);
+  --a-beere-weich: var(--danger-soft);
+  --a-schlaf-tief: var(--accent-deep);
+  --a-schlaf-rem: var(--sleep-rem);
+  --a-schlaf-leicht: var(--sleep-leicht);
+  --a-glas: var(--glas-flaeche);
+  --a-glas-rand: var(--glas-kante);
+  --a-schatten: var(--ds-shadow-lg);
+  --a-schatten-hell: var(--ds-shadow);
+  --a-glut-schatten: 0 16px 34px -18px rgb(30 122 77 / 0.35);
+  --a-wolke-1: rgb(30 122 77 / 0.12);
+  --a-wolke-2: rgb(29 111 224 / 0.08);
+  --a-wolke-3: rgb(180 83 9 / 0.1);
+  --a-on-accent: var(--on-accent);
+  --a-r-sm: var(--radius-xs);
+  --a-r-md: var(--radius-sm);
+  --a-r-lg: var(--radius);
+  --a-r-xl: var(--radius);
+  --a-r-pill: var(--radius-pill);
+  --a-verlauf-held: var(--akzent-flaeche);
+
   color-scheme: light;
 }
 
 /* --- Dunkel: abgeleitete Werte ---------------------------------------- */
 [data-theme='dark'],
 .dark,
-:root:not([data-theme='light']) {
+:root:not([data-theme='light']),
+html[data-theme='dark'],
+html.dark {
   /* Flächen: kühles Dunkelgrün */
   --bg: #0D1210;
   --surface: #151A18;
@@ -165,6 +216,52 @@ html.light:not(.dark) {
   --ki-flaeche: #0A100D;
   --ki-ink: #EAF2EC;
   --ki-muted: #93A399;
+
+  /* --a-Brücke: solar.css konsumiert in ihren Regeln den eigenen
+     Namespace (--a-…), nicht die gemeinsamen Namen. Ohne diese Brücke
+     blieben body-Fläche, Verlaufsknöpfe und Hover-Zustände in der
+     Solar-Palette (P1, dritte Erkenntnis der Stufe-B-Verifikation).
+     Die Zuordnung folgt der Masken-Semantik; Herleitungen sind im
+     Design-Log dokumentiert. */
+  --a-bg: var(--bg);
+  --a-bg-tief: var(--surface-3);
+  --a-flaeche: var(--surface);
+  --a-flaeche-2: var(--surface-2);
+  --a-flaeche-3: var(--surface-3);
+  --a-ink: var(--ink);
+  --a-ink-leise: color-mix(in srgb, var(--ink) 75%, var(--muted));
+  --a-muted: var(--muted);
+  --a-linie: var(--line);
+  --a-linie-stark: var(--line-strong);
+  --a-glut: var(--accent);
+  --a-sonne: var(--warn);
+  --a-iris: var(--info);
+  --a-lagune: var(--accent-deep);
+  --a-beere: var(--warn);
+  --a-rot: var(--danger);
+  --a-glut-weich: var(--accent-soft);
+  --a-sonne-weich: var(--warn-soft);
+  --a-iris-weich: var(--info-soft);
+  --a-lagune-weich: var(--success-soft);
+  --a-beere-weich: var(--danger-soft);
+  --a-schlaf-tief: color-mix(in srgb, var(--sleep-rem) 70%, var(--bg));
+  --a-schlaf-rem: var(--sleep-rem);
+  --a-schlaf-leicht: var(--sleep-leicht);
+  --a-glas: var(--glas-flaeche);
+  --a-glas-rand: var(--glas-kante);
+  --a-schatten: var(--ds-shadow-lg);
+  --a-schatten-hell: var(--ds-shadow);
+  --a-glut-schatten: 0 18px 42px -20px rgb(30 122 77 / 0.45);
+  --a-wolke-1: rgb(30 122 77 / 0.16);
+  --a-wolke-2: rgb(29 111 224 / 0.12);
+  --a-wolke-3: rgb(180 83 9 / 0.12);
+  --a-on-accent: var(--on-accent);
+  --a-r-sm: var(--radius-xs);
+  --a-r-md: var(--radius-sm);
+  --a-r-lg: var(--radius);
+  --a-r-xl: var(--radius);
+  --a-r-pill: var(--radius-pill);
+  --a-verlauf-held: var(--akzent-flaeche);
 
   color-scheme: dark;
 }

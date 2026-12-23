@@ -33,7 +33,7 @@ const ok = (bedingung: boolean, meldung: string) => {
   if (!bedingung) fehler.push(meldung);
 };
 
-const UEBERWACHT = ['--bg', '--surface', '--ink', '--muted', '--accent', '--accent-soft'];
+const UEBERWACHT = ['--bg', '--surface', '--ink', '--muted', '--accent', '--accent-soft', '--a-glut', '--a-verlauf-held'];
 
 const normalisiere = (wert: string) => wert.replace(/\s+/g, '').toLowerCase();
 
@@ -225,6 +225,8 @@ const ERWARTET: Record<string, Record<string, string>> = {
     '--muted': '#626B79',
     '--accent': '#1E7A4D',
     '--accent-soft': '#E7F2EC',
+    '--a-glut': 'var(--accent)',
+    '--a-verlauf-held': 'var(--akzent-flaeche)',
   },
   dunkel: {
     '--bg': '#0D1210',
@@ -233,6 +235,8 @@ const ERWARTET: Record<string, Record<string, string>> = {
     '--muted': '#A7B3AC',
     '--accent': '#57B887',
     '--accent-soft': 'rgb(30 122 77 / 0.2)',
+    '--a-glut': 'var(--accent)',
+    '--a-verlauf-held': 'var(--akzent-flaeche)',
   },
 };
 

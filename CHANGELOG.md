@@ -4,6 +4,13 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.2.3] — 23.12.2026
+
+### Behoben
+- **Kaskaden-Fehler im Hellmodus, dritte Stufe (P1):** Die Prüfung der berechneten Stile im gerenderten Audit-Build deckte nach 5.2.2 zwei weitere Solar-Reste auf: Die body-Fläche kommt direkt aus `var(--a-bg)` (#fbf7f2), und der volle Knopf füllt über `var(--a-verlauf-held)` mit einem orange Verlauf. Beides läuft innerhalb des --a-…-Namespace von solar.css, den die Tokenschicht bisher nicht überbrückte. vrtx-tokens.css definiert jetzt eine vollständige --a-Brücke in beiden Themen: Flächen, Tinten, Linien, Glut/Sonne/Iris/Lagune/Beere/Rot samt Weich-Varianten, Schlafphasen, Glas, Schatten, Wolken, Radien und Verlauf-Held.
+- `--a-verlauf-held` füllt Aktionsknöpfe jetzt flach mit der Masken-Akzentfläche (#1E7A4D, weißer Text, AA 5,32:1) statt des Solar-Verlaufs; der zuvor nirgends definierte, aber konsumierte Token `--a-on-accent` wird explizit auf Weiß gesetzt. Der Dunkelblock spiegelt zusätzlich die html-präfixierten Selektoren.
+- design-cascade-selftest überwacht jetzt auch `--a-glut` und `--a-verlauf-held`; die Audit-Prüfung der berechneten Stile prüft zusätzlich die body-Fläche.
+
 ## [5.2.2] — 23.12.2026
 
 ### Behoben

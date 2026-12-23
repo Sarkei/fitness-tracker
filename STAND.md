@@ -1,4 +1,4 @@
-Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.2.2
+Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.2.3
 
 ## Läuft
 
@@ -10,6 +10,7 @@ Stand Fitness Tracker (VRTX) — 23.12.2026 · 5.2.2
 - Ernährung per Text, Foto oder Barcode.
 
 ## Zuletzt geändert
+- 23.12.2026 — 5.2.3, Hotfix auf Session A, dritte Stufe: Die berechneten Stile deckten zwei weitere Solar-Reste auf (body-Fläche und Verlaufsknöpfe laufen über den --a-…-Namespace von solar.css). vrtx-tokens.css überbrückt den Namespace jetzt vollständig in beiden Themen; Verlauf-Held füllt flach mit der Masken-Akzentfläche, --a-on-accent ist definiert (weiß). Der Kaskaden-Selbsttest überwacht --a-glut und --a-verlauf-held, die Audit-Prüfung zusätzlich die body-Fläche.
 - 23.12.2026 — 5.2.2, Hotfix auf Session A, zweite Stufe: Der 5.2.1-Fix spiegelte nur einen der Solar-Selektoren; solar.css gewann im Hellmodus weiter über html[data-theme='light']:not(.dark) (Spezifität 0,2,1). vrtx-tokens.css spiegelt jetzt die vollständige Selektorliste. Der Kaskaden-Selbsttest modelliert html und body getrennt (vakuumäres Grün behoben) und reproduziert den Browserbefund; die berechneten Stile im Audit bestätigen beide Themes.
 - 23.12.2026 — 5.2.1, Hotfix auf Session A: Kaskaden-Fehler im Hellmodus behoben. solar.css gewann mit [data-theme='light']:not(.dark) (Spezifität 0,2,0) gegen die Tokenschicht (0,1,0); die App lief im Hellmodus seit 5.1.0 in der Solar-Palette (warmer Papiergrund, oranger Akzent) statt der Masken-01-Werte. vrtx-tokens.css spiegelt jetzt den Solar-Selektor; der Dunkelmodus war nicht betroffen. Neuer Kaskaden-Selbsttest in der Suite sichert beide Themes dauerhaft ab.
 - 23.12.2026 — 5.2.0, Session B des VRTX-Redesigns: Startseite „Heute“ nach Masken 02/03 als Kommandozentrale neu gebaut — Tagesform mit Ring (Score, HRV-Delta, Schlafqualität, Empfehlung), nächste Einheit mit Vollknopf, drei Tageswerte mit Balken, Woche als Chips, Leerzustand mit genau einer Hauptaktion. Update-Hinweis als Pille im Seitenfluss statt Overlay (P1 aus dem Audit, Logik in lib/updateHinweis.ts). Ring ohne Solar-Gradient (var(--accent)); Layout-Editor, heuteLayout.ts und heute-layout-Selbsttest entfernt (dashboardLayout bleibt aus Kompatibilität liegen). Sessions C bis F folgen.
