@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an diesem Projekt. Format nach
 [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
 [SemVer](https://semver.org/lang/de/).
 
+## [5.1.0] — 23.12.2026
+
+### Hinzugefügt
+- **Design-Token-Schicht „VRTX Cockpit elegant” (vrtx-tokens.css).** Die Werte des abgenommenen Design-Sets v9 (Maske 01 · Tokens) liegen jetzt als kanonische Token-Schicht über der bestehenden Gestaltung: kühles Grau #F3F4F6 als Hintergrund, weiße Karten, Border #E3E5E9, tiefes Grün #1E7A4D als einziger Akzent (Füllung mit weißer Schrift), Radien 8/12/14, kühle Schatten, neue Tokens für Info (#1D6FE0), Warnung (#B45309), Akzent-Tiefe (#0F5C38) und Schlafphasen (leicht #C4E6D2, REM #5CA87E) sowie die v9-Schriftskala als eigene Namen. Hell exakt 1:1 aus der Maske; Dunkel aus derselben Logik hergeleitet (das Design-Set enthält keine dunklen Masken — als offener Punkt für eine spätere Design-Runde vermerkt).
+- **Selbsttest für die Design-Tokens** (scripts/design-tokens-selftest.ts): prüft alle Maskenwerte, die Importreihenfolge in main.tsx und rechnet die WCAG-AA-Kontraste nach (gleiche Formel wie der Design-Generator). In die Selbsttest-Kette (npm test) aufgenommen.
+
+### Geändert
+- Die ganze App trägt die neue Palette automatisch: Alle Komponenten lesen dieselben Variablennamen, die Schicht wird zuletzt importiert und gewinnt die Kaskade — auch gegen design/farben.css, dessen Dunkel-Block bisher teilweise über puls.css lag und damit erstmals konsolidiert ist.
+- Knöpfe jetzt rechteckig mit Radius 12 statt Pille, der primäre Knopf 52 px hoch; Karten mit 20/24 px Innenabstand; Labels ohne Laufweite; Statusleiste der installierten App und theme-color-Metas auf die neuen Werte (#F3F4F6/#0D1210) angeglichen.
+
+### Entfernt
+- Tote Datei src/styles/tokens-2026.css (seit der Puls-Schicht nicht mehr importiert); veraltete Kommentare auf vrtx-tokens.css umgebogen.
+
 ## [5.0.0] — 22.12.2026
 
 ### Hinzugefügt

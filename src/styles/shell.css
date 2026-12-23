@@ -4,7 +4,7 @@
    Aufbau:
    - ab 1024 px: feste Seitenleiste links, Inhalt daneben, keine Kopfzeile
    - darunter: schmale Kopfzeile oben, Navigationsleiste unten, „Mehr" als Sheet
-   - alle Farben, Radien und Schatten kommen aus tokens-2026.css
+   - alle Farben, Radien und Schatten kommen aus vrtx-tokens.css
    ========================================================================== */
 
 .app {

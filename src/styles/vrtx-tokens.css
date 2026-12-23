@@ -1,0 +1,161 @@
+/* ==========================================================================
+   vrtx-tokens.css — Gestaltungsschicht 3.0 („VRTX Cockpit elegant”)
+
+   Kanonische Design-Tokens aus dem abgenommenen Design-Set v9
+   (Penpot-Board „VRTX · Cockpit elegant”, Maske 01 · Tokens).
+   Diese Schicht wird als letzte importiert und gewinnt die Kaskade:
+
+   - Hell: exakt die Werte der Token-Maske (1:1).
+   - Dunkel: vom Design-Set abgeleitet. Das Set enthält keine dunklen
+     Masken; die Herleitung folgt derselben Logik (kühles Dunkelgrün,
+     Akzent-Tint mit AA-Kontrast auf Fläche, Füllungen bleiben #1E7A4D).
+   - Die Selektoren spiegeln bewusst design/farben.css (gleiche
+     Spezifität), damit diese Schicht die Grundflächen sicher gewinnt.
+
+   Regeln:
+   - Keine Hex-Werte in Komponenten. Alles über var(--…).
+   - Neue Tokens (Schlafphasen, Info, Akzent-Tiefe, v9-Schriftskala)
+     werden hier definiert und ab Session B von den Masken konsumiert.
+   - Geprüft durch scripts/design-tokens-selftest.ts (Suite und CI).
+   ========================================================================== */
+
+/* --- Hell: Standard (Maske 01, 1:1) ----------------------------------- */
+:root,
+[data-theme='light'],
+.light:not(.dark) {
+  /* Flächen: kühles Grau, weiße Karte */
+  --bg: #F3F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #ECEEF1;
+  --surface-3: #E3E5E9;
+
+  /* Text */
+  --ink: #171A20;
+  --muted: #626B79;
+  --placeholder: #7A828C;
+
+  /* Linien: Border der Maske */
+  --line: #E3E5E9;
+  --line-strong: #CED3D9;
+  --kante: #E3E5E9;
+  --kante-stark: #CED3D9;
+
+  /* Akzent: tiefes Grün, nur als Akzent */
+  --accent: #1E7A4D;
+  --accent-hover: #0F5C38;
+  --accent-soft: #E7F2EC;
+  --accent-ink: #0F5C38;
+  --accent-deep: #0F5C38;
+  --akzent-flaeche: #1E7A4D;
+  --auf-akzent: #FFFFFF;
+  --on-accent: #FFFFFF;
+
+  /* Info, Warnung, Erfolg */
+  --info: #1D6FE0;
+  --info-soft: #E5EFFC;
+  --warn: #B45309;
+  --warn-soft: #FDF0E3;
+  --success: #1E7A4D;
+  --success-soft: #E7F2EC;
+
+  /* Gefahr bleibt funktional (dafür gibt es keine VRTX-Maske) */
+  --danger: #C4453A;
+  --danger-soft: #FBEAE7;
+
+  /* Schlafphasen: leicht hellgrün, REM mittel, tief dunkelgrün */
+  --sleep-leicht: #C4E6D2;
+  --sleep-rem: #5CA87E;
+
+  /* Schatten: kühl getönt statt warm */
+  --ds-shadow-sm: 0 1px 2px rgb(23 26 32 / 0.06);
+  --ds-shadow: 0 2px 4px rgb(23 26 32 / 0.05), 0 14px 32px -22px rgb(23 26 32 / 0.4);
+  --ds-shadow-lg: 0 4px 8px rgb(23 26 32 / 0.06), 0 34px 64px -30px rgb(23 26 32 / 0.38);
+
+  /* Glas (schwebende Leiste) */
+  --glas-flaeche: rgb(255 255 255 / 0.72);
+  --glas-kante: rgb(255 255 255 / 0.6);
+  --glas-schatten: 0 8px 24px -12px rgb(23 26 32 / 0.3), 0 2px 6px rgb(23 26 32 / 0.06);
+
+  /* KI-Fläche */
+  --ki-flaeche: #171A20;
+  --ki-ink: #F3F4F6;
+  --ki-muted: #7A828C;
+
+  /* Radien (Maske 01): Raster 8 · Button 12 · Karte 14 */
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 14px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  /* Labels: keine Laufweite mehr (Design-Sprache v6: Satz statt Caps) */
+  --tr-label: 0;
+
+  /* v9-Schriftskala (ab Session B von den Masken konsumiert) */
+  --fs-vrtx-display: 36px;
+  --fs-vrtx-titel: 20px;
+  --fs-vrtx-karte: 16px;
+  --fs-vrtx-body: 13px;
+  --fs-vrtx-label: 12px;
+  --fs-vrtx-klein: 11px;
+
+  color-scheme: light;
+}
+
+/* --- Dunkel: abgeleitete Werte ---------------------------------------- */
+[data-theme='dark'],
+.dark,
+:root:not([data-theme='light']) {
+  /* Flächen: kühles Dunkelgrün */
+  --bg: #0D1210;
+  --surface: #151A18;
+  --surface-2: #1B211E;
+  --surface-3: #232A26;
+
+  --ink: #ECF1EE;
+  --muted: #A7B3AC;
+  --placeholder: #8E9A93;
+
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --kante: rgb(255 255 255 / 0.06);
+  --kante-stark: rgb(255 255 255 / 0.12);
+
+  /* Akzent: Text-Tint heller (AA auf Fläche), Füllung bleibt Masken-Grün */
+  --accent: #57B887;
+  --accent-hover: #7CC9A2;
+  --accent-soft: rgb(30 122 77 / 0.2);
+  --accent-ink: #C9EEDC;
+  --accent-deep: #0F5C38;
+  --akzent-flaeche: #1E7A4D;
+  --auf-akzent: #FFFFFF;
+  --on-accent: #FFFFFF;
+
+  --info: #7FB0F5;
+  --info-soft: rgb(29 111 224 / 0.18);
+  --warn: #E3A659;
+  --warn-soft: rgb(180 83 9 / 0.22);
+  --success: #57B887;
+  --success-soft: rgb(30 122 77 / 0.2);
+
+  --danger: #FF8A7A;
+  --danger-soft: rgb(255 138 122 / 0.14);
+
+  --sleep-leicht: #C4E6D2;
+  --sleep-rem: #5CA87E;
+
+  --ds-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.5);
+  --ds-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 32px -22px rgb(0 0 0 / 0.9);
+  --ds-shadow-lg: 0 2px 4px rgb(0 0 0 / 0.45), 0 34px 64px -30px rgb(0 0 0 / 0.95);
+
+  --glas-flaeche: rgb(18 24 20 / 0.72);
+  --glas-kante: rgb(255 255 255 / 0.1);
+  --glas-schatten: 0 10px 28px -14px rgb(0 0 0 / 0.85), 0 2px 6px rgb(0 0 0 / 0.4);
+
+  --ki-flaeche: #0A100D;
+  --ki-ink: #EAF2EC;
+  --ki-muted: #93A399;
+
+  color-scheme: dark;
+}

@@ -9,6 +9,10 @@ import './styles/fasting.css';
 import './styles/auth.css';
 /* Gestaltungsschicht 4.0 (Solar) — muss nach den alten Schichten stehen, damit sie gewinnt. */
 import './styles/solar.css';
+/* Gestaltungsschicht 5.0 (VRTX „Cockpit elegant”, Design-Set v9) — letzte
+   Token-Schicht: gewinnt die Kaskade und setzt die abgenommenen Maskenwerte
+   für Hell (1:1 aus Maske 01) und Dunkel (hergeleitet). */
+import './styles/vrtx-tokens.css';
 import { applyTheme, getStoredTheme } from './lib/themePreference.ts';
 import { AiCapabilitiesProvider } from './lib/AiCapabilitiesContext.tsx';
 import { isDemoMode, markDemoMode } from './lib/demoMode.ts';
@@ -40,7 +44,7 @@ if ('serviceWorker' in navigator && !location.hostname.startsWith('localhost')) 
  */
 function syncStatusBarColor(): void {
   const dunkel = document.documentElement.classList.contains('dark');
-  const farbe = dunkel ? '#0c0a10' : '#fbf7f2';
+  const farbe = dunkel ? '#0D1210' : '#F3F4F6';
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) {
     meta = document.createElement('meta');
